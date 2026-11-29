@@ -6,6 +6,8 @@ Chaque version est aussi une [release GitHub](https://github.com/maxauvy/OUCH/re
 
 ## [Non publié]
 
+## [0.19.1] - 2026-11-29
+
 ### Modifié
 - **Tendances s'ouvre plus vite.** La courbe de douleur est maintenant dessinée par OUCH lui-même, sans la bibliothèque de graphiques qui ne servait qu'à elle : la page Tendances charge sept fois moins de code (63 kB au lieu de 451 kB) et s'ouvre sans à-coup. À l'écran, rien ne change : mêmes couleurs, mêmes dates, même bulle quand on touche un jour. Au clavier, les flèches gauche et droite passent d'un jour à l'autre, et un lecteur d'écran annonce le jour choisi.
 - **L’image du jour envoyée par Dropbox, bien plus légère.** Elle part en WebP, environ six fois plus léger que le PNG (50 kB au lieu de 300), ou en JPEG depuis un iPhone, qui ne sait pas écrire le WebP (deux à trois fois plus léger). OUCH Duo la télécharge plus vite et en garde une copie plus petite hors ligne, et l’envoi a plus de chances de finir quand on quitte l’app. L’image partagée à la main reste en PNG ; à l’écran, rien ne change.
@@ -680,7 +682,8 @@ Première version publique.
 - 84 tests sur les sauvegardes, les tendances, le rapport et la météo de la douleur.
 - GitHub Actions épinglées par SHA, mises à jour groupées par Dependabot, déploiement continu sur GitHub Pages.
 
-[Non publié]: https://github.com/maxauvy/OUCH/compare/v0.19.0...HEAD
+[Non publié]: https://github.com/maxauvy/OUCH/compare/v0.19.1...HEAD
+[0.19.1]: https://github.com/maxauvy/OUCH/compare/v0.19.0...v0.19.1
 [0.19.0]: https://github.com/maxauvy/OUCH/compare/v0.18.0...v0.19.0
 [0.18.0]: https://github.com/maxauvy/OUCH/compare/v0.17.0...v0.18.0
 [0.17.0]: https://github.com/maxauvy/OUCH/compare/v0.16.0...v0.17.0
