@@ -196,7 +196,7 @@ await at(19.5); await caption(...T.c4)
 await at(19.8); await tab(T.trends)
 await at(20.9); await tap(F.getByRole('button', { name: T.d90 }))
 await at(21.7)
-{ const c = F.locator('.recharts-wrapper').first(); await cam({ fy: await phoneY(c), z: 1.6, ms: 1000 }) }
+{ const c = F.locator('.pain-chart').first(); await cam({ fy: await phoneY(c), z: 1.6, ms: 1000 }) }
 await at(24.8); await cam({ z: 1, ms: 700 })
 
 // ── 5. Action steps: the tough days of the week, then what helps

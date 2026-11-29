@@ -177,7 +177,7 @@ await at(3.0); await caption(...T.c1)
 await at(3.2); await tab(T.trends)
 await at(4.0); await tap(F.getByRole('button', { name: T.d90 }))
 await at(4.7)
-{ const c = F.locator('.recharts-wrapper').first(); await cam({ fy: await phoneY(c), z: 1.6, ms: 800 }) }
+{ const c = F.locator('.pain-chart').first(); await cam({ fy: await phoneY(c), z: 1.6, ms: 800 }) }
 await at(7.0); await cam({ z: 1, ms: 600 })
 const flares = F.getByText(T.flares, { exact: true }).first()
 await at(7.4); await bring(flares, 900, 300)
