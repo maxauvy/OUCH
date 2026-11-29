@@ -226,7 +226,7 @@ await scene(4, 'trends', async () => {
   await caption('Tendances', 'Vois enfin ce qui *change*', 'Courbe de douleur, poussées, changements de dose.')
   await tab('Tendances'); await wait(1.2)
   await tap(F.getByRole('button', { name: /^90 j/ })); await wait(1.1)
-  const c = F.locator('.recharts-wrapper').first()
+  const c = F.locator('.pain-chart').first()
   await cam({ fy: await phoneY(c), z: 1.6, ms: 1000 }); await wait(3.2)
   await cam({ z: 1, ms: 800 }); await wait(0.6)
 })
