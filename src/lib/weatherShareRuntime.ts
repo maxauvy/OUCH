@@ -73,7 +73,7 @@ export function nextSendResult(timeoutMs = 30_000): Promise<'sent' | WeatherShar
 }
 
 /** Sends the image, encrypted (and makes its link the first time). One at a time. */
-export function sendWeatherImage(png: Blob, key: string): Promise<'sent' | WeatherShareFailure> {
+export function sendWeatherImage(picture: Blob, key: string): Promise<'sent' | WeatherShareFailure> {
   sending ??= (async () => {
     let result: 'sent' | WeatherShareFailure = 'other'
     try {
@@ -83,7 +83,7 @@ export function sendWeatherImage(png: Blob, key: string): Promise<'sent' | Weath
       const fresh = !isWeatherImageKey(share.key)
       const imageKey = fresh ? newWeatherImageKey() : share.key!
       if (fresh) await patch({ key: imageKey, link: undefined })
-      await image().upload(await encryptWeatherImage(png, imageKey))
+      await image().upload(await encryptWeatherImage(picture, imageKey))
       const known = fresh ? undefined : share.link
       // No link yet for the encrypted file (a share being moved over, even if a first try stopped half-way): the old image in the clear goes first.
       if (!known) await image().remove(LEGACY_WEATHER_IMAGE_PATH)

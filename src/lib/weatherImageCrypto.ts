@@ -5,7 +5,8 @@
 // inside OUCH Duo's address, after the `#` (see duoLink.ts): it never reaches
 // a server.
 //
-// File: "OWI1" (4 bytes) + IV (12 bytes) + AES-GCM ciphertext of the PNG.
+// File: "OWI1" (4 bytes) + IV (12 bytes) + AES-GCM ciphertext of the image
+// (PNG until 0.19, WebP or JPEG since; the type is read from its first bytes).
 // The 4 bytes are also the additional data, so a file of another kind or
 // version is refused. Used by OUCH (encrypt) and Duo (decrypt); tested in
 // tests/weatherImageCrypto.test.ts.
@@ -49,28 +50,36 @@ function importKey(key: string, use: KeyUsage): Promise<CryptoKey> {
 }
 
 /** The image, encrypted with `key`, as the bytes to upload. */
-export async function encryptWeatherImage(png: Blob, key: string): Promise<Blob> {
+export async function encryptWeatherImage(picture: Blob, key: string): Promise<Blob> {
   const iv = crypto.getRandomValues(new Uint8Array(IV_BYTES))
   const sealed = await crypto.subtle.encrypt(
     { name: 'AES-GCM', iv, additionalData: MAGIC },
     await importKey(key, 'encrypt'),
-    await png.arrayBuffer(),
+    await picture.arrayBuffer(),
   )
   return new Blob([MAGIC, iv, sealed], { type: 'application/octet-stream' })
 }
 
-/** The PNG back from the uploaded bytes; throws `WeatherImageKeyError` for a wrong key or a file that is not one of these. */
+/** The image type from its first bytes: WebP, JPEG, else PNG (the images sent before WebP). */
+export function weatherImageType(bytes: Uint8Array): 'image/webp' | 'image/jpeg' | 'image/png' {
+  const ascii = (from: number, to: number) => String.fromCharCode(...bytes.subarray(from, to))
+  if (ascii(0, 4) === 'RIFF' && ascii(8, 12) === 'WEBP') return 'image/webp'
+  if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return 'image/jpeg'
+  return 'image/png'
+}
+
+/** The image back from the uploaded bytes; throws `WeatherImageKeyError` for a wrong key or a file that is not one of these. */
 export async function decryptWeatherImage(file: ArrayBuffer, key: string): Promise<Blob> {
   const bytes = new Uint8Array(file)
   if (bytes.length <= MAGIC.length + IV_BYTES || MAGIC.some((b, i) => bytes[i] !== b)) throw new WeatherImageKeyError('not an encrypted weather image')
   const iv = bytes.slice(MAGIC.length, MAGIC.length + IV_BYTES)
   try {
-    const png = await crypto.subtle.decrypt(
+    const opened = await crypto.subtle.decrypt(
       { name: 'AES-GCM', iv, additionalData: MAGIC },
       await importKey(key, 'decrypt'),
       bytes.slice(MAGIC.length + IV_BYTES),
     )
-    return new Blob([png], { type: 'image/png' })
+    return new Blob([opened], { type: weatherImageType(new Uint8Array(opened)) })
   } catch (e) {
     throw e instanceof WeatherImageKeyError ? e : new WeatherImageKeyError()
   }

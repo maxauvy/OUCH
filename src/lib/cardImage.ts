@@ -1,6 +1,6 @@
-// The weather card as a PNG, for the share sheet and for the image kept at
-// Dropbox. The card is captured from the page, so it has to be rendered
-// (on screen or off it) at its export size.
+// The weather card as an image: a PNG for the share sheet, a lighter WebP (or
+// JPEG) for the image kept at Dropbox. The card is captured from the page, so
+// it has to be rendered (on screen or off it) at its export size.
 
 let titleFont: Promise<unknown> | null = null
 
@@ -16,4 +16,24 @@ export async function cardToPng(node: HTMLElement): Promise<Blob> {
   const dataUrl = await toPng(node, { pixelRatio: 2, cacheBust: true })
   const res = await fetch(dataUrl)
   return res.blob()
+}
+
+/** Quality of the image kept at Dropbox: text and curve stay sharp, about 50 kB in WebP and 110-160 kB in JPEG against 300-380 kB in PNG. */
+const LIGHT_QUALITY = 0.85
+
+function encode(canvas: HTMLCanvasElement, type: string): Promise<Blob | null> {
+  return new Promise((resolve) => canvas.toBlob(resolve, type, LIGHT_QUALITY))
+}
+
+/** The card as a light image for the day's image at Dropbox: WebP, or JPEG
+ * where the browser cannot write WebP (Safari gives a PNG instead). */
+export async function cardToLightImage(node: HTMLElement): Promise<Blob> {
+  const { toCanvas } = await import('html-to-image')
+  await loadCardTitleFont()
+  const canvas = await toCanvas(node, { pixelRatio: 2, cacheBust: true })
+  const webp = await encode(canvas, 'image/webp')
+  if (webp?.type === 'image/webp') return webp
+  const jpeg = await encode(canvas, 'image/jpeg')
+  if (!jpeg) throw new Error('image encoding failed')
+  return jpeg
 }

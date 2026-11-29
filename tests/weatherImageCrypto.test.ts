@@ -1,7 +1,7 @@
 // Run with `npm test`.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { decryptWeatherImage, encryptWeatherImage, isWeatherImageKey, newWeatherImageKey, WeatherImageKeyError } from '../src/lib/weatherImageCrypto.ts'
+import { decryptWeatherImage, encryptWeatherImage, isWeatherImageKey, newWeatherImageKey, WeatherImageKeyError, weatherImageType } from '../src/lib/weatherImageCrypto.ts'
 
 const png = new Blob([new Uint8Array([0x89, 0x50, 0x4e, 0x47, 1, 2, 3, 4, 5])], { type: 'image/png' })
 
@@ -40,4 +40,15 @@ test('a wrong key, a changed byte or a plain PNG are refused', async () => {
   await assert.rejects(decryptWeatherImage(changed.buffer, key), WeatherImageKeyError)
   await assert.rejects(decryptWeatherImage(await png.arrayBuffer(), key), WeatherImageKeyError)
   await assert.rejects(decryptWeatherImage(sealed.buffer, 'pas une clé'), WeatherImageKeyError)
+})
+
+test('the image comes back with its own type: WebP, JPEG, or PNG for the images sent before', async () => {
+  const key = newWeatherImageKey()
+  const webp = new Blob([new TextEncoder().encode('RIFF\x10\x00\x00\x00WEBPVP8 ')], { type: 'image/webp' })
+  const jpeg = new Blob([new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 0x10])], { type: 'image/jpeg' })
+  for (const [image, type] of [[webp, 'image/webp'], [jpeg, 'image/jpeg'], [png, 'image/png']] as const) {
+    const back = await decryptWeatherImage(await (await encryptWeatherImage(image, key)).arrayBuffer(), key)
+    assert.equal(back.type, type)
+  }
+  assert.equal(weatherImageType(new Uint8Array([1, 2])), 'image/png')
 })

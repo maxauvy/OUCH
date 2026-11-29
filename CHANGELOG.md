@@ -6,6 +6,9 @@ Chaque version est aussi une [release GitHub](https://github.com/maxauvy/OUCH/re
 
 ## [Non publié]
 
+### Modifié
+- **L’image du jour envoyée par Dropbox, bien plus légère.** Elle part en WebP, environ six fois plus léger que le PNG (50 kB au lieu de 300), ou en JPEG depuis un iPhone, qui ne sait pas écrire le WebP (deux à trois fois plus léger). OUCH Duo la télécharge plus vite et en garde une copie plus petite hors ligne, et l’envoi a plus de chances de finir quand on quitte l’app. L’image partagée à la main reste en PNG ; à l’écran, rien ne change.
+
 ## [0.19.0] - 2026-11-27
 
 ### Ajouté en accès anticipé

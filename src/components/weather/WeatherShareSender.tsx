@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { useSettings } from '../../hooks/useSettings'
 import { useTodayEntry } from '../../hooks/useEntries'
 import { hasPain } from '../../lib/loggedEntries'
-import { cardToPng } from '../../lib/cardImage'
+import { cardToLightImage } from '../../lib/cardImage'
 import { onWeatherImageNow, readyWeatherShare, RETRY_AFTER_MS, sendWeatherImage, takeNowRequest, weatherImageKey } from '../../lib/weatherShareRuntime'
 import { WeatherCard } from './WeatherCard'
 import { useLook } from '../../lib/look'
@@ -52,8 +52,8 @@ export function WeatherShareSender() {
       const node = cardRef.current
       if (!node || started) return
       started = true
-      void cardToPng(node)
-        .then((png) => sendWeatherImage(png, key))
+      void cardToLightImage(node)
+        .then((image) => sendWeatherImage(image, key))
         .catch(() => undefined)
     }
     const wait = failed && triedAt !== undefined ? Math.max(SETTLE_MS, RETRY_AFTER_MS - (Date.now() - triedAt)) : SETTLE_MS
