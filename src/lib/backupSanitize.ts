@@ -561,15 +561,24 @@ export function sanitizeSettings(raw: unknown): LegacySettings | undefined {
   })
 }
 
-/** What a device keeps outside its database and a backup carries too: the look and the early access. */
+/** What a device keeps outside its database and a backup carries too: the look and the early access. And, so that the welcome
+ * screen can say what is left to do after a restore, whether copies went somewhere and a code locked the app (never the code, nor
+ * the link: those are made again on the new device). */
 export interface DeviceChoices {
   look?: 'meteo' | 'leger'
   earlyAccess?: boolean
+  autoBackup?: 'dropbox' | 'webdav'
+  lock?: boolean
 }
 
 export function sanitizeDeviceChoices(raw: unknown): DeviceChoices | undefined {
   if (!isRecord(raw)) return undefined
-  const choices = defined({ look: oneOf(raw.look, ['meteo', 'leger'] as const), earlyAccess: typeof raw.earlyAccess === 'boolean' ? raw.earlyAccess : undefined })
+  const choices = defined({
+    look: oneOf(raw.look, ['meteo', 'leger'] as const),
+    earlyAccess: typeof raw.earlyAccess === 'boolean' ? raw.earlyAccess : undefined,
+    autoBackup: oneOf(raw.autoBackup, ['dropbox', 'webdav'] as const),
+    lock: raw.lock === true ? true : undefined,
+  })
   return Object.keys(choices).length ? choices : undefined
 }
 
@@ -579,6 +588,8 @@ interface SanitizedBackup {
   settings?: LegacySettings
   /** The look and the early access of the device the backup was made on. */
   device?: DeviceChoices
+  /** When the file was made (ms), when it says so. */
+  exportedAt?: number
   /** Entries and medications that were left out because they were unusable. */
   skipped: number
 }
@@ -602,5 +613,13 @@ export function sanitizeBackup(raw: unknown, now = Date.now()): SanitizedBackup 
     if (med) medications.push(med)
     else skipped++
   }
-  return { entries, medications, settings: sanitizeSettings(raw.settings), device: sanitizeDeviceChoices(raw.device), skipped }
+  const exportedAt = typeof raw.exportedAt === 'string' ? Date.parse(raw.exportedAt) : NaN
+  return {
+    entries,
+    medications,
+    settings: sanitizeSettings(raw.settings),
+    device: sanitizeDeviceChoices(raw.device),
+    ...(Number.isFinite(exportedAt) && exportedAt <= now + 86_400_000 ? { exportedAt } : {}),
+    skipped,
+  }
 }

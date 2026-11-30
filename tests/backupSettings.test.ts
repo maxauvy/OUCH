@@ -64,3 +64,10 @@ test('the look and the early access come back', () => {
   // A backup from before 0.20 has none: nothing changes on the device.
   assert.equal(sanitizeBackup({ entries: [] })?.device, undefined)
 })
+
+test('the date the file was made is read, a date far in the future is not', () => {
+  const now = Date.parse('2026-11-30T12:00:00Z')
+  assert.equal(sanitizeBackup({ entries: [], exportedAt: '2026-11-29T21:30:00.000Z' }, now)?.exportedAt, Date.parse('2026-11-29T21:30:00.000Z'))
+  assert.equal(sanitizeBackup({ entries: [], exportedAt: '2031-01-01T00:00:00Z' }, now)?.exportedAt, undefined)
+  assert.equal(sanitizeBackup({ entries: [], exportedAt: 'hier' }, now)?.exportedAt, undefined)
+})
