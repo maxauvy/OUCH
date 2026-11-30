@@ -2584,6 +2584,19 @@ const fr: Translations = {
     intro: 'Le rapport est d’autant plus fiable qu’il couvre beaucoup de jours : il indique combien de jours ont été notés sur la période. Un rappel le soir aide à ne pas oublier.',
     close: 'Fermer',
   },
+  reminders: {
+    title: 'À ne pas oublier',
+    aptSoonTitle: 'Rendez-vous le {{date}}',
+    aptAfterTitle: 'Ton rendez-vous du {{date}}',
+    aptInDays: 'dans {{n}} {{n:jour|jours}}',
+    aptAfterSub: 'Tu peux noter ce qui a été dit',
+    prescriptionSoonSub: 'Se termine le {{date}} : pense à la renouveler',
+    prescriptionEndedSub: 'Terminée le {{date}} : tu peux noter la nouvelle',
+    yearSub: 'Elle est prête, racontée par ton journal',
+    yearOpen: 'Ouvrir',
+    laterOf: 'Plus tard : {{what}}',
+  },
+
   todayList: {
     line: '{{n}} {{n:petite chose|petites choses}} pour toi',
     trialLine: 'Un essai est en cours',

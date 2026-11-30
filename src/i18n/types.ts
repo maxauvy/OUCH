@@ -2392,6 +2392,20 @@ export interface Translations {
     intro: string
     close: string
   }
+  /** On the day's page, right after the pain: « À ne pas oublier », one short row for each thing that is due (appointment, prescription, year). */
+  reminders: {
+    title: string
+    aptSoonTitle: string
+    aptAfterTitle: string
+    aptInDays: string
+    aptAfterSub: string
+    prescriptionSoonSub: string
+    prescriptionEndedSub: string
+    yearSub: string
+    yearOpen: string
+    /** The small ✕ of a row, read out with the row's name: `{{what}}` */
+    laterOf: string
+  }
   todayList: {
     /** `{{n}} {{n:thing|things}}`: how many things wait. */
     line: string

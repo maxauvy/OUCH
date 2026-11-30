@@ -180,6 +180,7 @@ export function HealthEntryLayout({
   onOpenSettings,
   headerAction,
   afterHeader,
+  afterPain,
 }: {
   date: string
   local: Partial<DailyEntry>
@@ -199,6 +200,8 @@ export function HealthEntryLayout({
   headerAction?: ReactNode
   /** Under the title, on the day's page: the line that says what waits. */
   afterHeader?: ReactNode
+  /** Right after the pain, on the day's page: what not to forget (seen even when only the pain is noted). */
+  afterPain?: ReactNode
 }) {
   const t = useTranslation()
   const { intlLocale } = useLocale()
@@ -555,6 +558,8 @@ export function HealthEntryLayout({
       </Card>
 
       {showContributors && <ContributorsCard date={date} selected={local.contributors} />}
+
+      {isToday && afterPain}
 
       {/* The one new indicator the lighter form keeps: a single row of five choices, under the pain, optional. */}
       {lightToday && has('morningStiffness') && (
