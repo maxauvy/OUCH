@@ -1036,7 +1036,7 @@ html[data-covered]::after {
   visibility: hidden;
 }
 
-/* ---- Légère: plain and calm. A faintly rosy paper, the plum of the logo as
+/* ---- Légère: plain and calm. A faintly rosy paper, the plum of the first logo as
    the only accent, hairlines rather than shadows, Public Sans only. ---- */
 :root[data-look='leger'] {
   --color-paper: #fbf8fa;
