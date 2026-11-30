@@ -377,7 +377,7 @@ export function HealthEntryLayout({
               {longDateCap}
             </p>
           )}
-          <h1 ref={page ? undefined : dayAnchor} className={`${page ? 'dawn-title ' : ''}${dayPage?.past ? 'past-title ' : ''}text-title font-bold leading-tight`}>{dayPage ? dayPage.title : isToday ? t.tabs.today : longDateCap}</h1>
+          <h1 ref={page ? undefined : dayAnchor} className={`${page && !dayPage ? 'dawn-title ' : ''}text-title font-bold leading-tight`}>{dayPage ? dayPage.title : isToday ? t.tabs.today : longDateCap}</h1>
           {greeting && (
             <p className="text-control mt-0.5" style={{ color: 'var(--color-ink-muted)' }}>
               {greeting}

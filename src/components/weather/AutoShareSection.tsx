@@ -82,7 +82,8 @@ export function AutoShareSection({ notice }: { notice: WeatherShareNotice | null
     if (!relativeUrl) return
     try {
       if (navigator.share) {
-        await navigator.share({ text: t.linkShareText, url: relativeUrl })
+        // The link inside the text, not beside it: a phone's « Copy » in the share sheet keeps only the text, and the link was lost.
+        await navigator.share({ text: `${t.linkShareText}\n${relativeUrl}` })
         return
       }
       await navigator.clipboard.writeText(relativeUrl)

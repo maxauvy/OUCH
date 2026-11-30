@@ -84,12 +84,27 @@ export function readDuoHash(hash: string): DuoTarget | null {
 }
 
 /**
+ * The Duo address in what a person pastes: the link alone, or the whole message OUCH sent (« Ma météo du jour… » then the link),
+ * as a phone's « Copy » gives it. The first web address that carries a `#`, without the punctuation that may close a sentence after
+ * it. Null when there is none.
+ */
+export function findDuoAddress(text: string): string | null {
+  for (const match of text.matchAll(/https?:\/\/\S+/g)) {
+    const address = match[0].replace(/[).,;:!?»"'’]+$/u, '')
+    if (address.includes('#')) return address
+  }
+  return null
+}
+
+/**
  * What a person pastes or scans into Duo: a whole Duo address (from OUCH's
- * code or message). A bare Dropbox link is not enough any more: without the
+ * code or message), alone or within the message. A bare Dropbox link is not enough any more: without the
  * key, the image cannot be opened. Null for anything else.
  */
 export function readDuoInput(text: string): DuoTarget | null {
+  const address = findDuoAddress(text)
+  if (address) return readDuoHash(address.slice(address.indexOf('#')))
+  // Just what follows `#` (an older message, or an address cut short at the front).
   const trimmed = text.trim()
-  const hashAt = trimmed.indexOf('#')
-  return hashAt >= 0 ? readDuoHash(trimmed.slice(hashAt)) : null
+  return trimmed.startsWith('#') ? readDuoHash(trimmed) : null
 }

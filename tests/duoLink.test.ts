@@ -1,7 +1,7 @@
 // Run with `npm test`.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { dropboxFetchUrl, dropboxImageLink, duoUrl, readDuoHash, readDuoInput } from '../src/lib/duoLink.ts'
+import { dropboxFetchUrl, dropboxImageLink, duoUrl, findDuoAddress, readDuoHash, readDuoInput } from '../src/lib/duoLink.ts'
 
 const LINK = 'https://www.dropbox.com/scl/fi/abc123xyz/meteo-du-jour.ouch?rlkey=k3y&raw=1'
 const KEY = 'AbCdEfGhIjKlMnOpQrStUvWxYz0123456789-_AbCdE'
@@ -54,4 +54,17 @@ test('without a key, or with a foreign link, there is nothing to follow; a bare 
   assert.equal(readDuoInput(LINK), null)
   assert.equal(readDuoInput(`${BASE}#l=${encodeURIComponent('https://evil.example/a/b/c.ouch')}&k=${KEY}`), null)
   assert.equal(readDuoHash(''), null)
+})
+
+test('the link is found in a whole message, as a phone copies it, and only the link is kept', () => {
+  const url = duoUrl(BASE, { link: LINK, key: KEY, name: 'Claire' })
+  const message = `Ma météo du jour, mise à jour chaque jour. À ouvrir sur ton téléphone, puis à garder sur l’écran d’accueil :\n${url}`
+  assert.equal(findDuoAddress(message), url)
+  assert.deepEqual(readDuoInput(message), { link: LINK, key: KEY, name: 'Claire' })
+  // Pasted into a one-line field (the line break gone), or followed by a word or a full stop.
+  assert.deepEqual(readDuoInput(message.replace('\n', ' ')), { link: LINK, key: KEY, name: 'Claire' })
+  assert.equal(findDuoAddress(`Regarde : ${url}. Bises`), url)
+  // Text alone, or a web address without what follows `#`: nothing to follow.
+  assert.equal(findDuoAddress('Ma météo du jour'), null)
+  assert.equal(readDuoInput(`Voici ${BASE}`), null)
 })
