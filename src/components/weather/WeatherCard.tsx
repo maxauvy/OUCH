@@ -47,7 +47,7 @@ const CURVE_BANDS: [number, number, PainWeatherLevel][] = [[0, 1.5, 1], [1.5, 3.
 /** The last 14 days' pain as a line over the weather bands, a dot per logged
  * day in its weather's colour, the day itself ringed. A day without a note
  * breaks the line. No numbers: the axis reads "harder" to "easier". */
-function CardCurve({ date, byDate, t, intlLocale, band }: { date: string; byDate: Map<string, LoggedEntry>; t: Translations; intlLocale: string; band?: { from: string; to: string } | null }) {
+function CardCurve({ date, byDate, t, intlLocale, bands = [] }: { date: string; byDate: Map<string, LoggedEntry>; t: Translations; intlLocale: string; bands?: readonly { from: string; to: string }[] }) {
   const days = Array.from({ length: 14 }, (_, i) => shiftISO(date, i - 13))
   const x = (i: number) => CURVE.pad + (i * (CURVE.w - 2 * CURVE.pad)) / 13
   const y = (p: number) => CURVE.pad + ((10 - p) / 10) * (CURVE.h - 2 * CURVE.pad)
@@ -60,13 +60,16 @@ function CardCurve({ date, byDate, t, intlLocale, band }: { date: string; byDate
     open = true
   })
   const short = (d: string) => new Date(d + 'T00:00:00').toLocaleDateString(intlLocale, { day: 'numeric', month: 'short' })
-  // The flare's days, tinted in the storm's violet from half a step before its first day to half a step after its last (or the edge).
+  // The flares' days, tinted in the storm's violet from half a step before their first day to half a step after their last (or the edge).
   const step = (CURVE.w - 2 * CURVE.pad) / 13
-  const bandFrom = band ? Math.max(0, daysBetween(days[0]!, band.from)) : 0
-  const bandTo = band ? daysBetween(days[0]!, band.to) : -1
-  const showBand = !!band && bandTo >= 0 && bandFrom <= 13
-  const bandX0 = bandFrom === 0 && band && band.from < days[0]! ? 0 : x(bandFrom) - step / 2
-  const bandX1 = bandTo >= 13 ? CURVE.w : x(bandTo) + step / 2
+  const tinted = bands
+    .map((band) => {
+      const from = Math.max(0, daysBetween(days[0]!, band.from))
+      const to = daysBetween(days[0]!, band.to)
+      if (to < 0 || from > 13) return null
+      return { x0: from === 0 && band.from < days[0]! ? 0 : x(from) - step / 2, x1: to >= 13 ? CURVE.w : x(to) + step / 2 }
+    })
+    .filter((b): b is { x0: number; x1: number } => b !== null)
   return (
     <div>
       <div style={{ display: 'flex', gap: 8 }}>
@@ -80,13 +83,13 @@ function CardCurve({ date, byDate, t, intlLocale, band }: { date: string; byDate
           ))}
           <rect x={0} y={0} width={CURVE.w} height={y(10)} fill={painWeatherByLevel(5).soft} />
           <rect x={0} y={y(0)} width={CURVE.w} height={CURVE.h - y(0)} fill={painWeatherByLevel(1).soft} />
-          {showBand && (
-            <>
-              <rect x={bandX0} y={0} width={bandX1 - bandX0} height={CURVE.h} fill={FLARE.ink} fillOpacity={0.13} />
-              {bandX0 > 0 && <line x1={bandX0} y1={0} x2={bandX0} y2={CURVE.h} stroke={FLARE.ink} strokeOpacity={0.45} strokeWidth={1.5} strokeDasharray="3 3" />}
-              {bandX1 < CURVE.w && <line x1={bandX1} y1={0} x2={bandX1} y2={CURVE.h} stroke={FLARE.ink} strokeOpacity={0.45} strokeWidth={1.5} strokeDasharray="3 3" />}
-            </>
-          )}
+          {tinted.map(({ x0, x1 }) => (
+            <g key={x0}>
+              <rect x={x0} y={0} width={x1 - x0} height={CURVE.h} fill={FLARE.ink} fillOpacity={0.13} />
+              {x0 > 0 && <line x1={x0} y1={0} x2={x0} y2={CURVE.h} stroke={FLARE.ink} strokeOpacity={0.45} strokeWidth={1.5} strokeDasharray="3 3" />}
+              {x1 < CURVE.w && <line x1={x1} y1={0} x2={x1} y2={CURVE.h} stroke={FLARE.ink} strokeOpacity={0.45} strokeWidth={1.5} strokeDasharray="3 3" />}
+            </g>
+          ))}
           <path d={path} fill="none" stroke={CARD_MUTED} strokeWidth={2.4} strokeLinejoin="round" strokeLinecap="round" />
           {days.map((d, i) => {
             const e = byDate.get(d)
@@ -101,6 +104,13 @@ function CardCurve({ date, byDate, t, intlLocale, band }: { date: string; byDate
         <span>{short(days[7])}</span>
         <span>{short(date)}</span>
       </div>
+      {/* The tint named, as on a chart: without it, a relative who sees the curve after the flare does not know what it stands for. */}
+      {tinted.length > 0 && (
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, margin: '6px 0 0 52px', fontSize: 12.5, fontWeight: 700, color: FLARE.text }}>
+          <span style={{ width: 18, height: 11, borderRadius: 3, boxSizing: 'border-box', background: FLARE.tint, border: `1.5px dashed ${FLARE.line}`, flexShrink: 0 }} />
+          {t.weatherCard.flare.legend}
+        </div>
+      )}
     </div>
   )
 }
@@ -112,10 +122,23 @@ function sinceText(since: string, date: string, t: Translations, intlLocale: str
   return format(t.weatherCard.flare.date, { date: d.toLocaleDateString(intlLocale, { day: 'numeric', month: 'long' }) })
 }
 
-/** The line under the title: « Des jours plus durs depuis dimanche · 5ᵉ jour », or « Ça s'apaise depuis mardi ». */
+/** A past flare's days: « du 21 au 27 novembre » (the month once when it is the same), or Intl's range « November 21 – 27 ». */
+function pastText(start: string, end: string, t: Translations, intlLocale: string): string {
+  const [a, b] = [new Date(start + 'T00:00:00'), new Date(end + 'T00:00:00')]
+  const long = new Intl.DateTimeFormat(intlLocale, { day: 'numeric', month: 'long' })
+  const sameMonth = start.slice(0, 7) === end.slice(0, 7)
+  return format(t.weatherCard.flare.past, { from: sameMonth ? String(a.getDate()) : long.format(a), to: long.format(b), range: long.formatRange(a, b) })
+}
+
+/** The line under the title: « Des jours plus durs depuis dimanche · 5ᵉ jour », « Ça s'apaise depuis mardi », then « Des jours plus durs du 21 au 27 novembre ». */
 function FlareLine({ flare, date, t, intlLocale }: { flare: SharedFlare; date: string; t: Translations; intlLocale: string }) {
   const f = t.weatherCard.flare
-  const text = flare.kind === 'harder' ? format(f.harder, { since: sinceText(flare.start, date, t, intlLocale) }) : format(f.easing, { since: sinceText(flare.since, date, t, intlLocale) })
+  const text =
+    flare.kind === 'harder'
+      ? format(f.harder, { since: sinceText(flare.start, date, t, intlLocale) })
+      : flare.kind === 'easing'
+        ? format(f.easing, { since: sinceText(flare.since, date, t, intlLocale) })
+        : pastText(flare.start, flare.end, t, intlLocale)
   return (
     <span style={{ alignSelf: 'flex-start', display: 'inline-flex', alignItems: 'center', gap: 8, background: FLARE.tint, color: FLARE.text, borderRadius: 999, padding: '6px 12px 6px 8px', fontSize: 14, fontWeight: 700, lineHeight: 1.25 }}>
       {/* A ring in the storm's violet, full while it lasts, open once it eases. */}
@@ -381,7 +404,7 @@ export const WeatherCard = forwardRef<
 
         <div style={box}>
           <div style={{ ...label, marginBottom: 8 }}>{t.weatherCard.weekLabel}</div>
-          <CardCurve date={entry.date} byDate={byDate} t={t} intlLocale={intlLocale} band={flare ? { from: flare.start, to: flare.kind === 'harder' ? entry.date : flare.end } : null} />
+          <CardCurve date={entry.date} byDate={byDate} t={t} intlLocale={intlLocale} bands={imageFlare?.bands} />
           <div style={{ display: 'grid', marginTop: 12, gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: 5 }}>
             {days.map((date) => {
               const e = byDate.get(date)

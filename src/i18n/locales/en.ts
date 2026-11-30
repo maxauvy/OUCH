@@ -2761,6 +2761,8 @@ const en: Translations = {
       harder: 'Harder days since {{since}}',
       day: 'day {{n}}',
       easing: 'Easing off since {{since}}',
+      past: 'Harder days, {{range}}',
+      legend: 'Harder days',
       bracket: 'since {{since}}',
       date: '{{date}}',
       noteTitle: 'These days',

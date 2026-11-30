@@ -2766,6 +2766,8 @@ const fr: Translations = {
       harder: 'Des jours plus durs depuis {{since}}',
       day: '{{n}}ᵉ jour',
       easing: 'Ça s’apaise depuis {{since}}',
+      past: 'Des jours plus durs du {{from}} au {{to}}',
+      legend: 'Jours plus durs',
       bracket: 'depuis {{since}}',
       date: 'le {{date}}',
       noteTitle: 'Ces jours-là',

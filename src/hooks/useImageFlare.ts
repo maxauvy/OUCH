@@ -3,10 +3,12 @@ import { useLoggedEntries } from './useEntries'
 import { useSettings } from './useSettings'
 import { useEarlyAccess } from '../lib/earlyAccess'
 import { flaresApply } from '../lib/flares'
-import { sharedFlare, type SharedFlare } from '../lib/sharedFlare'
+import { sharedFlare, sharedFlareBands, type SharedFlare } from '../lib/sharedFlare'
 
 export interface ImageFlare {
   flare: SharedFlare
+  /** The flares' days to tint on the curve (the one named above and any other still on it). */
+  bands: { from: string; to: string }[]
   /** The person's sentence for relatives, while a flare is under way only. */
   note?: string
 }
@@ -23,6 +25,7 @@ export function useImageFlare(date: string): ImageFlare | null {
     if (!on || !logged || !date) return null
     const flare = sharedFlare(logged, date)
     if (!flare) return null
-    return flare.kind === 'harder' && note ? { flare, note } : { flare }
+    const bands = sharedFlareBands(logged, date)
+    return flare.kind === 'harder' && note ? { flare, bands, note } : { flare, bands }
   }, [on, logged, date, note])
 }
