@@ -131,7 +131,8 @@ export default defineConfig(({ command, mode }) => {
           short_name: 'OUCH',
           description:
             "Un journal quotidien simple pour suivre la douleur, comprendre ce qui l'influence et partager sa météo du jour avec ses proches.",
-          theme_color: '#7c6fa8',
+          // The paper of the app and of the new logo (the plum it replaces was the old logo's).
+          theme_color: '#f8f3fa',
           background_color: '#f8f3fa',
           display: 'standalone',
           orientation: 'portrait',
