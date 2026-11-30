@@ -358,7 +358,7 @@ export function HealthEntryLayout({
       <div ref={isToday ? headAnchor : undefined} className="flex items-center justify-between px-1">
         <div className="flex items-center gap-3 min-w-0">
         {/* The OUCH icon beside today's title, as OUCH Duo shows it at the top of its screens. */}
-        {isToday && rich && <AppLogo size={44} className="shrink-0 rounded-[10px] shadow-[0_4px_12px_-4px_rgba(124,111,168,0.5)]" />}
+        {isToday && rich && <AppLogo adaptive size={44} className="shrink-0 rounded-[10px] shadow-[0_4px_12px_-4px_rgba(124,111,168,0.5)]" />}
         <div className="min-w-0">
           {isToday && (
             <p className="text-caption" style={{ color: 'var(--color-ink-muted)' }}>

@@ -1,19 +1,45 @@
 import { useId } from 'react'
 
+type Variant = 'ouch' | 'duo' | 'night'
+
+/** The papers: top, middle, bottom, and how strong the peach glow is. */
+const PAPER: Record<Variant, { stops: [string, string, string]; middle: string; glow: string }> = {
+  ouch: { stops: ['#ffeadc', '#f1e8ff', '#cdbcf7'], middle: '50%', glow: '.85' },
+  duo: { stops: ['#4a3f86', '#2f2a66', '#221e4c'], middle: '55%', glow: '.7' },
+  // The night paper: the plum of OUCH's dark sky (--look-bg, --sky-0), so the tile melts into a dark header instead of glaring.
+  night: { stops: ['#5a3d52', '#3b2a44', '#26203a'], middle: '55%', glow: '.6' },
+}
+
 /** The OUCH app icon (same artwork as public/favicon.svg), inlined so it scales crisply and needs no request.
  * « Papier d'aube »: a peach paper going lilac at the bottom, a peach glow behind a coral sun, a white cloud edged in pale lilac,
- * the pulse in the indigo ink of the app's titles. */
-export function AppLogo({
+ * the pulse in the indigo ink of the app's titles.
+ *
+ * `adaptive`: on OUCH's own screens, the night paper in dark mode (index.css shows one of the two, following the phone or the
+ * theme chosen in Settings). Not for what is always light: the doctor's report, the shared image. */
+export function AppLogo({ adaptive = false, className, ...rest }: { size?: number; className?: string; variant?: Variant; adaptive?: boolean }) {
+  if (!adaptive) return <LogoSvg className={className} {...rest} />
+  return (
+    <>
+      <LogoSvg {...rest} className={`${className ?? ''} app-logo-day`} />
+      <LogoSvg {...rest} variant="night" className={`${className ?? ''} app-logo-night`} />
+    </>
+  )
+}
+
+function LogoSvg({
   size = 56,
   className,
   variant = 'ouch',
 }: {
   size?: number
   className?: string
-  /** `duo`: OUCH Duo's icon, the same mark on an indigo paper (duo/icon-source.svg), with no edge on the cloud. */
-  variant?: 'ouch' | 'duo'
+  /** `duo`: OUCH Duo's icon, the same mark on an indigo paper (duo/icon-source.svg). `night`: OUCH on the plum of its dark sky.
+   * Both without an edge on the cloud. */
+  variant?: Variant
 }) {
-  const duo = variant === 'duo'
+  const paper = PAPER[variant]
+  // On the dark papers the white cloud stands out on its own: no lilac edge, and a slightly warmer white at night.
+  const dark = variant !== 'ouch'
   const gradientId = useId()
   return (
     <svg
@@ -26,12 +52,12 @@ export function AppLogo({
     >
       <defs>
         <linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor={duo ? '#4a3f86' : '#ffeadc'} />
-          <stop offset={duo ? '55%' : '50%'} stopColor={duo ? '#2f2a66' : '#f1e8ff'} />
-          <stop offset="100%" stopColor={duo ? '#221e4c' : '#cdbcf7'} />
+          <stop offset="0%" stopColor={paper.stops[0]} />
+          <stop offset={paper.middle} stopColor={paper.stops[1]} />
+          <stop offset="100%" stopColor={paper.stops[2]} />
         </linearGradient>
         <radialGradient id={`${gradientId}-glow`} cx=".78" cy=".18" r=".7">
-          <stop offset="0" stopColor="#ffb58a" stopOpacity={duo ? '.7' : '.85'} />
+          <stop offset="0" stopColor="#ffb58a" stopOpacity={paper.glow} />
           <stop offset="1" stopColor="#ffb58a" stopOpacity="0" />
         </radialGradient>
       </defs>
@@ -49,14 +75,14 @@ export function AppLogo({
           </g>
         </g>
         {/* The same cloud a little larger, in pale lilac, under the white one: its edge. */}
-        {!duo && (
+        {!dark && (
           <g fill="#d9ccf5" stroke="#d9ccf5" strokeWidth="6" strokeLinejoin="round">
             <rect x="-140" y="0" width="280" height="110" rx="55" />
             <circle cx="20" cy="-5" r="74" />
             <circle cx="-65" cy="20" r="52" />
           </g>
         )}
-        <g fill="#ffffff">
+        <g fill={variant === 'night' ? '#f6f1fb' : '#ffffff'}>
           <rect x="-140" y="0" width="280" height="110" rx="55" />
           <circle cx="20" cy="-5" r="74" />
           <circle cx="-65" cy="20" r="52" />

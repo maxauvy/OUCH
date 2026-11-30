@@ -52,7 +52,7 @@ export function ClinicianPage({ onBack }: { onBack: () => void }) {
               {c.back}
             </button>
           </div>
-          <AppLogo size={64} className="self-center" />
+          <AppLogo adaptive size={64} className="self-center" />
           <div className="text-center">
             <h1 id={`${ids}-title`} ref={headingRef} tabIndex={-1} className="text-title font-semibold outline-none">
               {c.title}

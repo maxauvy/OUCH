@@ -283,7 +283,7 @@ export function RestoredView({ heading, restored, onWebdav }: { heading: (text: 
 
   return (
     <div className="flex flex-col gap-3">
-      <AppLogo size={64} className="self-center" />
+      <AppLogo adaptive size={64} className="self-center" />
       <div className="text-center">
         {heading(name ? format(r.doneTitleNamed, { name }) : r.doneTitle)}
         <p className="text-control mt-1" style={{ color: 'var(--color-ink-muted)' }}>
