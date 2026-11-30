@@ -296,9 +296,10 @@ test('the closed weeks are restored, each one well formed', () => {
   assert.deepEqual(sanitizeSettings({ leadTrialHistory: [] })?.leadTrialHistory, [])
 })
 
-test('the hard-days switch is restored from a backup, which flare it was shown for is not', () => {
-  const out = sanitizeSettings({ hardDaysCardEnabled: false, hardDaysSeen: { start: '2026-10-01', date: '2026-10-05', dismissed: true } })
-  assert.deepEqual(out, { hardDaysCardEnabled: false })
+test('the hard-days switch and the flare it was shown for are restored from a backup (since 0.20: a closed card stays closed)', () => {
+  const seen = { start: '2026-10-01', date: '2026-10-05', dismissed: true }
+  const out = sanitizeSettings({ hardDaysCardEnabled: false, hardDaysSeen: seen })
+  assert.deepEqual(out, { hardDaysCardEnabled: false, hardDaysSeen: seen })
   assert.deepEqual(sanitizeSettings({ hardDaysCardEnabled: 'no' }), {})
 })
 
@@ -387,11 +388,12 @@ test('the look ahead to tomorrow is a preference that is restored; the forecast 
   assert.equal((sanitizeSettings({ forecastCache: { fetchedOn: '2026-11-09', days: [] } }) as Record<string, unknown> | undefined)?.forecastCache, undefined)
 })
 
-test('what the breathing screen keeps for this phone (vibration, sound, auto pause) is not read from a copy', () => {
-  const read = sanitizeSettings({ reliefVibrate: true, reliefMusic: true, reliefAuto: true }) as Record<string, unknown> | undefined
-  assert.equal(read?.reliefVibrate, undefined)
-  assert.equal(read?.reliefMusic, undefined)
-  assert.equal(read?.reliefAuto, undefined)
+test('the breathing screen’s choices (vibration, sound, auto pause) come back from a copy, since 0.20', () => {
+  const read = sanitizeSettings({ reliefVibrate: true, reliefMusic: false, reliefAuto: true, reliefSeconds: 'long' }) as Record<string, unknown> | undefined
+  assert.equal(read?.reliefVibrate, true)
+  assert.equal(read?.reliefMusic, false)
+  assert.equal(read?.reliefAuto, true)
+  assert.equal(read?.reliefSeconds, undefined)
 })
 
 test('the plan for hard days is restored from a copy, cleaned like a typed one', () => {

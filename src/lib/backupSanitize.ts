@@ -417,6 +417,69 @@ function markedFlares(v: unknown): MarkedFlare[] | undefined {
   return v.length > 0 && list.length === 0 ? undefined : list
 }
 
+/** Settings a backup deliberately does not carry: where copies go from this device (its own link to Dropbox or WebDAV, made again
+ * by connecting), the day's forecast kept for a few hours, and the day the full form was asked for (today only). Every other setting
+ * goes in the file and comes back (tests/backupSettings.test.ts checks that each one is in one list or the other). */
+export const DEVICE_ONLY_SETTINGS = ['id', 'autoBackup', 'forecastCache', 'fullFormDay'] as const
+
+const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/
+
+function agendaReminder(v: unknown): Settings['agendaReminder'] {
+  if (!isRecord(v) || typeof v.time !== 'string' || !HHMM.test(v.time)) return undefined
+  const sequence = typeof v.sequence === 'number' && Number.isInteger(v.sequence) ? num(v.sequence, 0, 100_000) : undefined
+  return sequence === undefined ? undefined : { time: v.time, sequence }
+}
+
+function hardDaysSeen(v: unknown): Settings['hardDaysSeen'] {
+  if (!isRecord(v) || !isISODate(v.start) || !isISODate(v.date) || typeof v.dismissed !== 'boolean') return undefined
+  return { start: v.start, date: v.date, dismissed: v.dismissed }
+}
+
+function leadsSeen(v: unknown): Settings['leadsSeen'] {
+  if (!isRecord(v)) return undefined
+  const later: NonNullable<NonNullable<Settings['leadsSeen']>['later']> = {}
+  if (isRecord(v.later)) {
+    for (const [key, m] of Object.entries(v.later).slice(0, MAX_LIST)) {
+      if (RESERVED_IDS.includes(key) || key.length > MAX_SHORT_TEXT || !isRecord(m)) continue
+      const count = typeof m.count === 'number' && Number.isInteger(m.count) ? num(m.count, 0, 10) : undefined
+      if (count === undefined) continue
+      later[key] = defined({ count, until: isISODate(m.until) ? m.until : undefined, done: typeof m.done === 'boolean' ? m.done : undefined })
+    }
+  }
+  const trends = strings(v.trends)
+  const declined = strings(v.declined)
+  // Nothing usable: what this device has seen stays as it is.
+  if (!trends && !declined && !Object.keys(later).length) return undefined
+  return { trends: trends ?? [], declined: declined ?? [], ...(Object.keys(later).length ? { later } : {}) }
+}
+
+function consultationCardClosed(v: unknown): Settings['consultationCardClosed'] {
+  if (!isRecord(v) || !isISODate(v.date)) return undefined
+  const kind = oneOf(v.kind, ['soon', 'after'] as const)
+  return kind ? { date: v.date, kind } : undefined
+}
+
+function prescriptionCardState(v: unknown): Settings['prescriptionCardState'] {
+  if (!isRecord(v) || !isISODate(v.start)) return undefined
+  return defined({ start: v.start, closed: typeof v.closed === 'boolean' ? v.closed : undefined, snoozeUntil: isISODate(v.snoozeUntil) ? v.snoozeUntil : undefined })
+}
+
+/** The image for relatives: only its key and its link, so that after a reinstall and a new link to Dropbox the same image is updated
+ * and the relative's OUCH Duo keeps working. What was last sent, and when, belongs to the device that sent it. */
+function weatherShare(v: unknown): Settings['weatherShare'] {
+  if (!isRecord(v) || typeof v.key !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(v.key)) return undefined
+  let link: string | undefined
+  if (typeof v.link === 'string' && v.link.length <= 500) {
+    try {
+      const u = new URL(v.link)
+      if (u.protocol === 'https:' && (u.hostname === 'www.dropbox.com' || u.hostname === 'dropbox.com')) link = u.toString()
+    } catch {
+      // Not a link: the next image makes one.
+    }
+  }
+  return defined({ key: v.key, link })
+}
+
 /** Only what is valid is kept, and nothing is filled in: a setting the file
  * does not (validly) hold stays as it is on this device. */
 export function sanitizeSettings(raw: unknown): LegacySettings | undefined {
@@ -477,13 +540,45 @@ export function sanitizeSettings(raw: unknown): LegacySettings | undefined {
     flareOnImage: bool(raw.flareOnImage),
     flareImageNote: str(raw.flareImageNote, FLARE_NOTE_MAX),
     physioSeries: physioSeries(raw.physioSeries),
+    // Restored since 0.20: what was already seen or closed (so it does not all come back), the breathing screen's choices, the
+    // calendar event already offered, the last backup, and the image for relatives.
+    agendaReminder: agendaReminder(raw.agendaReminder),
+    lastBackupAt: num(raw.lastBackupAt, 0, 8.64e15),
+    backupReminderSnoozedUntil: num(raw.backupReminderSnoozedUntil, 0, 8.64e15),
+    hardDaysSeen: hardDaysSeen(raw.hardDaysSeen),
+    leadsSeen: leadsSeen(raw.leadsSeen),
+    zonesNoticeSeen: bool(raw.zonesNoticeSeen),
+    newsSeen: strings(raw.newsSeen),
+    consultationCardClosed: consultationCardClosed(raw.consultationCardClosed),
+    goodDayNoteAsked: isISODate(raw.goodDayNoteAsked) ? raw.goodDayNoteAsked : undefined,
+    prescriptionCardState: prescriptionCardState(raw.prescriptionCardState),
+    yearReviewSeen: typeof raw.yearReviewSeen === 'number' && Number.isInteger(raw.yearReviewSeen) ? num(raw.yearReviewSeen, 2000, 2200) : undefined,
+    reliefSeconds: typeof raw.reliefSeconds === 'number' && Number.isInteger(raw.reliefSeconds) ? num(raw.reliefSeconds, 1, 3600) : undefined,
+    reliefVibrate: bool(raw.reliefVibrate),
+    reliefMusic: bool(raw.reliefMusic),
+    reliefAuto: bool(raw.reliefAuto),
+    weatherShare: weatherShare(raw.weatherShare),
   })
+}
+
+/** What a device keeps outside its database and a backup carries too: the look and the early access. */
+export interface DeviceChoices {
+  look?: 'meteo' | 'leger'
+  earlyAccess?: boolean
+}
+
+export function sanitizeDeviceChoices(raw: unknown): DeviceChoices | undefined {
+  if (!isRecord(raw)) return undefined
+  const choices = defined({ look: oneOf(raw.look, ['meteo', 'leger'] as const), earlyAccess: typeof raw.earlyAccess === 'boolean' ? raw.earlyAccess : undefined })
+  return Object.keys(choices).length ? choices : undefined
 }
 
 interface SanitizedBackup {
   entries: LegacyDailyEntry[]
   medications: Medication[]
   settings?: LegacySettings
+  /** The look and the early access of the device the backup was made on. */
+  device?: DeviceChoices
   /** Entries and medications that were left out because they were unusable. */
   skipped: number
 }
@@ -507,5 +602,5 @@ export function sanitizeBackup(raw: unknown, now = Date.now()): SanitizedBackup 
     if (med) medications.push(med)
     else skipped++
   }
-  return { entries, medications, settings: sanitizeSettings(raw.settings), skipped }
+  return { entries, medications, settings: sanitizeSettings(raw.settings), device: sanitizeDeviceChoices(raw.device), skipped }
 }
