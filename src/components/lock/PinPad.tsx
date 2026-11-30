@@ -185,7 +185,9 @@ function Key({
         rich
           ? {
               background: lit ? 'var(--color-brand-soft)' : 'var(--color-surface)',
-              boxShadow: lit ? 'inset 0 0 0 2px var(--color-brand)' : 'var(--card-shadow), inset 0 0 0 1px var(--color-hairline)',
+              // The edge: the card shadow and a hairline in light mode; in dark mode, where the card shadow is `none` (and « none, inset … »
+              // is no valid shadow at all, so the keys had no edge), a clearer ring alone (index.css --key-edge).
+              boxShadow: lit ? 'inset 0 0 0 2px var(--color-brand)' : 'var(--key-edge, var(--card-shadow), inset 0 0 0 1px var(--color-hairline))',
               color: 'var(--color-ink)',
             }
           : {

@@ -881,6 +881,9 @@ html[data-covered]::after {
     --color-brand: #c9bff0;
     --color-brand-soft: #2a2540;
     --color-on-brand: #1b1830;
+    /* Dark: a lighter grey for an off switch and empty rings (4:1 or more on the cards), and a visible edge on the code keys. */
+    --color-control-off: #837d9e;
+    --key-edge: inset 0 0 0 1.5px var(--color-control-off);
     --card-shadow: none;
     --card-border: 1px solid var(--color-hairline);
     --chip-bg: #262235;
@@ -905,6 +908,9 @@ html[data-covered]::after {
   --color-brand: #c9bff0;
   --color-brand-soft: #2a2540;
   --color-on-brand: #1b1830;
+  /* Dark: a lighter grey for an off switch and empty rings (4:1 or more on the cards), and a visible edge on the code keys. */
+  --color-control-off: #837d9e;
+  --key-edge: inset 0 0 0 1.5px var(--color-control-off);
   --card-shadow: none;
   --card-border: 1px solid var(--color-hairline);
   --chip-bg: #262235;
@@ -1056,6 +1062,9 @@ html[data-covered]::after {
     --color-brand: #c4b5ee;
     --color-brand-soft: #2f2742;
     --color-on-brand: #1d1530;
+    /* Dark: a lighter grey for an off switch and empty rings (4:1 or more on the cards), and a visible edge on the code keys. */
+    --color-control-off: #837d9e;
+    --key-edge: inset 0 0 0 1.5px var(--color-control-off);
     --tab-active: #c4b5ee;
   }
 }
@@ -1069,6 +1078,9 @@ html[data-covered]::after {
   --color-brand: #c4b5ee;
   --color-brand-soft: #2f2742;
   --color-on-brand: #1d1530;
+  /* Dark: a lighter grey for an off switch and empty rings (4:1 or more on the cards), and a visible edge on the code keys. */
+  --color-control-off: #837d9e;
+  --key-edge: inset 0 0 0 1.5px var(--color-control-off);
   --tab-active: #c4b5ee;
 }
 
