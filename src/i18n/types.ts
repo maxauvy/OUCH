@@ -2577,6 +2577,10 @@ export interface Translations {
       harder: string
       day: string
       easing: string
+      /** A flare over and still on the image's 14 days: {{from}} and {{to}} (the month left out of {{from}} when it is the same), or {{range}} (Intl's own range). */
+      past: string
+      /** Under the curve, beside a swatch of the flare's tint. */
+      legend: string
       bracket: string
       date: string
       noteTitle: string
