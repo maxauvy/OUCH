@@ -16,7 +16,7 @@ const fr: Translations = {
     kids: 'Enfants',
     settings: 'Réglages',
     soulager: 'Soulager',
-    consultation: 'Consultation',
+    consultation: 'Consultations',
   },
 
   welcome: {
@@ -135,7 +135,7 @@ const fr: Translations = {
       'Les repères du rapport s’appuient sur des études publiées. Tu les retrouves, avec un résumé de leurs conclusions, dans Réglages → Sources scientifiques.',
     reportTitle: 'Le rapport pour ton médecin',
     reportBody:
-      'Au fil des jours, tu pourras le créer depuis l’onglet Consultation : il résume la période depuis ta dernière consultation. Il vaut mieux quelques semaines de saisies pour qu’il ait du sens.',
+      'Au fil des jours, tu pourras le créer depuis l’onglet Consultations : il résume la période depuis ta dernière consultation. Il vaut mieux quelques semaines de saisies pour qu’il ait du sens.',
     backupTitle: 'Pense à sauvegarder',
     backupBody:
       'Tes données restent sur cet appareil, nulle part ailleurs. Si tu le perds ou vides le navigateur, elles disparaissent : de temps en temps, fais une sauvegarde chiffrée depuis Réglages.',
