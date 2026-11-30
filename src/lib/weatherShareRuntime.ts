@@ -3,19 +3,13 @@
 // image itself is made by `WeatherShareSender` (it needs the page to draw
 // the card) or by the share sheet.
 
-import type { DailyEntry, WeatherShareState } from '../db/types'
+import type { WeatherShareState } from '../db/types'
 import { getSettings, updateSettings } from '../db'
 import { dropboxWeatherImage, LEGACY_WEATHER_IMAGE_PATH, WEATHER_SHARE_SCOPE, weatherShareFailureOf, type WeatherShareFailure } from './cloud/dropboxWeatherImage'
 import { encryptWeatherImage, isWeatherImageKey, newWeatherImageKey } from './weatherImageCrypto'
 import { cleanReturnAddress, finishDropboxLink, forgetPendingDropboxLink, getDropboxToken, startDropboxLink } from './cloud/dropboxLink'
 
 const image = () => dropboxWeatherImage(getDropboxToken)
-
-/** What an image is made from, as far as it shows: a new key means a new image to send. */
-export function weatherImageKey(entry: DailyEntry, extra: { displayName?: string; language: string; look: string; flare?: string }): string {
-  // The flare only when there is one, so the images already sent keep their key and do not go again.
-  return [entry.date, entry.updatedAt, extra.displayName ?? '', extra.language, extra.look, ...(extra.flare ? [extra.flare] : [])].join('|')
-}
 
 const NOW_EVENT = 'ouch:weathershare-now'
 let nowRequested = false
