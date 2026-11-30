@@ -74,7 +74,7 @@ export function LockScreen() {
         // The weather look: the logo and the title on the sky, the keys straight on the page, like the other screens.
         <>
           <span className="inline-flex shrink-0" style={{ borderRadius: '22%', boxShadow: '0 6px 18px -8px rgba(30, 45, 70, 0.45)' }}>
-            <AppLogo size={52} />
+            <AppLogo adaptive size={52} />
           </span>
           <h1 className="text-title font-bold text-center mt-3 leading-tight max-w-[300px]" style={{ textWrap: 'balance' }}>{t.title}</h1>
           <p role="status" className="text-control text-center mt-1 min-h-[2.5rem]" style={{ color: 'var(--color-ink-muted)' }}>
@@ -84,7 +84,7 @@ export function LockScreen() {
         </>
       ) : (
         <>
-          <AppLogo size={64} />
+          <AppLogo adaptive size={64} />
           <h1 className="text-title font-semibold text-center mt-5">{t.title}</h1>
           <p role="status" className="text-control text-center mt-1.5 min-h-[2.75rem]" style={{ color: 'var(--color-ink-muted)' }}>
             {message}

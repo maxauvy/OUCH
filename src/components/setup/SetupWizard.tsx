@@ -156,7 +156,7 @@ export function SetupWizard({
           {step === 'welcome' && (
             <>
               {wiped && <WipedNotice />}
-              <AppLogo size={72} className="self-center" />
+              <AppLogo adaptive size={72} className="self-center" />
               <div className="text-center">
                 {heading(t.welcome.title)}
                 <Acronym className="text-caption mt-1" />

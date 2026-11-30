@@ -16,7 +16,7 @@ export function AboutCard({ withHeader = false }: { withHeader?: boolean }) {
     <Card className="text-left">
       {withHeader && (
         <div className="flex items-center gap-3 mb-3">
-          <AppLogo size={48} className="shrink-0" />
+          <AppLogo adaptive size={48} className="shrink-0" />
           <div>
             <h2 className="text-heading font-semibold leading-tight">{t.about.title}</h2>
             <Acronym className="text-caption" />

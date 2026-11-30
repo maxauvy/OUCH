@@ -1084,6 +1084,25 @@ html[data-covered]::after {
   --tab-active: #c4b5ee;
 }
 
+/* The logo on OUCH's own screens (AppLogo adaptive): the light paper by day, the night paper in dark mode, following the phone
+   or the theme chosen in Settings, like the colours above. The doctor's report and the shared image keep the light logo. */
+@media not (prefers-color-scheme: dark) {
+  :root:not([data-theme='dark']) .app-logo-night {
+    display: none !important;
+  }
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-theme='light'] .app-logo-night {
+    display: none !important;
+  }
+  :root:not([data-theme='light']) .app-logo-day {
+    display: none !important;
+  }
+}
+:root[data-theme='dark'] .app-logo-day {
+  display: none !important;
+}
+
 /* Buttons. One main button per screen (`btn-primary`: solid brand, or `--cta-bg` where a look sets one),
    and a soft one for what comes second (`btn-secondary`). Tertiary actions are plain underlined links. */
 .btn-primary,
