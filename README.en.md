@@ -42,25 +42,25 @@ You enter each treatment once: regular or as-needed, the dose, dose changes, whe
 
 The day's measures are boiled down to a single picture, from clear skies to a storm, with pain, fatigue and mood. You can add a short note and send it to your loved ones yourself. Nothing goes out on its own unless you choose it: with the automatic backup to Dropbox, the picture can go out by itself every day, encrypted, to a loved one who follows it in [OUCH Duo](https://maxauvy.github.io/OUCH/duo/), a small app they install on their phone. They scan a code shown by OUCH once; only that code opens the picture.
 
-### Journal and trends
+### The Journal
 
-The journal is a monthly calendar, colored by each day's weather. You can go back and fix any day.
+The Journal is a single page you scroll. At the top, the month's calendar, colored by each day's weather: you can go back and fix any day (yesterday can also be logged from the day's page, by touching its title “Today”).
 
-Trends opens with a “For my appointment” block (average pain, flares, most reported zone, latest treatment change). Then come the pain curve over 7, 30 or 90 days, or since the beginning, with its 7-day average and toggleable layers (flares, treatments, trials), a “What happened” timeline, cards on painful zones (where, during flares, week by week) and a calm recap of the month that just ended. It also shows which days of the week tend to go best and worst, what your notes let you see (“what your notes say”: sleep, stress, the day before's activity and what helped, one lead at a time, with the two averages and the number of days), and how you use your treatments. These are associations found in your own data, not proof, and the app says so. You can keep a lead for your appointment, set it aside, or check an action with a trial over 10 days drawn at random, from a lead or on your own from Soulager, even for something you have never noted (otherwise you take it mostly on the days that hurt, and the comparison says nothing); the app can also bring a lead to the day's page, sum up your week in a sentence on Sundays, or do it quietly with a dot on the tab (all of it is turned off by a single “Suggestions” setting, and none of it shows during a flare, except a trial under way). When a trial or a flare ends, the app acknowledges it in one gentle sentence.
+Below the calendar come the pain curve over 7, 30 or 90 days, or since the beginning, with its 7-day average and toggleable layers (flares, treatments, trials), a “What happened” timeline, cards on painful zones (where, during flares, week by week) and a calm recap of the month that just ended. It also shows which days of the week tend to go best and worst, what your notes let you see (“what your notes say”: sleep, stress, the day before's activity and what helped, one lead at a time, with the two averages and the number of days), and what your treatments did. These are associations found in your own data, not proof, and the app says so. You can keep a lead for your appointment, set it aside, or check an action with a trial over 10 days drawn at random, from a lead or on your own from Soulager, even for something you have never noted (otherwise you take it mostly on the days that hurt, and the comparison says nothing); the app can also bring a lead to the day's page, sum up your week in a sentence on Sundays, or do it quietly with a dot on the Journal tab (all of it is turned off by a single “Suggestions” setting, and none of it shows during a flare, except a trial under way). When a trial or a flare ends, the app acknowledges it in one gentle sentence.
 
 Two more cards: “Compare two periods” puts the same measures side by side (the last 30 days, since your last appointment, or two periods you choose) and reads the pain gap beside what is usual for you; “After your active days” looks, from 30 days logged with the activity, at whether the days after your most active ones were harder than usual, and sets it beside what chance would give. Neither says why: they are descriptions, not proof. The day after a day you gave a lot, a quiet word suggests taking it in small steps, never during a harder stretch. If you turn it on (off by default, with automatic weather), a line in “For you” also says when the pressure is due to fall tomorrow and your diary shows the days it fell were harder than chance gives; otherwise, nothing.
 
 ### Get ready for an appointment
 
-You note the date, your questions and what you most want to talk about; a soft card on the day's page recalls it fifteen days ahead. After the appointment you write what the doctor said and, if a prescription was given, its length: OUCH reminds you a week before it ends (or two, as you choose), without working anything out from your intakes. The sheet also recalls what happened since your last appointment. All of it stays on the device.
+You note the date, your questions and what you most want to talk about; the day's page recalls it fifteen days ahead, in “Don’t forget”, right after the pain. After the appointment you write what the doctor said and, if a prescription was given, its length, in “My treatments”, which also holds the list of treatments: OUCH reminds you a week before it ends (or two, as you choose), without working anything out from your intakes. The sheet also recalls what happened since your last appointment. All of it stays on the device.
 
 ### A sheet for a professional who does not know you
 
-For the emergency room or a new doctor, the Consultation tab makes a page to show or print: the illnesses you track and their status, your current treatments, the side effects you noted, your usual pain over the last three months, the areas you report most and what has helped. You add your own allergies, people to contact and a free word; nothing is guessed. It reads in French or English and is made on your device.
+For the emergency room or a new doctor, the Appointments tab makes a page to show or print: the illnesses you track and their status, your current treatments, the side effects you noted, your usual pain over the last three months, the areas you report most and what has helped. You add your own allergies, people to contact and a free word; nothing is guessed. It reads in French or English and is made on your device.
 
 ### A report for your doctor
 
-From the Consultation tab, you can generate a report to print or save as a PDF. It covers the time since your last appointment and compares it with the same length of time just before. It comes in two versions: a 3 to 5-page summary for your GP, and a detailed 6 to 10-page report, in numbered parts, for a pain clinic (a CETD in France), with painkiller use and associated factors. It can be read in French or English, lists the conditions you declared and, under “What the patient noticed”, carries the leads you kept and your drawn trials.
+From the Appointments tab, you can generate a report to print or save as a PDF. It covers the time since your last appointment and compares it with the same length of time just before. It comes in two versions: a 3 to 5-page summary for your GP, and a detailed 6 to 10-page report, in numbered parts, for a pain clinic (a CETD in France), with painkiller use and associated factors. It can be read in French or English, lists the conditions you declared and, under “What the patient noticed”, carries the leads you kept and your drawn trials.
 
 The report describes the data without interpreting it, and its thresholds cite their sources (IMMPACT, the French health authority HAS, and other published work), summarised in Settings → About → Scientific sources. It is built on your device; the name you type into it is not saved, but the date of birth and the date of the last appointment stay on the device so they need not be retyped.
 
@@ -122,8 +122,8 @@ src/
   hooks/         React hooks (entries, settings, theme)
   components/    the UI, grouped by area (entry, weather, journal, trends,
                  report, kids, settings, setup, ui)
-  pages/         the four tabs (Today, Journal, Trends, Consultation), the
-                 Settings, the kids' page, the doctor report and the sheet for a
+  pages/         the four tabs (Today, Journal, Relief, Appointments), My
+                 treatments, the Settings, the kids' page, the doctor report and the sheet for a
                  health professional
 scripts/         demo history, icons, videos
 tests/           tests for backups, trends, the report and the pain weather
@@ -144,7 +144,7 @@ The detailed version, with what each outside service receives, is in [`PRIVACY.m
 
 OUCH is not a medical device: it describes what the person logs, makes no diagnosis, recommends no treatment, and does not replace medical advice.
 
-A two-page brochure ([PDF](https://github.com/maxauvy/OUCH/releases/download/v0.19.0/OUCH-plaquette-soignants-v0.19.0.pdf)), a methodology note detailing every calculation, threshold and source ([PDF](https://github.com/maxauvy/OUCH/releases/download/v0.19.0/OUCH-note-methodologique-v0.19.0.pdf)), and a clinical feedback form are gathered in [`docs/soignants/`](docs/soignants/README.md) (all in French).
+A two-page brochure ([PDF](https://github.com/maxauvy/OUCH/releases/download/v0.20.0/OUCH-plaquette-soignants-v0.20.0.pdf)), a methodology note detailing every calculation, threshold and source ([PDF](https://github.com/maxauvy/OUCH/releases/download/v0.20.0/OUCH-note-methodologique-v0.20.0.pdf)), and a clinical feedback form are gathered in [`docs/soignants/`](docs/soignants/README.md) (all in French).
 
 ## Contributing
 

@@ -6,6 +6,8 @@ Chaque version est aussi une [release GitHub](https://github.com/maxauvy/OUCH/re
 
 ## [Non publié]
 
+## [0.20.0] - 2026-11-30
+
 ### Ajouté
 - **« Je reprends mon journal », dès l’écran de bienvenue.** Après une réinstallation ou sur un nouveau téléphone, l’écran de bienvenue propose deux entrées : « Je commence » et « Je reprends mon journal ». La seconde reprend tout depuis un fichier de sauvegarde, ou depuis la copie automatique la plus récente dans Dropbox, sans passer par les Réglages. Ensuite, « Te revoilà » dit ce qui est revenu et ce qui reste à faire sur ce téléphone, avec un bouton pour chaque chose : remettre le code de verrouillage, autoriser les notifications du rappel, reconnecter Dropbox (les copies automatiques reprennent, et l’image des proches garde son lien).
 - **Noter hier, sans quitter la page du jour.** Le titre de la page du jour est aussi le choix du jour : « Aujourd’hui ⌄ » ouvre un petit menu avec Aujourd’hui, Hier (et sa date) et « Un jour plus ancien : dans le Journal ». Sur hier, le titre dit « Hier », la date au-dessus est celle d’hier, et le titre passe en ambre, une teinte du soir, pour ne pas prendre la veille pour aujourd’hui. On revient sur Aujourd’hui par le même menu, et à chaque retour sur l’onglet. « Noter hier », dans « Pour toi », ouvre maintenant la veille ici plutôt que dans le Journal. Le choix s’arrête à hier exprès : le lendemain, on se souvient encore bien de sa journée, beaucoup moins les jours d’après.
@@ -703,7 +705,8 @@ Première version publique.
 - 84 tests sur les sauvegardes, les tendances, le rapport et la météo de la douleur.
 - GitHub Actions épinglées par SHA, mises à jour groupées par Dependabot, déploiement continu sur GitHub Pages.
 
-[Non publié]: https://github.com/maxauvy/OUCH/compare/v0.19.1...HEAD
+[Non publié]: https://github.com/maxauvy/OUCH/compare/v0.20.0...HEAD
+[0.20.0]: https://github.com/maxauvy/OUCH/compare/v0.19.1...v0.20.0
 [0.19.1]: https://github.com/maxauvy/OUCH/compare/v0.19.0...v0.19.1
 [0.19.0]: https://github.com/maxauvy/OUCH/compare/v0.18.0...v0.19.0
 [0.18.0]: https://github.com/maxauvy/OUCH/compare/v0.17.0...v0.18.0

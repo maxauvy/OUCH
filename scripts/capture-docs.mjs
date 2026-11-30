@@ -120,8 +120,9 @@ for (const lang of ['fr', 'en']) {
     await s.page.getByRole('radio', { name: t.ninety }).click().catch(() => {})
     await sleep(900)
     await hideFixed(s.page, { nav: true })
-    await s.page.evaluate(() => window.scrollTo(0, 0))
-    await sleep(300)
+    // The curve lies under the journal's calendar: its period picker at the top of the picture.
+    await s.page.getByRole('radio', { name: t.ninety }).first().evaluate((e) => { e.closest('[role=radiogroup]').scrollIntoView({ block: 'start' }); window.scrollBy(0, -12) })
+    await sleep(450)
     await s.page.screenshot({ path: shot(`${pre}d-trends.png`) })
     await s.ctx.close()
   }

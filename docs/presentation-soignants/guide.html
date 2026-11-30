@@ -73,7 +73,7 @@ td:first-child{font-weight:700}tr{break-inside:avoid}
  <figure class="shot"><div class="scr"><img src="img/journal.png"></div></figure>
 </div>
 <div style="position:absolute;left:15mm;right:15mm;bottom:14mm;display:flex;gap:8mm;align-items:flex-end;justify-content:space-between">
- <div class="small" style="max-width:112mm">Décrit d’après la version 0.19.0 · 27 novembre 2026. Captures d’écran du mode démonstration : <b>données fictives</b>. OUCH n’est ni un dispositif médical ni un avis médical ; les données sont auto-déclarées par le patient et non vérifiées. Logiciel libre, licence CeCILL v2.1.</div>
+ <div class="small" style="max-width:112mm">Décrit d’après la version 0.20.0 · 30 novembre 2026. Captures d’écran du mode démonstration : <b>données fictives</b>. OUCH n’est ni un dispositif médical ni un avis médical ; les données sont auto-déclarées par le patient et non vérifiées. Logiciel libre, licence CeCILL v2.1.</div>
  <div style="text-align:center;font-size:7.6pt;line-height:1.3"><img src="qr.svg" style="width:22mm;display:block;margin:0 auto 1mm"><b>maxauvy.github.io/OUCH</b></div>
 </div></div>
 
@@ -121,11 +121,10 @@ td:first-child{font-weight:700}tr{break-inside:avoid}
 <h3>Où trouver quoi dans l’application</h3>
 <table>
 <tr><th style="width:24mm">Onglet</th><th style="width:52mm">Ce qu’il contient</th><th>Ce que cela apporte</th></tr>
-<tr><td>Aujourd’hui</td><td>Douleur du jour, zones, mesures, traitements, ce qui a aidé, une note ; météo à partager ; page « Enfants »</td><td><b>Patient :</b> une saisie qui tient en une minute, et qui s’allège les jours durs. <b>Vous :</b> des mesures prises au jour le jour, plutôt que reconstituées de mémoire.</td></tr>
-<tr><td>Journal</td><td>Calendrier du mois, coloré selon la météo de chaque jour, poussées signalées ; chaque journée se corrige</td><td>Retrouver un jour précis (« le 9, il y avait de l’orage ») sans chercher dans sa mémoire.</td></tr>
-<tr><td>Tendances</td><td>Courbe 7, 30, 90 jours ou depuis le début ; ce qui s’est passé ; zones ; traitements ; jours de la semaine ; ce que disent les notes ; comparer deux périodes</td><td>Voir l’évolution, les poussées, l’effet apparent d’un changement de dose, sans que l’outil conclue à votre place ni à la sienne.</td></tr>
+<tr><td>Aujourd’hui</td><td>Douleur du jour (ou de la veille, depuis le titre), zones, mesures, traitements, ce qui a aidé, une note ; rappels (rendez-vous, ordonnance) ; météo à partager ; page « Enfants »</td><td><b>Patient :</b> une saisie qui tient en une minute, et qui s’allège les jours durs. <b>Vous :</b> des mesures prises au jour le jour, plutôt que reconstituées de mémoire.</td></tr>
+<tr><td>Journal</td><td>Calendrier du mois coloré selon la météo, poussées signalées, chaque journée corrigeable ; dessous, courbe 7, 30, 90 jours ou depuis le début, ce qui s’est passé, zones, effet des traitements, jours de la semaine, ce que disent les notes, deux périodes comparées</td><td>Retrouver un jour précis (« le 9, il y avait de l’orage ») ; voir l’évolution, les poussées, l’effet apparent d’un changement de dose, sans que l’outil conclue à votre place ni à la sienne.</td></tr>
 <tr><td>Soulager</td><td>Mon plan des jours difficiles, mes gestes avec minuteur, respiration lente, deux exercices de détente</td><td>Une aide disponible hors ligne, que le patient a préparée quand il allait mieux.</td></tr>
-<tr><td>Consultation</td><td>Rendez-vous et questions, ordonnance, rapport (deux versions), fiche pour un soignant</td><td>Arriver avec ce que l’on veut dire, repartir avec ce qui a été dit. <b>Vous :</b> un rapport de 3 à 10 pages à lire en deux minutes.</td></tr>
+<tr><td>Consultations</td><td>Rendez-vous et questions, traitements et ordonnance, rapport (deux versions), fiche pour un soignant</td><td>Arriver avec ce que l’on veut dire, repartir avec ce qui a été dit. <b>Vous :</b> un rapport de 3 à 10 pages à lire en deux minutes.</td></tr>
 <tr><td>Réglages</td><td>Profil, indicateurs suivis, suggestions, rappel, sauvegarde chiffrée, verrou par code, sources scientifiques</td><td>Le patient garde la main sur tout : ce qui est suivi, ce qui est proposé, ce qui part ou non.</td></tr>
 </table>
 <div class="box g" style="margin-top:4mm"><h3>Une règle valable partout</h3><p style="margin:0">Quand la personne va mal, <b>l’application se tait</b>. Les jours de poussée, l’écran se réduit à la douleur et à un mot bienveillant ; les pistes, les essais et les bilans attendent. Ce qu’il y a à voir les autres jours tient en une ligne discrète (« 2 petites choses pour toi »), sans jamais prendre la forme d’une alerte.</p></div>
@@ -160,20 +159,19 @@ td:first-child{font-weight:700}tr{break-inside:avoid}
 </div></div>
 <div class="foot"><span>OUCH · guide de présentation pour les professionnels de santé</span><span>4</span></div></div>
 
-<!-- 5. Tendances -->
+<!-- 5. Journal -->
 <div class="page"><div class="bar"></div>
-<p class="eyebrow">4 · Comprendre</p><h2>Journal et Tendances : ce que le carnet raconte</h2>
+<p class="eyebrow">4 · Comprendre</p><h2>Le Journal : ce que le carnet raconte</h2>
 <div class="shots" style="margin-bottom:4mm">
-<figure class="shot"><div class="scr"><img src="img/journal.png"></div><figcaption><b>Journal</b>Un mois à la fois ; poussées signalées.</figcaption></figure>
+<figure class="shot"><div class="scr"><img src="img/journal.png"></div><figcaption><b>Journal</b>Un mois à la fois, poussées signalées ; la courbe dessous.</figcaption></figure>
 <figure class="shot"><div class="scr"><img src="img/trends-1.png"></div><figcaption><b>Évolution de la douleur</b>Moyenne sur 7 jours, poussées ombrées, changements de traitement en trait pointillé.</figcaption></figure>
-<figure class="shot"><div class="scr"><img src="img/treatments.png"></div><figcaption><b>Mes traitements</b>Prises, soulagement, effets notés.</figcaption></figure>
+<figure class="shot"><div class="scr"><img src="img/treatments.png"></div><figcaption><b>Ce que tes traitements ont donné</b>Prises, soulagement, effets notés.</figcaption></figure>
 <figure class="shot"><div class="scr"><img src="img/zones.png"></div><figcaption><b>Où ça fait mal</b>Les zones citées, semaine après semaine.</figcaption></figure>
 </div>
 <div class="two">
 <div>
 <h3 style="margin-top:0">Ce que la personne y voit</h3>
 <ul>
-<li><b>Pour ma consultation</b> : douleur moyenne, poussées, zone la plus signalée, dernier changement de traitement.</li>
 <li><b>La courbe</b> sur 7, 30, 90 jours ou depuis le début, avec des calques (poussées, traitements, essais) et une frise « Ce qui s’est passé ».</li>
 <li><b>Les traitements</b> : usage, soulagement déclaré, effets indésirables ; les changements de dose apparaissent sur la courbe. Un avant-après est comparé à l’écart habituel de la personne, pour ne pas lire un hasard comme un effet.</li>
 <li><b>Les jours de la semaine</b> où ça va le mieux ou le moins bien, avec la bande que le hasard suffit à produire.</li>
@@ -218,9 +216,9 @@ td:first-child{font-weight:700}tr{break-inside:avoid}
 
 <!-- 7. Consultation côté patient -->
 <div class="page"><div class="bar"></div>
-<p class="eyebrow">6 · Préparer et transmettre</p><h2>L’onglet « Consultation » : arriver préparé, repartir avec l’essentiel</h2>
+<p class="eyebrow">6 · Préparer et transmettre</p><h2>L’onglet « Consultations » : arriver préparé, repartir avec l’essentiel</h2>
 <div class="shots" style="margin-bottom:4mm">
-<figure class="shot"><div class="scr"><img src="img/consultation.png"></div><figcaption><b>Consultation</b>Rendez-vous, ordonnance, rapport, fiche.</figcaption></figure>
+<figure class="shot"><div class="scr"><img src="img/consultation.png"></div><figcaption><b>Consultations</b>Rendez-vous, traitements, rapport, fiche.</figcaption></figure>
 <figure class="shot"><div class="scr"><img src="img/caresheet.png"></div><figcaption><b>Fiche pour un soignant</b>Une page pour quelqu’un qui ne connaît pas la personne.</figcaption></figure>
 <figure class="shot"><div class="scr"><img src="img/weather.png"></div><figcaption><b>Météo du jour à partager</b>Une image pour les proches, envoyée par la personne.</figcaption></figure>
 <figure class="shot"><div class="scr"><img src="img/kids.png"></div><figcaption><b>Expliquer à son enfant</b>Des mots simples, trois âges.</figcaption></figure>
@@ -229,9 +227,9 @@ td:first-child{font-weight:700}tr{break-inside:avoid}
 <div>
 <h3 style="margin-top:0">Avant, pendant, après le rendez-vous</h3>
 <ul>
-<li><b>Avant :</b> la personne note la date, ses questions et ce dont elle veut parler en priorité. Une carte douce de la page du jour le rappelle quinze jours avant.</li>
+<li><b>Avant :</b> la personne note la date, ses questions et ce dont elle veut parler en priorité. La page du jour le rappelle quinze jours avant, dans « À ne pas oublier ».</li>
 <li><b>Pendant :</b> elle vous montre le rapport (ou l’imprime). Ses questions figurent en tête du rapport.</li>
-<li><b>Après :</b> elle écrit ce que vous avez dit, note <b>une à quatre décisions</b> (traitement, habitude, essai, examen) et, si une ordonnance a été remise, sa durée : l’app prévient une semaine avant la fin (ou deux), sans rien calculer à partir des prises. Un essai que vous proposez commence le lendemain, sur des jours tirés au sort.</li>
+<li><b>Après :</b> elle écrit ce que vous avez dit, note <b>une à quatre décisions</b> (traitement, habitude, essai, examen) et, si une ordonnance a été remise, sa durée (dans « Mes traitements », avec la liste des traitements) : l’app prévient une semaine avant la fin (ou deux), sans rien calculer à partir des prises. Un essai que vous proposez commence le lendemain, sur des jours tirés au sort.</li>
 </ul>
 <h3>La fiche pour un soignant qui ne connaît pas la personne</h3>
 <p>Pour les urgences ou un nouveau médecin : maladies suivies et leur statut, traitements en cours, effets indésirables notés, douleur habituelle des 90 derniers jours, zones les plus signalées, ce qui soulage. La personne y ajoute <b>elle-même</b> ses allergies, des personnes à joindre et un mot libre : rien n’est deviné. À montrer sur l’écran (le numéro se touche pour appeler), imprimer ou enregistrer en PDF, en français ou en anglais.</p></div>
@@ -356,7 +354,7 @@ td:first-child{font-weight:700}tr{break-inside:avoid}
 <div>
 <h3 style="margin-top:0">Essayer</h3>
 <div class="step"><div class="n">1</div><div><b>Ouvrir le mode démo</b>Sur un téléphone ou un ordinateur : <b>maxauvy.github.io/OUCH/?demo</b> (ou le QR ci-contre, puis « Découvrir avec un exemple »). Un historique fictif de 90 jours s’installe, avec une visite guidée ; « Quitter » l’efface.</div></div>
-<div class="step"><div class="n">2</div><div><b>Générer un rapport</b>Onglet Consultation › « Préparer le rapport » › médecin traitant ou centre douleur.</div></div>
+<div class="step"><div class="n">2</div><div><b>Générer un rapport</b>Onglet Consultations › « Préparer le rapport » › médecin traitant ou centre douleur.</div></div>
 <div class="step"><div class="n">3</div><div><b>Installer sur l’écran d’accueil</b>Pour une app qui s’ouvre en un geste et marche hors ligne.</div></div>
 <p class="small">Rien de ce qui est saisi ne quitte l’appareil. Les données de démonstration sont fictives.</p>
 </div>
@@ -388,7 +386,7 @@ td:first-child{font-weight:700}tr{break-inside:avoid}
 <tr><th style="width:17mm">Durée</th><th style="width:44mm">Temps</th><th>Contenu et diapositives</th></tr>
 <tr><td>5 min</td><td>Le constat</td><td>La mémoire d’une semaine, les jours où l’on ne peut pas écrire. Demandez à la salle : « Combien de vos patients tiennent déjà un carnet ? Que vous en reste-t-il en consultation ? » <span class="m">(diapos 2 à 4)</span></td></tr>
 <tr><td>5 min</td><td>OUCH en bref</td><td>Trois principes, ce que fait et ne fait pas OUCH. Insistez : descriptif, privé, simple. <span class="m">(diapos 5 à 7)</span></td></tr>
-<tr><td>12 min</td><td>Démonstration en direct</td><td>Mode démo sur un téléphone : Aujourd’hui (jour difficile, zones, traitements), Tendances (courbe, poussées, pistes), Soulager, Consultation. Les diapositives 8 à 18 servent de filet si le réseau fait défaut. <span class="m">(diapos 8 à 18)</span></td></tr>
+<tr><td>12 min</td><td>Démonstration en direct</td><td>Mode démo sur un téléphone : Aujourd’hui (jour difficile, zones, traitements), Journal (courbe, poussées, pistes), Soulager, Consultations. Les diapositives 8 à 18 servent de filet si le réseau fait défaut. <span class="m">(diapos 8 à 18)</span></td></tr>
 <tr><td>8 min</td><td>Le rapport</td><td>Faire lire la page 1 du rapport à la salle en deux minutes, puis leur demander ce qui manque, ce qui gêne. <span class="m">(diapos 19 à 21)</span></td></tr>
 <tr><td>5 min</td><td>Confiance et limites</td><td>Vie privée, cadre réglementaire, ce qui n’est pas validé. Ne rien atténuer : c’est ce qui rend l’outil crédible. <span class="m">(diapos 22 à 24)</span></td></tr>
 <tr><td>10 min</td><td>Discussion</td><td>Les questions ci-dessous ; recueillir les retours dans le formulaire pendant la séance. <span class="m">(diapos 25 à 27)</span></td></tr>
