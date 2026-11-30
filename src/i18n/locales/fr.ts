@@ -382,6 +382,11 @@ const fr: Translations = {
   },
 
   today: {
+    dayLabel: 'Jour noté',
+    yesterday: 'Hier',
+    yesterdayNote: 'Tu notes hier, {{date}}.',
+    yesterdayOlder: 'Un jour plus ancien se note dans',
+    yesterdayJournal: 'le Journal',
     share: 'Partager ma météo du jour',
     openSettings: 'Ouvrir les réglages',
     greeting: {
