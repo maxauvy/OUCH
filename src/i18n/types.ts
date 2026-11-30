@@ -24,7 +24,6 @@ export interface Translations {
   tabs: {
     today: string
     journal: string
-    trends: string
     trendsNew: string
     kids: string
     settings: string
@@ -232,9 +231,6 @@ export interface Translations {
   }
 
   trends: {
-    title: string
-    /** The weather look: the small line above the title */
-    kicker: string
     rangeLabel: string
     briefMean: string
     briefFlares: string
@@ -253,7 +249,6 @@ export interface Translations {
     rangeAll: string
     noData: string
     /** Nothing logged at all yet */
-    emptyNone: string
     /** Fewer than two weeks logged; `{{n}}` days so far */
     emptyEarly: string
     notEnoughData: string

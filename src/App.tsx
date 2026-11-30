@@ -19,6 +19,8 @@ import { IS_DEMO } from './lib/demoMode'
 import { finishTour, tourPending } from './lib/demoSession'
 import { TodayPage } from './pages/TodayPage'
 import { JournalPage } from './pages/JournalPage'
+import { loadJournalReading } from './pages/journalReadingLoader'
+import type { Detail } from './pages/JournalReading'
 import { useSettings, useSettingsLoaded } from './hooks/useSettings'
 import { hasPain } from './lib/loggedEntries'
 import { useAllEntries, useTodayEntry } from './hooks/useEntries'
@@ -45,12 +47,10 @@ import { withPageFade } from './lib/pageFade'
 // setup and the demo tour are loaded on demand, so the first paint does not wait
 // for the charts and the report; once the app is idle they are fetched anyway
 // (and kept offline by the service worker), so opening a tab is not slower.
-const loadTrends = () => import('./pages/TrendsPage').then((m) => ({ default: m.TrendsPage }))
 const loadSettings = () => import('./pages/SettingsPage').then((m) => ({ default: m.SettingsPage }))
 const loadKids = () => import('./pages/ChildViewPage').then((m) => ({ default: m.ChildViewPage }))
 const loadConsultation = () => import('./pages/ConsultationPage').then((m) => ({ default: m.ConsultationPage }))
 const loadSoulager = () => import('./pages/SoulagerPage').then((m) => ({ default: m.SoulagerPage }))
-const TrendsPage = lazy(loadTrends)
 const SettingsPage = lazy(loadSettings)
 const ConsultationPage = lazy(loadConsultation)
 const ChildViewPage = lazy(loadKids)
@@ -115,7 +115,7 @@ function AppShell() {
   const todayEntry = useTodayEntry()
   const leadList = useLeadList()
   const messages = useTodayMessages()
-  // The leads the day's list brings, or has had set aside, are not "new" on the Trends tab: the line says it already.
+  // The leads the day's list brings, or has had set aside, are not "new" on the Journal tab: the line says it already.
   const announced = [
     ...(messages?.items.flatMap((m) => (m.kind === 'lead' ? [m.lead.key] : [])) ?? []),
     ...Object.keys(settings.leadsSeen?.later ?? {}).flatMap((k) => (k.startsWith('lead:') ? [k.slice(5)] : [])),
@@ -152,7 +152,7 @@ function AppShell() {
     const idle = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 2000))
     // All the tabs: a page left open across a release then already holds them (see main.tsx).
     idle(() => {
-      void loadTrends()
+      void loadJournalReading()
       void loadSettings()
       void loadSoulager()
       void loadConsultation()
@@ -194,6 +194,8 @@ function AppShell() {
   const [backupRequested, setBackupRequested] = useState(false)
   // A day the journal opens on when it is reached from the day's page.
   const [journalDate, setJournalDate] = useState<string | null>(null)
+  // A page of the journal's reading it opens on (a lead announced on the day's page).
+  const [journalDetail, setJournalDetail] = useState<Detail | null>(null)
   // Back from a provider's page (Dropbox): finish the link, then show the Settings, which say how it went.
   useEffect(() => {
     void handleProviderReturn().then((notice) => {
@@ -275,15 +277,15 @@ function AppShell() {
             news={{ unread: quiet ? 0 : unread.length, onOpen: () => setNewsOpen(true) }}
             messages={messages}
             onOpenKids={settings.kidsTabEnabled ? () => setScreen('kids') : undefined}
-            onGoToTab={(next, date) => {
+            onGoToTab={(next, date, detail) => {
               setBackupRequested(false)
               setJournalDate(date ?? null)
+              setJournalDetail(detail ?? null)
               setTab(next)
             }}
           />
         )}
-        {screen === null && tab === 'journal' && <JournalPage key={journalDate ?? ''} openDate={journalDate} />}
-        {screen === null && tab === 'trends' && <TrendsPage />}
+        {screen === null && tab === 'journal' && <JournalPage key={`${journalDate ?? ''}|${journalDetail ?? ''}`} openDate={journalDate} openDetail={journalDetail} />}
         {screen === null && tab === 'soulager' && (
           <SoulagerPage
             key={soulagerRequest?.key ?? 'tab'}
@@ -302,11 +304,12 @@ function AppShell() {
       <TabBar
         active={tab}
         tag={IS_DEMO && !tourOpen ? <DemoTag /> : undefined}
-        badged={tab !== 'trends' && trendsDot({ shown: leadList?.shown ?? [], seen: settings.leadsSeen, enabled: settings.suggestionsEnabled, announced }) ? ['trends'] : []}
+        badged={tab !== 'journal' && trendsDot({ shown: leadList?.shown ?? [], seen: settings.leadsSeen, enabled: settings.suggestionsEnabled, announced }) ? ['journal'] : []}
         onChange={(next) =>
           withPageFade(() => {
             setBackupRequested(false)
             setJournalDate(null)
+            setJournalDetail(null)
             setSoulagerRequest(null)
             setTab(next)
           })

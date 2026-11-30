@@ -17,8 +17,8 @@ const only = new Set(opt('only', 'today,hard,trends,lead,report').split(','))
 mkdirSync(tmp, { recursive: true })
 
 const T = {
-  fr: { skip: /Passer la visite/, full: /Afficher le formulaire complet/, meds: /Mes médicaments/, ninety: '90 j', habits: /Mes habitudes/, trends: /Tendances/, consult: /Consultation/, prepare: /Préparer le rapport/, langLabel: 'Français', clinic: /Centre douleur/, gp: /Médecin traitant/ },
-  en: { skip: /Skip the tour/, full: /Show the full form/, meds: /My medications/, ninety: '90 d', habits: /My habits/, trends: /Trends/, consult: /Consultation/, prepare: /Prepare the report/, langLabel: 'English', clinic: /Pain clinic/, gp: /General practitioner/ },
+  fr: { skip: /Passer la visite/, full: /Afficher le formulaire complet/, meds: /Mes médicaments/, ninety: '90 j', habits: /Mes habitudes/, trends: /Journal/, consult: /Consultation/, prepare: /Préparer le rapport/, langLabel: 'Français', clinic: /Centre douleur/, gp: /Médecin traitant/ },
+  en: { skip: /Skip the tour/, full: /Show the full form/, meds: /My medications/, ninety: '90 d', habits: /My habits/, trends: /Journal/, consult: /Consultation/, prepare: /Prepare the report/, langLabel: 'English', clinic: /Pain clinic/, gp: /General practitioner/ },
 }
 
 const browser = await chromium.launch({ channel: 'chrome' })

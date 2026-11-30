@@ -20,6 +20,7 @@ import { leadDayNote, leadSentence } from '../trends/leadTexts'
 import { ModalSheet } from '../ui/ModalSheet'
 import { ReminderSettings } from '../settings/ReminderSettings'
 import type { Tab } from '../layout/TabBar'
+import type { Detail } from '../../pages/JournalReading'
 
 interface CardAction {
   label: string
@@ -68,7 +69,7 @@ export function TodayList({
   today: string
   earlyAccess: boolean
   /** `date` opens that day in the journal. */
-  onGoToTab: (tab: Tab, date?: string) => void
+  onGoToTab: (tab: Tab, date?: string, detail?: Detail) => void
 }) {
   const t = useTranslation()
   const language = useLanguage()
@@ -143,7 +144,7 @@ export function TodayList({
                 onClick: () => {
                   done(m.key)
                   setOpen(false)
-                  onGoToTab('trends')
+                  onGoToTab('journal', undefined, 'habits')
                 },
               },
               { label: lh.promptLater, onClick: () => later(m.key) },
@@ -257,7 +258,7 @@ export function TodayList({
                 onClick: () => {
                   done(m.key)
                   setOpen(false)
-                  onGoToTab('trends')
+                  onGoToTab('journal', undefined, 'habits')
                 },
               },
             ]}

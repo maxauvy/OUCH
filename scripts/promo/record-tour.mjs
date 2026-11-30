@@ -224,7 +224,7 @@ await scene(3, 'journal', async () => {
 // ── 4. The trends: the curve
 await scene(4, 'trends', async () => {
   await caption('Tendances', 'Vois enfin ce qui *change*', 'Courbe de douleur, poussées, changements de dose.')
-  await tab('Tendances'); await wait(1.2)
+  await tab('Journal'); await wait(1.2)
   await tap(F.getByRole('button', { name: /^90 j/ })); await wait(1.1)
   const c = F.locator('.pain-chart').first()
   await cam({ fy: await phoneY(c), z: 1.6, ms: 1000 }); await wait(3.2)
@@ -234,7 +234,7 @@ await scene(4, 'trends', async () => {
 // ── 5. The weekday card
 await scene(5, 'weekday', async () => {
   await caption('Pistes', 'Repère tes *jours difficiles*', 'Le jour le plus doux, le plus exigeant, et combien de jours derrière chacun.')
-  await tab('Tendances'); await wait(0.6)
+  await tab('Journal'); await wait(0.6)
   await tap(F.getByRole('button', { name: /^90 j/ })); await wait(0.6)
   const card = await section('Tes jours de la semaine')
   await bring(card, 1300, 400); await wait(0.6)
@@ -245,7 +245,7 @@ await scene(5, 'weekday', async () => {
 // ── 6. The treatment review
 await scene(6, 'treatment review', async () => {
   await caption('Traitements', 'Ce qui a *changé* avant et après', 'Un changement de dose, comparé à 28 jours avant. Sans conclure.')
-  await tab('Tendances'); await wait(0.5)
+  await tab('Journal'); await wait(0.5)
   const card = await section('Avant et après un changement')
   await bring(card, 1400, 300); await wait(0.7)
   await cam({ fy: await phoneY(card) + 60, z: 1.4, ms: 1000 }); await wait(2.6)
@@ -257,7 +257,7 @@ await scene(6, 'treatment review', async () => {
 // ── 7. What the notes say
 await scene(7, 'leads', async () => {
   await caption('Comprendre', 'Ce que tes notes *racontent*', 'Une piste à la fois. Jamais une preuve.')
-  await tab('Tendances'); await wait(0.5)
+  await tab('Journal'); await wait(0.5)
   const card = await section('Ce que tes notes racontent')
   await bring(card, 1500, 330); await wait(0.6)
   await cam({ fy: await phoneY(card), z: 1.35, ms: 900 }); await wait(2.6)
@@ -290,7 +290,7 @@ await scene(9, 'kids', async () => {
 // ── 10. The report
 await scene(10, 'report', async () => {
   await caption('Consultation', 'Un rapport pour ton *médecin*', 'Deux versions, prêtes à exporter en PDF.')
-  await tab('Tendances'); await wait(0.6); await top(); await wait(0.5)
+  await tab('Journal'); await wait(0.6); await top(); await wait(0.5)
   await tap(F.getByText('Rapport pour mon médecin')); await wait(1.3)
   await cam({ fy: 300, z: 1.3, ms: 900 }); await wait(2.0)
   await tap(F.getByText('Centre douleur')); await wait(1.0)

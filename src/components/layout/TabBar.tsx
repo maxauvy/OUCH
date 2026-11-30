@@ -1,13 +1,12 @@
-import { IconCalendar, IconChartLine, IconHeartbeat, IconStethoscope, IconWind, type Icon } from '@tabler/icons-react'
+import { IconCalendar, IconHeartbeat, IconStethoscope, IconWind, type Icon } from '@tabler/icons-react'
 import { useEffect, useLayoutEffect, useRef, type ReactNode, type RefObject } from 'react'
 import { useTranslation } from '../../i18n'
 
-export type Tab = 'today' | 'journal' | 'trends' | 'soulager' | 'consultation'
+export type Tab = 'today' | 'journal' | 'soulager' | 'consultation'
 
 const TAB_ICONS: Record<Tab, Icon> = {
   today: IconHeartbeat,
   journal: IconCalendar,
-  trends: IconChartLine,
   soulager: IconWind,
   consultation: IconStethoscope,
 }
@@ -41,7 +40,6 @@ export function TabBar({
   const ALL: { id: Tab; label: string }[] = [
     { id: 'today', label: t.tabs.today },
     { id: 'journal', label: t.tabs.journal },
-    { id: 'trends', label: t.tabs.trends },
     { id: 'soulager', label: t.tabs.soulager },
     { id: 'consultation', label: t.tabs.consultation },
   ]

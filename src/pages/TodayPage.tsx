@@ -7,6 +7,7 @@ import { hasPain } from '../lib/loggedEntries'
 import { useLoggedEntries, useTodayEntry } from '../hooks/useEntries'
 import type { TodayMessages } from '../lib/todayMessages'
 import type { Tab } from '../components/layout/TabBar'
+import type { Detail } from './JournalReading'
 import { useSettings } from '../hooks/useSettings'
 import { format, useLocale, useTranslation } from '../i18n'
 import { takeWeatherShareNotice } from '../lib/weatherShareRuntime'
@@ -35,7 +36,7 @@ export function TodayPage({
   news?: { unread: number; onOpen: () => void }
   /** Absent when the kids' page is turned off in the settings. */
   onOpenKids?: () => void
-  onGoToTab: (tab: Tab, date?: string) => void
+  onGoToTab: (tab: Tab, date?: string, detail?: Detail) => void
   /** What waits on the day's page: worked out once, by the app, which also needs it for the Trends dot. */
   messages: TodayMessages | null
 }) {
