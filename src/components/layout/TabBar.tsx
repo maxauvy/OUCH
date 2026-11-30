@@ -44,10 +44,12 @@ export function TabBar({
     { id: 'consultation', label: t.tabs.consultation },
   ]
   const TABS = ALL
-  // A compact pill floating above the bottom edge, as the « Actualiser » bubble of OUCH Duo: the page
-  // shows through its frosted glass while it scrolls. Only the open tab shows its name; the others keep
-  // theirs for screen readers. On an installed iPhone it sits just above the home bar rather than below
-  // the whole safe area. The pages keep 112px free at their foot (pb-28), more than the pill needs.
+  // A pill floating above the bottom edge, as the « Actualiser » bubble of OUCH Duo: the page shows
+  // through its frosted glass while it scrolls. Every tab shows its name under its icon: an icon alone
+  // has to be guessed, a name is read. The names are small and capped (12px, less on a narrow screen),
+  // so the longest (« Consultations ») holds on a 375px phone even with a larger text size; the icon
+  // and the name read out stay. On an installed iPhone it sits just above the home bar rather than
+  // below the whole safe area. The pages keep 112px free at their foot (pb-28), more than the pill needs.
   return (
     <nav
       className="fixed inset-x-0 z-40 flex justify-center px-3 pointer-events-none"
@@ -55,7 +57,7 @@ export function TabBar({
     >
       <div
         ref={pillRef}
-        className="glass-float tabbar-glass pointer-events-auto relative flex items-center max-w-full"
+        className="glass-float tabbar-glass pointer-events-auto relative flex items-center w-full max-w-[440px]"
         style={{ height: 58, padding: 5, borderRadius: 999 }}
       >
         {/* The soft disc under the open tab: one for the bar, so it can glide from a tab to the next. */}
@@ -76,16 +78,14 @@ export function TabBar({
               onClick={() => onChange(tab.id)}
               aria-current={isActive ? 'page' : undefined}
               aria-label={badge ? `${tab.label}, ${t.tabs.trendsNew}` : tab.label}
-              className="relative h-full flex items-center justify-center gap-1.5 shrink-0 min-w-0"
+              className="relative h-full flex-1 flex flex-col items-center justify-center gap-0.5 min-w-0 px-0.5"
               style={{
                 borderRadius: 999,
-                minWidth: 46,
-                padding: isActive ? '0 15px 0 12px' : 0,
                 color: isActive ? 'var(--tab-active, var(--color-ink))' : 'var(--color-ink-muted)',
               }}
             >
               <span className="relative flex shrink-0" style={{ color: isActive ? 'var(--tab-active-icon, inherit)' : undefined }}>
-                <Icon size={24} stroke={isActive ? 2 : 1.6} aria-hidden />
+                <Icon size={22} stroke={isActive ? 2 : 1.6} aria-hidden />
                 {badge && (
                   <span
                     aria-hidden
@@ -94,16 +94,13 @@ export function TabBar({
                   />
                 )}
               </span>
-              {isActive && (
-                <span
-                  aria-hidden
-                  data-tab-label
-                  className="font-semibold truncate"
-                  style={{ fontSize: 'min(calc(var(--text-caption) * 1.1), 16px)' }}
-                >
-                  {tab.label}
-                </span>
-              )}
+              <span
+                aria-hidden
+                className={`max-w-full truncate leading-tight ${isActive ? 'font-bold' : 'font-semibold'}`}
+                style={{ fontSize: 'min(var(--text-caption), 12px, 3.1vw)' }}
+              >
+                {tab.label}
+              </span>
             </button>
           )
         })}
@@ -119,8 +116,7 @@ const GLIDE_EASE = 'cubic-bezier(0.2, 0.7, 0.2, 1)'
 
 /**
  * Puts the soft disc under the open tab. When the tab changes, it glides there
- * and the other tabs slide to their new places (the open one widens with its
- * name) instead of jumping; nothing moves with reduced motion. Returns the
+ * instead of jumping; nothing moves with reduced motion. Returns the
  * placing, for a change of size (no glide then).
  */
 function useGlidingPill(pillRef: RefObject<HTMLDivElement | null>, active: Tab) {
@@ -156,7 +152,6 @@ function useGlidingPill(pillRef: RefObject<HTMLDivElement | null>, active: Tab) 
           const dx = before === undefined ? 0 : before - tab.offsetLeft
           if (Math.abs(dx) > 0.5) tab.animate([{ transform: `translateX(${dx}px)` }, { transform: 'none' }], timing)
         }
-        open.querySelector('[data-tab-label]')?.animate([{ opacity: 0 }, { opacity: 1 }], timing)
       }
       disc.current = to
       for (const tab of tabs) lefts.current.set(tab.dataset.tab ?? '', tab.offsetLeft)
