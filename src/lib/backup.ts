@@ -1,7 +1,9 @@
 import { db, getSettings, updateSettings, upgradeLegacySettings } from '../db'
 import type { DailyEntry, LegacyDailyEntry, LegacySettings, Medication } from '../db/types'
 import { decryptJSON, encryptJSON, encryptJSONWithKey, isEncryptedPayload, sha256Hex, type BackupKey } from './crypto'
-import { sanitizeBackup } from './backupSanitize'
+import { DEVICE_ONLY_SETTINGS, sanitizeBackup, type DeviceChoices } from './backupSanitize'
+import { getLook, setLook } from './look'
+import { isEarlyAccess, setEarlyAccess } from './earlyAccess'
 import { createLegacyConverter, sameName } from './medications'
 
 // v1: entries carry medication names as free text (LegacyDailyEntry).
@@ -13,6 +15,8 @@ interface BackupBundle {
   medications?: Medication[]
   /** Settings exported before app schema v4 hold a single `childIllness`. */
   settings?: LegacySettings
+  /** Since 0.20: the look and the early access, kept outside the database on the device. */
+  device?: DeviceChoices
 }
 
 async function buildBackupBundle(): Promise<BackupBundle> {
@@ -21,10 +25,13 @@ async function buildBackupBundle(): Promise<BackupBundle> {
     db.medications.toArray(),
     getSettings(),
   ])
-  // Where copies go on this device is not part of what a copy holds.
-  // Nor is what only makes sense on this phone: the weather image's link, the forecast kept for the day, and the breathing screen's vibration, sound and auto pause.
-  const { autoBackup: _device, weatherShare: _share, forecastCache: _forecast, reliefVibrate: _vibrate, reliefMusic: _music, reliefAuto: _auto, ...portable } = settings
-  return { version: 2, exportedAt: new Date().toISOString(), entries, medications, settings: portable }
+  // Everything comes back after a reinstall, except where copies go from this device, the day's forecast and today's full form
+  // (DEVICE_ONLY_SETTINGS). The image for relatives keeps only its key and link, so that their OUCH Duo still works afterwards.
+  const portable: Record<string, unknown> = { ...settings }
+  for (const key of DEVICE_ONLY_SETTINGS) delete portable[key]
+  portable.weatherShare = settings.weatherShare?.key ? { key: settings.weatherShare.key, link: settings.weatherShare.link } : undefined
+  const device: DeviceChoices = { look: getLook(), earlyAccess: isEarlyAccess() }
+  return { version: 2, exportedAt: new Date().toISOString(), entries, medications, settings: portable as LegacySettings, device }
 }
 
 export async function exportEncryptedBackup(password: string): Promise<Blob> {
@@ -141,8 +148,13 @@ export async function importEncryptedBackup(
   if (bundle.settings) {
     const settings = { ...bundle.settings }
     upgradeLegacySettings(settings)
+    // The image for relatives only comes back to a device that shares none: one already shared from here keeps its own link.
+    if (settings.weatherShare && (await getSettings()).weatherShare) delete settings.weatherShare
     await updateSettings(settings)
   }
+  // The look and the early access, as on the device the backup was made on (early access is only switched on, never off).
+  if (bundle.device?.look) setLook(bundle.device.look)
+  if (bundle.device?.earlyAccess) setEarlyAccess(true)
 
   return { imported, skipped }
 }
