@@ -99,7 +99,9 @@ export function DayMenu({
         onClick={toggle}
         className="inline-flex items-center gap-1 min-h-11 -my-1 text-left"
       >
-        <span>{label}</span>
+        {/* The title's gradient is on the word itself: the page title's (h1.dawn-title) does not reach text inside a button, which
+            then stayed transparent (invisible). */}
+        <span className={`dawn-title${onYesterday ? ' past-title' : ''}`}>{label}</span>
         <IconChevronDown size={22} stroke={2.4} aria-hidden className="shrink-0" style={{ color: onYesterday ? 'var(--color-weather-1-text)' : 'var(--tab-active-icon, var(--color-brand))' }} />
       </button>
       {open &&
