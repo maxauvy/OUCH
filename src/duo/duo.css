@@ -11,7 +11,8 @@
   --hairline: #e1e6ee;
   --brand: #3a3560;
   --on-brand: #ffffff;
-  --duo: #7c6fa8;
+  /* « Duo » and the tour's dot: the dawn of the app's titles (.dawn-title), coral into violet, each stop ≥ 3:1 on the paper for large text. */
+  --duo-dawn: linear-gradient(90deg, #e0502f 0%, #c94f8a 55%, #8f5bd6 100%);
   --chip: #eef1f5;
   --glass: rgba(255, 255, 255, 0.78);
   --sky: linear-gradient(180deg, #fbe2c4 0%, #efe2f0 45%, rgba(244, 246, 249, 0) 100%);
@@ -31,7 +32,7 @@
     --hairline: rgba(150, 170, 200, 0.16);
     --brand: #c9bff0;
     --on-brand: #1b1830;
-    --duo: #b3a6e0;
+    --duo-dawn: linear-gradient(90deg, #ff8a6b 0%, #f08ac0 55%, #c9a6ff 100%);
     --chip: #232a36;
     --glass: rgba(30, 34, 46, 0.82);
     --sky: linear-gradient(180deg, #3b2c33 0%, #2a2540 45%, rgba(17, 21, 28, 0) 100%);
@@ -170,7 +171,16 @@ body {
   box-shadow: 0 4px 12px -4px rgba(124, 111, 168, 0.5);
 }
 .brand-duo {
-  color: var(--duo);
+  background: var(--duo-dawn);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+@media (forced-colors: active) {
+  .brand-duo {
+    background: none;
+    color: CanvasText;
+  }
 }
 .top-row {
   display: flex;
@@ -1046,7 +1056,7 @@ body {
 }
 .dots > span.on {
   width: 22px;
-  background: var(--duo);
+  background: var(--duo-dawn);
 }
 .dots .small {
   margin-left: auto;
