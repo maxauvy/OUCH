@@ -1563,6 +1563,21 @@ export interface Translations {
     caveat: string
     declared: string
   }
+  /** « Mes traitements », in Consultations: the list and the prescription, and the ways to and from it. */
+  treatments: {
+    kicker: string
+    rowCount: string
+    rowNone: string
+    rowPrescription: string
+    notTracked: string
+    startTracking: string
+    effectsRow: string
+    effectsHint: string
+    settingsMoved: string
+    settingsOpen: string
+    journalLine: string
+    journalLink: string
+  }
   consultation: {
     /** Card on the day's page, a few days before: `{{date}}` and `{{n}} {{n:day|days}}` */
     cardLabel: string
