@@ -381,10 +381,9 @@ const en: Translations = {
 
   today: {
     dayLabel: 'Day being logged',
+    dayMenuLabel: '{{day}}, change day',
     yesterday: 'Yesterday',
-    yesterdayNote: 'You are logging yesterday, {{date}}.',
-    yesterdayOlder: 'An older day is logged in',
-    yesterdayJournal: 'the Journal',
+    olderDay: 'An older day: in the Journal',
     share: "Share today's weather",
     openSettings: 'Open settings',
     greeting: {

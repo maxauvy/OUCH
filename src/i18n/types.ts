@@ -188,13 +188,12 @@ export interface Translations {
   }
 
   today: {
-    /** « Aujourd'hui | Hier », under the title of the day's page. */
+    /** The title of the day's page is a small menu: today, yesterday, and the way to an older day. */
     dayLabel: string
+    /** The title's button, read out: `{{day}}` is the day shown */
+    dayMenuLabel: string
     yesterday: string
-    /** On « Hier »: which day is noted, and where the older ones are. `{{date}}`: « dimanche 29 novembre » */
-    yesterdayNote: string
-    yesterdayOlder: string
-    yesterdayJournal: string
+    olderDay: string
     share: string
     openSettings: string
     /** One soft line under the title, by time of day, until the pain is noted */

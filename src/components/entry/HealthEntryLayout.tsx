@@ -204,11 +204,11 @@ export function HealthEntryLayout({
   /** Right after the pain, on the day's page: what not to forget (seen even when only the pain is noted). */
   afterPain?: ReactNode
   /**
-   * The day's page showing another day than today (yesterday, from « Aujourd'hui | Hier »): its header stays the day's page's (logo,
-   * date, buttons, sky) with `title` for its name, `control` under it, and `note` saying which day is being noted. What only today
-   * has (the list « Pour toi », the hard days, the reminders) stays on today.
+   * The day's page, on today or on yesterday (its title is a small menu of the two): the header stays the day's page's (logo, date,
+   * buttons, sky) with `title` in place of the name; `past` tints it amber, so yesterday is never taken for today. What only today has
+   * (the list « Pour toi », the hard days, the reminders) stays on today.
    */
-  dayPage?: { title: string; control: ReactNode; note?: ReactNode }
+  dayPage?: { title: ReactNode; past: boolean }
 }) {
   const t = useTranslation()
   const { intlLocale } = useLocale()
@@ -377,7 +377,7 @@ export function HealthEntryLayout({
               {longDateCap}
             </p>
           )}
-          <h1 ref={page ? undefined : dayAnchor} className={`${page ? 'dawn-title ' : ''}text-title font-bold leading-tight`}>{isToday ? t.tabs.today : dayPage ? dayPage.title : longDateCap}</h1>
+          <h1 ref={page ? undefined : dayAnchor} className={`${page ? 'dawn-title ' : ''}${dayPage?.past ? 'past-title ' : ''}text-title font-bold leading-tight`}>{dayPage ? dayPage.title : isToday ? t.tabs.today : longDateCap}</h1>
           {greeting && (
             <p className="text-control mt-0.5" style={{ color: 'var(--color-ink-muted)' }}>
               {greeting}
@@ -440,7 +440,6 @@ export function HealthEntryLayout({
         {sky && <TodaySkyBackdrop key="loading" weather={null} />}
         {header}
         {dayBar}
-        {dayPage?.control}
       </div>
     )
 
@@ -449,8 +448,6 @@ export function HealthEntryLayout({
       {sky && <TodaySkyBackdrop weather={dayWeather} />}
       {header}
       {dayBar}
-      {dayPage?.control}
-      {dayPage?.note}
       {sky && <TodaySkyLine weather={dayWeather} painLevel={local.painLevel} />}
       {isToday && afterHeader}
 

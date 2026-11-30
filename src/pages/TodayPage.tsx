@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { format as formatDate } from 'date-fns'
 import { LazyShareSheet } from '../components/weather/LazyShareSheet'
 import { IS_DEMO } from '../lib/demoMode'
 import { DailyEntryForm } from '../components/entry/DailyEntryForm'
@@ -20,7 +19,7 @@ import { TodayList } from '../components/today/TodayList'
 import { NewsButton } from '../components/news/NewsButton'
 import { useEarlyAccess } from '../lib/earlyAccess'
 import { shiftISO, todayISO } from '../lib/dates'
-import { Segmented } from '../components/ui/Segmented'
+import { DayMenu } from '../components/today/DayMenu'
 
 export function TodayPage({
   onGoToBackup,
@@ -43,14 +42,16 @@ export function TodayPage({
   const entry = useTodayEntry()
   const settings = useSettings()
   const t = useTranslation()
-  const { intlLocale, dateFnsLocale } = useLocale()
+  const { intlLocale } = useLocale()
   // Back from Dropbox after allowing the daily image's link: the share sheet opens again and says how it went.
   const [shareNotice] = useState(takeWeatherShareNotice)
   const [sharing, setSharing] = useState(shareNotice !== null)
   const today = todayISO()
-  // « Aujourd'hui | Hier »: the day's page can note yesterday too, the day still well remembered; an older day is noted in the journal.
+  // The day's page can note yesterday too (its title is a menu), the day still well remembered; an older day is noted in the journal.
   // Back on today at each visit of the tab (the page is drawn anew).
   const [onYesterday, setOnYesterday] = useState(false)
+  // Switched from the title's menu: the title takes the focus back once the page is drawn for the other day.
+  const [switched, setSwitched] = useState(false)
   const yesterday = shiftISO(today, -1)
   const date = onYesterday ? yesterday : today
   // « Noter hier » from the list « Pour toi »: yesterday opens here, on the day's page, rather than in the journal.
@@ -60,30 +61,21 @@ export function TodayPage({
       window.scrollTo(0, 0)
     } else onGoToTab(tab, day, detail)
   }
+  // The title is the menu of the day: today or yesterday, and the way to an older day.
   const dayPage = {
-    title: onYesterday ? t.today.yesterday : t.tabs.today,
-    control: (
-      <Segmented
-        label={t.today.dayLabel}
-        options={[
-          { value: 'today', label: t.tabs.today },
-          { value: 'yesterday', label: t.today.yesterday },
-        ]}
-        value={onYesterday ? 'yesterday' : 'today'}
-        onChange={(v) => setOnYesterday(v === 'yesterday')}
-        className="self-start"
+    title: (
+      <DayMenu
+        onYesterday={onYesterday}
+        yesterday={yesterday}
+        onChoose={(y) => {
+          setOnYesterday(y)
+          setSwitched(true)
+        }}
+        onOlder={() => onGoToTab('journal')}
+        autoFocus={switched}
       />
     ),
-    note: onYesterday ? (
-      <p className="rounded-2xl px-3.5 py-2.5 text-control" style={{ background: 'var(--color-weather-1-soft)', color: 'var(--color-weather-1-text)' }}>
-        <b>{format(t.today.yesterdayNote, { date: formatDate(new Date(yesterday + 'T00:00:00'), 'EEEE d MMMM', { locale: dateFnsLocale }) })}</b>{' '}
-        {t.today.yesterdayOlder}{' '}
-        <button type="button" onClick={() => onGoToTab('journal')} className="font-semibold underline underline-offset-2" style={{ color: 'inherit' }}>
-          {t.today.yesterdayJournal}
-        </button>
-        .
-      </p>
-    ) : undefined,
+    past: onYesterday,
   }
   const earlyAccess = useEarlyAccess()
 
