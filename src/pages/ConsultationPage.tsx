@@ -10,7 +10,6 @@ import { Card } from '../components/ui/Card'
 import { LinkRow } from '../components/ui/LinkRow'
 import { Footer } from '../components/layout/Footer'
 import { ConsultationSheet } from '../components/consultation/ConsultationSheet'
-import { PrescriptionSheet } from '../components/prescription/PrescriptionSheet'
 import { PastConsultationSheet } from '../components/consultation/PastConsultationSheet'
 import { GroupCaption } from '../components/ui/Card'
 import type { PastConsultation } from '../db/types'
@@ -19,21 +18,31 @@ import { PageSky } from '../components/entry/TodaySky'
 import { kindLabel } from '../components/consultation/kindLabel'
 import { PhysioSeriesCard } from '../components/physio/PhysioSeriesCard'
 import { usePhysio } from '../hooks/usePhysio'
+import { useMedications } from '../hooks/useMedications'
+import { isStopped } from '../lib/medications'
+import { TreatmentsPage } from './TreatmentsPage'
 
 const CareSheetPage = lazy(() => import('./CareSheetPage').then((m) => ({ default: m.CareSheetPage })))
 const PhysioPage = lazy(() => import('./PhysioPage').then((m) => ({ default: m.PhysioPage })))
 const MdphPage = lazy(() => import('./MdphPage').then((m) => ({ default: m.MdphPage })))
 const DoctorReportPage = lazy(() => import('./DoctorReportPage').then((m) => ({ default: m.DoctorReportPage })))
 
-/** Everything that prepares a visit to the doctor, in one place: the appointment, its questions, the report, the prescription. */
-export function ConsultationPage() {
+/**
+ * Everything that prepares a visit to the doctor, in one place: the appointment, its questions, the report, the treatments and the
+ * prescription. `openTreatments`: open « Mes traitements » at once (asked from the settings or the journal).
+ */
+export function ConsultationPage({ openTreatments = false }: { openTreatments?: boolean }) {
   const i18n = useTranslation()
   const t = i18n.consultation
   const language = useLanguage()
   const { dateFnsLocale } = useLocale()
   const settings = useSettings()
   const today = todayISO()
-  const [sheet, setSheet] = useState<'appointment' | 'after' | 'prescription' | null>(null)
+  const [sheet, setSheet] = useState<'appointment' | 'after' | null>(null)
+  const [treatments, setTreatments] = useState(openTreatments)
+  const treatmentsRow = useRef<HTMLButtonElement>(null)
+  const treatmentsFrom = useRef(false)
+  const medications = useMedications()
   const [reporting, setReporting] = useState(false)
   const [careSheet, setCareSheet] = useState(false)
   const [mdph, setMdph] = useState(false)
@@ -52,11 +61,24 @@ export function ConsultationPage() {
 
   // Back from the report: focus returns to the button that opened it.
   useEffect(() => {
-    if (reporting || careSheet || mdph || !returning.current) return
+    if (reporting || careSheet || mdph || treatments || !returning.current) return
     returning.current = false
-    ;(mdphFrom.current ? mdphRow.current : careSheetFrom.current ? careSheetRow.current : reportButton.current)?.focus()
+    ;(treatmentsFrom.current ? treatmentsRow.current : mdphFrom.current ? mdphRow.current : careSheetFrom.current ? careSheetRow.current : reportButton.current)?.focus()
     mdphFrom.current = false
-  }, [reporting, careSheet, mdph])
+    treatmentsFrom.current = false
+  }, [reporting, careSheet, mdph, treatments])
+
+  if (treatments) {
+    return (
+      <TreatmentsPage
+        onBack={() => {
+          returning.current = true
+          treatmentsFrom.current = true
+          setTreatments(false)
+        }}
+      />
+    )
+  }
 
   if (reporting) {
     return (
@@ -123,14 +145,26 @@ export function ConsultationPage() {
     careSheetFrom.current = true
     setCareSheet(true)
   }
-  const prescriptionHint = p ? [format(i18n.prescription.settingsCurrent, { end: day(prescriptionEnd(p)) }, language), p.label].filter(Boolean).join(' · ') : i18n.prescription.settingsNone
+  // « Mes traitements »: how many are taken now, and until when the prescription runs.
+  const current = (medications ?? []).filter((m) => !isStopped(m)).length
+  const treatmentsHint = [
+    current > 0 ? format(i18n.treatments.rowCount, { n: current }, language) : i18n.treatments.rowNone,
+    p ? format(i18n.treatments.rowPrescription, { date: day(prescriptionEnd(p)) }, language) : null,
+  ]
+    .filter(Boolean)
+    .join(' · ')
+  const treatmentsCard = (
+    <Card>
+      <LinkRow buttonRef={treatmentsRow} icon={IconPill} title={i18n.medications.title} hint={treatmentsHint} onClick={() => setTreatments(true)} />
+    </Card>
+  )
 
-  // What goes with this appointment, under it: the note after it, the report when the next one is with the physio, and the prescription to renew.
+  // What goes with this appointment, under it: the note after it, and the report when the next one is with the physio.
+  const hasAppointmentRows = afterKind || kineNext
   const appointmentRows = (
     <>
       {afterKind && <LinkRow icon={IconNotes} title={kineNext ? i18n.physio.afterRow : t.afterRow} hint={kineNext ? i18n.physio.afterRowHint : t.afterRowHint} onClick={() => setSheet('after')} />}
       {kineNext && <LinkRow icon={IconFileText} title={i18n.physio.reportTile} hint={i18n.physio.reportTileHint} onClick={() => setReporting(true)} />}
-      <LinkRow icon={IconPill} title={t.prescriptionRow} hint={prescriptionHint} onClick={() => setSheet('prescription')} />
     </>
   )
   // The papers and screens for someone else than this doctor, together under their own name.
@@ -204,8 +238,10 @@ export function ConsultationPage() {
                 </span>
               </button>
             </div>
-            <div className="flex flex-col border-t -mb-2" style={{ borderColor: 'var(--color-hairline)' }}>{appointmentRows}</div>
+            {hasAppointmentRows && <div className="flex flex-col border-t -mb-2" style={{ borderColor: 'var(--color-hairline)' }}>{appointmentRows}</div>}
           </section>
+
+          {treatmentsCard}
 
           {physio && <PhysioSeriesCard settings={settings} today={today} onOpen={() => setPhysioPage(true)} showButton={false} />}
 
@@ -256,6 +292,8 @@ export function ConsultationPage() {
         </div>
       </Card>
 
+      {treatmentsCard}
+
       {otherCarers}
         </>
       )}
@@ -293,7 +331,6 @@ export function ConsultationPage() {
         <ConsultationSheet settings={settings} today={today} startAfter={sheet === 'after'} onSeeReport={() => { setSheet(null); setReporting(true) }} onClose={() => setSheet(null)} />
       )}
       {openPast && <PastConsultationSheet settings={settings} past={openPast} onClose={() => setOpenPast(null)} />}
-      {sheet === 'prescription' && <PrescriptionSheet settings={settings} today={today} onClose={() => setSheet(null)} />}
     </div>
   )
 }

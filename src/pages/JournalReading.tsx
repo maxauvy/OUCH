@@ -10,6 +10,7 @@ import { BeforeGoodDaysCard } from '../components/trends/BeforeGoodDaysCard'
 import { PacingCard } from '../components/trends/PacingCard'
 import { TimelineCard } from '../components/trends/TimelineCard'
 import { useOpenRelief } from '../components/relief/reliefContext'
+import { useTreatmentsNav } from '../components/treatments/treatmentsNav'
 import { LeadsCard } from '../components/trends/LeadsCard'
 import { MedicationsCard } from '../components/trends/MedicationsCard'
 import { PainTrendChart, type ChartMarker } from '../components/trends/PainTrendChart'
@@ -66,6 +67,7 @@ export type Detail = 'zones' | 'treatments' | 'habits' | 'compare'
  */
 export default function JournalReading({ detail, setDetail }: { detail: Detail | null; setDetail: (d: Detail | null) => void }) {
   const openRelief = useOpenRelief()
+  const treatmentsNav = useTreatmentsNav()
   const entries = useLoggedEntries()
   const settings = useSettings()
   const earlyAccessOn = useEarlyAccess()
@@ -229,6 +231,15 @@ export default function JournalReading({ detail, setDetail }: { detail: Detail |
 
           {detail === 'treatments' && (
             <>
+              {/* The list and the prescription have their home in Consultations: here, what they did, and the way there. */}
+              {treatmentsNav && (
+                <p className="text-control px-1" style={{ color: t.inkMuted }}>
+                  {i18n.treatments.journalLine}{' '}
+                  <button type="button" onClick={treatmentsNav.openList} className="font-semibold underline underline-offset-2 min-h-11" style={{ color: 'var(--color-brand)' }}>
+                    {i18n.treatments.journalLink}
+                  </button>
+                </p>
+              )}
               {medicationsTracked && medications && (
                 <>
                   <MedicationsCard entries={filtered} medications={medications} from={rangeFrom} to={today} />

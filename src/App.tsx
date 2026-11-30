@@ -11,6 +11,7 @@ import { TabBar, type Tab } from './components/layout/TabBar'
 import { PageBack } from './components/layout/PageBack'
 import { ReliefContext } from './components/relief/reliefContext'
 import { BackupContext } from './components/settings/backupContext'
+import { TreatmentsNavContext, type TreatmentsNav } from './components/treatments/treatmentsNav'
 import type { SoulagerView } from './pages/SoulagerPage'
 import { fromDoctor, launchTarget } from './lib/launchTarget'
 import { DemoTag } from './components/demo/DemoTag'
@@ -196,6 +197,19 @@ function AppShell() {
   const [journalDate, setJournalDate] = useState<string | null>(null)
   // A page of the journal's reading it opens on (a lead announced on the day's page).
   const [journalDetail, setJournalDetail] = useState<Detail | null>(null)
+  // « Mes traitements » asked for from elsewhere (the settings, the journal); `key` makes each ask a fresh start.
+  const [treatmentsRequest, setTreatmentsRequest] = useState<number | null>(null)
+  const treatmentsNav: TreatmentsNav = {
+    openList: () => {
+      setTreatmentsRequest(Date.now())
+      setTab('consultation')
+    },
+    openEffects: () => {
+      setJournalDate(null)
+      setJournalDetail('treatments')
+      setTab('journal')
+    },
+  }
   // Back from a provider's page (Dropbox): finish the link, then show the Settings, which say how it went.
   useEffect(() => {
     void handleProviderReturn().then((notice) => {
@@ -256,6 +270,7 @@ function AppShell() {
           }}
         >
         <BackupContext.Provider value={goToBackup}>
+        <TreatmentsNavContext.Provider value={treatmentsNav}>
         <Suspense fallback={null}>
         {screen === 'settings' && (
           <PageBack onBack={() => setScreen(null)}>
@@ -296,8 +311,9 @@ function AppShell() {
             }}
           />
         )}
-        {screen === null && tab === 'consultation' && <ConsultationPage />}
+        {screen === null && tab === 'consultation' && <ConsultationPage key={treatmentsRequest ?? 'tab'} openTreatments={treatmentsRequest !== null} />}
         </Suspense>
+        </TreatmentsNavContext.Provider>
         </BackupContext.Provider>
         </ReliefContext.Provider>
       </main>
@@ -311,6 +327,7 @@ function AppShell() {
             setJournalDate(null)
             setJournalDetail(null)
             setSoulagerRequest(null)
+            setTreatmentsRequest(null)
             setTab(next)
           })
         }

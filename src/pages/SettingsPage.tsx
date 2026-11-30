@@ -51,7 +51,7 @@ import { LockCard } from '../components/settings/LockCard'
 import { AutoBackupCard } from '../components/settings/AutoBackupCard'
 import { SensitiveZoneCard } from '../components/settings/SensitiveZoneCard'
 import { InstallCard } from '../components/install/InstallCard'
-import { MedicationsSection } from '../components/settings/MedicationsSection'
+import { useTreatmentsNav } from '../components/treatments/treatmentsNav'
 import { IllnessPicker } from '../components/settings/IllnessPicker'
 import { SettingsCluster, SettingsGroup } from '../components/settings/SettingsGroup'
 import { SettingToggle } from '../components/settings/SettingToggle'
@@ -96,6 +96,7 @@ interface SettingEntry {
  * `onReplayTour`: in the demo, opens the guided tour again. */
 export function SettingsPage({ openBackup = false, onReplayTour }: { openBackup?: boolean; onReplayTour?: () => void }) {
   const settings = useSettings()
+  const treatmentsNav = useTreatmentsNav()
   const earlyAccess = useEarlyAccess()
   const look = useLook()
   const [reviewing, setReviewing] = useState(false)
@@ -256,14 +257,20 @@ export function SettingsPage({ openBackup = false, onReplayTour }: { openBackup?
         </Card>
       ),
     },
-    settings.enabledFactors.includes('medications') && {
+    // The list moved to Consultations › Mes traitements; it is still found here, by its name, a tap from its page.
+    !!treatmentsNav && {
       id: 'medications',
       group: 'tracking',
       title: t.medications.title,
       node: (
         <Card>
           <SectionTitle icon={IconPill}>{t.medications.title}</SectionTitle>
-          <MedicationsSection />
+          <p className="text-caption mb-1" style={{ color: 'var(--color-ink-muted)' }}>
+            {t.treatments.settingsMoved}
+          </p>
+          <button type="button" onClick={treatmentsNav?.openList} className="min-h-11 text-control font-semibold underline underline-offset-4" style={{ color: 'var(--color-brand)' }}>
+            {t.treatments.settingsOpen}
+          </button>
         </Card>
       ),
     },
