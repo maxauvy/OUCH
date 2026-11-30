@@ -10,7 +10,6 @@ const en: Translations = {
   tabs: {
     today: 'Today',
     journal: 'Journal',
-    trends: 'Trends',
     trendsNew: 'new lead',
     kids: 'Kids',
     settings: 'Settings',
@@ -134,7 +133,7 @@ const en: Translations = {
       'The report’s benchmarks rest on published studies. You can find them, with a summary of their conclusions, in Settings → Scientific sources.',
     reportTitle: 'The report for your doctor',
     reportBody:
-      'As the days go by, you can create it from the Trends tab: it sums up the period since your last appointment. A few weeks of entries make it meaningful.',
+      'As the days go by, you can create it from the Consultation tab: it sums up the period since your last appointment. A few weeks of entries make it meaningful.',
     backupTitle: 'Remember to back up',
     backupBody:
       'Your data stays on this device and nowhere else. If you lose it or clear the browser, it is gone: every now and then, make an encrypted backup from Settings.',
@@ -413,15 +412,13 @@ const en: Translations = {
 
   journal: {
     title: 'Journal',
-    empty: 'No entries yet. Your first daily weather will appear here.',
+    empty: 'No entries yet. Your first daily weather will appear here, and the first patterns after about 2 weeks of tracking.',
     share: 'Share this day',
     deleteConfirm: 'Delete this entry?',
     delete: 'Delete',
   },
 
   trends: {
-    title: 'Trends',
-    kicker: 'Your pain, day by day',
     rangeLabel: 'Period shown',
     briefMean: 'Average pain of {{v}} / 10 over the period.',
     briefFlares: '{{n}} {{n:flare|flares}}, {{days}} {{days:day|days}} in all.',
@@ -439,7 +436,6 @@ const en: Translations = {
     range90: '90 d',
     rangeAll: 'All',
     noData: 'No data yet for this period.',
-    emptyNone: 'Nothing to show yet. Log your pain each day: the first patterns appear after about 2 weeks of tracking.',
     emptyEarly: 'The first patterns appear after about 2 weeks of tracking. You are at {{n}} {{n:day|days}}: keep going at your own pace, no pressure.',
     notEnoughData: 'A few more days of tracking and your curve will appear here.',
     painEvolution: 'Pain over time',
@@ -1789,7 +1785,7 @@ const en: Translations = {
     sinceBody: 'Mean pain: {{now}} (before: {{before}}).',
     sinceBodyNoPrev: 'Mean pain: {{now}}.',
     keptTitle: 'What you kept for your appointment',
-    keptNone: 'Nothing yet. In Trends, “What your notes say”, you can keep what speaks to you: it will go in the report.',
+    keptNone: 'Nothing yet. In the Journal, “My habits” then “What your notes say”, you can keep what speaks to you: it will go in the report.',
     sinceDetected: '{{n}} harder {{n:stretch|stretches}} spotted by OUCH.',
     sinceMarked: '{{n}} harder {{n:stretch|stretches}} noted by you.',
     sinceNote: 'What you noted after that appointment:',
@@ -2571,7 +2567,7 @@ const en: Translations = {
     hintLabel: 'A gentler day',
     hintText: 'Your gentler days often follow {{what}}: {{k}} times out of {{n}}, where chance would give {{chance}}.',
     hintNote: 'It is a link, not a rule.',
-    hintSee: 'See in Trends',
+    hintSee: 'See in the Journal',
     hintThanks: 'Thanks',
   },
   reminderOffer: {
@@ -2649,7 +2645,7 @@ const en: Translations = {
     startLink: 'Try it first with sample data',
     cardTitle: 'Discover with an example',
     cardText:
-      '90 made-up days to see everything: Today, Trends, the report. It is a space of its own: your journal is not touched, and you leave the demo whenever you like.',
+      '90 made-up days to see everything: Today, the Journal, the report. It is a space of its own: your journal is not touched, and you leave the demo whenever you like.',
     cardButton: 'Try the demo',
     settingsTitle: 'Demo mode',
     settingsText:
@@ -2871,7 +2867,7 @@ const en: Translations = {
     suggestionsDetail: 'What this covers',
     suggestionsItems: [
       'A small “for you” list on the day’s page: leads, the Sunday sentence, invitations, an offer to log yesterday',
-      'A dot on the Trends tab when a new lead is there',
+      'A dot on the Journal tab when a new lead is there',
       'Trials on days drawn at random, for an action that goes with gentler days',
     ],
     suggestionsPrivacy: 'Your notes stay on your device: leads are worked out here, nothing is sent.',

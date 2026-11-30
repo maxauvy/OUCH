@@ -1,5 +1,5 @@
 // What brings a lead to the person without them opening Trends: the list on the
-// day's page (see todayMessages.ts) and a dot on the Trends tab. Each is
+// day's page (see todayMessages.ts) and a dot on the Journal tab. Each is
 // switchable, and each is quiet during a flare. What was already shown is kept
 // per device, like the other "seen" markers: it says nothing about the diary.
 //
@@ -25,7 +25,7 @@ export function remember(keys: string[], add: string[]): string[] {
   return [...new Set([...keys, ...add])].slice(-MAX_KEYS)
 }
 
-/** The dot on the Trends tab: a lead on its card that it has not shown yet, and that the list on
+/** The dot on the Journal tab: a lead on its card that it has not shown yet, and that the list on
  * the day's page has not brought (`announced`: the ones on that list, or set aside from it). */
 export function trendsDot(input: { shown: Lead[]; seen: LeadsSeen | undefined; enabled: boolean; announced?: readonly string[] }): boolean {
   const { shown, seen, enabled, announced = [] } = input

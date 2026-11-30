@@ -12,7 +12,6 @@ const fr: Translations = {
   tabs: {
     today: 'Aujourd’hui',
     journal: 'Journal',
-    trends: 'Tendances',
     trendsNew: 'nouvelle piste',
     kids: 'Enfants',
     settings: 'Réglages',
@@ -136,7 +135,7 @@ const fr: Translations = {
       'Les repères du rapport s’appuient sur des études publiées. Tu les retrouves, avec un résumé de leurs conclusions, dans Réglages → Sources scientifiques.',
     reportTitle: 'Le rapport pour ton médecin',
     reportBody:
-      'Au fil des jours, tu pourras le créer depuis l’onglet Tendances : il résume la période depuis ta dernière consultation. Il vaut mieux quelques semaines de saisies pour qu’il ait du sens.',
+      'Au fil des jours, tu pourras le créer depuis l’onglet Consultation : il résume la période depuis ta dernière consultation. Il vaut mieux quelques semaines de saisies pour qu’il ait du sens.',
     backupTitle: 'Pense à sauvegarder',
     backupBody:
       'Tes données restent sur cet appareil, nulle part ailleurs. Si tu le perds ou vides le navigateur, elles disparaissent : de temps en temps, fais une sauvegarde chiffrée depuis Réglages.',
@@ -415,15 +414,13 @@ const fr: Translations = {
 
   journal: {
     title: 'Journal',
-    empty: "Aucune entrée pour l'instant. Ta première météo du jour apparaîtra ici.",
+    empty: "Aucune entrée pour l'instant. Ta première météo du jour apparaîtra ici, et les premiers motifs après environ 2 semaines de suivi.",
     share: 'Partager ce jour',
     deleteConfirm: "Supprimer l'entrée de ce jour ?",
     delete: 'Supprimer',
   },
 
   trends: {
-    title: 'Tendances',
-    kicker: 'Ta douleur, au fil des jours',
     rangeLabel: 'Période affichée',
     briefMean: 'Douleur moyenne de {{v}} / 10 sur la période.',
     briefFlares: '{{n}} {{n:poussée|poussées}}, {{days}} {{days:jour|jours}} en tout.',
@@ -441,7 +438,6 @@ const fr: Translations = {
     range90: '90 j',
     rangeAll: 'Tout',
     noData: 'Pas encore de données sur cette période.',
-    emptyNone: 'Rien à montrer pour l’instant. Note ta douleur chaque jour : les premiers motifs apparaissent après environ 2 semaines de suivi.',
     emptyEarly: 'Les premiers motifs apparaissent après environ 2 semaines de suivi. Tu en es à {{n}} {{n:jour|jours}} : continue à ton rythme, sans te forcer.',
     notEnoughData: 'Encore quelques jours de suivi et ta courbe apparaîtra ici.',
     painEvolution: 'Évolution de la douleur',
@@ -1794,7 +1790,7 @@ const fr: Translations = {
     sinceBody: 'Douleur moyenne : {{now}} (avant : {{before}}).',
     sinceBodyNoPrev: 'Douleur moyenne : {{now}}.',
     keptTitle: 'Ce que tu as gardé pour ta consultation',
-    keptNone: 'Rien pour l’instant. Dans Tendances, « Ce que tes notes racontent », tu peux garder ce qui te parle : ça ira dans le rapport.',
+    keptNone: 'Rien pour l’instant. Dans le Journal, « Mes habitudes » puis « Ce que tes notes racontent », tu peux garder ce qui te parle : ça ira dans le rapport.',
     sinceDetected: '{{n}} {{n:période difficile repérée|périodes difficiles repérées}} par OUCH.',
     sinceMarked: '{{n}} {{n:période difficile notée|périodes difficiles notées}} par toi.',
     sinceNote: 'Ce que tu avais noté après ce rendez-vous :',
@@ -2576,7 +2572,7 @@ const fr: Translations = {
     hintLabel: 'Une journée plus douce',
     hintText: 'Tes journées plus douces suivent souvent {{what}} : {{k}} fois sur {{n}}, quand le hasard en donnerait {{chance}}.',
     hintNote: 'C’est un lien, pas une règle.',
-    hintSee: 'Voir dans Tendances',
+    hintSee: 'Voir dans le Journal',
     hintThanks: 'Merci',
   },
   reminderOffer: {
@@ -2654,7 +2650,7 @@ const fr: Translations = {
     startLink: 'Essayer d’abord avec des données d’exemple',
     cardTitle: 'Découvrir avec un exemple',
     cardText:
-      '90 jours fictifs pour tout voir : Aujourd’hui, Tendances, le rapport. C’est un espace à part : ton journal n’est pas touché, et tu quittes la démo quand tu veux.',
+      '90 jours fictifs pour tout voir : Aujourd’hui, le Journal, le rapport. C’est un espace à part : ton journal n’est pas touché, et tu quittes la démo quand tu veux.',
     cardButton: 'Essayer la démo',
     settingsTitle: 'Mode démo',
     settingsText:
@@ -2876,7 +2872,7 @@ const fr: Translations = {
     suggestionsDetail: 'Ce que ça comprend',
     suggestionsItems: [
       'Une petite liste « pour toi » sur la page du jour : pistes, phrase du dimanche, invitations, proposition de noter hier',
-      'Un point sur l’onglet Tendances quand une nouvelle piste y est',
+      'Un point sur l’onglet Journal quand une nouvelle piste y est',
       'Des essais sur des jours tirés au sort, pour une action qui accompagne les jours plus doux',
     ],
     suggestionsPrivacy: 'Tes notes restent sur ton appareil : les pistes sont calculées ici, sans rien envoyer.',

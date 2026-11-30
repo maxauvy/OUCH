@@ -21,7 +21,6 @@ import { Segmented } from '../components/ui/Segmented'
 import { FloatingTop } from '../components/layout/FloatingTop'
 import { useScrolledAway } from '../hooks/useScrolledAway'
 import { NavTile, NavTiles } from '../components/ui/NavTile'
-import { PageSky } from '../components/entry/TodaySky'
 import { useRichLook } from '../lib/look'
 // The report, its charts and the page capture are fetched when it is opened.
 import { useLoggedEntries } from '../hooks/useEntries'
@@ -46,7 +45,6 @@ import { markedSpans, timelineItems, trialSpans } from '../lib/trendsTimeline'
 import { weekdayProfile } from '../lib/weekdays'
 import { format, useLocale, useTranslation } from '../i18n'
 import { IndicatorsCard } from '../components/trends/IndicatorsCard'
-import { YearTrendsTile } from '../components/year/YearEntry'
 import { PainWordsCard } from '../components/trends/PainWordsCard'
 import { isOffered } from '../lib/indicatorCatalog'
 import { useEarlyAccess } from '../lib/earlyAccess'
@@ -59,9 +57,14 @@ const LAYER_COLOR = {
   trials: (t: ReturnType<typeof usePalette>) => t.weather[2].color,
 } as const
 
-type Detail = 'zones' | 'treatments' | 'habits' | 'compare'
+export type Detail = 'zones' | 'treatments' | 'habits' | 'compare'
 
-export function TrendsPage() {
+/**
+ * The reading of the journal, below its calendar: the period, the pain curve, what happened, and the pages it opens
+ * (zones, treatments, habits, comparison). It was the Trends tab; it is loaded on demand, with the charts.
+ * `detail` is the page open in place of the journal, null for none: the journal page holds it, so it can hide its calendar.
+ */
+export default function JournalReading({ detail, setDetail }: { detail: Detail | null; setDetail: (d: Detail | null) => void }) {
   const openRelief = useOpenRelief()
   const entries = useLoggedEntries()
   const settings = useSettings()
@@ -74,14 +77,8 @@ export function TrendsPage() {
   const medications = useMedications()
   const flares = useFlares()
   const { intlLocale, language } = useLocale()
-  // The detail pages the summary opens (zones, treatments, habits, comparison); null is the summary itself.
-  const [detail, setDetail] = useState<Detail | null>(null)
   // The period picker, and its stand-in at the top once it has scrolled away: every card below depends on it.
   const [rangeAnchor, rangeAway] = useScrolledAway()
-  // A page of Trends opens at its top, and so does the way back: without it, one opened from low on the list started half-way down, its title and way back out of sight.
-  useEffect(() => {
-    window.scrollTo(0, 0)
-  }, [detail])
   const [openAppointment, setOpenAppointment] = useState<PastConsultation | null>(null)
   // What the curve shows besides the pain itself; a convenience of this visit, not a setting.
   const [layers, setLayers] = useState({ flares: true, treatment: true, trials: true })
@@ -113,7 +110,7 @@ export function TrendsPage() {
   )
   const answerLead = (lead: Lead, choice: LeadChoice['choice']) =>
     void updateSettings({ leadChoices: { ...settings.leadChoices, [lead.key]: choiceFor(lead, choice, Date.now()) } })
-  // Opening Trends is seeing its card: the dot on the tab clears for those leads.
+  // Opening the journal is seeing its card: the dot on the tab clears for those leads.
   const openingLeads = useLeadList()
   const openingKeys = openingLeads?.shown.map((l) => l.key).join('\n') ?? ''
   useEffect(() => {
@@ -217,7 +214,7 @@ export function TrendsPage() {
 
   if (detail) {
     return (
-      <PageBack label={i18n.trends.title} onBack={() => setDetail(null)}>
+      <PageBack label={i18n.journal.title} onBack={() => setDetail(null)}>
         <div className="flex flex-col gap-4 px-4 pt-2 pb-28">
           <h1 className="text-title font-semibold px-1">{DETAIL_TITLES[detail]}</h1>
           {detail !== 'compare' && rangePicker}
@@ -296,26 +293,17 @@ export function TrendsPage() {
     )
   }
 
+  // A journal with nothing in it says so above, once: no second empty card here.
+  if (entries.length === 0) return null
+
   return (
-    <div className="relative isolate flex flex-col gap-4 px-4 pt-4 pb-28">
-      <PageSky />
-      <div className="px-1">
-        {rich && (
-          <p className="text-caption" style={{ color: 'var(--color-ink-muted)' }}>
-            {i18n.trends.kicker}
-          </p>
-        )}
-        <h1 className="page-title dawn-title text-title font-semibold">{i18n.trends.title}</h1>
-      </div>
-
-      <YearTrendsTile />
-
+    <>
       {rangePicker}
 
       {filtered.length === 0 ? (
         <Card>
           <p className="text-control text-center py-4" style={{ color: t.inkMuted }}>
-            {entries.length === 0 ? i18n.trends.emptyNone : i18n.trends.noData}
+            {i18n.trends.noData}
           </p>
         </Card>
       ) : (
@@ -417,8 +405,7 @@ export function TrendsPage() {
           </section>
         </>
       )}
-      <Footer />
-    </div>
+    </>
   )
 }
 

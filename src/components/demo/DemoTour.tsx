@@ -6,12 +6,12 @@ import { format, useLanguage, useTranslation } from '../../i18n'
 /** What each step points at: a screen, and an element marked `data-tour`. */
 const STEPS: { tab: Tab; target: string }[] = [
   { tab: 'today', target: 'pain' },
-  { tab: 'trends', target: 'trends-chart' },
+  { tab: 'journal', target: 'trends-chart' },
   { tab: 'consultation', target: 'report' },
 ]
 
 /**
- * A three-step visit of the demo: the day's entry, what Trends shows, the
+ * A three-step visit of the demo: the day's entry, what the journal shows, the
  * report. Each step switches to its screen and outlines what it speaks of; the
  * visit can be skipped at any time (the demo tag on the tab bar is then on screen), and the
  * last step can also leave the demo.
@@ -26,12 +26,19 @@ export function DemoTour({ setTab, onClose }: { setTab: (tab: Tab) => void; onCl
 
   useEffect(() => {
     setTab(step.tab)
-    // The screen needs a moment to be there before its element can be found.
-    const timer = setTimeout(() => {
+    // The screen needs a moment to be there before its element can be found, longer for a part fetched on demand (the journal's curve): looked for again, up to 3 s.
+    let tries = 0
+    let timer = 0
+    const find = () => {
       const el = document.querySelector<HTMLElement>(`[data-tour="${step.target}"]`)
-      el?.classList.add('tour-glow')
-      el?.scrollIntoView({ block: 'start', behavior: 'smooth' })
-    }, 200)
+      if (!el) {
+        if (++tries < 15) timer = window.setTimeout(find, 200)
+        return
+      }
+      el.classList.add('tour-glow')
+      el.scrollIntoView({ block: 'start', behavior: 'smooth' })
+    }
+    timer = window.setTimeout(find, 200)
     return () => {
       clearTimeout(timer)
       document.querySelectorAll('.tour-glow').forEach((el) => el.classList.remove('tour-glow'))
