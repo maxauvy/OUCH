@@ -170,6 +170,18 @@ body {
   border-radius: 10px;
   box-shadow: 0 4px 12px -4px rgba(124, 111, 168, 0.5);
 }
+/* The light logo in light mode, Duo's indigo one in dark mode (see Brand.tsx). */
+.brand-logo-dark {
+  display: none;
+}
+@media (prefers-color-scheme: dark) {
+  .brand-logo-light {
+    display: none;
+  }
+  .brand-logo-dark {
+    display: block;
+  }
+}
 .brand-duo {
   background: var(--duo-dawn);
   -webkit-background-clip: text;
