@@ -76,7 +76,7 @@ body.print .hud,body.print .panel{display:none}
 <div style="display:flex;gap:30px;align-items:center;margin-top:36px"><img src="logo.svg" style="width:130px;height:130px"><div><div style="font-size:112px;font-weight:800;line-height:1;letter-spacing:.02em">OUCH</div><div class="m" style="font-size:24px;margin-top:6px"><i>Ouch, Understand, Chart, Heal</i></div></div></div>
 <h1 style="font-size:54px;margin-top:64px;max-width:900px">Le carnet de douleur de vos patients, et un rapport que vous lisez en deux <span class="aube-word"><span style="color:#ff5f3d">m</span><span style="color:#f76153">i</span><span style="color:#ee6269">n</span><span style="color:#e6647f">u</span><span style="color:#dd6694">t</span><span style="color:#d568aa">e</span><span style="color:#cc69c0">s</span><span style="color:#c46bd6">.</span></span></h1>
 <p class="big m">Présentation pour les professionnels de santé</p>
-<div style="position:absolute;left:76px;bottom:34px;font-size:17px;color:var(--muted);max-width:820px">Version 0.19.0 · novembre 2026 · Captures du mode démonstration : <b>données fictives</b> · Logiciel libre (CeCILL v2.1)</div>
+<div style="position:absolute;left:76px;bottom:34px;font-size:17px;color:var(--muted);max-width:820px">Version 0.20.0 · novembre 2026 · Captures du mode démonstration : <b>données fictives</b> · Logiciel libre (CeCILL v2.1)</div>
 <div style="position:absolute;right:76px;bottom:30px;text-align:center;font-size:16px;font-weight:700"><img src="qr.svg" style="width:130px;display:block;margin:0 auto 4px">maxauvy.github.io/OUCH</div>
 <aside class="notes">Accueil. Dire d’emblée trois choses : tout ce que vous allez voir vient d’un mode démonstration, donc des données fictives ; OUCH n’est ni un dispositif médical ni un avis médical ; et la séance sert autant à écouter vos retours qu’à présenter. Le logiciel est libre et gratuit. Le QR code mène à l’application : vous pouvez l’ouvrir sur votre téléphone pendant que je parle.</aside></section>
 
@@ -147,9 +147,9 @@ body.print .hud,body.print .panel{display:none}
 <p class="eyebrow">Les fonctionnalités</p><h2>Quatre gestes pour la personne, cinq onglets</h2>
 <div class="grid4" style="margin-top:10px">
 <div class="card b"><span class="t">1 · Noter</span><p>Chaque jour, en moins d’une minute.</p><p class="xs">Onglet Aujourd’hui</p></div>
-<div class="card"><span class="t">2 · Comprendre</span><p>Courbe, poussées, rapprochements.</p><p class="xs">Onglets Journal, Tendances</p></div>
+<div class="card"><span class="t">2 · Comprendre</span><p>Courbe, poussées, rapprochements.</p><p class="xs">Onglet Journal</p></div>
 <div class="card l"><span class="t">3 · Soulager</span><p>Un plan, des gestes, une respiration.</p><p class="xs">Onglet Soulager</p></div>
-<div class="card i"><span class="t">4 · Transmettre</span><p>Rendez-vous, rapport, fiche.</p><p class="xs">Onglet Consultation</p></div></div>
+<div class="card i"><span class="t">4 · Transmettre</span><p>Rendez-vous, rapport, fiche.</p><p class="xs">Onglet Consultations</p></div></div>
 <div class="box g" style="margin-top:30px"><p class="big" style="margin:0"><b>Une règle valable partout :</b> quand la personne va mal, <span class="hl">l’application se tait</span>. Les jours de poussée, l’écran se réduit à la douleur et à un mot bienveillant.</p></div>
 <p class="sm m" style="margin-top:20px">Et aussi : français et anglais, mode sombre, verrou par code, installation sur l’écran d’accueil, usage hors connexion.</p>
 <div class="foot"><span><img src="logo.svg">OUCH · présentation pour les professionnels de santé</span><span>8</span></div>
@@ -182,7 +182,7 @@ body.print .hud,body.print .panel{display:none}
 <li>Une journée écrite après coup <b>le dit</b> ; le rapport en donne le nombre.</li></ul>
 <div class="q" style="margin-top:14px">Ce qui attend la personne les autres jours tient en une ligne discrète, « 2 petites choses pour toi », jamais une alerte.</div></div></div>
 <div class="foot"><span><img src="logo.svg">OUCH · présentation pour les professionnels de santé</span><span>10</span></div>
-<aside class="notes">Une règle de conception forte : la personne ressent déjà la douleur, l’application ne doit pas y ajouter du stress. Aucune couleur d’alerte, aucun verdict. Le mot « poussée » reste dans Tendances et dans le rapport ; il n’apparaît pas dans les messages adressés à la personne. Les deux notions, poussée repérée et période difficile ressentie, restent séparées : OUCH ne mélange pas ce que la personne vit et ce que montrent les niveaux de douleur.</aside></section>
+<aside class="notes">Une règle de conception forte : la personne ressent déjà la douleur, l’application ne doit pas y ajouter du stress. Aucune couleur d’alerte, aucun verdict. Le mot « poussée » reste dans le Journal et dans le rapport ; il n’apparaît pas dans les messages adressés à la personne. Les deux notions, poussée repérée et période difficile ressentie, restent séparées : OUCH ne mélange pas ce que la personne vit et ce que montrent les niveaux de douleur.</aside></section>
 
 <!-- 11 -->
 <section class="slide"><div class="bar"></div>
@@ -196,7 +196,7 @@ body.print .hud,body.print .panel{display:none}
 
 <!-- 12 -->
 <section class="slide"><div class="bar"></div>
-<p class="eyebrow">2 · Comprendre</p><h2>Tendances : la courbe, les poussées, les changements de traitement</h2>
+<p class="eyebrow">2 · Comprendre</p><h2>Journal : la courbe, les poussées, les changements de traitement</h2>
 <div class="row"><div class="phones">
 <figure class="ph" style="--w:250px"><div class="scr"><img src="img/trends-1.png"></div><figcaption><b>Évolution de la douleur</b>Moyenne sur 7 jours</figcaption></figure>
 <figure class="ph" style="--w:250px"><div class="scr"><img src="img/zones.png"></div><figcaption><b>Où ça fait mal</b>Semaine après semaine</figcaption></figure></div>
@@ -207,7 +207,7 @@ body.print .hud,body.print .panel{display:none}
 <li><b>Jours de la semaine</b> les plus et les moins bons, avec la bande que le hasard suffit à produire.</li>
 <li><b>Bilan calme</b> du mois qui vient de finir.</li></ul></div></div>
 <div class="foot"><span><img src="logo.svg">OUCH · présentation pour les professionnels de santé</span><span>12</span></div>
-<aside class="notes">Démonstration : onglet Tendances, 90 jours. Montrer l’ombrage des poussées et le trait pointillé du changement de duloxétine. Les poussées sont repérées dans les propres notes de la personne, jamais annoncées comme un diagnostic.</aside></section>
+<aside class="notes">Démonstration : onglet Journal, sous le calendrier, 90 jours. Montrer l’ombrage des poussées et le trait pointillé du changement de duloxétine. Les poussées sont repérées dans les propres notes de la personne, jamais annoncées comme un diagnostic.</aside></section>
 
 <!-- 13 -->
 <section class="slide"><div class="bar"></div>
@@ -272,9 +272,9 @@ body.print .hud,body.print .panel{display:none}
 
 <!-- 18 -->
 <section class="slide"><div class="bar"></div>
-<p class="eyebrow">4 · Transmettre</p><h2>Consultation : arriver préparé, repartir avec l’essentiel</h2>
+<p class="eyebrow">4 · Transmettre</p><h2>Consultations : arriver préparé, repartir avec l’essentiel</h2>
 <div class="row"><div class="phones">
-<figure class="ph" style="--w:225px"><div class="scr"><img src="img/consultation.png"></div><figcaption><b>Consultation</b></figcaption></figure>
+<figure class="ph" style="--w:225px"><div class="scr"><img src="img/consultation.png"></div><figcaption><b>Consultations</b></figcaption></figure>
 <figure class="ph" style="--w:225px"><div class="scr"><img src="img/caresheet.png"></div><figcaption><b>Fiche pour un soignant</b></figcaption></figure></div>
 <div class="col"><ul class="ic" style="font-size:22px">
 <li><b>Avant :</b> la date, ses questions, ce dont on veut parler en priorité.</li>
@@ -364,7 +364,7 @@ body.print .hud,body.print .panel{display:none}
 <p class="eyebrow">Pour la suite</p><h2>Essayer en deux minutes, et nous aider</h2>
 <div class="row" style="margin-top:10px"><div class="col">
 <div class="step"><div class="n" style="background:#fff;color:var(--navy)">1</div><div><b>Ouvrir le mode démo</b>maxauvy.github.io/OUCH/?demo : 90 jours fictifs et une visite guidée.</div></div>
-<div class="step"><div class="n" style="background:#fff;color:var(--navy)">2</div><div><b>Générer un rapport</b>Consultation › Préparer le rapport.</div></div>
+<div class="step"><div class="n" style="background:#fff;color:var(--navy)">2</div><div><b>Générer un rapport</b>Consultations › Préparer le rapport.</div></div>
 <div class="step"><div class="n" style="background:#fff;color:var(--navy)">3</div><div><b>Dire ce qui gêne</b>Formulaire « Retour clinique », sans compte à créer.</div></div>
 <p class="sm m" style="margin-top:10px">Rien de ce qui est saisi ne quitte l’appareil. Aucune donnée de patient identifiable dans un retour.</p></div>
 <div style="text-align:center;background:#fff;border-radius:20px;padding:18px 18px 10px;color:var(--ink)"><img src="qr.svg" style="width:220px;display:block;margin:0 auto 6px"><b style="font-size:19px">maxauvy.github.io/OUCH</b></div></div>

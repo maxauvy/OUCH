@@ -17,8 +17,8 @@ const want = (k) => !only || only.has(k)
 const lang = opt('lang', 'fr') === 'en' ? 'en' : 'fr'
 // The labels the script clicks or looks for, in the app's two languages (the demo follows the browser's language).
 const L = {
-  fr: { skip: /Passer la visite/, fullForm: /Afficher le formulaire complet/, where: /Où as-tu mal/i, meds: /Médicaments pris|Mes médicaments/i, journal: /Journal/, trends: /Journal/, relief: /Soulager/, consultation: /Consultation/, d90: '90 j', zones: /Où ça fait mal/, treatments: /Mes traitements/, compare: /Comparer deux périodes/, caresheet: /Fiche pour un soignant/, kids: /Mes enfants/, weather: /Météo du jour/, weatherSheet: /Partager ma météo/, plan: /Ouvrir mon plan/, breathe: /Respirer lentement/, gestures: /Voir et choisir mes gestes/, habits: /Mes habitudes/, leads: /Ce que tes notes racontent/, report: /Préparer le rapport/, gp: /Médecin traitant/, cetd: /Centre douleur/ },
-  en: { skip: /Skip the tour/, fullForm: /Show the full form/, where: /Where does it hurt/i, meds: /Medications taken|My medications/i, journal: /Journal/, trends: /Journal/, relief: /Relief/, consultation: /Appointments/, d90: '90 d', zones: /Where it hurts/, treatments: /My treatments/, compare: /Compare two periods/, caresheet: /Sheet for a health professional/, kids: /My kids/, weather: /Today's weather/, weatherSheet: /Share my weather/, plan: /Open my plan/, breathe: /Breathe slowly/, gestures: /See and choose my moves/, habits: /My habits/, leads: /What your notes say/, report: /Prepare the report/, gp: /General practitioner/, cetd: /Pain clinic/ },
+  fr: { skip: /Passer la visite/, fullForm: /Afficher le formulaire complet/, where: /Où as-tu mal/i, meds: /Médicaments pris|Mes médicaments/i, journal: /Journal/, trends: /Journal/, relief: /Soulager/, consultation: /Consultation/, d90: '90 j', zones: /Où ça fait mal/, treatments: /Ce que tes traitements ont donné/, compare: /Comparer deux périodes/, caresheet: /Fiche pour un soignant/, kids: /Mes enfants/, weather: /Météo du jour/, weatherSheet: /Partager ma météo/, plan: /Ouvrir mon plan/, breathe: /Respirer lentement/, gestures: /Voir et choisir mes gestes/, habits: /Mes habitudes/, leads: /Ce que tes notes racontent/, report: /Préparer le rapport/, gp: /Médecin traitant/, cetd: /Centre douleur/ },
+  en: { skip: /Skip the tour/, fullForm: /Show the full form/, where: /Where does it hurt/i, meds: /Medications taken|My medications/i, journal: /Journal/, trends: /Journal/, relief: /Relief/, consultation: /Appointments/, d90: '90 d', zones: /Where it hurts/, treatments: /What your treatments did/, compare: /Compare two periods/, caresheet: /Sheet for a health professional/, kids: /My kids/, weather: /Today's weather/, weatherSheet: /Share my weather/, plan: /Open my plan/, breathe: /Breathe slowly/, gestures: /See and choose my moves/, habits: /My habits/, leads: /What your notes say/, report: /Prepare the report/, gp: /General practitioner/, cetd: /Pain clinic/ },
 }[lang]
 mkdirSync(out, { recursive: true })
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
@@ -69,6 +69,11 @@ const unveil = (page) =>
   })
 const tab = async (page, name) => { await page.locator('nav').getByRole('button', { name }).click(); await sleep(1500); await unveil(page); await hideFixed(page, false) }
 const top = (page) => page.evaluate(() => window.scrollTo(0, 0)).then(() => sleep(300))
+// The curve lies under the journal's calendar: its period picker at the top of the picture, the curve below it.
+const toCurve = async (page) => {
+  await page.getByRole('radio', { name: L.d90 }).first().evaluate((e) => { e.closest('[role=radiogroup]').scrollIntoView({ block: 'start' }); window.scrollBy(0, -12) })
+  await sleep(450)
+}
 const scrollToText = async (page, re, off = -16) => {
   const el = page.getByText(re).first()
   await el.evaluate((e, o) => { e.scrollIntoView({ block: 'start' }); window.scrollBy(0, o) }, off)
@@ -111,7 +116,7 @@ await step('trends', async () => {
   await tab(page, L.trends)
   await page.getByRole('radio', { name: L.d90 }).click().catch(() => {})
   await sleep(900)
-  await top(page)
+  await toCurve(page)
   await shot(page, 'trends-1')
   await ctx.close()
 })
@@ -132,7 +137,7 @@ await step('consultation', async () => {
   await ctx.close()
 })
 
-// A sub-page opened from a row of Tendances / Consultation / Today, then the page itself (full height) and its top.
+// A sub-page opened from a row of the Journal / Consultations / Today, then the page itself (full height) and its top.
 const sub = (key, tabName, rowRe, file) =>
   step(key, async () => {
     const { ctx, page } = await open(PHONE)

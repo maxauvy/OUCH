@@ -6,6 +6,8 @@ Chaque version est aussi une [release GitHub](https://github.com/maxauvy/OUCH/re
 
 ## [Non publié]
 
+## [0.20.0] - 2026-11-30
+
 ### Ajouté
 - **« Je reprends mon journal », dès l’écran de bienvenue.** Après une réinstallation ou sur un nouveau téléphone, l’écran de bienvenue propose deux entrées : « Je commence » et « Je reprends mon journal ». La seconde reprend tout depuis un fichier de sauvegarde, ou depuis la copie automatique la plus récente dans Dropbox, sans passer par les Réglages. Ensuite, « Te revoilà » dit ce qui est revenu et ce qui reste à faire sur ce téléphone, avec un bouton pour chaque chose : remettre le code de verrouillage, autoriser les notifications du rappel, reconnecter Dropbox (les copies automatiques reprennent, et l’image des proches garde son lien).
 - **Noter hier, sans quitter la page du jour.** Le titre de la page du jour est aussi le choix du jour : « Aujourd’hui ⌄ » ouvre un petit menu avec Aujourd’hui, Hier (et sa date) et « Un jour plus ancien : dans le Journal ». Sur hier, le titre dit « Hier », la date au-dessus est celle d’hier, et le titre passe en ambre, une teinte du soir, pour ne pas prendre la veille pour aujourd’hui. On revient sur Aujourd’hui par le même menu, et à chaque retour sur l’onglet. « Noter hier », dans « Pour toi », ouvre maintenant la veille ici plutôt que dans le Journal. Le choix s’arrête à hier exprès : le lendemain, on se souvient encore bien de sa journée, beaucoup moins les jours d’après.
@@ -23,7 +25,6 @@ Chaque version est aussi une [release GitHub](https://github.com/maxauvy/OUCH/re
 - **Une poussée finie reste visible sur l’image partagée.** Après « Ça s’apaise », l’image ne disait plus rien de la poussée : la bande teintée restait parfois sur la courbe sans qu’on sache ce qu’elle voulait dire, puis disparaissait. Maintenant, tant que la poussée est dans les 14 jours de la courbe, l’image dit « Des jours plus durs du 21 au 27 novembre », et une légende « Jours plus durs » nomme la teinte sous la courbe. Un proche qui ne regarde pas tous les jours la voit donc quand même. Si deux poussées sont sur la courbe, les deux sont teintées.
 
 ### Corrigé
-- **« Aujourd’hui » et « Hier » se lisent de nouveau en haut de la page du jour.** Depuis que le titre ouvre le choix du jour, son dégradé ne l’atteignait plus et le mot restait invisible, en clair comme en sombre.
 - **Le lien de la météo arrive bien chez le proche.** « Envoyer le lien » mettait le lien à côté du message : le « Copier » du téléphone ne gardait que la phrase, sans le lien. Le lien est maintenant dans le message lui-même. Et OUCH Duo accepte qu’on colle le message entier : il n’en garde que le lien.
 - **Une sauvegarde ramène vraiment tout.** Après avoir désinstallé puis réinstallé OUCH, importer sa sauvegarde ramenait le journal et la plupart des réglages, mais pas tout : les nouveautés, invitations et cartes déjà fermées revenaient toutes, les choix de l’écran Respirer étaient perdus, tout comme le style (Météo ou Léger) et l’accès anticipé, et le proche qui suivait l’image dans OUCH Duo devait rescanner un QR code. Maintenant tout revient, sauf ce qui ne peut se faire que sur le téléphone : reconnecter Dropbox (l’image du proche repart alors avec le même lien) et remettre le code de verrouillage. Les sauvegardes faites avant cette version s’importent comme avant.
 - **Plus de petit gel en cochant « Ce qui a aidé ».** Avec l’image du jour envoyée par Dropbox, chaque case cochée (ou chaque note) refaisait l’image quelques secondes plus tard, alors qu’elle n’avait pas changé : la page se figeait environ une seconde sur un téléphone. L’image n’est maintenant refaite que si ce qu’elle montre change (douleur, fatigue, humeur, brouillard mental, stress, jours plus durs). Elle repartira une fois après la mise à jour.
@@ -705,7 +706,8 @@ Première version publique.
 - 84 tests sur les sauvegardes, les tendances, le rapport et la météo de la douleur.
 - GitHub Actions épinglées par SHA, mises à jour groupées par Dependabot, déploiement continu sur GitHub Pages.
 
-[Non publié]: https://github.com/maxauvy/OUCH/compare/v0.19.1...HEAD
+[Non publié]: https://github.com/maxauvy/OUCH/compare/v0.20.0...HEAD
+[0.20.0]: https://github.com/maxauvy/OUCH/compare/v0.19.1...v0.20.0
 [0.19.1]: https://github.com/maxauvy/OUCH/compare/v0.19.0...v0.19.1
 [0.19.0]: https://github.com/maxauvy/OUCH/compare/v0.18.0...v0.19.0
 [0.18.0]: https://github.com/maxauvy/OUCH/compare/v0.17.0...v0.18.0

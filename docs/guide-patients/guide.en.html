@@ -73,7 +73,7 @@ td:first-child{font-weight:700}tr{break-inside:avoid}
  <figure class="shot"><div class="scr"><img src="img-en/consultation.png"></div></figure>
 </div>
 <div style="position:absolute;left:15mm;right:15mm;bottom:14mm;display:flex;gap:8mm;align-items:flex-end;justify-content:space-between">
- <div class="small" style="max-width:112mm">Based on version 0.19.0 · 27 November 2026. The screenshots come from the demo mode: <b>made-up data</b>. OUCH is a diary: it does not replace your doctor’s advice, makes no diagnosis and recommends no treatment. Free software, CeCILL v2.1 licence.</div>
+ <div class="small" style="max-width:112mm">Based on version 0.20.0 · 30 November 2026. The screenshots come from the demo mode: <b>made-up data</b>. OUCH is a diary: it does not replace your doctor’s advice, makes no diagnosis and recommends no treatment. Free software, CeCILL v2.1 licence.</div>
  <div style="text-align:center;font-size:7.6pt;line-height:1.3"><img src="../presentation-soignants/qr.svg" style="width:22mm;display:block;margin:0 auto 1mm"><b>maxauvy.github.io/OUCH</b></div>
 </div></div>
 
@@ -117,7 +117,7 @@ td:first-child{font-weight:700}tr{break-inside:avoid}
 
 <!-- 3. Overview -->
 <div class="page"><div class="bar"></div>
-<p class="eyebrow">2 · Overview</p><h2>Four steps, five tabs</h2>
+<p class="eyebrow">2 · Overview</p><h2>Four steps, four tabs</h2>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:3mm 8mm;margin-bottom:3mm">
 <div class="step"><div class="n">1</div><div><b>Log</b>Every day, in under a minute: your pain and, if you like, sleep, fatigue, painful areas, your treatments, what helped.</div></div>
 <div class="step"><div class="n">2</div><div><b>Understand</b>Your diary tells a story: the curve, the harder days, before and after a treatment change, what your notes reveal.</div></div>
@@ -127,11 +127,10 @@ td:first-child{font-weight:700}tr{break-inside:avoid}
 <h3>Where to find what</h3>
 <table>
 <tr><th style="width:24mm">Tab</th><th style="width:56mm">What you’ll find there</th><th>When to use it</th></tr>
-<tr><td>Today</td><td>Today’s pain, your painful areas, your measures, your treatments, what helped, a note; your weather to share; the “My kids” page</td><td>Every day, one minute. This is where the app opens.</td></tr>
-<tr><td>Journal</td><td>The month’s calendar, each day coloured by its weather</td><td>To find a particular day, or correct an entry.</td></tr>
-<tr><td>Trends</td><td>Your curve, what happened, your painful areas, your treatments, what your notes say, comparing two periods</td><td>Now and then, when you feel like stepping back. No rush.</td></tr>
+<tr><td>Today</td><td>Today’s pain (or yesterday’s, by touching the title), your painful areas, your measures, your treatments, what helped, a note; what not to forget; your weather to share; the “My kids” page</td><td>Every day, one minute. This is where the app opens.</td></tr>
+<tr><td>Journal</td><td>The month’s calendar, each day coloured by its weather; below it, your curve, what happened, your painful areas, what your treatments did, what your notes say, comparing two periods</td><td>To find or correct a day, and now and then to step back. No rush.</td></tr>
 <tr><td>Relief</td><td>My plan for hard days, my go-to moves, slow breathing, two relaxation exercises</td><td>Prepare it on a good day; open it on a harder one.</td></tr>
-<tr><td>Consultation</td><td>Your appointment and your questions, your prescription, the report, the sheet for a health professional</td><td>A few days before an appointment, and just after.</td></tr>
+<tr><td>Appointments</td><td>Your appointment and your questions, your treatments and your prescription, the report, the sheet for a health professional</td><td>A few days before an appointment, and just after.</td></tr>
 <tr><td>Settings</td><td>Your profile, what you track, the reminder, suggestions, the lock, your backups, the style</td><td>At the start, then whenever you want to change something.</td></tr>
 <tr><td>What’s new</td><td>The bell next to Settings: what changes in OUCH, and a few words for you</td><td>When a small amber dot shows on it. Nothing you have to do.</td></tr>
 </table>
@@ -183,8 +182,8 @@ td:first-child{font-weight:700}tr{break-inside:avoid}
 <h3 style="margin-top:0">A few pointers</h3>
 <ul class="ic">
 <li><b>A missed day doesn’t matter.</b> It is never made up in the calculations. If yesterday wasn’t logged, the app offers to go back to it, once, without reproach.</li>
-<li><b>You can correct anything</b> later, from the Journal. A day written afterwards is simply marked as such.</li>
-<li><b>Treatment changed?</b> Say so in your treatments (new dose, stopped): the change will appear on your curve, and you will be able to see before and after.</li>
+<li><b>Yesterday is logged from here</b>: touch the title “Today ⌄”. An older day is corrected from the Journal. A day written afterwards is simply marked as such.</li>
+<li><b>Treatment changed?</b> Say so in Appointments › My treatments (new dose, stopped): the change will appear on your curve, and you will be able to see before and after.</li>
 <li><b>A day apart?</b> Below today’s pain, this link offers two things. “I’m taking it easy today”: a quiet day, the form gets lighter and nothing is suggested. “A harder stretch is starting”: you note it yourself, when it began, what may have played a part, a word; the screen gets lighter, and your doctor will see it in the report.</li>
 </ul>
 <div class="box g" style="margin-top:2mm"><p style="margin:0"><b>Your weather of the day.</b> Your measures add up to a sky, from clear to stormy. It is a picture, not a grade: it says how your day was, without judging it.</p></div>
@@ -193,26 +192,25 @@ td:first-child{font-weight:700}tr{break-inside:avoid}
 
 <!-- 6. Understand -->
 <div class="page"><div class="bar"></div>
-<p class="eyebrow">5 · Understanding</p><h2>Journal and Trends: what your diary tells you</h2>
+<p class="eyebrow">5 · Understanding</p><h2>The Journal: what your diary tells you</h2>
 <div class="shots" style="margin-bottom:4mm">
-<figure class="shot"><div class="scr"><img src="img-en/journal.png"></div><figcaption><b>Journal</b>One month at a time, each day with its weather.</figcaption></figure>
+<figure class="shot"><div class="scr"><img src="img-en/journal.png"></div><figcaption><b>Journal</b>One month at a time, each day with its weather; your curve just below.</figcaption></figure>
 <figure class="shot"><div class="scr"><img src="img-en/trends-1.png"></div><figcaption><b>Your curve</b>7-day average, harder days shaded, treatment changes as dotted lines.</figcaption></figure>
 <figure class="shot"><div class="scr"><img src="img-en/lead.png"></div><figcaption><b>What your notes say</b>One lead at a time: keep it, set it aside, or give it a try.</figcaption></figure>
 <figure class="shot"><div class="scr"><img src="img-en/compare.png"></div><figcaption><b>Compare two periods</b>The same measures, side by side.</figcaption></figure>
 </div>
 <div class="two">
 <div>
-<h3 style="margin-top:0">In Trends</h3>
+<h3 style="margin-top:0">Below the calendar</h3>
 <ul>
-<li><b>For my appointment</b>: at the top, the essentials to tell your doctor.</li>
 <li><b>Your curve</b> over 7, 30 or 90 days or since the start, with what happened: harder days, treatment changes, trials.</li>
 <li><b>Your painful areas</b>: where it hurt, week after week.</li>
-<li><b>Your treatments</b>: what you took, the relief, the effects you noted, and before and after a dose change.</li>
+<li><b>What your treatments did</b>: what you took, the relief, the effects you noted, and before and after a dose change.</li>
 <li><b>The days of the week</b> when things go best or worst.</li>
 <li><b>Compare two periods</b>, for instance since your last appointment.</li>
-<li><b>After your active days</b>: whether the days after you did a lot are harder than usual.</li><li><b>Before your flares, before your good days</b>: what came before them (sleep, stress…), next to what chance would give.</li><li><b>Your year</b>: in December and January, your year told as a story, with no score.</li>
+<li><b>After your active days</b>: whether the days after you did a lot are harder than usual.</li><li><b>Before your flares, before your good days</b>: what came before them (sleep, stress…), next to what chance would give.</li><li><b>Your year</b>: in December and January, at the top of the Journal, your year told as a story, with no score.</li>
 </ul>
-<p class="small">“Clearly harder than usual” days are those when your pain stays above your usual level for at least three days. In Trends and in the report, the app calls them “flares”.</p>
+<p class="small">“Clearly harder than usual” days are those when your pain stays above your usual level for at least three days. In the Journal and in the report, the app calls them “flares”.</p>
 </div>
 <div>
 <h3 style="margin-top:0">“What your notes say”</h3>
@@ -261,16 +259,16 @@ td:first-child{font-weight:700}tr{break-inside:avoid}
 <div class="page"><div class="bar"></div>
 <p class="eyebrow">7 · Your appointment</p><h2>Arrive prepared, leave with what matters</h2>
 <div style="display:grid;grid-template-columns:1fr 1fr 66mm;gap:4mm;align-items:start;margin-bottom:3mm">
-<figure class="shot"><div class="scr"><img src="img-en/consultation.png"></div><figcaption><b>Consultation</b>Appointment, prescription, report, sheet.</figcaption></figure>
+<figure class="shot"><div class="scr"><img src="img-en/consultation.png"></div><figcaption><b>Appointments</b>Appointment, treatments, report, sheet.</figcaption></figure>
 <figure class="shot"><div class="scr"><img src="img-en/caresheet.png"></div><figcaption><b>Sheet for a health professional</b>One page for someone who doesn’t know you.</figcaption></figure>
 <figure class="shot"><div class="rep-img"><img src="img-en/report-gp-1.png"></div><figcaption><b>The report</b>Page 1 of the general practitioner version (made-up data).</figcaption></figure>
 </div>
 <div class="two">
 <div>
 <h3 style="margin-top:0">Before, during, after</h3>
-<div class="step"><div class="n">1</div><div><b>Before</b>Note the date of the appointment, your questions, and what you want to talk about first. Two weeks ahead, a gentle card reminds you.</div></div>
+<div class="step"><div class="n">1</div><div><b>Before</b>Note the date of the appointment, your questions, and what you want to talk about first. Two weeks ahead, the day’s page reminds you in “Don’t forget”.</div></div>
 <div class="step"><div class="n">2</div><div><b>During</b>Show your report on screen, or print it. Your questions are at the top: you won’t forget them at the door.</div></div>
-<div class="step"><div class="n">3</div><div><b>After</b>Note what your doctor said and the decisions made together: your next report shows what followed. A prescription? Note its length.</div></div>
+<div class="step"><div class="n">3</div><div><b>After</b>Note what your doctor said and the decisions made together: your next report shows what followed. A prescription? Note its length in My treatments.</div></div>
 <h3>The sheet for a health professional</h3>
 <p style="margin:0">For the emergency room or a new doctor: your conditions, your treatments, the side effects you noted, your usual pain, what brings relief. You add your allergies and people to contact yourself. Show it, print it or save it as a PDF, in French or in English.</p>
 <h3>My MDPH file</h3>
@@ -278,7 +276,7 @@ td:first-child{font-weight:700}tr{break-inside:avoid}
 </div>
 <div>
 <h3 style="margin-top:0">The report: which version?</h3>
-<p>Consultation tab › “Prepare the report”. It covers the time since your last appointment, and compares it with the same length of time just before.</p>
+<p>Appointments tab › “Prepare the report”. It covers the time since your last appointment, and compares it with the same length of time just before.</p>
 <table>
 <tr><th style="width:27mm"></th><th>General practitioner</th><th>Pain clinic</th></tr>
 <tr><td>Length</td><td>3 to 5 pages</td><td>6 to 10 pages</td></tr>
@@ -400,7 +398,7 @@ td:first-child{font-weight:700}tr{break-inside:avoid}
 <div>
 <div class="box" style="margin-top:3mm"><h3>Before my next appointment</h3>
 <ul class="ic box-ck" style="margin:0">
-<li>I noted the date in the Consultation tab.</li>
+<li>I noted the date in the Appointments tab.</li>
 <li>I wrote my questions, and what I want to talk about first.</li>
 <li>I looked at the leads I kept.</li>
 <li>I prepared the report: general practitioner or pain clinic.</li>
