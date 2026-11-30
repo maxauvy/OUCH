@@ -280,7 +280,7 @@ export function TodayList({
         return (
           <ListCard key={m.key} icon={IconLeaf} label={lh.calmLabel} actions={[{ label: lh.calmThanks, primary: true, onClick: () => done(m.key) }]}>
             <p className="text-body mt-0.5">
-              {format(lh.calmBody, { start: day(m.episode.start), end: day(m.episode.end), n: m.episode.recoveryDays ?? 1 }, language)}
+              {format(lh.calmBody, { start: day(m.episode.start), end: day(m.episode.end), n: m.episode.days }, language)}
             </p>
           </ListCard>
         )
@@ -299,7 +299,7 @@ export function TodayList({
               {s.softestWeek && (
                 <li>{format(lh.monthSoftest, { start: day(s.softestWeek.start), end: day(s.softestWeek.end), mean: nf.format(s.softestWeek.mean) }, language)}</li>
               )}
-              {s.back && <li>{format(lh.monthBack, { flares: s.back.flares, days: s.back.days }, language)}</li>}
+              {s.back && <li>{format(s.back.flares === 1 ? lh.monthBackOne : lh.monthBack, { flares: s.back.flares, days: s.back.days }, language)}</li>}
             </ul>
           </ListCard>
         )

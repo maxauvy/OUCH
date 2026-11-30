@@ -1,6 +1,6 @@
 // The calm summary of the month that just ended, brought to the day's page in the
-// first days of the next one: the trials seen through, the softest week, the way
-// back to the usual level after the flares. Nothing is compared with anyone, and
+// first days of the next one: the trials seen through, the softest week, the flares
+// lived through and back to the usual level, with how long they lasted. Nothing is compared with anyone, and
 // a line with nothing behind it is left out. Pure (no React, no Dexie), so it can
 // be tested with plain Node.
 //
@@ -30,7 +30,8 @@ export interface MonthSummary {
   trials: number
   /** The week of seven days from the 1st (the last one is shorter, so it is left out) with the lowest mean pain; null when fewer than two weeks have enough days. */
   softestWeek: { start: string; end: string; mean: number } | null
-  /** Flares that ended in the month and whose way back to the usual level is known: how many, and the mean days it took. */
+  /** Flares that ended in the month and came back to the usual level: how many, and how long they lasted on average (their days,
+   * first to last above the threshold). Not the days it took to come back: with a pain noted once a day, that is nearly always 1. */
   back: { flares: number; days: number } | null
 }
 
@@ -62,7 +63,7 @@ export function monthSummary({ today, entries, history, episodes }: { today: str
   const softestWeek = weeks.length >= 2 ? weeks.reduce((best, w) => (w.mean < best.mean ? w : best)) : null
 
   const backs = episodes.filter((e) => !e.ongoing && !e.endUnknown && (e.recoveryDays ?? 0) >= 1 && e.end >= first && e.end <= last)
-  const back = backs.length ? { flares: backs.length, days: Math.round(backs.reduce((s, e) => s + (e.recoveryDays ?? 0), 0) / backs.length) } : null
+  const back = backs.length ? { flares: backs.length, days: Math.round(backs.reduce((s, e) => s + e.days, 0) / backs.length) } : null
 
   const lines = (trials > 0 ? 1 : 0) + (softestWeek ? 1 : 0) + (back ? 1 : 0)
   return lines >= MIN_LINES ? { month, first, last, trials, softestWeek, back } : null

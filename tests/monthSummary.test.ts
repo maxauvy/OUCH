@@ -28,9 +28,10 @@ test('later in the month nothing is brought', () => {
   assert.notEqual(monthSummary({ ...base, today: '2026-10-07' }), null)
 })
 
-test('the way back counts the flares that ended in the month, with the mean days', () => {
-  const s = monthSummary({ ...base, history: [], episodes: [flare('2026-09-10', 2), flare('2026-09-25', 4), flare('2026-08-30', 3), flare('2026-09-20', 2, { ongoing: true })] })
-  assert.deepEqual(s?.back, { flares: 2, days: 3 })
+test('the way back counts the flares that ended in the month, with how long they lasted on average', () => {
+  // The mean of their lengths (4 and 6 days), not of the days it took to come back (2 and 4).
+  const s = monthSummary({ ...base, history: [], episodes: [flare('2026-09-10', 2, { days: 4 }), flare('2026-09-25', 4, { days: 6 }), flare('2026-08-30', 3), flare('2026-09-20', 2, { ongoing: true })] })
+  assert.deepEqual(s?.back, { flares: 2, days: 5 })
 })
 
 test('fewer than two lines, or too few logged days, say nothing', () => {
@@ -43,7 +44,7 @@ test('the softest week needs at least two weeks with enough days', () => {
   const s = monthSummary({ ...base, entries: [...sparse, ...days('2026-09-22', 3, () => 4)], episodes: [flare('2026-09-10')] })
   assert.equal(s?.softestWeek, null)
   assert.equal(s?.trials, 1)
-  assert.deepEqual(s?.back, { flares: 1, days: 2 })
+  assert.deepEqual(s?.back, { flares: 1, days: 5 })
 })
 
 test('January looks back at December', () => {

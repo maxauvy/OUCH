@@ -6,8 +6,12 @@ Chaque version est aussi une [release GitHub](https://github.com/maxauvy/OUCH/re
 
 ## [Non publié]
 
+### Modifié
+- **Une poussée se décrit par sa durée, plus par un « retour en 1 jour ».** Après une poussée, OUCH disait « ta douleur est revenue à ton niveau habituel en 1 jour ». Ce chiffre valait presque toujours 1 jour : avec une note par jour, le premier jour sous le seuil est déjà revenu à l’habituel. Il ne mesurait donc rien. Partout où il apparaissait, la carte « Retour au calme », le bilan du mois, Tendances et le rapport médecin donnent maintenant la durée de la poussée (« Ta poussée du 21 au 27 nov. a duré 7 jours »). C’est la mesure que retient la littérature, avec le pic. Dans le rapport, la colonne « Retour » disparaît ; la durée dit « en cours » ou « au moins » quand c’est le cas. La note méthodologique l’explique.
+
 ### Modifié en accès anticipé
 - **Une poussée finie reste visible sur l’image partagée.** Après « Ça s’apaise », l’image ne disait plus rien de la poussée : la bande teintée restait parfois sur la courbe sans qu’on sache ce qu’elle voulait dire, puis disparaissait. Maintenant, tant que la poussée est dans les 14 jours de la courbe, l’image dit « Des jours plus durs du 21 au 27 novembre », et une légende « Jours plus durs » nomme la teinte sous la courbe. Un proche qui ne regarde pas tous les jours la voit donc quand même. Si deux poussées sont sur la courbe, les deux sont teintées.
+
 ### Corrigé
 - **Plus de petit gel en cochant « Ce qui a aidé ».** Avec l’image du jour envoyée par Dropbox, chaque case cochée (ou chaque note) refaisait l’image quelques secondes plus tard, alors qu’elle n’avait pas changé : la page se figeait environ une seconde sur un téléphone. L’image n’est maintenant refaite que si ce qu’elle montre change (douleur, fatigue, humeur, brouillard mental, stress, jours plus durs). Elle repartira une fois après la mise à jour.
 - **Mode sombre plus lisible.** Les interrupteurs se voient mieux : allumés, la pastille est foncée sur le lilas (elle était blanche, presque invisible) ; éteints, la piste est plus claire. Les touches de l’écran de verrouillage ont retrouvé leur contour, qui n’était plus du tout affiché en mode sombre.

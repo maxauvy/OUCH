@@ -25,7 +25,7 @@ const EN = process.env.PROMO_LANG === 'en'
 const NEW = EN ? '✦ New' : '✦ Nouveau'
 const T = EN ? {
   locale: 'en-US', settings: /Settings/,
-  today: 'Today', journal: 'Journal', trends: 'Trends', d90: /^90 d/, flares: 'Flares', flareBack: /back to usual/,
+  today: 'Today', journal: 'Journal', trends: 'Trends', d90: /^90 d/, flares: 'Flares', flareBack: /peak \d+\/10/,
   word: 'The last few days have been harder.', zones: 'Where it hurts', report: 'Report for my doctor', clinic: 'Pain clinic',
   ctx: 'The 3 days before each flare', profile: /My profile/, about: /About/, sources: 'Scientific sources', refs: /Show the 15 references/,
   intro: 'Version <em>0.2.0</em> is here', outro: 'Clearer. Gentler. <em>Always private.</em>',
@@ -40,7 +40,7 @@ const T = EN ? {
   pills: ['🗑️ Erase all your data', '📍 The place name for the weather', '📂 A real button to import', '🧹 One single design: Health'],
 } : {
   locale: 'fr-FR', settings: /Réglages/,
-  today: 'Aujourd', journal: 'Journal', trends: 'Tendances', d90: /^90 j/, flares: 'Poussées', flareBack: /retour à l’habituel/,
+  today: 'Aujourd', journal: 'Journal', trends: 'Tendances', d90: /^90 j/, flares: 'Poussées', flareBack: /pic \d+\/10/,
   word: 'Ces derniers jours ont été plus durs.', zones: 'Où ça fait mal', report: 'Rapport pour mon médecin', clinic: 'Centre douleur (CETD)',
   ctx: 'Les 3 jours avant chaque poussée', profile: /Mon profil/, about: /À propos/, sources: 'Sources scientifiques', refs: /Voir les 15 références/,
   intro: 'La version <em>0.2.0</em> est là', outro: 'Plus clair. Plus doux. <em>Toujours privé.</em>',
