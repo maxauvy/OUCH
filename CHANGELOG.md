@@ -7,7 +7,7 @@ Chaque version est aussi une [release GitHub](https://github.com/maxauvy/OUCH/re
 ## [Non publié]
 
 ### Modifié en accès anticipé
-- **Une poussée finie reste visible sur l’image partagée.** Après « Ça s’apaise », l’image disait jusqu’ici plus rien de la poussée : la bande teintée restait parfois sur la courbe sans qu’on sache ce qu’elle voulait dire, puis disparaissait. Maintenant, tant que la poussée est dans les 14 jours de la courbe, l’image dit « Des jours plus durs du 21 au 27 novembre », et une légende « Jours plus durs » nomme la teinte sous la courbe. Un proche qui ne regarde pas tous les jours la voit donc quand même. Si deux poussées sont sur la courbe, les deux sont teintées.
+- **Une poussée finie reste visible sur l’image partagée.** Après « Ça s’apaise », l’image ne disait plus rien de la poussée : la bande teintée restait parfois sur la courbe sans qu’on sache ce qu’elle voulait dire, puis disparaissait. Maintenant, tant que la poussée est dans les 14 jours de la courbe, l’image dit « Des jours plus durs du 21 au 27 novembre », et une légende « Jours plus durs » nomme la teinte sous la courbe. Un proche qui ne regarde pas tous les jours la voit donc quand même. Si deux poussées sont sur la courbe, les deux sont teintées.
 
 ## [0.19.1] - 2026-11-29
 
