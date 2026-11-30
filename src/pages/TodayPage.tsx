@@ -14,9 +14,7 @@ import { takeWeatherShareNotice } from '../lib/weatherShareRuntime'
 import { IconCloud, IconMoodKid, type Icon } from '@tabler/icons-react'
 import { GroupCaption } from '../components/ui/Card'
 import { BackupReminderCard } from '../components/backup/BackupReminderCard'
-import { AppointmentCard } from '../components/consultation/AppointmentCard'
-import { YearEntryCard } from '../components/year/YearEntry'
-import { PrescriptionCard } from '../components/prescription/PrescriptionCard'
+import { RemindersCard } from '../components/today/RemindersCard'
 import { TodayList } from '../components/today/TodayList'
 import { NewsButton } from '../components/news/NewsButton'
 import { useEarlyAccess } from '../lib/earlyAccess'
@@ -65,14 +63,12 @@ export function TodayPage({
   return (
     <div className="relative isolate flex flex-col gap-4 px-4 pt-4 pb-28">
       {!IS_DEMO && <BackupReminderCard onBackup={onGoToBackup} />}
-      <YearEntryCard />
-      <AppointmentCard />
-      <PrescriptionCard />
       <DailyEntryForm
         date={date}
         onGoToBackup={IS_DEMO ? undefined : onGoToBackup}
         onOpenSettings={onOpenSettings}
         headerAction={news && <NewsButton unread={news.unread} onClick={news.onOpen} />}
+        afterPain={<RemindersCard />}
         afterHeader={
           <>
             {messages && logged && <TodayList messages={messages} settings={settings} entries={logged} today={date} earlyAccess={earlyAccess} onGoToTab={onGoToTab} />}

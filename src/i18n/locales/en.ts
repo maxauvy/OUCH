@@ -2579,6 +2579,19 @@ const en: Translations = {
     intro: 'The report is more reliable when it covers many days: it states how many days were logged over the period. An evening reminder helps you not forget.',
     close: 'Close',
   },
+  reminders: {
+    title: 'Don’t forget',
+    aptSoonTitle: 'Appointment on {{date}}',
+    aptAfterTitle: 'Your appointment on {{date}}',
+    aptInDays: 'in {{n}} {{n:day|days}}',
+    aptAfterSub: 'You can note what was said',
+    prescriptionSoonSub: 'Ends on {{date}}: remember to renew it',
+    prescriptionEndedSub: 'Ended on {{date}}: you can note the new one',
+    yearSub: 'It is ready, told by your journal',
+    yearOpen: 'Open',
+    laterOf: 'Later: {{what}}',
+  },
+
   todayList: {
     line: '{{n}} small {{n:thing|things}} for you',
     trialLine: 'A trial is under way',
