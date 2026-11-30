@@ -995,7 +995,7 @@ function ReportTimeline({ d, items, from, to, continued }: { d: ReportData; item
         const e = item.episode
         return {
           text: f.format(t.timelineFlare, { n: e.days }),
-          note: [range(e.start, e.end), f.format(t.timelineFlarePeak, { peak: e.peak, usual: f.nfx(e.baseline) }), e.ongoing ? t.flareOngoing : e.recoveryDays !== null ? f.format(t.flareBack, { n: e.recoveryDays }) : null].filter(Boolean).join(' · '),
+          note: [range(e.start, e.end), f.format(t.timelineFlarePeak, { peak: e.peak, usual: f.nfx(e.baseline) }), e.ongoing ? t.flareOngoing : null].filter(Boolean).join(' · '),
         }
       }
       case 'marked':
@@ -1397,7 +1397,6 @@ function FlaresTable({ d, from, to }: { d: ReportData; from: number; to: number 
           <th scope="col" className="r">{f.t.colFlareLength}</th>
           <th scope="col" className="r">{f.t.colFlarePeak}</th>
           <th scope="col" className="r">{f.t.colFlareUsual}</th>
-          <th scope="col" className="r">{f.t.colFlareBack}</th>
           <th scope="col" className="r">{f.t.colFlareRescue}</th>
         </tr>
       </thead>
@@ -1407,12 +1406,10 @@ function FlaresTable({ d, from, to }: { d: ReportData; from: number; to: number 
           return (
             <tr key={e.start} data-row>
               <th scope="row" className="num">{f.format(f.t.flareRange, { start: f.dayMonth(e.start), end: f.dayMonth(e.end) })}</th>
-              <td className="r">{f.format(f.t.flareDays, { n: e.days })}</td>
+              {/* The length, not a « return » time: with one pain a day, the first day under the threshold is nearly always back at the usual level. */}
+              <td className="r">{f.format(e.ongoing ? f.t.flareLengthOngoing : e.endUnknown ? f.t.flareLengthAtLeast : f.t.flareDays, { n: e.days })}</td>
               <td className="r">{e.peak}/10</td>
               <td className="r">{f.nfx(e.baseline)}</td>
-              <td className="r">
-                {e.ongoing ? f.t.flareBackOngoing : e.recoveryDays === null ? f.t.flareBackUnknown : f.format(f.t.flareDays, { n: e.recoveryDays })}
-              </td>
               <td className="r">
                 {d.medications.length ? f.format(f.t.flareRescue, { n: daysWithRescueMedication(logged, d.medications), total: logged.length }) : '—'}
               </td>

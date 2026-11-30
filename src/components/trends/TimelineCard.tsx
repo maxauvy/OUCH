@@ -30,7 +30,7 @@ export function TimelineCard({ items, onRemoveMarked, onOpenAppointment }: { ite
           note: [
             range(e.start, e.end),
             format(t.timelineFlarePeak, { peak: e.peak, usual: nf.format(e.baseline) }, language),
-            e.ongoing ? t.flareOngoing : e.recoveryDays !== null ? format(t.flareBack, { n: e.recoveryDays }, language) : null,
+            e.ongoing ? t.flareOngoing : null,
           ]
             .filter(Boolean)
             .join(' · '),

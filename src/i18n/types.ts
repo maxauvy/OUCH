@@ -218,7 +218,6 @@ export interface Translations {
     flaresNone: string
     flaresHelper: string
     flareRange: string
-    flareBack: string
     flareOngoing: string
     /** In the chart's legend and tooltip */
     flareBand: string
@@ -900,11 +899,11 @@ export interface Translations {
     colFlareLength: string
     colFlarePeak: string
     colFlareUsual: string
-    colFlareBack: string
     colFlareRescue: string
     flareDays: string
-    flareBackOngoing: string
-    flareBackUnknown: string
+    /** The length of a flare still under way, and of one followed by days without an entry. */
+    flareLengthOngoing: string
+    flareLengthAtLeast: string
     flareRescue: string
     chartHintFlares: string
     chartSummaryFlares: string
@@ -1428,6 +1427,8 @@ export interface Translations {
     monthTrials: string
     monthSoftest: string
     monthBack: string
+    /** The same, for a single flare (no average). */
+    monthBackOne: string
     monthThanks: string
     trialKeep: string
     trialAgain: string
