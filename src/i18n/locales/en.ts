@@ -14,7 +14,7 @@ const en: Translations = {
     kids: 'Kids',
     settings: 'Settings',
     soulager: 'Relief',
-    consultation: 'Consultation',
+    consultation: 'Appointments',
   },
 
   welcome: {
@@ -133,7 +133,7 @@ const en: Translations = {
       'The report’s benchmarks rest on published studies. You can find them, with a summary of their conclusions, in Settings → Scientific sources.',
     reportTitle: 'The report for your doctor',
     reportBody:
-      'As the days go by, you can create it from the Consultation tab: it sums up the period since your last appointment. A few weeks of entries make it meaningful.',
+      'As the days go by, you can create it from the Appointments tab: it sums up the period since your last appointment. A few weeks of entries make it meaningful.',
     backupTitle: 'Remember to back up',
     backupBody:
       'Your data stays on this device and nowhere else. If you lose it or clear the browser, it is gone: every now and then, make an encrypted backup from Settings.',
