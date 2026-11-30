@@ -18,7 +18,8 @@ import { RemindersCard } from '../components/today/RemindersCard'
 import { TodayList } from '../components/today/TodayList'
 import { NewsButton } from '../components/news/NewsButton'
 import { useEarlyAccess } from '../lib/earlyAccess'
-import { todayISO } from '../lib/dates'
+import { shiftISO, todayISO } from '../lib/dates'
+import { DayMenu } from '../components/today/DayMenu'
 
 export function TodayPage({
   onGoToBackup,
@@ -45,7 +46,37 @@ export function TodayPage({
   // Back from Dropbox after allowing the daily image's link: the share sheet opens again and says how it went.
   const [shareNotice] = useState(takeWeatherShareNotice)
   const [sharing, setSharing] = useState(shareNotice !== null)
-  const date = todayISO()
+  const today = todayISO()
+  // The day's page can note yesterday too (its title is a menu), the day still well remembered; an older day is noted in the journal.
+  // Back on today at each visit of the tab (the page is drawn anew).
+  const [onYesterday, setOnYesterday] = useState(false)
+  // Switched from the title's menu: the title takes the focus back once the page is drawn for the other day.
+  const [switched, setSwitched] = useState(false)
+  const yesterday = shiftISO(today, -1)
+  const date = onYesterday ? yesterday : today
+  // « Noter hier » from the list « Pour toi »: yesterday opens here, on the day's page, rather than in the journal.
+  const goToTab: typeof onGoToTab = (tab, day, detail) => {
+    if (tab === 'journal' && day === yesterday && !detail) {
+      setOnYesterday(true)
+      window.scrollTo(0, 0)
+    } else onGoToTab(tab, day, detail)
+  }
+  // The title is the menu of the day: today or yesterday, and the way to an older day.
+  const dayPage = {
+    title: (
+      <DayMenu
+        onYesterday={onYesterday}
+        yesterday={yesterday}
+        onChoose={(y) => {
+          setOnYesterday(y)
+          setSwitched(true)
+        }}
+        onOlder={() => onGoToTab('journal')}
+        autoFocus={switched}
+      />
+    ),
+    past: onYesterday,
+  }
   const earlyAccess = useEarlyAccess()
 
   // What waits for the person is one quiet line under the title, which opens a
@@ -55,7 +86,7 @@ export function TodayPage({
   const canShareWeather = !!entry && hasPain(entry)
   // The daily image went to Dropbox on its own today: the tile says when.
   const autoSentAt = settings.weatherShare?.sentAt
-  const autoSentToday = autoSentAt !== undefined && todayISO(new Date(autoSentAt)) === date
+  const autoSentToday = autoSentAt !== undefined && todayISO(new Date(autoSentAt)) === today
   const weatherHint = autoSentToday
     ? format(t.today.shareWeatherAutoHint, { time: new Date(autoSentAt).toLocaleTimeString(intlLocale, { hour: '2-digit', minute: '2-digit' }) })
     : t.today.shareWeatherHint
@@ -64,14 +95,16 @@ export function TodayPage({
     <div className="relative isolate flex flex-col gap-4 px-4 pt-4 pb-28">
       {!IS_DEMO && <BackupReminderCard onBackup={onGoToBackup} />}
       <DailyEntryForm
+        key={date}
         date={date}
         onGoToBackup={IS_DEMO ? undefined : onGoToBackup}
         onOpenSettings={onOpenSettings}
         headerAction={news && <NewsButton unread={news.unread} onClick={news.onOpen} />}
+        dayPage={dayPage}
         afterPain={<RemindersCard />}
         afterHeader={
           <>
-            {messages && logged && <TodayList messages={messages} settings={settings} entries={logged} today={date} earlyAccess={earlyAccess} onGoToTab={onGoToTab} />}
+            {messages && logged && <TodayList messages={messages} settings={settings} entries={logged} today={today} earlyAccess={earlyAccess} onGoToTab={goToTab} />}
           </>
         }
       />

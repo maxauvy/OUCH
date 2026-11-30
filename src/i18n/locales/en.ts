@@ -380,6 +380,10 @@ const en: Translations = {
   },
 
   today: {
+    dayLabel: 'Day being logged',
+    dayMenuLabel: '{{day}}, change day',
+    yesterday: 'Yesterday',
+    olderDay: 'An older day: in the Journal',
     share: "Share today's weather",
     openSettings: 'Open settings',
     greeting: {

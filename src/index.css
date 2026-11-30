@@ -894,6 +894,7 @@ html[data-covered]::after {
     --look-bg: linear-gradient(180deg, #33243a 0%, #221d30 40%, #14121d 100%);
     --marker: color-mix(in srgb, var(--color-weather-1) 45%, transparent);
     --title-dawn: linear-gradient(90deg, #ff8a6b 0%, #f08ac0 55%, #c9a6ff 100%);
+    --title-past: linear-gradient(90deg, #f2b566 0%, #e9c98a 100%);
     --look-outdoor: #8fb0d1;
     --look-outdoor-soft: #1f2c3d;
   }
@@ -921,6 +922,7 @@ html[data-covered]::after {
   --look-bg: linear-gradient(180deg, #33243a 0%, #221d30 40%, #14121d 100%);
   --marker: color-mix(in srgb, var(--color-weather-1) 45%, transparent);
   --title-dawn: linear-gradient(90deg, #ff8a6b 0%, #f08ac0 55%, #c9a6ff 100%);
+  --title-past: linear-gradient(90deg, #f2b566 0%, #e9c98a 100%);
   --look-outdoor: #8fb0d1;
   --look-outdoor-soft: #1f2c3d;
 }
@@ -955,6 +957,15 @@ html[data-covered]::after {
   color: transparent;
   width: fit-content;
   max-width: 100%;
+}
+:root[data-look='meteo'] .dawn-title.past-title {
+  background: var(--title-past);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+/* The light look has no gradient titles: the amber is the text's own colour. */
+:root:not([data-look='meteo']) .past-title {
+  color: var(--color-weather-1-text);
 }
 @media (forced-colors: active) {
   :root[data-look='meteo'] .dawn-title {
@@ -993,6 +1004,8 @@ html[data-covered]::after {
   --marker: color-mix(in srgb, var(--color-weather-1) 45%, transparent);
   /* The weather look's tab titles (.dawn-title): coral into violet, like the flyers' headline (each stop ≥ 3:1 on the paper, for large text); lighter in dark mode. */
   --title-dawn: linear-gradient(90deg, #e0502f 0%, #c94f8a 55%, #8f5bd6 100%);
+  /* The day's page on yesterday: the same title in amber, an evening tint, so the day is never taken for today (each stop ≥ 3:1 on the paper, large text). */
+  --title-past: linear-gradient(90deg, #9c5a1a 0%, #a7741f 100%);
   /* The weather look's two-tone icons (WeatherIcon): the cloud's fill and the drops. */
   --wx-cloud: #ffffff;
   --wx-rain: #5e9bd6;

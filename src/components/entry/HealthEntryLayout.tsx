@@ -181,6 +181,7 @@ export function HealthEntryLayout({
   headerAction,
   afterHeader,
   afterPain,
+  dayPage,
 }: {
   date: string
   local: Partial<DailyEntry>
@@ -202,6 +203,12 @@ export function HealthEntryLayout({
   afterHeader?: ReactNode
   /** Right after the pain, on the day's page: what not to forget (seen even when only the pain is noted). */
   afterPain?: ReactNode
+  /**
+   * The day's page, on today or on yesterday (its title is a small menu of the two): the header stays the day's page's (logo, date,
+   * buttons, sky) with `title` in place of the name; `past` tints it amber, so yesterday is never taken for today. What only today has
+   * (the list « Pour toi », the hard days, the reminders) stays on today.
+   */
+  dayPage?: { title: ReactNode; past: boolean }
 }) {
   const t = useTranslation()
   const { intlLocale } = useLocale()
@@ -211,7 +218,9 @@ export function HealthEntryLayout({
   const isToday = date === todayISO()
   // The weather look: titles inside the cards, no small icons in front of them; today's page opens on the day's sky.
   const rich = useRichLook()
-  const sky = rich && isToday
+  // The day's page, on today or on the day it was switched to.
+  const page = isToday || !!dayPage
+  const sky = rich && page
   const { ready, card, light, invite } = useHardDays(date, allEntries, entriesLoaded)
   // Only today's page: another day is edited in full.
   const lightToday = isToday && light
@@ -236,7 +245,7 @@ export function HealthEntryLayout({
   const [headAnchor, headAway] = useScrolledAway()
   // A past day (the Journal): once its title has scrolled away, a bar at the top keeps the day and its weather in view down the long form.
   const [dayAnchor, dayAway] = useScrolledAway()
-  const dayBar = !isToday && (
+  const dayBar = !page && (
     <FloatingTop away={dayAway}>
       <div className="flex items-center gap-2.5 px-2.5 py-1">
         {local.painLevel !== undefined && (
@@ -358,23 +367,23 @@ export function HealthEntryLayout({
   const greeting = isToday && ready && !lightToday && !restToday &&local.painLevel === undefined ? t.today.greeting[dayPart(hour)] : null
 
   const header = (
-      <div ref={isToday ? headAnchor : undefined} className="flex items-center justify-between px-1">
+      <div ref={page ? headAnchor : undefined} className="flex items-center justify-between px-1">
         <div className="flex items-center gap-3 min-w-0">
         {/* The OUCH icon beside today's title, as OUCH Duo shows it at the top of its screens. */}
-        {isToday && rich && <AppLogo adaptive size={44} className="shrink-0 rounded-[10px] shadow-[0_4px_12px_-4px_rgba(124,111,168,0.5)]" />}
+        {page && rich && <AppLogo adaptive size={44} className="shrink-0 rounded-[10px] shadow-[0_4px_12px_-4px_rgba(124,111,168,0.5)]" />}
         <div className="min-w-0">
-          {isToday && (
+          {page && (
             <p className="text-caption" style={{ color: 'var(--color-ink-muted)' }}>
               {longDateCap}
             </p>
           )}
-          <h1 ref={isToday ? undefined : dayAnchor} className={`${isToday ? 'dawn-title ' : ''}text-title font-bold leading-tight`}>{isToday ? t.tabs.today : longDateCap}</h1>
+          <h1 ref={page ? undefined : dayAnchor} className={`${page ? 'dawn-title ' : ''}${dayPage?.past ? 'past-title ' : ''}text-title font-bold leading-tight`}>{dayPage ? dayPage.title : isToday ? t.tabs.today : longDateCap}</h1>
           {greeting && (
             <p className="text-control mt-0.5" style={{ color: 'var(--color-ink-muted)' }}>
               {greeting}
             </p>
           )}
-          {isToday && onGoToBackup && <LastBackupLine onClick={onGoToBackup} />}
+          {page && onGoToBackup && <LastBackupLine onClick={onGoToBackup} />}
           {!isToday && restToday && (
             <p className="inline-flex items-center gap-1.5 text-caption" style={{ color: 'var(--color-ink-muted)' }}>
               <IconMoon size={14} aria-hidden />
@@ -383,7 +392,7 @@ export function HealthEntryLayout({
           )}
         </div>
         </div>
-        {isToday && (onOpenSettings || headerAction) && (
+        {page && (onOpenSettings || headerAction) && (
           <div className="-mr-1 flex shrink-0 items-center gap-2">
             {headerAction}
             {onOpenSettings && (
@@ -400,7 +409,7 @@ export function HealthEntryLayout({
           </div>
         )}
         {/* Once the header has scrolled away, its two buttons stay at hand: round glass buttons at the top right, in a mirror of the way back of other pages. */}
-        {isToday && (onOpenSettings || headerAction) && (
+        {page && (onOpenSettings || headerAction) && (
           <div
             aria-hidden={!headAway}
             inert={!headAway}
