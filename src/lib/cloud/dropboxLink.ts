@@ -64,8 +64,9 @@ const clearTokens = () => run('readwrite', (s) => s.delete(ID))
 
 const redirect = () => redirectUri(location.origin, import.meta.env.BASE_URL)
 
-/** Why the person went to Dropbox: to set up the backup, or to give one more permission for the weather image. */
-export type DropboxLinkPurpose = 'backup' | 'weather'
+/** Why the person went to Dropbox: to set up the backup, to give one more permission for the weather image, or to read their
+ * copies from the welcome screen (a new device: nothing is sent before the journal is back). */
+export type DropboxLinkPurpose = 'backup' | 'weather' | 'restore'
 
 /** Sends the person to Dropbox to agree. They come back to this address with `?code=…&state=…`. */
 export async function startDropboxLink(options: { purpose?: DropboxLinkPurpose; scope?: string } = {}): Promise<void> {
@@ -80,7 +81,7 @@ export async function startDropboxLink(options: { purpose?: DropboxLinkPurpose; 
 export function pendingDropboxPurpose(): DropboxLinkPurpose {
   try {
     const pending = JSON.parse(localStorage.getItem(PENDING_KEY) ?? 'null') as { purpose?: unknown } | null
-    return pending?.purpose === 'weather' ? 'weather' : 'backup'
+    return pending?.purpose === 'weather' || pending?.purpose === 'restore' ? pending.purpose : 'backup'
   } catch {
     return 'backup'
   }

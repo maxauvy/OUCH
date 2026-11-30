@@ -21,6 +21,8 @@ import { MedicationsSection } from '../settings/MedicationsSection'
 import { IllnessPicker } from '../settings/IllnessPicker'
 import { startDemo } from '../../lib/demoSession'
 import { InstallFold } from '../install/InstallCard'
+import { peekRestoreReturn } from '../../lib/restoreReturn'
+import { RestoredView, RestoreStepView, WelcomeDoors, type Restored } from './Restore'
 import { useInstallKind } from '../../hooks/useInstall'
 
 // First-run setup. Every step is optional and saved as soon as it is changed
@@ -30,11 +32,25 @@ import { useInstallKind } from '../../hooks/useInstall'
 // registry, and regular logging.
 
 type Step = 'welcome' | 'illness' | 'profile' | 'tracking' | 'medications' | 'done'
+/** Taking one's journal back from a backup, outside the numbered steps: the import, then « Te revoilà ». */
+type RestoreScreen = 'restore' | 'restored'
 
 
 const inputStyle = { background: 'var(--color-input)', color: 'var(--color-ink)', boxShadow: 'inset 0 0 0 1px var(--color-input-ring)' }
 
-export function SetupWizard({ onDone, wiped = false, byDoctor = false }: { onDone: () => void; wiped?: boolean; /** Opened from a doctor's card (`?de=medecin`). */ byDoctor?: boolean }) {
+export function SetupWizard({
+  onDone,
+  onWebdav,
+  wiped = false,
+  byDoctor = false,
+}: {
+  onDone: () => void
+  /** After a restore: ends the setup and opens the settings on the backup, to link the person's server again. */
+  onWebdav?: () => void
+  wiped?: boolean
+  /** Opened from a doctor's card (`?de=medecin`). */
+  byDoctor?: boolean
+}) {
   const t = useTranslation()
   const settings = useSettings()
   const earlyAccess = useEarlyAccess()
@@ -42,13 +58,16 @@ export function SetupWizard({ onDone, wiped = false, byDoctor = false }: { onDon
   const headingRef = useRef<HTMLHeadingElement>(null)
   const tracksMedications = settings.enabledFactors.includes('medications')
   const steps: Step[] = ['welcome', 'illness', 'profile', 'tracking', ...(tracksMedications ? (['medications'] as const) : []), 'done']
-  const [step, setStep] = useState<Step>('welcome')
+  // Back from Dropbox while taking the journal back: straight to that screen.
+  const [step, setStep] = useState<Step | RestoreScreen>(() => (peekRestoreReturn() ? 'restore' : 'welcome'))
+  const [restored, setRestored] = useState<Restored | null>(null)
+  const restoring = step === 'restore' || step === 'restored'
   // A page for healthcare professionals, over the setup (reached from the welcome screen).
   const [clinician, setClinician] = useState(false)
   const clinicianLinkRef = useRef<HTMLButtonElement>(null)
   // Run again from Settings by someone who already logs: no "first day".
   const hasEntries = !!useLiveQuery(() => db.entries.count(), [])
-  const index = Math.max(0, steps.indexOf(step))
+  const index = Math.max(0, steps.indexOf(step as Step))
   // The plan is applied once, the first time the tracking step is reached by someone who has not started yet:
   // coming back to it, or running the setup again from Settings, never changes a choice.
   const firstPass = !hasEntries && !settings.onboardingDone
@@ -81,7 +100,7 @@ export function SetupWizard({ onDone, wiped = false, byDoctor = false }: { onDon
   // Focus lands on the title at each step, so the step number is read with it.
   const heading = (text: string) => (
     <h1 id={`${ids}-title`} ref={headingRef} tabIndex={-1} className="text-title font-semibold outline-none">
-      {step !== 'welcome' && <span className="sr-only">{progress}, </span>}
+      {step !== 'welcome' && !restoring && <span className="sr-only">{progress}, </span>}
       {text}
     </h1>
   )
@@ -109,14 +128,14 @@ export function SetupWizard({ onDone, wiped = false, byDoctor = false }: { onDon
       <div className="min-h-full flex justify-center px-5 pt-5">
         <div className="w-full max-w-sm flex flex-col gap-4">
           <div className="flex flex-wrap items-center justify-between gap-3 min-h-11">
-            {step === 'welcome' ? (
+            {step === 'welcome' || restoring ? (
               <LanguagePicker />
             ) : (
               <p className="text-caption font-medium" style={{ color: 'var(--color-ink-muted)' }} aria-hidden>
                 {progress}
               </p>
             )}
-            {!isLast && (
+            {!isLast && !restoring && (
               <button
                 type="button"
                 onClick={onDone}
@@ -127,12 +146,12 @@ export function SetupWizard({ onDone, wiped = false, byDoctor = false }: { onDon
               </button>
             )}
           </div>
-          <div className="h-1 rounded-full overflow-hidden" style={{ background: 'var(--color-hairline)' }} aria-hidden>
+          {!restoring && <div className="h-1 rounded-full overflow-hidden" style={{ background: 'var(--color-hairline)' }} aria-hidden>
             <div
               className="h-full rounded-full transition-all"
               style={{ width: `${((index + 1) / steps.length) * 100}%`, background: 'var(--color-brand)' }}
             />
-          </div>
+          </div>}
 
           {step === 'welcome' && (
             <>
@@ -201,8 +220,30 @@ export function SetupWizard({ onDone, wiped = false, byDoctor = false }: { onDon
 
           {step === 'done' && <DoneStep heading={heading(t.setup.doneTitle)} />}
 
+          {step === 'restore' && (
+            <RestoreStepView
+              heading={heading(t.restore.title)}
+              onRestored={(r) => {
+                setRestored(r)
+                setStep('restored')
+              }}
+            />
+          )}
+          {step === 'restored' && restored && <RestoredView heading={heading} restored={restored} onWebdav={onWebdav ?? onDone} />}
+
           {/* Sticky so the buttons stay reachable when a step is taller than the screen */}
           <div className="sticky bottom-0 -mx-1 px-1 pt-2 pb-5 mt-auto flex flex-col gap-2" style={{ background: 'var(--look-bottom, var(--color-paper))' }}>
+            {step === 'welcome' && !hasEntries ? (
+              <WelcomeDoors onStart={() => go(1)} onResume={() => setStep('restore')} />
+            ) : step === 'restore' ? (
+              <button type="button" onClick={() => setStep('welcome')} className="btn-secondary">
+                {t.restore.back}
+              </button>
+            ) : step === 'restored' ? (
+              <button type="button" onClick={onDone} className="btn-primary w-full">
+                {t.restore.toToday}
+              </button>
+            ) : (
             <div className="flex gap-2">
             {index > 0 && (
               <button
@@ -221,6 +262,7 @@ export function SetupWizard({ onDone, wiped = false, byDoctor = false }: { onDon
               {step === 'welcome' ? t.setup.begin : isLast ? (hasEntries ? t.setup.finishRerun : t.setup.finish) : t.setup.next}
             </button>
             </div>
+            )}
             {/* Discovering first, with fictional data in a space of its own: nothing is saved of the person. */}
             {step === 'welcome' && (
               <button

@@ -4,6 +4,7 @@ import { decryptJSON, encryptJSON, encryptJSONWithKey, isEncryptedPayload, sha25
 import { DEVICE_ONLY_SETTINGS, sanitizeBackup, type DeviceChoices } from './backupSanitize'
 import { getLook, setLook } from './look'
 import { isEarlyAccess, setEarlyAccess } from './earlyAccess'
+import { loadLock } from './pinLockStore'
 import { createLegacyConverter, sameName } from './medications'
 
 // v1: entries carry medication names as free text (LegacyDailyEntry).
@@ -30,7 +31,13 @@ async function buildBackupBundle(): Promise<BackupBundle> {
   const portable: Record<string, unknown> = { ...settings }
   for (const key of DEVICE_ONLY_SETTINGS) delete portable[key]
   portable.weatherShare = settings.weatherShare?.key ? { key: settings.weatherShare.key, link: settings.weatherShare.link } : undefined
-  const device: DeviceChoices = { look: getLook(), earlyAccess: isEarlyAccess() }
+  const provider = settings.autoBackup?.provider
+  const device: DeviceChoices = {
+    look: getLook(),
+    earlyAccess: isEarlyAccess(),
+    autoBackup: provider === 'dropbox' || provider === 'webdav' ? provider : undefined,
+    lock: loadLock() ? true : undefined,
+  }
   return { version: 2, exportedAt: new Date().toISOString(), entries, medications, settings: portable as LegacySettings, device }
 }
 
@@ -70,6 +77,8 @@ const MAX_BACKUP_BYTES = 25 * 1024 * 1024
 interface ImportResult {
   imported: number
   skipped: number
+  /** What the file says of the device it was made on (see DeviceChoices); undefined for a file from before 0.20. */
+  device?: DeviceChoices
 }
 
 /**
@@ -81,7 +90,9 @@ export async function importEncryptedBackup(
   file: File,
   password: string,
   mode: ImportMode,
-  messages: { invalidFile: string; invalidBackup: string; fileTooLarge: string }
+  messages: { invalidFile: string; invalidBackup: string; fileTooLarge: string },
+  /** From the welcome screen: the setup stays open (its last screen says what is left to do), so « setup done » is not restored yet. */
+  options: { keepSetupOpen?: boolean } = {}
 ): Promise<ImportResult> {
   if (file.size > MAX_BACKUP_BYTES) throw new Error(messages.fileTooLarge)
   let payload: unknown
@@ -150,11 +161,16 @@ export async function importEncryptedBackup(
     upgradeLegacySettings(settings)
     // The image for relatives only comes back to a device that shares none: one already shared from here keeps its own link.
     if (settings.weatherShare && (await getSettings()).weatherShare) delete settings.weatherShare
+    if (options.keepSetupOpen) {
+      delete settings.onboardingDone
+      // A whole journal taken back from this file: it is the latest backup (the file holds the date of the one before it).
+      if (bundle.exportedAt && bundle.exportedAt > (settings.lastBackupAt ?? 0)) settings.lastBackupAt = bundle.exportedAt
+    }
     await updateSettings(settings)
   }
   // The look and the early access, as on the device the backup was made on (early access is only switched on, never off).
   if (bundle.device?.look) setLook(bundle.device.look)
   if (bundle.device?.earlyAccess) setEarlyAccess(true)
 
-  return { imported, skipped }
+  return { imported, skipped, device: bundle.device }
 }

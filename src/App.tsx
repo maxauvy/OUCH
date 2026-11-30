@@ -234,6 +234,10 @@ function AppShell() {
             setTab('today')
             updateSettings({ onboardingDone: true })
           }}
+          onWebdav={() => {
+            void updateSettings({ onboardingDone: true })
+            goToBackup()
+          }}
         />
       </Suspense>
     )

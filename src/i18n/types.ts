@@ -36,6 +36,57 @@ export interface Translations {
     title: string
   }
 
+  /** Taking one's journal back from the welcome screen (a backup file or the Dropbox copies), then what is left to do on the phone. */
+  restore: {
+    doorsLabel: string
+    startTitle: string
+    startHint: string
+    resumeTitle: string
+    resumeHint: string
+    title: string
+    intro: string
+    sourceLabel: string
+    fromFile: string
+    fromFileHint: string
+    fromDropbox: string
+    fromDropboxHint: string
+    chooseFile: string
+    removeFile: string
+    passwordLabel: string
+    connectDropbox: string
+    connectHint: string
+    dropboxDenied: string
+    dropboxFailed: string
+    dropboxLoading: string
+    dropboxEmpty: string
+    dropboxLatest: string
+    submit: string
+    busy: string
+    back: string
+    doneTitle: string
+    doneTitleNamed: string
+    doneIntro: string
+    doneIntroSteps: string
+    journalTitle: string
+    journalDays: string
+    lockTitle: string
+    lockHint: string
+    notificationsTitle: string
+    notificationsHint: string
+    notificationsHintTime: string
+    backupDropboxTitle: string
+    backupDropboxHint: string
+    backupDropboxImageHint: string
+    backupWebdavTitle: string
+    backupWebdavHint: string
+    imageTitle: string
+    imageHint: string
+    doIt: string
+    done: string
+    leavesApp: string
+    toToday: string
+  }
+
   setup: {
     byDoctorTitle: string
     byDoctorBody: string

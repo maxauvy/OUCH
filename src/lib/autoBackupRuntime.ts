@@ -15,6 +15,8 @@ import { webdavProvider, type WebdavConfig } from './cloud/webdavProvider'
 import { clearWebdavConfig, getWebdavConfig, saveWebdavConfig } from './cloud/webdavLink'
 import { cleanReturnAddress, finishDropboxLink, forgetPendingDropboxLink, getDropboxToken, pendingDropboxPurpose, readDropboxReturn, startDropboxLink, unlinkDropbox } from './cloud/dropboxLink'
 import { finishWeatherSharePermission, turnOffWeatherShare } from './weatherShareRuntime'
+import { setRestoreReturn } from './restoreReturn'
+import { WEATHER_SHARE_SCOPE } from './cloud/dropboxWeatherImage'
 
 type ProviderId = AutoBackupState['provider']
 
@@ -84,9 +86,15 @@ export async function setUpAutoBackup(provider: ProviderId, password: string): P
 /** For a provider the person has to agree with elsewhere: keeps the key made from
  * `password` (it must survive the trip), then sends the person away. The link
  * is finished by `handleProviderReturn` when they come back. */
-export async function beginRedirectLink(provider: ProviderId, password: string): Promise<void> {
+export async function beginRedirectLink(provider: ProviderId, password: string, options: { withImage?: boolean } = {}): Promise<void> {
   await saveBackupKey(await createBackupKey(password))
-  if (provider === 'dropbox') await startDropboxLink()
+  // After a restore, the image for relatives needs its permission too: asked in the same trip.
+  if (provider === 'dropbox') await startDropboxLink(options.withImage ? { scope: WEATHER_SHARE_SCOPE } : {})
+}
+
+/** From the welcome screen: to Dropbox, to read the copies. Nothing is kept or sent before the journal is back. */
+export function beginRestoreLink(): Promise<void> {
+  return startDropboxLink({ purpose: 'restore' })
 }
 
 /** How a trip to a provider ended, said once when the person is back. */
@@ -101,6 +109,15 @@ export async function handleProviderReturn(): Promise<ReturnNotice | null> {
   // Back from allowing the weather image's link: the backup itself is not touched (nor its key, even on a refusal).
   if (pendingDropboxPurpose() === 'weather') {
     await finishWeatherSharePermission(back)
+    return null
+  }
+  // Back from the welcome screen, to read the copies: the link is kept, but nothing is sent (this device's journal is still empty,
+  // and a copy of it would become the newest one). The welcome screen takes it from there.
+  if (pendingDropboxPurpose() === 'restore') {
+    cleanReturnAddress()
+    const linked = !('denied' in back) && (await finishDropboxLink(back.code, back.state))
+    if ('denied' in back) forgetPendingDropboxLink()
+    setRestoreReturn(linked ? 'linked' : 'denied' in back ? 'denied' : 'failed')
     return null
   }
   cleanReturnAddress()
