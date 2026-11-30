@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { useLeave } from './leave'
-import { duoUrl, readDuoHash, readDuoInput, type DuoTarget } from '../lib/duoLink'
+import { duoUrl, findDuoAddress, readDuoHash, readDuoInput, type DuoTarget } from '../lib/duoLink'
 import { fetchImage, type ImageResult } from './image'
 import { useDuoInstall, promptInstall } from './install'
 import { Brand } from './Brand'
@@ -481,13 +481,14 @@ function Paste({ onDone, onCancel }: { onDone: (target: DuoTarget) => void; onCa
     else setWrong(true)
   }
   return (
-    <form className="stack grow" onSubmit={submit}>
+    // No browser check of the field: a whole message, with the link in it, is welcome (the link is taken out of it).
+    <form className="stack grow" onSubmit={submit} noValidate>
       <Brand />
       <h1 className="title">{t.pasteLabel}</h1>
       <input
         id="duo-link"
         className="input"
-        type="url"
+        type="text"
         inputMode="url"
         autoComplete="off"
         autoCapitalize="off"
@@ -497,7 +498,8 @@ function Paste({ onDone, onCancel }: { onDone: (target: DuoTarget) => void; onCa
         aria-describedby={wrong ? 'duo-link-wrong' : undefined}
         value={value}
         onChange={(e) => {
-          setValue(e.target.value)
+          // Pasted with the words around it (a phone's « Copy » of OUCH's message): only the link stays in the field.
+          setValue(findDuoAddress(e.target.value) ?? e.target.value)
           setWrong(false)
         }}
       />
