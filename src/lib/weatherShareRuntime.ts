@@ -7,6 +7,7 @@ import type { WeatherShareState } from '../db/types'
 import { getSettings, updateSettings } from '../db'
 import { dropboxWeatherImage, LEGACY_WEATHER_IMAGE_PATH, WEATHER_SHARE_SCOPE, weatherShareFailureOf, type WeatherShareFailure } from './cloud/dropboxWeatherImage'
 import { encryptWeatherImage, isWeatherImageKey, newWeatherImageKey } from './weatherImageCrypto'
+import type { WeatherImageMeta } from './weatherImageMeta'
 import { cleanReturnAddress, finishDropboxLink, forgetPendingDropboxLink, getDropboxToken, startDropboxLink } from './cloud/dropboxLink'
 
 const image = () => dropboxWeatherImage(getDropboxToken)
@@ -66,8 +67,8 @@ export function nextSendResult(timeoutMs = 30_000): Promise<'sent' | WeatherShar
   })
 }
 
-/** Sends the image, encrypted (and makes its link the first time). One at a time. */
-export function sendWeatherImage(picture: Blob, key: string): Promise<'sent' | WeatherShareFailure> {
+/** Sends the image, encrypted (and makes its link the first time), with what it says for OUCH Duo (`facts`, sealed with it). One at a time. */
+export function sendWeatherImage(picture: Blob, key: string, facts?: WeatherImageMeta): Promise<'sent' | WeatherShareFailure> {
   sending ??= (async () => {
     let result: 'sent' | WeatherShareFailure = 'other'
     try {
@@ -77,7 +78,7 @@ export function sendWeatherImage(picture: Blob, key: string): Promise<'sent' | W
       const fresh = !isWeatherImageKey(share.key)
       const imageKey = fresh ? newWeatherImageKey() : share.key!
       if (fresh) await patch({ key: imageKey, link: undefined })
-      await image().upload(await encryptWeatherImage(picture, imageKey))
+      await image().upload(await encryptWeatherImage(picture, imageKey, facts))
       const known = fresh ? undefined : share.link
       // No link yet for the encrypted file (a share being moved over, even if a first try stopped half-way): the old image in the clear goes first.
       if (!known) await image().remove(LEGACY_WEATHER_IMAGE_PATH)
