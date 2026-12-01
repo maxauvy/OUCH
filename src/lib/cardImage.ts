@@ -25,14 +25,29 @@ function encode(canvas: HTMLCanvasElement, type: string): Promise<Blob | null> {
   return new Promise((resolve) => canvas.toBlob(resolve, type, LIGHT_QUALITY))
 }
 
+let writesWebp: boolean | null = null
+
+/** Whether the browser can write WebP, asked once of a tiny canvas. Safari cannot: it gives a PNG instead, and encodes on the
+ * page's thread, so trying WebP first there made a large PNG for nothing, holding the page about 100 ms on a Mac, more on a phone. */
+function canWriteWebp(): boolean {
+  if (writesWebp === null) {
+    const probe = document.createElement('canvas')
+    probe.width = probe.height = 1
+    writesWebp = probe.toDataURL('image/webp').startsWith('data:image/webp')
+  }
+  return writesWebp
+}
+
 /** The card as a light image for the day's image at Dropbox: WebP, or JPEG
- * where the browser cannot write WebP (Safari gives a PNG instead). */
+ * where the browser cannot write WebP (Safari). */
 export async function cardToLightImage(node: HTMLElement): Promise<Blob> {
   const { toCanvas } = await import('html-to-image')
   await loadCardTitleFont()
   const canvas = await toCanvas(node, { pixelRatio: 2, cacheBust: true })
-  const webp = await encode(canvas, 'image/webp')
-  if (webp?.type === 'image/webp') return webp
+  if (canWriteWebp()) {
+    const webp = await encode(canvas, 'image/webp')
+    if (webp?.type === 'image/webp') return webp
+  }
   const jpeg = await encode(canvas, 'image/jpeg')
   if (!jpeg) throw new Error('image encoding failed')
   return jpeg
