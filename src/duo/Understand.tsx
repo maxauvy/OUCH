@@ -114,7 +114,7 @@ export function Understand({ name }: { name?: string }) {
   )
 }
 
-function Fold({ icon, tint, title, line, children }: { icon: ReactNode; tint: string; title: string; line: string; children: ReactNode }) {
+export function Fold({ icon, tint, title, line, children }: { icon: ReactNode; tint: string; title: string; line: string; children: ReactNode }) {
   return (
     <details className="card fold">
       <summary>
@@ -217,7 +217,7 @@ export function Tour({ step, name, onStep, onClose }: { step: number; name?: str
   )
 }
 
-function Chevron({ down }: { down?: boolean }) {
+export function Chevron({ down }: { down?: boolean }) {
   return (
     <svg
       className="chevron"
@@ -245,7 +245,7 @@ function LockIcon() {
   )
 }
 
-function BookIcon() {
+export function BookIcon() {
   return (
     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5v14zM20 17v4H6.5" />

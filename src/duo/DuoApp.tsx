@@ -1,8 +1,12 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react'
 import { useLeave } from './leave'
 import { duoUrl, findDuoAddress, readDuoHash, readDuoInput, type DuoTarget } from '../lib/duoLink'
-import { fetchImage, type ImageResult } from './image'
+import { fetchImage, keptImage, type ImageResult } from './image'
 import { useDuoInstall, promptInstall } from './install'
+import type { InstallKind as DuoInstallKind } from '../lib/installKind'
+import { PULL_THRESHOLD, usePull } from './pull'
+import { TabBar, type DuoTab } from './TabBar'
+import { There } from './There'
 import { Brand } from './Brand'
 import { Scanner } from './Scanner'
 import { Tour, Understand } from './Understand'
@@ -14,8 +18,6 @@ type Screen = 'welcome' | 'scan' | 'paste' | 'view'
 
 const time = (at: number) => new Date(at).toLocaleTimeString(intlLocale, { hour: '2-digit', minute: '2-digit' })
 const day = (at: number) => new Date(at).toLocaleDateString(intlLocale, { weekday: 'long', day: 'numeric', month: 'long' })
-
-const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
 const isStandalone = () =>
   window.matchMedia?.('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true
@@ -147,12 +149,16 @@ function Shell({ children }: { children: ReactNode }) {
   )
 }
 
-/** The day's weather: the image, when it was looked at, and a way to look again. */
+/**
+ * The day's weather. The image kept from last time shows at once; while Duo looks for a newer one, a dawn line crosses the top of
+ * the image, and a newer one fades in over it. Under the title, when it was looked at. Pulling the page down looks again (and the
+ * menu's « Actualiser », for a keyboard or a screen reader). OUCH's tab bar leads to « Comprendre » and « Être là ».
+ */
 function Today({ target, arrived, onScan, onForget }: { target: DuoTarget; arrived: boolean; onScan: () => void; onForget: () => void }) {
   const [asking, setAsking] = useState(false)
   const [result, setResult] = useState<ImageResult | null>(null)
   const [lookedAt, setLookedAt] = useState(0)
-  const [loading, setLoading] = useState(true)
+  const [looking, setLooking] = useState(true)
   // A newly sent image comes in over the one shown, which leaves once covered (`leaving`); the first one rises in (`entrance`).
   const shown = useRef<ImageResult | null>(null)
   const [leaving, setLeaving] = useState<string | null>(null)
@@ -175,8 +181,7 @@ function Today({ target, arrived, onScan, onForget }: { target: DuoTarget; arriv
       for (const url of objectUrls(previous)) URL.revokeObjectURL(url)
     }
     setResult(next)
-    setLookedAt(Date.now())
-    setLoading(false)
+    if (next.kind !== 'kept') setLookedAt(Date.now())
   }, [])
   const settled = () =>
     setLeaving((old) => {
@@ -186,150 +191,169 @@ function Today({ target, arrived, onScan, onForget }: { target: DuoTarget; arriv
 
   const look = useCallback(() => fetchImage(target.link, target.key).catch((): ImageResult => ({ kind: 'nothing' })), [target.link, target.key])
 
+  /** Looks again; done once the answer is on screen (the pulled page waits for it). */
   const refresh = useCallback(() => {
-    setLoading(true)
-    void look().then(show)
+    setLooking(true)
+    return look().then((next) => {
+      show(next)
+      setLooking(false)
+    })
   }, [look, show])
 
   useEffect(() => {
-    void look().then(show)
+    // The image kept from last time, at once, unless the newest one was quicker.
+    void keptImage(target.link, target.key).then((kept) => {
+      if (!kept) return
+      if (shown.current) URL.revokeObjectURL(kept.url)
+      else show(kept)
+    })
+    void look().then((next) => {
+      show(next)
+      setLooking(false)
+    })
     // Back to the app after a while (it stays open in the background): look again.
     const onVisible = () => {
-      if (document.visibilityState === 'visible') refresh()
+      if (document.visibilityState === 'visible') void refresh()
     }
     document.addEventListener('visibilitychange', onVisible)
     return () => document.removeEventListener('visibilitychange', onVisible)
-  }, [look, show, refresh])
+  }, [target.link, target.key, look, show, refresh])
 
-  let image: { url: string; sig: string; note: string } | null = null
-  if (result?.kind === 'fresh') image = { url: result.url, sig: result.sig, note: t.lookedAt(time(lookedAt)) }
-  else if (result?.kind === 'offline') image = { url: result.url, sig: result.sig, note: t.offline(day(result.at)) }
+  let image: { url: string; sig: string } | null = null
+  let note = ''
+  if (result?.kind === 'fresh') {
+    image = result
+    note = t.lookedAtDay(time(lookedAt), day(lookedAt))
+  } else if (result?.kind === 'kept') {
+    image = result
+    note = t.lookedAtDay(time(result.at), day(result.at))
+  } else if (result?.kind === 'offline') {
+    image = result
+    note = t.offline(day(result.at))
+  }
   const gone = result?.kind === 'gone' || result?.kind === 'wrongKey'
-  const [tab, setTab] = useState<Tab>('weather')
-  // Once a tab has been chosen, the panel shown comes in softly; not when the app opens.
+
+  const [tab, setTab] = useState<DuoTab>('weather')
+  // Once a tab has been chosen, the page shown comes in softly, from its top; not when the app opens.
   const [switched, setSwitched] = useState(false)
-  const choose = (next: Tab) => {
+  const choose = (next: DuoTab) => {
     if (next === tab) return
     setSwitched(true)
     setTab(next)
+    window.scrollTo(0, 0)
   }
 
+  // The first visit, in the browser: the install hint takes the bottom of the screen, the tab bar comes once it is put aside.
+  const installKind = useDuoInstall()
+  const [installHidden, setInstallHidden] = useState(installLater)
+  const installUp = arrived && !installHidden && installKind !== 'installed' && installKind !== 'other'
+  const barUp = !gone && !installUp
+
+  const pull = usePull(refresh, !gone && tab === 'weather' && !asking)
+
   return (
-    <div className="stack grow">
-      <div className="top-row">
-        <Brand />
-        {!gone && <Menu onScan={onScan} onForget={() => setAsking(true)} />}
-      </div>
-      {!gone && <Tabs tab={tab} onTab={choose} />}
-
-      {tab === 'understand' && !gone ? (
-        <div role="tabpanel" id="duo-panel-understand" aria-labelledby="duo-tab-understand" className={switched ? 'panel-in' : undefined}>
-          <Understand name={target.name} />
-        </div>
-      ) : (
-        <div role={gone ? undefined : 'tabpanel'} id="duo-panel-weather" aria-labelledby={gone ? undefined : 'duo-tab-weather'} className={switched ? 'stack grow panel-in' : 'stack grow'}>
-          <h1 className="title">{arrived ? t.firstTitle(target.name) : t.weatherOf(target.name)}</h1>
-
-          {gone ? (
-            <div className="card stack">
-              <h2 className="card-title">{result.kind === 'wrongKey' ? t.newCodeTitle : t.goneTitle}</h2>
-              <p className="text">{result.kind === 'wrongKey' ? t.newCodeText(target.name) : t.goneText(target.name)}</p>
-              {result.kind === 'gone' && (
-                <button type="button" className="btn soft" onClick={refresh}>
-                  {t.tryAgain}
-                </button>
-              )}
-              <button type="button" className="btn soft" onClick={onScan}>
-                {t.scanNew}
-              </button>
-              <button type="button" className="link-btn center" onClick={() => setAsking(true)}>
-                {t.forget}
-              </button>
-            </div>
-          ) : image ? (
-            <div className="weather-frame">
-              {leaving && <img className="weather-image" src={leaving} alt="" aria-hidden="true" />}
-              {/* One element per sent image: looking again at the same one changes nothing on screen. */}
-              <img
-                key={image.sig}
-                className={`weather-image ${entrance === 'fade' ? 'image-fade-in' : 'image-arrive'}`}
-                src={image.url}
-                alt={t.imageAlt(target.name)}
-                onAnimationEnd={leaving ? settled : undefined}
-              />
-            </div>
-          ) : (
-            <div className="weather-image placeholder" role="status">
-              {result?.kind === 'nothing' ? t.offlineNothing : t.loading}
-            </div>
-          )}
-
-          {!gone && (
-            // On the first visit the install hint takes the bottom of the screen: the bar stays in its place under the image.
-            <div className={arrived ? 'dock in-flow' : 'dock'}>
-              <span className="dock-status" role="status">
-                <strong>{loading ? t.loading : image ? image.note : ''}</strong>
-                {!loading && result?.kind === 'fresh' && <span>{capitalize(day(lookedAt))}</span>}
-              </span>
-              <button type="button" className={loading ? 'pill is-loading' : 'pill'} onClick={refresh} disabled={loading}>
-                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M20 11A8 8 0 0 0 5.6 6.6L4 8M4 4v4h4M4 13a8 8 0 0 0 14.4 4.4L20 16M20 20v-4h-4" />
-                </svg>
-                {t.refresh}
-              </button>
-            </div>
-          )}
-
-          {gone && (
-            <div className="footer">
-              <LanguageChoice />
-            </div>
-          )}
+    <>
+      {pull.distance > 0 && (
+        <div
+          className={pull.holding ? 'pull is-holding' : 'pull'}
+          aria-hidden="true"
+          style={{ '--pulled': Math.min(1, pull.distance / PULL_THRESHOLD), transform: `translateY(${pull.distance}px)` } as CSSProperties}
+        >
+          <span className="pull-ring" />
+          <span className="pull-text">{pull.holding ? t.looking : pull.distance >= PULL_THRESHOLD ? t.pullRelease : t.pullHint}</span>
         </div>
       )}
+      <div className="stack grow pull-moved" style={pull.distance ? { transform: `translateY(${pull.distance}px)` } : undefined}>
+        <div className="top-row">
+          <Brand />
+          {!gone && <Menu onRefresh={() => void refresh()} onScan={onScan} onForget={() => setAsking(true)} />}
+        </div>
 
-      {arrived && <InstallSheet />}
-      {asking && <ForgetConfirm name={target.name} onForget={onForget} onCancel={() => setAsking(false)} />}
-    </div>
-  )
-}
+        {tab === 'understand' && !gone ? (
+          <div className={switched ? 'panel-in' : undefined}>
+            <Understand name={target.name} />
+          </div>
+        ) : tab === 'there' && !gone ? (
+          <div className={switched ? 'panel-in' : undefined}>
+            <There name={target.name} />
+          </div>
+        ) : (
+          <div className={switched ? 'stack grow panel-in' : 'stack grow'}>
+            <div>
+              <h1 className="title">{arrived ? t.firstTitle(target.name) : t.weatherOf(target.name)}</h1>
+              {!gone && (
+                <p className="when" role="status">
+                  {note}
+                </p>
+              )}
+            </div>
 
-type Tab = 'weather' | 'understand'
+            {gone ? (
+              <div className="card stack">
+                <h2 className="card-title">{result.kind === 'wrongKey' ? t.newCodeTitle : t.goneTitle}</h2>
+                <p className="text">{result.kind === 'wrongKey' ? t.newCodeText(target.name) : t.goneText(target.name)}</p>
+                {result.kind === 'gone' && (
+                  <button type="button" className="btn soft" onClick={() => void refresh()}>
+                    {t.tryAgain}
+                  </button>
+                )}
+                <button type="button" className="btn soft" onClick={onScan}>
+                  {t.scanNew}
+                </button>
+                <button type="button" className="link-btn center" onClick={() => setAsking(true)}>
+                  {t.forget}
+                </button>
+              </div>
+            ) : image ? (
+              <div className={looking ? 'weather-frame is-looking' : 'weather-frame'}>
+                {leaving && <img className="weather-image" src={leaving} alt="" aria-hidden="true" />}
+                {/* One element per sent image: looking again at the same one changes nothing on screen. */}
+                <img
+                  key={image.sig}
+                  className={`weather-image ${entrance === 'fade' ? 'image-fade-in' : 'image-arrive'}`}
+                  src={image.url}
+                  alt={t.imageAlt(target.name)}
+                  onAnimationEnd={leaving ? settled : undefined}
+                />
+                <span className="dawn-line" aria-hidden="true" />
+              </div>
+            ) : (
+              <div className="weather-image placeholder" role="status">
+                {result?.kind === 'nothing' ? t.offlineNothing : t.loading}
+              </div>
+            )}
 
-/** "Their weather" and "Understand": two tabs, the arrows move between them. */
-function Tabs({ tab, onTab }: { tab: Tab; onTab: (tab: Tab) => void }) {
-  const tabs: [Tab, string][] = [
-    ['weather', t.tabWeather],
-    ['understand', t.tabUnderstand],
-  ]
-  return (
-    <div className="tabs" role="tablist" aria-label={t.tabsLabel} data-on={tab}>
-      {tabs.map(([id, label]) => (
-        <button
-          key={id}
-          type="button"
-          role="tab"
-          id={`duo-tab-${id}`}
-          aria-selected={tab === id}
-          aria-controls={`duo-panel-${id}`}
-          tabIndex={tab === id ? 0 : -1}
-          onClick={() => onTab(id)}
-          onKeyDown={(e) => {
-            if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
-            const next: Tab = id === 'weather' ? 'understand' : 'weather'
-            onTab(next)
-            document.getElementById(`duo-tab-${next}`)?.focus()
+            {gone && (
+              <div className="footer">
+                <LanguageChoice />
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      {barUp && (
+        <>
+          <div className="tabbar-room" aria-hidden="true" />
+          <TabBar tab={tab} onTab={choose} />
+        </>
+      )}
+      {installUp && (
+        <InstallSheet
+          kind={installKind}
+          onLater={() => {
+            setInstallLater()
+            setInstallHidden(true)
           }}
-        >
-          {label}
-        </button>
-      ))}
-    </div>
+        />
+      )}
+      {asking && <ForgetConfirm name={target.name} onForget={onForget} onCancel={() => setAsking(false)} />}
+    </>
   )
 }
 
-/** The round button at the top: what is rarely needed, scanning another code and the language, out of the way. */
-function Menu({ onScan, onForget }: { onScan: () => void; onForget: () => void }) {
+/** The round button at the top: what is rarely needed (looking again without pulling, another code, the language), out of the way. */
+function Menu({ onRefresh, onScan, onForget }: { onRefresh: () => void; onScan: () => void; onForget: () => void }) {
   const [open, setOpen] = useState(false)
   useEffect(() => {
     if (!open) return
@@ -339,6 +363,18 @@ function Menu({ onScan, onForget }: { onScan: () => void; onForget: () => void }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
   }, [open])
+  const item = (label: string, act: () => void) => (
+    <button
+      type="button"
+      className="link-btn"
+      onClick={() => {
+        setOpen(false)
+        act()
+      }}
+    >
+      {label}
+    </button>
+  )
   return (
     <div className="menu">
       <button type="button" className="round" id="duo-menu-button" aria-label={t.more} aria-expanded={open} aria-controls="duo-menu" onClick={() => setOpen((v) => !v)}>
@@ -352,26 +388,9 @@ function Menu({ onScan, onForget }: { onScan: () => void; onForget: () => void }
         <>
           <button type="button" className="menu-backdrop" aria-label={t.close} onClick={() => setOpen(false)} />
           <div className="menu-panel" id="duo-menu">
-            <button
-              type="button"
-              className="link-btn"
-              onClick={() => {
-                setOpen(false)
-                onScan()
-              }}
-            >
-              {t.otherCode}
-            </button>
-            <button
-              type="button"
-              className="link-btn"
-              onClick={() => {
-                setOpen(false)
-                onForget()
-              }}
-            >
-              {t.forget}
-            </button>
+            {item(t.refresh, onRefresh)}
+            {item(t.otherCode, onScan)}
+            {item(t.forget, onForget)}
             <LanguageChoice />
           </div>
         </>
@@ -424,25 +443,18 @@ function ForgetConfirm({ name, onForget, onCancel }: { name?: string; onForget: 
 }
 
 function sigOf(result: ImageResult | null): string | undefined {
-  return result?.kind === 'fresh' || result?.kind === 'offline' ? result.sig : undefined
+  return result?.kind === 'fresh' || result?.kind === 'kept' || result?.kind === 'offline' ? result.sig : undefined
 }
 
 function objectUrls(result: ImageResult | null): string[] {
   if (!result) return []
-  return result.kind === 'fresh' || result.kind === 'offline' ? [result.url] : []
+  return result.kind === 'fresh' || result.kind === 'kept' || result.kind === 'offline' ? [result.url] : []
 }
 
-/** How to keep Duo on the home screen, on the first visit only, until put aside. */
-function InstallSheet() {
-  const kind = useDuoInstall()
-  const [hidden, setHidden] = useState(installLater)
-  // « Plus tard »: noted at once, and the sheet goes back down before it goes.
-  const [leaving, leave] = useLeave(() => setHidden(true))
-  if (hidden || kind === 'installed' || kind === 'other') return null
-  const later = () => {
-    setInstallLater()
-    leave()
-  }
+/** How to keep Duo on the home screen, on the first visit only, until put aside (Today decides when it shows). */
+function InstallSheet({ kind, onLater }: { kind: DuoInstallKind; onLater: () => void }) {
+  // « Plus tard »: the sheet goes back down before it goes.
+  const [leaving, leave] = useLeave(onLater)
   return (
     <section className={leaving ? 'sheet is-leaving' : 'sheet'} aria-label={t.installTitle}>
       <h2 className="card-title">{t.installTitle}</h2>
@@ -464,7 +476,7 @@ function InstallSheet() {
           {t.install}
         </button>
       )}
-      <button type="button" className="link-btn" onClick={later}>
+      <button type="button" className="link-btn" onClick={leave}>
         {t.later}
       </button>
     </section>
