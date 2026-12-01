@@ -809,6 +809,9 @@ export interface Translations {
     optionsTitle: string
     includeNotes: string
     includeCycle: string
+    includeGuide: string
+    includeGuideHint: string
+    guideMissing: string
     exportPdf: string
     exporting: string
     exportHelper: string
