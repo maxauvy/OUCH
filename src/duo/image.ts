@@ -11,6 +11,8 @@ import { signature } from './signature'
 export type ImageResult =
   /** Just received. `url` is an object URL; `sig` tells one sent image from another (see signature). */
   | { kind: 'fresh'; url: string; at: number; sig: string }
+  /** Shown at once when Duo opens, while it looks for a newer one: the last image received. */
+  | { kind: 'kept'; url: string; at: number; sig: string }
   /** Dropbox could not be reached: the last image received, if any. */
   | { kind: 'offline'; url: string; at: number; sig: string }
   /** Dropbox could not be reached and nothing was kept. */
@@ -25,6 +27,12 @@ const GONE = new Set([404, 409, 410])
 
 async function opened(file: ArrayBuffer, key: string): Promise<string> {
   return URL.createObjectURL(await decryptWeatherImage(file, key))
+}
+
+/** The last image received, opened, for Duo to show at once while it looks again; null when none is kept. */
+export async function keptImage(link: string, key: string): Promise<Extract<ImageResult, { kind: 'kept' }> | null> {
+  const last = await lastKept(link, key)
+  return last.kind === 'offline' ? { ...last, kind: 'kept' } : null
 }
 
 async function lastKept(link: string, key: string): Promise<ImageResult> {
