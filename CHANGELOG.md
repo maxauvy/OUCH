@@ -9,6 +9,9 @@ Chaque version est aussi une [release GitHub](https://github.com/maxauvy/OUCH/re
 ### Ajouté
 - **La fiche « Lire un rapport » peut accompagner le rapport médecin.** Une nouvelle option, dans « Contenu », ajoute à la fin du PDF la fiche d’une page écrite pour un médecin qui découvre OUCH : ce qu’est le rapport, comment lire la première page, ce qu’il ne dit pas. Elle suit la langue du rapport. L’option est désactivée par défaut : un médecin qui suit déjà le patient n’en a plus besoin. Elle ne vaut que pour « Exporter en PDF », pas pour « Imprimer ». Sans connexion, le rapport part sans la fiche, et OUCH le dit sous le bouton.
 
+### Corrigé
+- **La page du jour ne se fige plus pendant qu’on note, quand l’image des proches est activée.** L’image envoyée à Dropbox était refaite 3 secondes après chaque changement. Sur un téléphone, la fabriquer bloque la page un moment, souvent juste quand on passait à la réglette suivante (stress, puis brouillard mental, puis humeur) : la réglette ne répondait plus sous le doigt. L’image attend maintenant que tu aies laissé l’app 10 secondes sans y toucher. Elle part toujours aussitôt quand tu fermes l’app. Sur iPhone, elle se fait aussi un peu plus vite : Safari ne sait pas écrire le format WebP, et OUCH fabriquait d’abord pour rien une grande image PNG avant le JPEG.
+
 ## [0.20.0] - 2026-11-30
 
 ### Ajouté
