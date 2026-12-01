@@ -1,12 +1,13 @@
 import { useEffect, useRef } from 'react'
 import { useSettings } from '../../hooks/useSettings'
-import { useTodayEntry } from '../../hooks/useEntries'
+import { useLoggedEntries, useTodayEntry } from '../../hooks/useEntries'
 import { hasPain } from '../../lib/loggedEntries'
 import { cardToLightImage } from '../../lib/cardImage'
 import { onWeatherImageNow, readyWeatherShare, RETRY_AFTER_MS, sendWeatherImage, takeNowRequest } from '../../lib/weatherShareRuntime'
 import { weatherImageKey } from '../../lib/weatherImageKey'
 import { WeatherCard } from './WeatherCard'
 import { useLook } from '../../lib/look'
+import { weatherImageFacts } from '../../lib/weatherImageFacts'
 import { useImageFlare } from '../../hooks/useImageFlare'
 import { sharedFlareKey } from '../../lib/sharedFlare'
 
@@ -40,6 +41,7 @@ export function WeatherShareSender() {
   const share = settings.weatherShare
   const cardRef = useRef<HTMLDivElement>(null)
   const look = useLook()
+  const history = useLoggedEntries()
 
   const logged = entry && hasPain(entry) ? entry : null
   // What the image says of a flare is part of what it is made from: a change there sends it again.
@@ -48,6 +50,11 @@ export function WeatherShareSender() {
   const key = logged ? weatherImageKey(logged, { displayName: settings.displayName || undefined, language: settings.language, look, flare: flareKey }) : null
   // `permission` waits for the person to allow the link in the share sheet.
   // A share from before the encryption has no key yet: its image goes again (encrypted, with a new link) even if the day did not change.
+  // What the image says, for OUCH Duo: read when the image is made, from the same entry, days and flare as the card.
+  const factsFrom = useRef({ logged, history, flare: imageFlare?.flare ?? null, week: look === 'meteo' })
+  useEffect(() => {
+    factsFrom.current = { logged, history, flare: imageFlare?.flare ?? null, week: look === 'meteo' }
+  })
   const due = !!share && !!key && (key !== share.sentKey || !share.key) && share.lastFailure !== 'permission'
   const triedAt = share?.triedAt
   const failed = !!share?.lastFailure
@@ -64,8 +71,10 @@ export function WeatherShareSender() {
       const node = cardRef.current
       if (!node || started) return
       started = true
+      const f = factsFrom.current
+      const facts = f.logged ? weatherImageFacts(f.logged, f.history ?? [], { flare: f.flare, week: f.week, madeAt: Date.now() }) : undefined
       void cardToLightImage(node)
-        .then((image) => sendWeatherImage(image, key))
+        .then((image) => sendWeatherImage(image, key, facts))
         .catch(() => undefined)
     }
     // Not while the person is using the app: once they let it be for a while.
