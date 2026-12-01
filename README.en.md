@@ -40,7 +40,7 @@ You enter each treatment once: regular or as-needed, the dose, dose changes, whe
 
 ### Share your weather of the day
 
-The day's measures are boiled down to a single picture, from clear skies to a storm, with pain, fatigue and mood. You can add a short note and send it to your loved ones yourself. Nothing goes out on its own unless you choose it: with the automatic backup to Dropbox, the picture can go out by itself every day, encrypted, to a loved one who follows it in [OUCH Duo](https://maxauvy.github.io/OUCH/duo/), a small app they install on their phone. They scan a code shown by OUCH once; only that code opens the picture.
+The day's measures are boiled down to a single picture, from clear skies to a storm, with pain, fatigue and mood. You can add a short note and send it to your loved ones yourself. Nothing goes out on its own unless you choose it: with the automatic backup to Dropbox, the picture can go out by itself every day, encrypted, to a loved one who follows it in [OUCH Duo](https://maxauvy.github.io/OUCH/duo/), a small app they install on their phone. They scan a code shown by OUCH once; only that code opens the picture. Duo paints the day's sky, reads the picture aloud, and can follow several people.
 
 ### The Journal
 
@@ -144,7 +144,7 @@ The detailed version, with what each outside service receives, is in [`PRIVACY.m
 
 OUCH is not a medical device: it describes what the person logs, makes no diagnosis, recommends no treatment, and does not replace medical advice.
 
-A two-page brochure ([PDF](https://github.com/maxauvy/OUCH/releases/download/v0.20.0/OUCH-plaquette-soignants-v0.20.0.pdf)), a methodology note detailing every calculation, threshold and source ([PDF](https://github.com/maxauvy/OUCH/releases/download/v0.20.0/OUCH-note-methodologique-v0.20.0.pdf)), and a clinical feedback form are gathered in [`docs/soignants/`](docs/soignants/README.md) (all in French).
+A two-page brochure ([PDF](https://github.com/maxauvy/OUCH/releases/download/v0.21.0/OUCH-plaquette-soignants-v0.21.0.pdf)), a methodology note detailing every calculation, threshold and source ([PDF](https://github.com/maxauvy/OUCH/releases/download/v0.21.0/OUCH-note-methodologique-v0.21.0.pdf)), and a clinical feedback form are gathered in [`docs/soignants/`](docs/soignants/README.md) (all in French).
 
 ## Contributing
 
