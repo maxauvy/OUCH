@@ -388,6 +388,10 @@ body {
   font-size: 14px;
   color: var(--ink-muted);
 }
+.when strong {
+  color: var(--ink);
+  font-weight: 700;
+}
 
 /* Pulling the page down to look again (see pull.ts): what is pulled follows the finger, then glides back to its place. */
 html,
@@ -1287,4 +1291,245 @@ mark {
   border-radius: 50%;
   background: var(--ink-muted);
   opacity: 0.6;
+}
+
+/* The day's sky behind the title, from what the image says (OUCH 0.21 on): over Duo's dawn (.sky), the same place and size, fading
+   into the paper before the image. Mockups 2026-12-01: « Ciel vivant », rain « Sur la vitre », storm « Vrai orage ». */
+.weather-sky {
+  --s-top: #f8d59a;
+  --s-mid: #fbeedb;
+  --sun: #ffc96b;
+  --sun-a: 0;
+  --cloud: #ffffff;
+  --cloud2: #fbf7f1;
+  --c-a: 0;
+  --more-a: 0;
+  --c-blur: 1.5px;
+  --streak: rgba(62, 92, 145, 0.55);
+  --bead: rgba(70, 100, 150, 0.38);
+  --bead-light: rgba(255, 255, 255, 0.95);
+  --flash: rgba(255, 255, 255, 0.9);
+  --bolt-glow: #5f4bc8;
+  position: absolute;
+  inset: 0 0 auto;
+  height: 420px;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background: linear-gradient(180deg, var(--s-top) 0%, var(--s-mid) 55%, var(--paper) 100%);
+  /* Nothing of the sky under the status bar: installed on an iPhone, iOS paints that strip itself in a colour the page cannot change,
+     and a stormy sky right under it would make a hard band. So the paper first, the sky rising over 60px, then the paper again before
+     the image. Measured from --page-top, not from env(safe-area-inset-top): in the installed app on iOS 26 the latter can read 0 and
+     the status bar's blur reaches about 40px lower (see :root); --page-top already makes room for both. In a browser it comes to the
+     same as .sky. */
+  -webkit-mask-image: linear-gradient(180deg, transparent calc(var(--page-top) - 20px), #000 calc(var(--page-top) + 40px), #000 62%, transparent);
+  mask-image: linear-gradient(180deg, transparent calc(var(--page-top) - 20px), #000 calc(var(--page-top) + 40px), #000 62%, transparent);
+  animation: duo-sky-in 600ms ease-out both;
+}
+.weather-sky > *,
+.sky-strike > * {
+  position: absolute;
+}
+.weather-sky.l1 { --sun-a: 1; }
+.weather-sky.l2 { --s-top: #f3d9ab; --s-mid: #eef0f4; --sun: #ffd283; --sun-a: 0.85; --c-a: 0.95; }
+.weather-sky.l3 { --s-top: #d9d6e4; --s-mid: #eae9f0; --cloud: #f6f5f9; --cloud2: #e5e2ec; --c-a: 1; --more-a: 1; --c-blur: 3px; }
+.weather-sky.l4 { --s-top: #c3d2e3; --s-mid: #dfe7f0; --cloud: #e4e9f1; --cloud2: #d2dae6; --c-a: 1; --more-a: 1; --c-blur: 4px; }
+.weather-sky.l5 {
+  --s-top: #9d8fcb; --s-mid: #d9d2ec; --cloud: #b3a6d8; --cloud2: #9d90c6; --c-a: 1; --more-a: 1; --c-blur: 5px;
+  --streak: rgba(78, 66, 140, 0.5); --bead: rgba(80, 70, 140, 0.36);
+}
+@media (prefers-color-scheme: dark) {
+  .weather-sky { --bead-light: rgba(255, 255, 255, 0.5); --flash: rgba(225, 215, 255, 0.55); --bolt-glow: #b9a6ff; }
+  .weather-sky.l1 { --s-top: #5b4523; --s-mid: #2e2a22; --sun-a: 0.75; }
+  .weather-sky.l2 { --s-top: #4a3d28; --s-mid: #262a33; --sun-a: 0.55; --cloud: #434756; --cloud2: #393d4a; }
+  .weather-sky.l3 { --s-top: #38364c; --s-mid: #22242e; --cloud: #45455a; --cloud2: #38384a; }
+  .weather-sky.l4 { --s-top: #233a55; --s-mid: #1a2431; --cloud: #33435a; --cloud2: #2a374a; --streak: rgba(185, 210, 250, 0.5); --bead: rgba(200, 220, 255, 0.34); }
+  .weather-sky.l5 { --s-top: #281f4c; --s-mid: #1f1b33; --cloud: #3a3062; --cloud2: #2d2650; --streak: rgba(205, 190, 250, 0.45); --bead: rgba(210, 195, 255, 0.32); }
+}
+@keyframes duo-sky-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The sun: a soft disc, a halo that breathes, slow rays. */
+.sky-sun {
+  /* Under the menu's round button, right of the title. */
+  top: calc(var(--page-top) + 44px);
+  right: 64px;
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  opacity: var(--sun-a);
+  background: radial-gradient(circle, var(--sun) 0 42%, color-mix(in srgb, var(--sun) 40%, transparent) 43%, transparent 70%);
+  box-shadow: 0 0 60px 30px color-mix(in srgb, var(--sun) 35%, transparent);
+  animation: duo-sun-breathe 7s ease-in-out infinite;
+}
+.sky-sun::before {
+  content: '';
+  position: absolute;
+  inset: -60px;
+  border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--sun) 22%, transparent) 0 6deg, transparent 6deg 22deg);
+  -webkit-mask-image: radial-gradient(circle, #000 20%, transparent 68%);
+  mask-image: radial-gradient(circle, #000 20%, transparent 68%);
+  animation: duo-sun-turn 90s linear infinite;
+}
+@keyframes duo-sun-breathe {
+  50% {
+    transform: scale(1.06);
+  }
+}
+@keyframes duo-sun-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Clouds: three round puffs on a flat base, drifting across, slowly. */
+.sky-cloud {
+  left: 0;
+  width: 150px;
+  height: 46px;
+  border-radius: 999px;
+  background: var(--cloud);
+  opacity: var(--c-a);
+  filter: blur(var(--c-blur));
+  animation: duo-cloud-drift var(--d) linear infinite;
+  animation-delay: var(--delay);
+}
+.sky-cloud::before,
+.sky-cloud::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  background: inherit;
+}
+.sky-cloud::before {
+  width: 70px;
+  height: 70px;
+  left: 22px;
+  bottom: 14px;
+}
+.sky-cloud::after {
+  width: 52px;
+  height: 52px;
+  left: 74px;
+  bottom: 18px;
+}
+.sky-cloud.c2 {
+  --scale: 0.7;
+  background: var(--cloud2);
+}
+.sky-cloud.far {
+  --scale: 0.55;
+  background: var(--cloud2);
+}
+.sky-cloud.more {
+  opacity: var(--more-a);
+}
+@keyframes duo-cloud-drift {
+  from {
+    transform: translateX(-180px) scale(var(--scale, 1));
+  }
+  to {
+    transform: translateX(calc(100vw + 40px)) scale(var(--scale, 1));
+  }
+}
+
+/* Rain: a fine rain behind, drops on the glass, one in three sliding down now and then. */
+.sky-rain {
+  inset: -60px -40px 0;
+  transform: rotate(9deg);
+  transform-origin: 50% 0;
+}
+.sky-rain i {
+  position: absolute;
+  top: -40px;
+  left: var(--x);
+  width: 1px;
+  height: var(--h);
+  border-radius: 99px;
+  background: linear-gradient(180deg, transparent, var(--streak));
+  opacity: var(--o);
+  animation: duo-rain-fall var(--t) linear infinite;
+  animation-delay: var(--dl);
+}
+@keyframes duo-rain-fall {
+  to {
+    transform: translateY(470px);
+  }
+}
+.sky-bead {
+  left: var(--x);
+  top: calc(var(--y0) + var(--page-top) - 20px);
+  width: var(--s);
+  height: calc(var(--s) * 1.15);
+  border-radius: 50% 50% 50% 50% / 58% 58% 42% 42%;
+  background:
+    radial-gradient(circle at 36% 30%, var(--bead-light) 0 16%, transparent 30%),
+    radial-gradient(circle at 50% 62%, transparent 38%, var(--bead) 78%);
+  box-shadow: 0 1px 1.5px rgba(30, 40, 70, 0.12);
+}
+.sky-bead.slides {
+  animation: duo-bead-slide var(--t) ease-in infinite;
+  animation-delay: var(--dl);
+}
+@keyframes duo-bead-slide {
+  0%,
+  55% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  92% {
+    transform: translateY(var(--fall));
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(var(--fall));
+    opacity: 0;
+  }
+}
+
+/* The storm: two bolts one after the other and the sky flickering twice, once (WeatherSky.tsx sets the times). */
+.sky-strike {
+  position: absolute;
+  inset: 0;
+}
+.sky-flash {
+  inset: 0;
+  background: var(--flash);
+  opacity: 0;
+  animation: duo-flash 1s linear both;
+}
+.sky-bolt {
+  /* From where the sky shows (see .weather-sky's mask). */
+  top: calc(var(--page-top) - 20px);
+  overflow: visible;
+  opacity: 0;
+  filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 10px var(--bolt-glow)) drop-shadow(0 0 22px var(--bolt-glow));
+  animation: duo-bolt 1s linear both;
+}
+.sky-bolt.is-late {
+  animation-delay: 250ms;
+}
+.sky-bolt path {
+  fill: none;
+  stroke: #fff;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+@keyframes duo-flash {
+  0% { opacity: 0; }
+  8% { opacity: 0.8; }
+  20% { opacity: 0.15; }
+  32% { opacity: 0.6; }
+  70%, 100% { opacity: 0; }
+}
+@keyframes duo-bolt {
+  0% { opacity: 0; }
+  6% { opacity: 1; }
+  18% { opacity: 0.1; }
+  30% { opacity: 1; }
+  60%, 100% { opacity: 0; }
 }

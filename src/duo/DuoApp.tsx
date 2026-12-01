@@ -2,6 +2,9 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties, type Form
 import { useLeave } from './leave'
 import { duoUrl, findDuoAddress, readDuoHash, readDuoInput, type DuoTarget } from '../lib/duoLink'
 import { fetchImage, keptImage, type ImageResult } from './image'
+import { describeImage, sentWhen } from './weatherWords'
+import { WeatherSky } from './WeatherSky'
+import type { WeatherImageMeta } from '../lib/weatherImageMeta'
 import { useDuoInstall, promptInstall } from './install'
 import type { InstallKind as DuoInstallKind } from '../lib/installKind'
 import { PULL_THRESHOLD, usePull } from './pull'
@@ -158,6 +161,8 @@ function Today({ target, arrived, onScan, onForget }: { target: DuoTarget; arriv
   const [asking, setAsking] = useState(false)
   const [result, setResult] = useState<ImageResult | null>(null)
   const [lookedAt, setLookedAt] = useState(0)
+  // The clock the words go by (« ce matin », « hier soir »): read each time an image is shown.
+  const [now, setNow] = useState(0)
   const [looking, setLooking] = useState(true)
   // A newly sent image comes in over the one shown, which leaves once covered (`leaving`); the first one rises in (`entrance`).
   const shown = useRef<ImageResult | null>(null)
@@ -181,6 +186,7 @@ function Today({ target, arrived, onScan, onForget }: { target: DuoTarget; arriv
       for (const url of objectUrls(previous)) URL.revokeObjectURL(url)
     }
     setResult(next)
+    setNow(Date.now())
     if (next.kind !== 'kept') setLookedAt(Date.now())
   }, [])
   const settled = () =>
@@ -219,8 +225,8 @@ function Today({ target, arrived, onScan, onForget }: { target: DuoTarget; arriv
     return () => document.removeEventListener('visibilitychange', onVisible)
   }, [target.link, target.key, look, show, refresh])
 
-  let image: { url: string; sig: string } | null = null
-  let note = ''
+  let image: { url: string; sig: string; meta: WeatherImageMeta | null } | null = null
+  let note: ReactNode = ''
   if (result?.kind === 'fresh') {
     image = result
     note = t.lookedAtDay(time(lookedAt), day(lookedAt))
@@ -230,6 +236,16 @@ function Today({ target, arrived, onScan, onForget }: { target: DuoTarget; arriv
   } else if (result?.kind === 'offline') {
     image = result
     note = t.offline(day(result.at))
+  }
+  // From OUCH 0.21 on, the image says when it was sent: that, rather than when it was looked at (offline, the line says so).
+  const meta = image?.meta ?? null
+  if (meta && result?.kind !== 'offline') {
+    const sent = sentWhen(t.lang === 'fr' ? 'fr' : 'en', meta.madeAt, now)
+    note = (
+      <>
+        {sent.lead} <strong>{sent.when}</strong>
+      </>
+    )
   }
   const gone = result?.kind === 'gone' || result?.kind === 'wrongKey'
 
@@ -253,6 +269,7 @@ function Today({ target, arrived, onScan, onForget }: { target: DuoTarget; arriv
 
   return (
     <>
+      {meta && tab === 'weather' && !gone && <WeatherSky level={meta.level} />}
       {pull.distance > 0 && (
         <div
           className={pull.holding ? 'pull is-holding' : 'pull'}
@@ -312,7 +329,7 @@ function Today({ target, arrived, onScan, onForget }: { target: DuoTarget; arriv
                   key={image.sig}
                   className={`weather-image ${entrance === 'fade' ? 'image-fade-in' : 'image-arrive'}`}
                   src={image.url}
-                  alt={t.imageAlt(target.name)}
+                  alt={meta ? describeImage(t.lang === 'fr' ? 'fr' : 'en', meta, now, target.name) : t.imageAlt(target.name)}
                   onAnimationEnd={leaving ? settled : undefined}
                 />
                 <span className="dawn-line" aria-hidden="true" />
