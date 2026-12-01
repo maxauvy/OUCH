@@ -11,10 +11,21 @@ import { useImageFlare } from '../../hooks/useImageFlare'
 import { sharedFlareKey } from '../../lib/sharedFlare'
 
 /** Quiet time after the last change of the day before the image is made and
- * sent: a day is often a few edits in a row. Short, so that closing the app
- * soon after filling the day rarely beats it; not shorter, since making the
- * image holds the page for about a second on a phone. */
+ * sent: a day is often a few edits in a row. */
 const SETTLE_MS = 3_000
+
+/** And quiet time since the person last touched the app (a tap, a slide, a key, a scroll). Making the image holds the page
+ * for a moment on a phone: 3 s after a change, it fell while the person was reaching for the next slider (stress, then
+ * brouillard, then humeur), which froze it under their finger. Closing the app still sends the image at once. */
+const IDLE_MS = 10_000
+
+let lastTouch = 0
+if (typeof document !== 'undefined') {
+  const touched = () => {
+    lastTouch = Date.now()
+  }
+  for (const type of ['pointerdown', 'keydown', 'input', 'scroll']) document.addEventListener(type, touched, { capture: true, passive: true })
+}
 
 /**
  * Keeps the day's weather image at Dropbox up to date, when the person turned
@@ -57,10 +68,16 @@ export function WeatherShareSender() {
         .then((image) => sendWeatherImage(image, key))
         .catch(() => undefined)
     }
+    // Not while the person is using the app: once they let it be for a while.
+    const whenIdle = () => {
+      const left = lastTouch + IDLE_MS - Date.now()
+      if (left > 0) timer = setTimeout(whenIdle, left)
+      else send()
+    }
     const wait = failed && triedAt !== undefined ? Math.max(SETTLE_MS, RETRY_AFTER_MS - (Date.now() - triedAt)) : SETTLE_MS
     // Asked for now, or the day was saved as the app left the screen (the form saves at once then): no waiting.
     if (takeNowRequest() || (document.visibilityState === 'hidden' && !failed)) send()
-    else timer = setTimeout(send, wait)
+    else timer = setTimeout(whenIdle, wait)
     const stopListening = onWeatherImageNow(() => {
       takeNowRequest()
       send()
