@@ -8,6 +8,7 @@ import { useSettings } from '../hooks/useSettings'
 import { leadFactors } from '../lib/leads'
 import { formatISODate } from '../lib/medicationFormat'
 import { buildImagePdf } from '../lib/pdf'
+import { appendPdf } from '../lib/appendPdf'
 import { capturePages } from '../lib/capturePages'
 import { ScaledPreview } from '../components/report/ScaledPreview'
 import { sharePdf } from '../lib/sharePdf'
@@ -35,6 +36,12 @@ const inputClass = 'w-full rounded-xl px-3.5 py-2.5 text-body outline-none'
 // does nothing there, so only the PDF is offered.
 const canPrint = !(navigator as Navigator & { standalone?: boolean }).standalone
 
+/** The one-page « Lire un rapport » sheet (rebuilt by scripts/build-clinician-docs.sh), in the report's language; null when it can't be fetched (offline: PDFs aren't precached). */
+const fetchGuide = (language: Language): Promise<ArrayBuffer | null> =>
+  fetch(`${import.meta.env.BASE_URL}soignants/lire-un-rapport.${language}.pdf`)
+    .then((r) => (r.ok ? r.arrayBuffer() : null))
+    .catch(() => null)
+
 export function DoctorReportPage({ onBack }: { onBack: () => void }) {
   const t = useTranslation()
   const appLanguage = useLanguage()
@@ -48,6 +55,9 @@ export function DoctorReportPage({ onBack }: { onBack: () => void }) {
   const previewRef = useRef<HTMLDivElement>(null)
   const [exporting, setExporting] = useState(false)
   const [exportFailed, setExportFailed] = useState(false)
+  // Off by default: a doctor who already follows the patient doesn't need it each time.
+  const [includeGuide, setIncludeGuide] = useState(false)
+  const [guideMissing, setGuideMissing] = useState(false)
 
   const today = todayISO()
   // null until chosen: the report for whom the next appointment is with, once the settings are read.
@@ -142,8 +152,16 @@ export function DoctorReportPage({ onBack }: { onBack: () => void }) {
     if (!previewRef.current) return
     setExporting(true)
     setExportFailed(false)
+    setGuideMissing(false)
     try {
-      const blob = buildImagePdf(await capturePages(previewRef.current), `${t.doctorReport.title} ${today}`)
+      // Fetched while the pages are captured; without it, the report still goes out, and the person is told.
+      const guide = includeGuide ? fetchGuide(language) : null
+      let blob = buildImagePdf(await capturePages(previewRef.current), `${t.doctorReport.title} ${today}`)
+      if (guide) {
+        const sheet = await guide
+        if (sheet) blob = await appendPdf(blob, sheet)
+        else setGuideMissing(true)
+      }
       await sharePdf(blob, `${t.doctorReport.fileName}-${today}.pdf`, t.doctorReport.title)
     } catch (e) {
       console.error(e)
@@ -385,6 +403,15 @@ export function DoctorReportPage({ onBack }: { onBack: () => void }) {
               <Toggle checked={includeCycle} onChange={setIncludeCycle} label={t.doctorReport.includeCycle} />
             </div>
           )}
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <p className="text-control font-medium">{t.doctorReport.includeGuide}</p>
+              <p className="text-caption mt-0.5" style={{ color: 'var(--color-ink-muted)' }}>
+                {t.doctorReport.includeGuideHint}
+              </p>
+            </div>
+            <Toggle checked={includeGuide} onChange={setIncludeGuide} label={t.doctorReport.includeGuide} />
+          </div>
         </div>
       </Card>
 
@@ -415,6 +442,9 @@ export function DoctorReportPage({ onBack }: { onBack: () => void }) {
         </p>
         <p role="alert" className="text-caption text-center font-medium" style={{ color: 'var(--color-weather-5-text)' }}>
           {exportFailed ? t.doctorReport.exportFailed : ''}
+        </p>
+        <p role="status" className="text-caption text-center" style={{ color: 'var(--color-ink-muted)' }}>
+          {guideMissing ? t.doctorReport.guideMissing : ''}
         </p>
         {/* So the doctor has it before opening the door: three ways, none of them through OUCH. */}
         <section aria-labelledby={`${ids}-send`} className="rounded-[var(--radius-card)] p-4 flex flex-col gap-2 mt-2" style={{ background: 'var(--color-brand-soft)', boxShadow: 'var(--tint-edge, none)' }}>
