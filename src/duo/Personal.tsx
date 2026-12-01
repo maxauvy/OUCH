@@ -151,7 +151,7 @@ function TimeChoice({ value, onChange }: { value: string; onChange: (time: strin
 }
 
 /** Choosing the hour and adding the event; then, what to check in the calendar. */
-function ReminderChoice({ name, onMade, after, before }: { name?: string; onMade: (r: DuoReminder) => void; after: ReactNode; before?: ReactNode }) {
+function ReminderChoice({ title, onMade, after, before }: { title: string; onMade: (r: DuoReminder) => void; after: ReactNode; before?: ReactNode }) {
   const [time, setTime] = useState(() => loadReminder()?.time ?? '19:00')
   const [made, setMade] = useState(false)
   if (made) {
@@ -175,7 +175,7 @@ function ReminderChoice({ name, onMade, after, before }: { name?: string; onMade
           </svg>
         </span>
         <span>
-          <b>{t.weatherOf(name)}</b>
+          <b>{title}</b>
           <small>{t.reminderEvery(clockOf(time))}</small>
         </span>
       </div>
@@ -183,7 +183,7 @@ function ReminderChoice({ name, onMade, after, before }: { name?: string; onMade
         type="button"
         className="btn"
         onClick={() => {
-          onMade(makeReminder(time, name))
+          onMade(makeReminder(time, title))
           setMade(true)
         }}
       >
@@ -195,7 +195,7 @@ function ReminderChoice({ name, onMade, after, before }: { name?: string; onMade
 }
 
 /** Under the image, from the third visit, once. */
-export function ReminderCard({ name, onMade, onClose }: { name?: string; onMade: (r: DuoReminder) => void; onClose: () => void }) {
+export function ReminderCard({ title, onMade, onClose }: { title: string; onMade: (r: DuoReminder) => void; onClose: () => void }) {
   return (
     <section className="card stack reminder-card" aria-labelledby="duo-reminder-offer">
       <h2 id="duo-reminder-offer" className="card-title">
@@ -203,7 +203,7 @@ export function ReminderCard({ name, onMade, onClose }: { name?: string; onMade:
       </h2>
       <p className="small">{t.reminderOfferText}</p>
       <ReminderChoice
-        name={name}
+        title={title}
         onMade={onMade}
         after={
           <button type="button" className="btn soft" onClick={onClose}>
@@ -221,7 +221,7 @@ export function ReminderCard({ name, onMade, onClose }: { name?: string; onMade:
 }
 
 /** From the menu: make the reminder, or make it again at another hour (the new event replaces the old one in most calendars). */
-export function ReminderSheet({ name, onMade, onClose }: { name?: string; onMade: (r: DuoReminder) => void; onClose: () => void }) {
+export function ReminderSheet({ title, onMade, onClose }: { title: string; onMade: (r: DuoReminder) => void; onClose: () => void }) {
   return (
     <Sheet labelledBy="duo-reminder-title" onClose={onClose}>
       {(leave) => (
@@ -231,7 +231,7 @@ export function ReminderSheet({ name, onMade, onClose }: { name?: string; onMade
           </h2>
           <p className="small">{t.reminderText}</p>
           <ReminderChoice
-            name={name}
+            title={title}
             onMade={onMade}
             after={
               <button type="button" className="btn soft" onClick={leave}>

@@ -18,12 +18,12 @@ export function clockOf(time: string): string {
  * The calendar file, opened by the phone's calendar. The event's address is Duo's own, without what follows `#`: the key that opens
  * the image must not sit in a calendar synced to iCloud or Google. Duo, opened from there, already knows whose weather to show.
  */
-export function makeReminder(time: string, name: string | undefined): DuoReminder {
+export function makeReminder(time: string, title: string): DuoReminder {
   const sequence = (loadReminder()?.sequence ?? -1) + 1
   const ics = buildReminderIcs({
     time,
     appUrl: location.origin + location.pathname,
-    title: t.weatherOf(name),
+    title,
     description: t.reminderEventText,
     sequence,
     now: new Date(),

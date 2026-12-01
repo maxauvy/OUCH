@@ -114,6 +114,11 @@ const sentence = (parts: (string | false | undefined)[]) => {
   return text ? text + '.' : ''
 }
 
+/** The day's sky in a word: « Orage », "Storm". */
+export function levelWord(lang: Lang, level: 1 | 2 | 3 | 4 | 5): string {
+  return WORDS[lang].levels[level - 1]!
+}
+
 /** The whole image in words, as VoiceOver or TalkBack read it in place of the image. */
 export function describeImage(lang: Lang, meta: WeatherImageMeta, now: number, name?: string): string {
   const w = WORDS[lang]

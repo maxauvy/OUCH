@@ -13,7 +13,6 @@ const fr = {
   offline: (date: string) => `Hors connexion : image reçue le ${date}`,
   offlineNothing: 'Pas de connexion pour l’instant. La météo s’affichera dès que le téléphone sera en ligne.',
   refresh: 'Actualiser',
-  otherCode: 'Scanner un autre code',
   forget: 'Ne plus suivre cette météo',
   forgetTitle: (name?: string) => (name ? `Ne plus suivre la météo ${frDe(name)}\u00a0?` : 'Ne plus suivre cette météo\u00a0?'),
   forgetText: (name?: string) =>
@@ -174,6 +173,12 @@ const fr = {
   reminderMenu: (time?: string) => (time ? `Rappel à ${time}` : 'Un rappel chaque jour'),
   reminderEventText: 'Ouvrir OUCH Duo pour voir la météo du jour.',
   clock: (h: number, m: number) => `${h}\u00a0h\u00a0${String(m).padStart(2, '0')}`,
+  // The « Carnet »: several people followed. The list shows only from two.
+  addSomeone: 'Ajouter quelqu’un',
+  carnetTitle: 'Tes proches',
+  carnetCount: (n: number) => `${n} météos`,
+  carnetAddHint: 'Scanne son code ici, dans Duo\u00a0: ouvert avec l’appareil photo, il arriverait dans le navigateur, à part.',
+  reminderAllTitle: 'La météo de tes proches',
 }
 
 export type DuoStrings = typeof fr
@@ -188,7 +193,6 @@ const en: DuoStrings = {
   offline: (date: string) => `Offline: image received on ${date}`,
   offlineNothing: 'No connection right now. The weather will show as soon as the phone is online.',
   refresh: 'Refresh',
-  otherCode: 'Scan another code',
   forget: 'Stop following this weather',
   forgetTitle: (name?: string) => (name ? `Stop following ${name}’s weather?` : 'Stop following this weather?'),
   forgetText: (name?: string) =>
@@ -341,6 +345,11 @@ const en: DuoStrings = {
   reminderMenu: (time?: string) => (time ? `Reminder at ${time}` : 'A daily reminder'),
   reminderEventText: 'Open OUCH Duo to see today’s weather.',
   clock: (h: number, m: number) => `${h}:${String(m).padStart(2, '0')}`,
+  addSomeone: 'Add someone',
+  carnetTitle: 'Your people',
+  carnetCount: (n: number) => `${n} weathers`,
+  carnetAddHint: 'Scan their code here, in Duo: opened with the camera, it would land in the browser, apart.',
+  reminderAllTitle: 'Your people’s weather',
 }
 
 const LANG_KEY = 'ouch-duo:lang'

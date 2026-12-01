@@ -14,12 +14,13 @@ import { Brand } from './Brand'
 import { Scanner } from './Scanner'
 import { Tour, Understand } from './Understand'
 import { EXAMPLE_IMAGE } from './example'
-import { countVisit, forgetTarget, initialTarget, installLater, keepAlias, loadReminder, loadTarget, nameAsked, reminderOffered, saveTarget, setInstallLater, setNameAsked, setReminderOffered } from './store'
+import { Carnet } from './Carnet'
+import { countVisit, forgetTarget, initialTarget, installLater, keepAlias, loadReminder, loadTargets, nameAsked, reminderOffered, saveTarget, setCurrent, setInstallLater, setNameAsked, setReminderOffered } from './store'
 import { NameCard, NameSheet, ReminderCard, ReminderSheet } from './Personal'
 import { clockOf } from './reminder'
 import { chooseLanguage, intlLocale, strings as t } from './strings'
 
-type Screen = 'welcome' | 'scan' | 'paste' | 'view'
+type Screen = 'welcome' | 'scan' | 'paste' | 'view' | 'list'
 
 const time = (at: number) => new Date(at).toLocaleTimeString(intlLocale, { hour: '2-digit', minute: '2-digit' })
 const day = (at: number) => new Date(at).toLocaleDateString(intlLocale, { weekday: 'long', day: 'numeric', month: 'long' })
@@ -29,21 +30,49 @@ const isStandalone = () =>
 
 export function DuoApp() {
   const [target, setTarget] = useState<DuoTarget | null>(() => initialTarget(location.hash, isStandalone()))
-  const [screen, setScreen] = useState<Screen>(target ? 'view' : 'welcome')
+  // Everyone followed (the « Carnet »): from two, Duo opens on the list of them.
+  const [targets, setTargets] = useState(loadTargets)
   // Arrived from a code or a link, in the browser: the first visit, with the install hint.
   const [arrived, setArrived] = useState(() => !!target && !isStandalone() && location.hash.length > 1)
+  const [screen, setScreen] = useState<Screen>(() => (!target ? 'welcome' : targets.length >= 2 && !arrived ? 'list' : 'view'))
+  // Someone just added from Duo's scanner: their name is asked, as on a first visit.
+  const [added, setAdded] = useState<string | null>(null)
+  // Where « Annuler » goes back to from the scanner.
+  const home: Screen = !target ? 'welcome' : targets.length >= 2 ? 'list' : 'view'
+  // Looking again at everyone on the list.
+  const [round, setRound] = useState(0)
 
-  const follow = useCallback((scanned: DuoTarget) => {
-    // The same weather scanned again: the name the relative chose stays.
-    const next = keepAlias(scanned, loadTarget()) ?? scanned
-    saveTarget(next)
-    // The address keeps the link after #: on iPhone, the app added to the
-    // home screen from here opens this very address, and finds the link in it.
+  /** Shows someone's weather. The address keeps their link after #: on iPhone, the app added to the home screen from here opens
+   * this very address, and finds the link in it. */
+  const showTarget = useCallback((next: DuoTarget) => {
     history.replaceState(null, '', `${location.pathname}${location.search}${duoUrl('', next)}`)
     setTarget(next)
-    setArrived(!isStandalone())
     setScreen('view')
   }, [])
+
+  const follow = useCallback(
+    (scanned: DuoTarget) => {
+      // The same weather scanned again: the name the relative chose stays.
+      const next = keepAlias(scanned, loadTargets().find((t) => t.link === scanned.link)) ?? scanned
+      setTargets(saveTarget(next))
+      setArrived(!isStandalone())
+      setAdded(next.link)
+      showTarget(next)
+    },
+    [showTarget],
+  )
+
+  const open = useCallback(
+    (link: string) => {
+      const next = loadTargets().find((t) => t.link === link)
+      if (!next) return
+      setCurrent(link)
+      setArrived(false)
+      showTarget(next)
+      window.scrollTo(0, 0)
+    },
+    [showTarget],
+  )
 
   // The name the relative uses for the person: kept with the target, and in the address, for the app on the home screen.
   const rename = useCallback((alias: string | undefined) => {
@@ -52,21 +81,31 @@ export function DuoApp() {
       const next: DuoTarget = { ...current }
       if (alias) next.alias = alias
       else delete next.alias
-      saveTarget(next)
+      setTargets(saveTarget(next))
       history.replaceState(null, '', `${location.pathname}${location.search}${duoUrl('', next)}`)
       return next
     })
   }, [])
 
-  // "Stop following this weather": back to the first screen, with nothing kept.
-  const forget = useCallback((link: string) => {
-    void forgetTarget(link).then(() => {
-      history.replaceState(null, '', `${location.pathname}${location.search}`)
-      setTarget(null)
-      setArrived(false)
-      setScreen('welcome')
-    })
-  }, [])
+  // "Stop following this weather", for the person shown: back to the others, or to the first screen when there is nobody left.
+  const forget = useCallback(
+    (link: string) => {
+      void forgetTarget(link).then((left) => {
+        setTargets(left)
+        setArrived(false)
+        const next = left[0]
+        if (!next) {
+          history.replaceState(null, '', `${location.pathname}${location.search}`)
+          setTarget(null)
+          setScreen('welcome')
+          return
+        }
+        showTarget(next)
+        if (left.length >= 2) setScreen('list')
+      })
+    },
+    [showTarget],
+  )
 
   // A new link opened while Duo is already open in the browser: only the part after # changes, the page does not reload.
   useEffect(() => {
@@ -78,8 +117,15 @@ export function DuoApp() {
     return () => window.removeEventListener('hashchange', onHash)
   }, [follow])
 
-  if (screen === 'scan') return <Shell><Scanner onFound={follow} onCancel={() => setScreen(target ? 'view' : 'welcome')} onPaste={() => setScreen('paste')} /></Shell>
-  if (screen === 'paste') return <Shell><Paste onDone={follow} onCancel={() => setScreen(target ? 'view' : 'welcome')} /></Shell>
+  if (screen === 'scan') return <Shell><Scanner onFound={follow} onCancel={() => setScreen(home)} onPaste={() => setScreen('paste')} /></Shell>
+  if (screen === 'paste') return <Shell><Paste onDone={follow} onCancel={() => setScreen(home)} /></Shell>
+  if (screen === 'list' && target && targets.length >= 2) {
+    return (
+      <Shell>
+        <CarnetScreen targets={targets} round={round} onRefresh={() => setRound((n) => n + 1)} onOpen={open} onAdd={() => setScreen('scan')} />
+      </Shell>
+    )
+  }
   if (screen === 'welcome' || !target) {
     return (
       <Shell>
@@ -116,7 +162,20 @@ export function DuoApp() {
   }
   return (
     <Shell>
-      <Today key={target.link} target={target} arrived={arrived} onScan={() => setScreen('scan')} onForget={() => forget(target.link)} onRename={rename} />
+      <Today
+        key={target.link}
+        target={target}
+        arrived={arrived}
+        added={added === target.link}
+        several={targets.length >= 2}
+        onList={() => {
+          setScreen('list')
+          window.scrollTo(0, 0)
+        }}
+        onScan={() => setScreen('scan')}
+        onForget={() => forget(target.link)}
+        onRename={rename}
+      />
     </Shell>
   )
 }
@@ -174,23 +233,56 @@ function Shell({ children }: { children: ReactNode }) {
  * the image, and a newer one fades in over it. Under the title, when it was looked at. Pulling the page down looks again (and the
  * menu's « Actualiser », for a keyboard or a screen reader). OUCH's tab bar leads to « Comprendre » and « Être là ».
  */
+/** From two people on: all of them, a card each (Carnet.tsx), with the same menu as their weather, minus what is about one person. */
+function CarnetScreen({ targets, round, onRefresh, onOpen, onAdd }: { targets: DuoTarget[]; round: number; onRefresh: () => void; onOpen: (link: string) => void; onAdd: () => void }) {
+  const [reminder, setReminder] = useState(loadReminder)
+  const [sheet, setSheet] = useState(false)
+  return (
+    <>
+      <div className="stack grow">
+        <div className="top-row">
+          <Brand />
+          <Menu
+            items={[
+              [t.refresh, onRefresh],
+              [t.reminderMenu(reminder ? clockOf(reminder.time) : undefined), () => setSheet(true)],
+              [t.addSomeone, onAdd],
+            ]}
+          />
+        </div>
+        <Carnet targets={targets} round={round} onOpen={onOpen} onAdd={onAdd} />
+      </div>
+      {sheet && <ReminderSheet title={t.reminderAllTitle} onMade={setReminder} onClose={() => setSheet(false)} />}
+    </>
+  )
+}
+
 function Today({
   target,
   arrived,
+  added,
+  several,
+  onList,
   onScan,
   onForget,
   onRename,
 }: {
   target: DuoTarget
   arrived: boolean
+  /** Just added from Duo's scanner. */
+  added: boolean
+  /** Duo follows two people or more: a way back to all of them. */
+  several: boolean
+  onList: () => void
   onScan: () => void
   onForget: () => void
   onRename: (alias: string | undefined) => void
 }) {
   const [asking, setAsking] = useState(false)
   const name = shownName(target)
-  // The name, asked once on the first visit; the reminder, offered once from the third.
-  const [askName, setAskName] = useState(() => arrived && !nameAsked(target.link))
+  // The name, asked once when someone is first followed; the reminder, offered once from the third visit, for everyone followed.
+  const [askName, setAskName] = useState(() => (arrived || added) && !nameAsked(target.link))
+  const reminderTitle = several ? t.reminderAllTitle : t.weatherOf(name)
   const [visits] = useState(countVisit)
   const [reminder, setReminder] = useState(loadReminder)
   const [offerReminder, setOfferReminder] = useState(() => !arrived && visits >= 3 && !reminderOffered() && !loadReminder())
@@ -321,12 +413,13 @@ function Today({
           <Brand />
           {!gone && (
             <Menu
-              onRefresh={() => void refresh()}
-              onName={() => setSheet('name')}
-              onReminder={() => setSheet('reminder')}
-              reminderLabel={t.reminderMenu(reminder ? clockOf(reminder.time) : undefined)}
-              onScan={onScan}
-              onForget={() => setAsking(true)}
+              items={[
+                [t.refresh, () => void refresh()],
+                [t.nameMenu, () => setSheet('name')],
+                [t.reminderMenu(reminder ? clockOf(reminder.time) : undefined), () => setSheet('reminder')],
+                [t.addSomeone, onScan],
+                [t.forget, () => setAsking(true)],
+              ]}
             />
           )}
         </div>
@@ -342,6 +435,14 @@ function Today({
         ) : (
           <div className={switched ? 'stack grow panel-in' : 'stack grow'}>
             <div>
+              {several && (
+                <button type="button" className="back-link" onClick={onList}>
+                  <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
+                    <path d="m15 6-6 6 6 6" />
+                  </svg>
+                  {t.carnetTitle}
+                </button>
+              )}
               <h1 className="title">{arrived ? t.firstTitle(name) : t.weatherOf(name)}</h1>
               {!gone && (
                 <p className="when" role="status">
@@ -398,7 +499,7 @@ function Today({
 
             {offerReminder && image && !gone && (
               <ReminderCard
-                name={name}
+                title={reminderTitle}
                 onMade={setReminder}
                 onClose={() => {
                   setReminderOffered()
@@ -433,27 +534,14 @@ function Today({
       )}
       {asking && <ForgetConfirm name={name} onForget={onForget} onCancel={() => setAsking(false)} />}
       {sheet === 'name' && <NameSheet target={target} onName={onRename} onClose={() => setSheet(null)} />}
-      {sheet === 'reminder' && <ReminderSheet name={name} onMade={setReminder} onClose={() => setSheet(null)} />}
+      {sheet === 'reminder' && <ReminderSheet title={reminderTitle} onMade={setReminder} onClose={() => setSheet(null)} />}
     </>
   )
 }
 
-/** The round button at the top: what is rarely needed (looking again without pulling, another code, the language), out of the way. */
-function Menu({
-  onRefresh,
-  onName,
-  onReminder,
-  reminderLabel,
-  onScan,
-  onForget,
-}: {
-  onRefresh: () => void
-  onName: () => void
-  onReminder: () => void
-  reminderLabel: string
-  onScan: () => void
-  onForget: () => void
-}) {
+/** The round button at the top: what is rarely needed (looking again without pulling, the name, the reminder, someone else, the
+ * language), out of the way. */
+function Menu({ items }: { items: [string, () => void][] }) {
   const [open, setOpen] = useState(false)
   useEffect(() => {
     if (!open) return
@@ -465,6 +553,7 @@ function Menu({
   }, [open])
   const item = (label: string, act: () => void) => (
     <button
+      key={label}
       type="button"
       className="link-btn"
       onClick={() => {
@@ -488,11 +577,7 @@ function Menu({
         <>
           <button type="button" className="menu-backdrop" aria-label={t.close} onClick={() => setOpen(false)} />
           <div className="menu-panel" id="duo-menu">
-            {item(t.refresh, onRefresh)}
-            {item(t.nameMenu, onName)}
-            {item(reminderLabel, onReminder)}
-            {item(t.otherCode, onScan)}
-            {item(t.forget, onForget)}
+            {items.map(([label, act]) => item(label, act))}
             <LanguageChoice />
           </div>
         </>
