@@ -1,7 +1,9 @@
 // The address a relative opens to follow someone's weather in OUCH Duo: the
 // Duo app's own address, with the Dropbox link to the day's image, the key
 // that opens it (lib/weatherImageCrypto.ts) and the person's first name after
-// the `#`. What follows `#` never leaves the phone: GitHub Pages, which serves
+// the `#`, and, once Duo has it, the name the relative uses for them: on an
+// iPhone the app added to the home screen does not share Safari's storage, and
+// opens the very address it was added from. What follows `#` never leaves the phone: GitHub Pages, which serves
 // Duo, does not see it, and Dropbox only ever gets the encrypted file.
 //
 // Used by OUCH (to make the code and the link) and by Duo (to read them back).
@@ -17,6 +19,8 @@ export interface DuoTarget {
   key: string
   /** The first name the person gave OUCH, if any. */
   name?: string
+  /** The name the relative uses for them instead (« Maman »), chosen in Duo; only on the relative's phone. */
+  alias?: string
 }
 
 const DROPBOX_HOSTS = new Set(['www.dropbox.com', 'dropbox.com', 'dl.dropboxusercontent.com'])
@@ -70,6 +74,8 @@ export function duoUrl(duoBase: string, target: DuoTarget): string {
   const params = new URLSearchParams({ l: target.link, k: target.key })
   const name = cleanName(target.name)
   if (name) params.set('n', name)
+  const alias = cleanName(target.alias)
+  if (alias) params.set('a', alias)
   return `${duoBase}#${params.toString()}`
 }
 
@@ -80,7 +86,19 @@ export function readDuoHash(hash: string): DuoTarget | null {
   const key = params.get('k')
   if (!link || !isWeatherImageKey(key)) return null
   const name = cleanName(params.get('n'))
-  return name ? { link, key, name } : { link, key }
+  const alias = cleanName(params.get('a'))
+  return { link, key, ...(name ? { name } : {}), ...(alias ? { alias } : {}) }
+}
+
+/** The name to show: the relative's own for them, else the one the person gave OUCH. */
+export function shownName(target: DuoTarget): string | undefined {
+  return target.alias ?? target.name
+}
+
+/** The name the relative chose, cleaned: none when empty or the same as the person's own. */
+export function cleanAlias(alias: string, name?: string): string | undefined {
+  const clean = cleanName(alias)
+  return clean && clean !== name ? clean : undefined
 }
 
 /**

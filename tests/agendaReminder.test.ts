@@ -64,3 +64,10 @@ test('a time that is not HH:MM is refused', () => {
   assert.throws(() => buildReminderIcs({ ...base, time: '' }), RangeError)
   assert.throws(() => buildReminderIcs({ ...base, time: '24:00' }), RangeError)
 })
+
+test('another app’s event (OUCH Duo) keeps its own id, apart from OUCH’s reminder', async () => {
+  const { buildReminderIcs: build } = await import('../src/lib/agendaReminder.ts')
+  const ics = build({ time: '19:00', appUrl: 'https://maxauvy.github.io/OUCH/duo/', title: 'La météo de Maman', description: 'Ouvrir OUCH Duo', sequence: 0, now: new Date(2026, 11, 1, 12), uid: 'ouch-duo-daily-reminder@maxauvy.github.io' })
+  assert.ok(ics.includes('UID:ouch-duo-daily-reminder@maxauvy.github.io\r\n'))
+  assert.ok(!ics.includes('#'))
+})

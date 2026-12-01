@@ -10,6 +10,10 @@ const TARGET_KEY = 'ouch-duo:target'
 const INSTALL_LATER_KEY = 'ouch-duo:install-later'
 /** The link last put aside with "Stop following this weather": the app installed on an iPhone keeps it in its own address, and must not take it back. */
 const FORGOTTEN_KEY = 'ouch-duo:forgotten'
+const NAME_ASKED_KEY = 'ouch-duo:name-asked'
+const VISITS_KEY = 'ouch-duo:visits'
+const REMINDER_KEY = 'ouch-duo:reminder'
+const REMINDER_OFFER_KEY = 'ouch-duo:reminder-offer'
 const IMAGE_CACHE = 'ouch-duo-image'
 const IMAGE_KEY = 'last-image'
 const IMAGE_AT_HEADER = 'x-ouch-duo-at'
@@ -23,7 +27,9 @@ export function loadTarget(): DuoTarget | null {
     const link = dropboxImageLink(found.link ?? '')
     if (!link || !isWeatherImageKey(found.key)) return null
     const key = found.key
-    return typeof found.name === 'string' && found.name ? { link, key, name: found.name } : { link, key }
+    const name = typeof found.name === 'string' && found.name ? found.name : undefined
+    const alias = typeof found.alias === 'string' && found.alias ? found.alias : undefined
+    return { link, key, ...(name ? { name } : {}), ...(alias ? { alias } : {}) }
   } catch {
     return null
   }
@@ -54,9 +60,15 @@ export function initialTarget(hash: string, standalone: boolean): DuoTarget | nu
   // Installed, the address is always the one of the install: a link put aside since then stays aside.
   if (standalone && fromHash && fromHash.link === forgottenLink()) fromHash = null
   const kept = loadTarget()
-  const chosen = standalone ? (kept ?? fromHash) : (fromHash ?? kept)
+  const chosen = keepAlias(standalone ? (kept ?? fromHash) : (fromHash ?? kept), kept)
   if (chosen && chosen !== kept) saveTarget(chosen)
   return chosen
+}
+
+/** The same weather scanned again (a new code after the share was restarted): the name the relative chose for them stays. */
+export function keepAlias(next: DuoTarget | null, before: DuoTarget | null): DuoTarget | null {
+  if (!next || next.alias || !before?.alias || before.link !== next.link) return next
+  return { ...next, alias: before.alias }
 }
 
 function forgottenLink(): string | null {
@@ -71,6 +83,7 @@ function forgottenLink(): string | null {
 export async function forgetTarget(link: string): Promise<void> {
   try {
     localStorage.removeItem(TARGET_KEY)
+    localStorage.removeItem(NAME_ASKED_KEY)
     localStorage.setItem(FORGOTTEN_KEY, link)
   } catch {
     // Private browsing: nothing was kept anyway.
@@ -79,6 +92,72 @@ export async function forgetTarget(link: string): Promise<void> {
     await caches.delete(IMAGE_CACHE)
   } catch {
     // No cache to clear.
+  }
+}
+
+/** Whether « Comment l'appelles-tu ? » was answered for this link (it is asked once, on the first visit). */
+export function nameAsked(link: string): boolean {
+  try {
+    return localStorage.getItem(NAME_ASKED_KEY) === link
+  } catch {
+    return false
+  }
+}
+
+export function setNameAsked(link: string): void {
+  try {
+    localStorage.setItem(NAME_ASKED_KEY, link)
+  } catch {
+    // Asked again next time: harmless.
+  }
+}
+
+/** Counts this opening of Duo, and says how many there were, this one included (the reminder is offered from the third). */
+export function countVisit(): number {
+  try {
+    const n = (Number(localStorage.getItem(VISITS_KEY)) || 0) + 1
+    localStorage.setItem(VISITS_KEY, String(n))
+    return n
+  } catch {
+    return 0
+  }
+}
+
+/** The calendar reminder Duo last made: its time ('HH:MM') and how many times it was made again (the event's SEQUENCE). */
+export type DuoReminder = { time: string; sequence: number }
+
+export function loadReminder(): DuoReminder | null {
+  try {
+    const found = JSON.parse(localStorage.getItem(REMINDER_KEY) ?? 'null') as Partial<DuoReminder> | null
+    return found && typeof found.time === 'string' && typeof found.sequence === 'number' ? { time: found.time, sequence: found.sequence } : null
+  } catch {
+    return null
+  }
+}
+
+export function saveReminder(reminder: DuoReminder): void {
+  try {
+    localStorage.setItem(REMINDER_KEY, JSON.stringify(reminder))
+    localStorage.setItem(REMINDER_OFFER_KEY, 'done')
+  } catch {
+    // Not remembered: the menu will offer it again, which is harmless.
+  }
+}
+
+/** Whether the card under the image offering the reminder was answered (« Non merci », or the reminder made). */
+export function reminderOffered(): boolean {
+  try {
+    return localStorage.getItem(REMINDER_OFFER_KEY) === 'done'
+  } catch {
+    return true
+  }
+}
+
+export function setReminderOffered(): void {
+  try {
+    localStorage.setItem(REMINDER_OFFER_KEY, 'done')
+  } catch {
+    // Offered again next time: harmless.
   }
 }
 
