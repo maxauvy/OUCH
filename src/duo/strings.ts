@@ -1,11 +1,13 @@
 // OUCH Duo's words, in French and English, picked from the phone's language.
 // Same voice as OUCH: tutoiement, plain and calm, nothing alarming.
 
+import { frDe } from './weatherWords'
+
 const fr = {
   lang: 'fr',
   appName: 'OUCH Duo',
-  weatherOf: (name?: string) => (name ? `La météo de ${name}` : 'La météo du jour'),
-  imageAlt: (name?: string) => (name ? `Météo santé du jour de ${name}` : 'Météo santé du jour'),
+  weatherOf: (name?: string) => (name ? `La météo ${frDe(name)}` : 'La météo du jour'),
+  imageAlt: (name?: string) => (name ? `Météo santé du jour ${frDe(name)}` : 'Météo santé du jour'),
   loading: 'Un instant…',
   lookedAt: (time: string) => `Regardée à ${time}`,
   offline: (date: string) => `Hors connexion : image reçue le ${date}`,
@@ -13,7 +15,7 @@ const fr = {
   refresh: 'Actualiser',
   otherCode: 'Scanner un autre code',
   forget: 'Ne plus suivre cette météo',
-  forgetTitle: (name?: string) => (name ? `Ne plus suivre la météo de ${name}\u00a0?` : 'Ne plus suivre cette météo\u00a0?'),
+  forgetTitle: (name?: string) => (name ? `Ne plus suivre la météo ${frDe(name)}\u00a0?` : 'Ne plus suivre cette météo\u00a0?'),
   forgetText: (name?: string) =>
     `Duo oublie le lien et la dernière image reçue, sur ce téléphone. Rien ne change pour ${name ?? 'ton proche'}\u00a0: son partage continue. Pour revoir cette météo, il faudra scanner son code à nouveau.`,
   forgetOk: 'Oublier cette météo',
@@ -56,7 +58,7 @@ const fr = {
   tabsLabel: 'Onglets',
   tabWeather: 'Sa météo',
   tabUnderstand: 'Comprendre',
-  readTitle: (name?: string) => (name ? `Lire la météo de ${name}` : 'Lire la météo'),
+  readTitle: (name?: string) => (name ? `Lire la météo ${frDe(name)}` : 'Lire la météo'),
   readHint: 'Touche une partie pour la voir sur l’image.',
   parts: [
     {
@@ -98,7 +100,7 @@ const fr = {
   receiveTitle: 'Ce que Duo reçoit',
   receiveLine: 'Une image chiffrée, et rien d’autre',
   receiveText: (name?: string) =>
-    `Duo reçoit seulement l’image de la météo du jour. Ni le journal, ni les traitements, ni les notes. L’image est chiffrée sur le téléphone de ${name ?? 'ton proche'} avant de partir vers son Dropbox : Dropbox ne voit qu’un fichier illisible. Elle ne s’ouvre qu’ici, avec la clé du code. Le partage peut être arrêté à tout moment, depuis OUCH.`,
+    `Duo reçoit seulement l’image de la météo du jour. Ni le journal, ni les traitements, ni les notes. L’image est chiffrée sur le téléphone ${name ? frDe(name) : 'de ton proche'} avant de partir vers son Dropbox : Dropbox ne voit qu’un fichier illisible. Elle ne s’ouvre qu’ici, avec la clé du code. Le partage peut être arrêté à tout moment, depuis OUCH.`,
   methodTitle: 'Méthode et sources',
   methodLine: 'Les études sur lesquelles OUCH s’appuie',
   methodText:
@@ -144,6 +146,34 @@ const fr = {
     { title: 'Newton-John, 2002', source: 'Pain Reviews', text: 'Une aide trop protectrice peut entretenir la gêne au quotidien.' },
   ],
   done: 'Terminé',
+  // The name the relative uses for the person (« Maman »), asked on the first visit and in the menu; only on this phone.
+  nameAskTitle: 'Comment l’appelles-tu\u00a0?',
+  nameAskText: (name?: string) =>
+    name
+      ? `Duo dira «\u00a0la météo ${frDe(name)}\u00a0». Si tu l’appelles autrement, écris-le ici\u00a0: seulement sur ce téléphone.`
+      : 'Écris le nom que tu lui donnes\u00a0: seulement sur ce téléphone.',
+  nameLabel: 'Son nom dans Duo',
+  nameSuggestions: ['Maman', 'Papa', 'Mamie'],
+  nameOk: 'C’est bon',
+  nameMenu: 'Changer le nom',
+  nameSheetText: (name?: string) => `Le nom que Duo utilise. Seulement sur ce téléphone${name ? `\u00a0: ${name} ne le voit pas` : ''}.`,
+  nameKeep: (alias: string) => `Garder «\u00a0${alias}\u00a0»`,
+  nameBack: (name: string) => `Revenir à «\u00a0${name}\u00a0»`,
+  // A daily reminder in the relative's calendar (a small .ics file): offered once under the image, then in the menu.
+  reminderOfferTitle: 'Penser à regarder chaque jour\u00a0?',
+  reminderOfferText: 'Un rappel dans ton calendrier, à l’heure que tu choisis. Il reste ensuite dans le menu ⋮.',
+  reminderTitle: 'Un rappel chaque jour',
+  reminderText: 'Ton calendrier sonne à l’heure choisie, même Duo fermé.',
+  reminderTimes: 'Heure du rappel',
+  reminderOther: 'Autre heure',
+  reminderEvery: (time: string) => `Chaque jour à ${time}`,
+  reminderAdd: 'Ajouter à mon calendrier',
+  reminderNoThanks: 'Non merci',
+  reminderCheck: 'Ajoute l’évènement dans ton calendrier, puis vérifie que l’alerte est «\u00a0à l’heure de l’évènement\u00a0».',
+  reminderDone: 'C’est fait',
+  reminderMenu: (time?: string) => (time ? `Rappel à ${time}` : 'Un rappel chaque jour'),
+  reminderEventText: 'Ouvrir OUCH Duo pour voir la météo du jour.',
+  clock: (h: number, m: number) => `${h}\u00a0h\u00a0${String(m).padStart(2, '0')}`,
 }
 
 export type DuoStrings = typeof fr
@@ -287,6 +317,30 @@ const en: DuoStrings = {
     { title: 'Newton-John, 2002', source: 'Pain Reviews', text: 'Overprotective help can keep up disability in daily life.' },
   ],
   done: 'Done',
+  nameAskTitle: 'What do you call them?',
+  nameAskText: (name?: string) =>
+    name ? `Duo will say “${name}’s weather”. If you call them something else, write it here: only on this phone.` : 'Write the name you call them: only on this phone.',
+  nameLabel: 'Their name in Duo',
+  nameSuggestions: ['Mum', 'Dad', 'Grandma'],
+  nameOk: 'Done',
+  nameMenu: 'Change the name',
+  nameSheetText: (name?: string) => `The name Duo uses. Only on this phone${name ? `: ${name} doesn’t see it` : ''}.`,
+  nameKeep: (alias: string) => `Keep “${alias}”`,
+  nameBack: (name: string) => `Back to “${name}”`,
+  reminderOfferTitle: 'A reminder to look each day?',
+  reminderOfferText: 'A reminder in your calendar, at the time you choose. It stays in the ⋮ menu afterwards.',
+  reminderTitle: 'A daily reminder',
+  reminderText: 'Your calendar rings at the time you choose, even with Duo closed.',
+  reminderTimes: 'Reminder time',
+  reminderOther: 'Other time',
+  reminderEvery: (time: string) => `Every day at ${time}`,
+  reminderAdd: 'Add to my calendar',
+  reminderNoThanks: 'No thanks',
+  reminderCheck: 'Add the event in your calendar, then check that its alert is “at time of event”.',
+  reminderDone: 'Done',
+  reminderMenu: (time?: string) => (time ? `Reminder at ${time}` : 'A daily reminder'),
+  reminderEventText: 'Open OUCH Duo to see today’s weather.',
+  clock: (h: number, m: number) => `${h}:${String(m).padStart(2, '0')}`,
 }
 
 const LANG_KEY = 'ouch-duo:lang'

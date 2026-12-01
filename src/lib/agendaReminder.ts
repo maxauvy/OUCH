@@ -34,6 +34,8 @@ export interface ReminderIcsInput {
   /** Rises each time the file is made again for the same event. */
   sequence: number
   now: Date
+  /** The event's own id, when it is not OUCH's reminder (OUCH Duo has its own). */
+  uid?: string
 }
 
 const pad = (n: number) => String(n).padStart(2, '0')
@@ -92,7 +94,7 @@ export function buildReminderIcs(input: ReminderIcsInput): string {
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     'BEGIN:VEVENT',
-    `UID:${REMINDER_UID}`,
+    `UID:${input.uid ?? REMINDER_UID}`,
     `DTSTAMP:${utc(input.now)}`,
     `SEQUENCE:${Math.max(0, Math.floor(input.sequence))}`,
     `DTSTART:${floating(start)}`,

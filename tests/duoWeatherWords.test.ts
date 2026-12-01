@@ -56,3 +56,8 @@ test('the image in words, in English, with a flare under way', () => {
 test('only what the image says: a day with the sky alone', () => {
   assert.equal(describeImage('fr', { madeAt: at(23, 9, 12), date: '2026-11-23', level: 5 }, now, 'Camille'), 'Météo santé de Camille, lundi 23 novembre, envoyée ce matin à 9 h 12. Orage, niveau 5 sur 5.')
 })
+
+test('French elides « de » before a vowel or a mute h', async () => {
+  const { frDe } = await import('../src/duo/weatherWords.ts')
+  assert.deepEqual(['Camille', 'Anaïs', 'Hélène', 'Émile', 'Maman'].map(frDe), ['de Camille', 'd’Anaïs', 'd’Hélène', 'd’Émile', 'de Maman'])
+})

@@ -1,7 +1,7 @@
 // Run with `npm test`.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { dropboxFetchUrl, dropboxImageLink, duoUrl, findDuoAddress, readDuoHash, readDuoInput } from '../src/lib/duoLink.ts'
+import { cleanAlias, dropboxFetchUrl, dropboxImageLink, duoUrl, findDuoAddress, readDuoHash, readDuoInput, shownName } from '../src/lib/duoLink.ts'
 
 const LINK = 'https://www.dropbox.com/scl/fi/abc123xyz/meteo-du-jour.ouch?rlkey=k3y&raw=1'
 const KEY = 'AbCdEfGhIjKlMnOpQrStUvWxYz0123456789-_AbCdE'
@@ -67,4 +67,20 @@ test('the link is found in a whole message, as a phone copies it, and only the l
   // Text alone, or a web address without what follows `#`: nothing to follow.
   assert.equal(findDuoAddress('Ma météo du jour'), null)
   assert.equal(readDuoInput(`Voici ${BASE}`), null)
+})
+
+test('the name the relative uses travels in the address too, for the app on the home screen, and wins', () => {
+  const target = readDuoHash(new URL(duoUrl(BASE, { link: LINK, key: KEY, name: 'Camille', alias: ' Maman ' })).hash)
+  assert.deepEqual(target, { link: LINK, key: KEY, name: 'Camille', alias: 'Maman' })
+  assert.equal(shownName(target!), 'Maman')
+  assert.equal(shownName({ link: LINK, key: KEY, name: 'Camille' }), 'Camille')
+  // OUCH's own codes carry no alias.
+  assert.equal(readDuoHash(new URL(duoUrl(BASE, { link: LINK, key: KEY, name: 'Camille' })).hash)?.alias, undefined)
+})
+
+test('a chosen name is kept only when it says something: not empty, not the person’s own', () => {
+  assert.equal(cleanAlias('  Maman  ', 'Camille'), 'Maman')
+  assert.equal(cleanAlias('Camille', 'Camille'), undefined)
+  assert.equal(cleanAlias('   ', 'Camille'), undefined)
+  assert.equal(cleanAlias('Mamie', undefined), 'Mamie')
 })

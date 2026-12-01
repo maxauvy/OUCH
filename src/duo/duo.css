@@ -1533,3 +1533,63 @@ mark {
   30% { opacity: 1; }
   60%, 100% { opacity: 0; }
 }
+
+/* The name the relative uses, and the daily reminder (Personal.tsx): a few round choices, and what the calendar will show. */
+.field-label {
+  font-weight: 700;
+  color: var(--ink);
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.chip {
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  min-height: 40px;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--chip);
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+.chip[aria-pressed='true'] {
+  background: var(--brand);
+  color: var(--on-brand);
+}
+.chip:focus-visible {
+  outline: 2.5px solid var(--brand);
+  outline-offset: 2px;
+}
+.time-input {
+  max-width: 12em;
+}
+.event-preview {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: var(--chip);
+}
+.event-preview .event-day {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  background: var(--surface);
+  color: var(--dawn-1);
+}
+.event-preview b {
+  display: block;
+  font-size: 15px;
+}
+.event-preview small {
+  font-size: 13.5px;
+  color: var(--ink-muted);
+}

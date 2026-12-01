@@ -8,6 +8,11 @@ import { gaugeWordIndex, type WeatherImageGauge, type WeatherImageMeta } from '.
 import type { PainTrend } from '../lib/painTrend.ts'
 
 type Lang = 'fr' | 'en'
+
+/** « de Camille », « d’Anaïs », « d’Hélène »: French elides « de » before a vowel or a mute h. */
+export function frDe(name: string): string {
+  return /^[aeiouyhàâäéèêëîïôöùûüœæ]/i.test(name) ? `d’${name}` : `de ${name}`
+}
 type Part = 'night' | 'morning' | 'afternoon' | 'evening'
 
 const WORDS = {
@@ -20,7 +25,7 @@ const WORDS = {
     time: (h: number, m: number) => `${h} h ${String(m).padStart(2, '0')}`,
     levels: ['Ciel dégagé', 'Quelques nuages', 'Nuageux', 'Pluie', 'Orage'],
     levelOf: (n: number) => `niveau ${n} sur 5`,
-    title: (name?: string) => (name ? `Météo santé de ${name}` : 'Météo santé'),
+    title: (name?: string) => (name ? `Météo santé ${frDe(name)}` : 'Météo santé'),
     sentLower: 'envoyée',
     pain: (n: number) => `Douleur ${n} sur 10`,
     painWords: ['aucune', 'légère', 'modérée', 'forte', 'très forte'],
