@@ -40,7 +40,7 @@ On déclare ses traitements une fois : de fond ou pris au besoin, la dose, les c
 
 ### Sa météo du jour, à partager
 
-Les mesures du jour se résument en une image, du ciel dégagé à l'orage, avec la douleur, la fatigue et l'humeur. On peut y ajouter un petit mot, puis l'envoyer soi-même à ses proches. Rien ne part tout seul, sauf si on le choisit : avec la sauvegarde automatique vers Dropbox, l'image peut partir d'elle-même chaque jour, chiffrée, vers un proche qui la suit dans [OUCH Duo](https://maxauvy.github.io/OUCH/duo/), une petite app à installer sur son téléphone. Il scanne une fois un code montré par OUCH ; seul ce code ouvre l'image.
+Les mesures du jour se résument en une image, du ciel dégagé à l'orage, avec la douleur, la fatigue et l'humeur. On peut y ajouter un petit mot, puis l'envoyer soi-même à ses proches. Rien ne part tout seul, sauf si on le choisit : avec la sauvegarde automatique vers Dropbox, l'image peut partir d'elle-même chaque jour, chiffrée, vers un proche qui la suit dans [OUCH Duo](https://maxauvy.github.io/OUCH/duo/), une petite app à installer sur son téléphone. Il scanne une fois un code montré par OUCH ; seul ce code ouvre l'image. Duo peint le ciel du jour, lit l'image à voix haute, et peut suivre plusieurs personnes.
 
 ### Le Journal
 
@@ -146,7 +146,7 @@ La version détaillée, avec ce que chaque service extérieur reçoit, est dans 
 
 OUCH n'est pas un dispositif médical : il décrit ce que la personne note, sans poser de diagnostic ni recommander de traitement, et ne remplace pas un avis médical.
 
-Une plaquette de deux pages ([PDF](https://github.com/maxauvy/OUCH/releases/download/v0.20.0/OUCH-plaquette-soignants-v0.20.0.pdf)), une note méthodologique qui détaille chaque calcul, seuil et source ([PDF](https://github.com/maxauvy/OUCH/releases/download/v0.20.0/OUCH-note-methodologique-v0.20.0.pdf)), et un formulaire de retour clinique sont rassemblés dans [`docs/soignants/`](docs/soignants/README.md).
+Une plaquette de deux pages ([PDF](https://github.com/maxauvy/OUCH/releases/download/v0.21.0/OUCH-plaquette-soignants-v0.21.0.pdf)), une note méthodologique qui détaille chaque calcul, seuil et source ([PDF](https://github.com/maxauvy/OUCH/releases/download/v0.21.0/OUCH-note-methodologique-v0.21.0.pdf)), et un formulaire de retour clinique sont rassemblés dans [`docs/soignants/`](docs/soignants/README.md).
 
 ## Contribuer
 
