@@ -160,7 +160,8 @@ export default defineConfig(({ command, mode }) => {
           // The PDFs for professionals are not cached: opening one must reach the file, not the app shell.
           // OUCH Duo (/duo/, built after OUCH by vite.duo.config.ts) is another app with its own service worker.
           navigateFallbackDenylist: [/\.pdf$/, /\/duo\//],
-          globIgnores: ['duo/**'],
+          // The launch screens (public/launch) are read by iOS once, when the app is added to the Home Screen: not worth keeping offline.
+          globIgnores: ['duo/**', 'launch/**'],
           // A new release takes over as soon as it is installed; the open page
           // is left alone (see main.tsx).
           skipWaiting: true,
