@@ -22,13 +22,16 @@ export function withPageFade(change: () => void) {
   void transition.finished.finally(() => root.classList.remove('page-fading'))
 }
 
-/** A page loaded on demand shows nothing the first time, while its code comes: wait for it, a little. */
+/** A page loaded on demand shows nothing the first time, while its code comes: wait for it, a little.
+ * While it waits, React keeps the page that leaves in `main` but hidden (`display: none`), so only a child that is drawn counts:
+ * counting the hidden one started the fade on an empty page, white, the first time a tab was opened. */
 function pageDrawn(): Promise<void> {
   const start = performance.now()
   return new Promise((resolve) => {
     const check = () => {
       const main = document.querySelector('main')
-      if (!main || main.childElementCount > 0 || performance.now() - start > WAIT_MS) resolve()
+      const drawn = !!main && Array.from(main.children).some((child) => child.getClientRects().length > 0)
+      if (!main || drawn || performance.now() - start > WAIT_MS) resolve()
       else setTimeout(check, 16)
     }
     check()
