@@ -9,6 +9,12 @@ pdf() { "$CHROME" --headless=new --no-pdf-header-footer --allow-file-access-from
 pdf lire-un-rapport/index.html lire-un-rapport.fr.pdf
 pdf lire-un-rapport/index.en.html lire-un-rapport.en.pdf
 # The first page of the doctor report, when the person adds it (DoctorReportPage): only there, not offered on its own.
+# Its captures go in as JPEG at about 300 dpi for their printed size (68 and 42 mm wide), made from the PNGs: the page is
+# downloaded when the person exports, so it is kept light (macOS sips).
+for s in "" .en; do
+  sips --resampleWidth 800 -s format jpeg -s formatOptions 85 "docs/lire-un-rapport/rapport$s.png" --out "docs/lire-un-rapport/rapport$s.jpg" >/dev/null
+  sips --resampleWidth 600 -s format jpeg -s formatOptions 85 "docs/lire-un-rapport/rapport-page1$s.png" --out "docs/lire-un-rapport/rapport-page1$s.jpg" >/dev/null
+done
 pdf lire-un-rapport/couverture.html couverture-rapport.fr.pdf
 pdf lire-un-rapport/couverture.en.html couverture-rapport.en.pdf
 pdf plaquette-soignants/index.html plaquette.fr.pdf

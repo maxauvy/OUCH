@@ -4,6 +4,11 @@
 // pdf-lib is loaded only here, when the cover is asked for.
 
 /** `report` with every page of `cover` before its own; `report`'s title and other metadata are kept. */
+/** Loads the PDF tool ahead of time, so the first PDF with a cover doesn't wait for it. */
+export function prepareCover() {
+  void import('pdf-lib')
+}
+
 export async function addCover(report: Blob, cover: ArrayBuffer): Promise<Blob> {
   const { PDFDocument } = await import('pdf-lib')
   const [doc, added] = await Promise.all([

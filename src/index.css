@@ -1143,6 +1143,31 @@ html[data-covered]::after {
 .btn-secondary:disabled {
   opacity: 0.4;
 }
+/* A PDF being made: the button fills up as its pages are done. The part still to do is the button's colour washed
+   with its text colour, a quarter, so the text stays as readable as on the button itself, in light and dark. */
+.btn-progress {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: color-mix(in srgb, var(--cta-bg, var(--color-brand)) 75%, var(--color-on-brand));
+}
+.btn-progress::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  z-index: -1;
+  width: var(--progress, 0%);
+  background: var(--cta-bg, var(--color-brand));
+  transition: width 0.4s ease;
+}
+.btn-primary.btn-progress:disabled {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn-progress::before {
+    transition: none;
+  }
+}
 
 /* The kids' page: a warm sky of its own behind the page, the one place the app may be sunnier than the rest. */
 .kids-backdrop {

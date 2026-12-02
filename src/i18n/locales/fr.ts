@@ -9,6 +9,10 @@ const fr: Translations = {
       'Un journal de douleur simple : suivez vos symptômes, comprenez ce qui les influence, partagez votre météo du jour.',
   },
 
+  pdf: {
+    progress: 'Page {{n}} sur {{total}}…',
+  },
+
   tabs: {
     today: 'Aujourd’hui',
     journal: 'Journal',

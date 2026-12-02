@@ -21,6 +21,11 @@ export interface Translations {
     metaDescription: string
   }
 
+  /** The PDF buttons while the file is made. */
+  pdf: {
+    progress: string
+  }
+
   tabs: {
     today: string
     journal: string

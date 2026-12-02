@@ -1,15 +1,17 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { physioActive } from '../lib/physio'
 import { createPortal } from 'react-dom'
-import { IconArrowLeft, IconFileTypePdf, IconPrinter } from '@tabler/icons-react'
+import { IconArrowLeft, IconPrinter } from '@tabler/icons-react'
 import { useAllEntries } from '../hooks/useEntries'
 import { useMedications } from '../hooks/useMedications'
 import { useSettings } from '../hooks/useSettings'
 import { leadFactors } from '../lib/leads'
 import { formatISODate } from '../lib/medicationFormat'
 import { buildImagePdf } from '../lib/pdf'
-import { addCover } from '../lib/addCover'
-import { capturePages } from '../lib/capturePages'
+import { addCover, prepareCover } from '../lib/addCover'
+import { capturePages, preparePageCapture } from '../lib/capturePages'
+import { PdfButton } from '../components/ui/PdfButton'
+import { usePdfProgress } from '../lib/pdfProgress'
 import { ScaledPreview } from '../components/report/ScaledPreview'
 import { sharePdf } from '../lib/sharePdf'
 import { IS_DEMO } from '../lib/demoMode'
@@ -36,11 +38,23 @@ const inputClass = 'w-full rounded-xl px-3.5 py-2.5 text-body outline-none'
 // does nothing there, so only the PDF is offered.
 const canPrint = !(navigator as Navigator & { standalone?: boolean }).standalone
 
-/** The report's one-page cover for the doctor (rebuilt by scripts/build-clinician-docs.sh), in the report's language; null when it can't be fetched (offline: PDFs aren't precached). */
-const fetchGuide = (language: Language): Promise<ArrayBuffer | null> =>
-  fetch(`${import.meta.env.BASE_URL}soignants/couverture-rapport.${language}.pdf`)
-    .then((r) => (r.ok ? r.arrayBuffer() : null))
-    .catch(() => null)
+/** The report's one-page cover for the doctor (rebuilt by scripts/build-clinician-docs.sh), in the report's language; null when it can't be fetched (offline: PDFs aren't precached).
+ * Fetched as soon as the option is on, so the PDF doesn't wait for it, and kept; a failed fetch is tried again next time. */
+const covers = new Map<Language, Promise<ArrayBuffer | null>>()
+function fetchGuide(language: Language): Promise<ArrayBuffer | null> {
+  let cover = covers.get(language)
+  if (!cover) {
+    cover = fetch(`${import.meta.env.BASE_URL}soignants/couverture-rapport.${language}.pdf`)
+      .then((r) => (r.ok ? r.arrayBuffer() : null))
+      .catch(() => null)
+      .then((bytes) => {
+        if (!bytes) covers.delete(language)
+        return bytes
+      })
+    covers.set(language, cover)
+  }
+  return cover
+}
 
 export function DoctorReportPage({ onBack }: { onBack: () => void }) {
   const t = useTranslation()
@@ -54,6 +68,7 @@ export function DoctorReportPage({ onBack }: { onBack: () => void }) {
   const headingRef = useRef<HTMLHeadingElement>(null)
   const previewRef = useRef<HTMLDivElement>(null)
   const [exporting, setExporting] = useState(false)
+  const progress = usePdfProgress()
   const [exportFailed, setExportFailed] = useState(false)
   // Off by default: a doctor who already follows the patient doesn't need it each time.
   const [includeGuide, setIncludeGuide] = useState(false)
@@ -156,20 +171,32 @@ export function DoctorReportPage({ onBack }: { onBack: () => void }) {
     try {
       // Fetched while the pages are captured; without it, the report still goes out, and the person is told.
       const guide = includeGuide ? fetchGuide(language) : null
-      let blob = buildImagePdf(await capturePages(previewRef.current), `${t.doctorReport.title} ${today}`)
-      if (guide) {
-        const cover = await guide
-        if (cover) blob = await addCover(blob, cover)
-        else setGuideMissing(true)
-      }
+      const extra = guide ? 1 : 0
+      const pages = await capturePages(previewRef.current, { onPage: (done, total) => progress.set({ done, total: total + extra }) })
+      const title = `${t.doctorReport.title} ${today}`
+      const cover = guide && (await guide)
+      if (guide && !cover) setGuideMissing(true)
+      progress.set({ done: pages.length, total: pages.length + extra })
+      let blob = buildImagePdf(pages, title)
+      if (cover) blob = await addCover(blob, cover)
+      progress.set({ done: pages.length + extra, total: pages.length + extra })
       await sharePdf(blob, `${t.doctorReport.fileName}-${today}.pdf`, t.doctorReport.title)
     } catch (e) {
       console.error(e)
       setExportFailed(true)
     } finally {
       setExporting(false)
+      progress.set(null)
     }
   }
+
+  // The tools that make the PDF, and the cover when it is asked for, are fetched while the person reads the preview.
+  useEffect(preparePageCapture, [])
+  useEffect(() => {
+    if (!includeGuide) return
+    prepareCover()
+    void fetchGuide(language)
+  }, [includeGuide, language])
 
   // Continuation sheets for content that doesn't fit its page: found by
   // measuring the preview, shared with the printed copy, and started over
@@ -416,16 +443,15 @@ export function DoctorReportPage({ onBack }: { onBack: () => void }) {
       </Card>
 
       <div className="flex flex-col gap-2">
-        <button
-          type="button"
+        <PdfButton
+          label={t.doctorReport.exportPdf}
+          busyLabel={t.doctorReport.exporting}
+          busy={exporting}
+          progress={progress}
+          disabled={!logged}
           onClick={exportPdf}
-          disabled={!logged || exporting}
-          aria-describedby={`${ids}-export-help`}
-          className="btn-primary w-full"
-        >
-          <IconFileTypePdf size={18} aria-hidden />
-          {exporting ? t.doctorReport.exporting : t.doctorReport.exportPdf}
-        </button>
+          describedBy={`${ids}-export-help`}
+        />
         {canPrint && (
           <button
             type="button"
