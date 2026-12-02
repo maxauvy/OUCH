@@ -318,7 +318,7 @@ const en: Translations = {
         summary:
           "When people sum up their day from memory, the strongest moment and the end of the day weigh slightly more than the rest. The effect is small for pain, and absent for fatigue.",
         usage:
-          "That is why the day's screen says \"over your whole day, not just right now\": the evening rating tends to reflect the end of the day a little more, a small effect the wording limits.",
+          "That is why the day's screen says \"over your day so far, not just right now\": the evening rating tends to reflect the end of the day a little more, a small effect the wording limits.",
       },
       {
         summary:
@@ -815,7 +815,7 @@ const en: Translations = {
     skyEmpty: 'How is your day going?',
     skyPain: 'Pain {{n}} out of 10',
     pain: 'Pain',
-    painWindowToday: 'Over your whole day, not just right now',
+    painWindowToday: 'Over your day so far, not just right now',
     painWindowPast: 'Over that whole day',
     painEndNone: 'None',
     painEndExtreme: 'Unbearable',
@@ -1390,7 +1390,7 @@ const en: Translations = {
       "Night pain and relief with movement are among the signs described for inflammatory back pain: the report counts wakings because of pain, without classifying the pain.",
       "Reference point cited next to the count of headache days and attack-medication days, with no calculation or conclusion.",
       "A single evening rating for the day: it captures the day’s average level well.",
-      "The wording “over your whole day, not just right now”, to limit the weight of the strongest moment or the end of the day.",
+      "The wording “over your day so far, not just right now”, to limit the weight of the strongest moment or the end of the day.",
       "A reason to rate in the evening or the next morning, and to count separately the days written two or more days afterwards (a study more cautious than reference 6 about the day before).",
       "No ideal time is demonstrated: the reminder time is left to the person’s choice.",
     ],
