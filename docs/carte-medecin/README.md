@@ -8,4 +8,4 @@ Le code QR ouvre `https://maxauvy.github.io/OUCH/?de=medecin` : à la première 
 node docs/carte-medecin/build.mjs   # qr.svg, puis pdf/OUCH-carte-medecin-A6.pdf
 ```
 
-Il faut Google Chrome et une connexion (Google Fonts). Style « Aube » des flyers, sans ombre portée (Chrome les imprime en voiles gris). `pdf/` n’est pas versionné.
+Il faut Google Chrome et `npm install` (polices dans `node_modules`, via `docs/fonts.css` : rien n’est demandé à Google). Style « Aube » des flyers, sans ombre portée (Chrome les imprime en voiles gris). `pdf/` n’est pas versionné.

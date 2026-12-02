@@ -23,7 +23,7 @@ python3 communication/flyer-plaquette-patients/build.py            # les PDF
 python3 communication/flyer-plaquette-patients/build.py --previews # + aperçus (npm i --no-save playwright)
 ```
 
-Il faut Google Chrome et une connexion (Google Fonts, Material Symbols). `build/`, `pdf/` et `apercus/` ne sont pas versionnés : on les régénère.
+Il faut Google Chrome et `npm install` : les versions « Aube » prennent leurs polices dans `node_modules` (`docs/fonts.css`), sans connexion. Les versions classiques (`flyer`, `plaquette`) demandent encore une connexion (Material Symbols sur Google Fonts). `build/`, `pdf/` et `apercus/` ne sont pas versionnés : on les régénère.
 
 Pour ajouter une palette, ajouter une entrée à `PALETTES` dans `build.py` (`y` surlignage, `lav` pastille, `ink` texte et fonds sombres, `paper` fond clair).
 
