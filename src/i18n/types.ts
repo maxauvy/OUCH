@@ -872,6 +872,7 @@ export interface Translations {
     /** The flares tile when only the marked periods can be counted: its name, and what stands under the number */
     tileMarkedLabel: string
     tileMarkedBy: string
+    markedTimeline: string
     compareTitle: string
     compareDiffLower: string
     compareDiffHigher: string

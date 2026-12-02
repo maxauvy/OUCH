@@ -1079,6 +1079,7 @@ const fr: Translations = {
     tileMarked: '{{n}} {{n:période indiquée|périodes indiquées}} par le patient',
     tileMarkedLabel: 'Périodes difficiles',
     tileMarkedBy: 'indiquées par le patient',
+    markedTimeline: 'Période difficile indiquée par le patient : {{n}} {{n:jour|jours}}',
     compareTitle: 'Deux périodes comparées',
     compareDiffLower: 'La douleur moyenne a baissé de {{diff}} {{n:point|points}} d’une période à l’autre.',
     compareDiffHigher: 'La douleur moyenne a augmenté de {{diff}} {{n:point|points}} d’une période à l’autre.',

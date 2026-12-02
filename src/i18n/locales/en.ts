@@ -1074,6 +1074,7 @@ const en: Translations = {
     tileMarked: '{{n}} {{n:period|periods}} noted by the patient',
     tileMarkedLabel: 'Difficult periods',
     tileMarkedBy: 'noted by the patient',
+    markedTimeline: 'Harder stretch noted by the patient: {{n}} {{n:day|days}}',
     compareTitle: 'Two periods compared',
     compareDiffLower: 'Mean pain went down by {{diff}} {{n:point|points}} from one period to the other.',
     compareDiffHigher: 'Mean pain went up by {{diff}} {{n:point|points}} from one period to the other.',
