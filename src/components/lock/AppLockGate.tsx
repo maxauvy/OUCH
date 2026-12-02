@@ -16,6 +16,10 @@ export function AppLockGate({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (loaded) syncLockLanguage(language)
   }, [loaded, language])
+  // The sky painted before the app's code (public/boot.js): the lock, drawn now, takes over, or the app if it opened unlocked.
+  useEffect(() => {
+    delete document.documentElement.dataset.lockStart
+  }, [])
   return (
     <>
       {/* `contents`: no box of its own, so the app's layout is not touched. */}
