@@ -1,4 +1,5 @@
-import { lazy, Suspense, useRef, useState, useEffect } from 'react'
+import { Suspense, useRef, useState, useEffect } from 'react'
+import { lazyPage } from '../lib/lazyPage'
 import { format as formatDate } from 'date-fns'
 import { IconCalendarCheck, IconCalendarHeart, IconFileText, IconHeartHandshake, IconMessageQuestion, IconNotes, IconPill, IconStethoscope, IconFolder } from '@tabler/icons-react'
 import { useSettings } from '../hooks/useSettings'
@@ -22,10 +23,11 @@ import { useMedications } from '../hooks/useMedications'
 import { isStopped } from '../lib/medications'
 import { TreatmentsPage } from './TreatmentsPage'
 
-const CareSheetPage = lazy(() => import('./CareSheetPage').then((m) => ({ default: m.CareSheetPage })))
-const PhysioPage = lazy(() => import('./PhysioPage').then((m) => ({ default: m.PhysioPage })))
-const MdphPage = lazy(() => import('./MdphPage').then((m) => ({ default: m.MdphPage })))
-const DoctorReportPage = lazy(() => import('./DoctorReportPage').then((m) => ({ default: m.DoctorReportPage })))
+// Loaded on demand, and fetched once this page has been drawn: opened for the first time, they would otherwise show an empty page while their code comes.
+const { Page: CareSheetPage, load: loadCareSheet } = lazyPage(() => import('./CareSheetPage').then((m) => m.CareSheetPage))
+const { Page: PhysioPage, load: loadPhysio } = lazyPage(() => import('./PhysioPage').then((m) => m.PhysioPage))
+const { Page: MdphPage, load: loadMdph } = lazyPage(() => import('./MdphPage').then((m) => m.MdphPage))
+const { Page: DoctorReportPage, load: loadDoctorReport } = lazyPage(() => import('./DoctorReportPage').then((m) => m.DoctorReportPage))
 
 /**
  * Everything that prepares a visit to the doctor, in one place: the appointment, its questions, the report, the treatments and the
@@ -44,6 +46,15 @@ export function ConsultationPage({ openTreatments = false }: { openTreatments?: 
   const treatmentsFrom = useRef(false)
   const medications = useMedications()
   const [reporting, setReporting] = useState(false)
+  useEffect(() => {
+    const idle = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 300))
+    idle(() => {
+      void loadDoctorReport()
+      void loadCareSheet()
+      void loadMdph()
+      void loadPhysio()
+    })
+  }, [])
   const [careSheet, setCareSheet] = useState(false)
   const [mdph, setMdph] = useState(false)
   const [physioPage, setPhysioPage] = useState(false)

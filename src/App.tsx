@@ -63,6 +63,13 @@ function useAppliedTheme(theme: 'system' | 'light' | 'dark') {
     } else {
       document.documentElement.dataset.theme = theme
     }
+    // Kept for public/boot.js, which stamps it before the next start's first frame.
+    try {
+      if (theme === 'system') localStorage.removeItem('ouch:theme')
+      else localStorage.setItem('ouch:theme', theme)
+    } catch {
+      // Storage refused: the next start waits for the settings, as before.
+    }
   }, [theme])
 }
 

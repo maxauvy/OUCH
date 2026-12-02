@@ -28,7 +28,9 @@ export function PdfButton({
   const language = useLanguage()
   const now = useSyncExternalStore(progress.subscribe, progress.get)
   const counted = busy && now != null && now.total > 1 ? now : null
-  const text = counted ? format(t.pdf.progress, { n: Math.min(counted.done + 1, counted.total), total: counted.total }, language) : busy ? busyLabel : label
+  // The page being made counts: « Page 3 sur 6 » is half full, and the last page fills the button.
+  const n = counted ? Math.min(counted.done + 1, counted.total) : 0
+  const text = counted ? format(t.pdf.progress, { n, total: counted.total }, language) : busy ? busyLabel : label
   return (
     <button
       type="button"
@@ -36,7 +38,7 @@ export function PdfButton({
       disabled={disabled || busy}
       aria-describedby={describedBy}
       className={counted ? 'btn-primary btn-progress w-full' : 'btn-primary w-full'}
-      style={counted ? ({ '--progress': `${(counted.done / counted.total) * 100}%` } as CSSProperties) : undefined}
+      style={counted ? ({ '--progress': `${(n / counted.total) * 100}%` } as CSSProperties) : undefined}
     >
       <IconFileTypePdf size={18} aria-hidden />
       <span className="tabular-nums">{text}</span>

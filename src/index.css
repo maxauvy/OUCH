@@ -831,6 +831,15 @@ html[data-covered]::after {
   background: var(--color-paper);
 }
 
+/* A code is set: until the app's code has drawn the lock, the page already wears the lock's sky (public/boot.js), the
+   same as LockScreen's risingSky(0, '420px'), so the start is not a blank page that the sky then replaces. */
+html[data-look='meteo'][data-lock-start] body {
+  background:
+    linear-gradient(180deg, var(--color-paper) 0, var(--color-paper) env(safe-area-inset-top, 0px), transparent calc(env(safe-area-inset-top, 0px) + 60px)) 0 0 / 100% 100% no-repeat,
+    var(--sky-0) 0 env(safe-area-inset-top, 0px) / 100% calc(420px - env(safe-area-inset-top, 0px)) no-repeat,
+    var(--color-paper);
+}
+
 /* The two looks (see lib/look.ts). The page root always carries one stamp:
    `meteo`, the default, or `leger`, the lighter one chosen in Settings. Each
    look only reassigns tokens, so every component follows. The base tokens
