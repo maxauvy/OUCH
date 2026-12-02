@@ -43,19 +43,16 @@ import { getTranslations, I18nProvider } from './i18n'
 import type { Language } from './i18n'
 import { todayISO } from './lib/dates'
 import { withPageFade } from './lib/pageFade'
+import { lazyPage } from './lib/lazyPage'
 
 // The day's page and the journal open the app. The other screens, the first-run
 // setup and the demo tour are loaded on demand, so the first paint does not wait
 // for the charts and the report; once the app is idle they are fetched anyway
 // (and kept offline by the service worker), so opening a tab is not slower.
-const loadSettings = () => import('./pages/SettingsPage').then((m) => ({ default: m.SettingsPage }))
-const loadKids = () => import('./pages/ChildViewPage').then((m) => ({ default: m.ChildViewPage }))
-const loadConsultation = () => import('./pages/ConsultationPage').then((m) => ({ default: m.ConsultationPage }))
-const loadSoulager = () => import('./pages/SoulagerPage').then((m) => ({ default: m.SoulagerPage }))
-const SettingsPage = lazy(loadSettings)
-const ConsultationPage = lazy(loadConsultation)
-const ChildViewPage = lazy(loadKids)
-const SoulagerPage = lazy(loadSoulager)
+const { Page: SettingsPage, load: loadSettings } = lazyPage(() => import('./pages/SettingsPage').then((m) => m.SettingsPage))
+const { Page: ConsultationPage, load: loadConsultation } = lazyPage(() => import('./pages/ConsultationPage').then((m) => m.ConsultationPage))
+const { Page: SoulagerPage, load: loadSoulager } = lazyPage(() => import('./pages/SoulagerPage').then((m) => m.SoulagerPage))
+const ChildViewPage = lazy(() => import('./pages/ChildViewPage').then((m) => ({ default: m.ChildViewPage })))
 const SetupWizard = lazy(() => import('./components/setup/SetupWizard').then((m) => ({ default: m.SetupWizard })))
 const DemoTour = lazy(() => import('./components/demo/DemoTour').then((m) => ({ default: m.DemoTour })))
 
