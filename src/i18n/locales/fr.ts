@@ -320,7 +320,7 @@ const fr: Translations = {
         summary:
           "Quand on résume sa journée de mémoire, le moment le plus fort et la fin de la journée pèsent un peu plus que le reste. L’effet est faible pour la douleur, et absent pour la fatigue.",
         usage:
-          "C’est pourquoi l’écran du jour précise « sur toute ta journée, pas seulement maintenant » : la note du soir tend à refléter un peu plus la fin de journée, un petit effet que la consigne limite.",
+          "C’est pourquoi l’écran du jour précise « sur ta journée jusqu’ici, pas seulement maintenant » : la note du soir tend à refléter un peu plus la fin de journée, un petit effet que la consigne limite.",
       },
       {
         summary:
@@ -817,7 +817,7 @@ const fr: Translations = {
     skyEmpty: 'Comment se passe ta journée ?',
     skyPain: 'Douleur {{n}} sur 10',
     pain: 'Douleur',
-    painWindowToday: 'Sur toute ta journée, pas seulement maintenant',
+    painWindowToday: 'Sur ta journée jusqu’ici, pas seulement maintenant',
     painWindowPast: 'Sur toute cette journée-là',
     painEndNone: 'Aucune',
     painEndExtreme: 'Insupportable',
@@ -1395,7 +1395,7 @@ const fr: Translations = {
       "La douleur de nuit et le soulagement par le mouvement font partie des signes décrits d’une douleur inflammatoire du dos : le rapport compte les réveils à cause de la douleur, sans classer la douleur.",
       "Repère cité à côté du décompte des jours de mal de tête et de traitement de crise pris, sans calcul ni conclusion.",
       "Une seule note le soir pour la journée : elle rend bien le niveau moyen du jour.",
-      "Consigne « sur toute ta journée, pas seulement maintenant », pour limiter le poids du moment le plus fort ou de la fin de journée.",
+      "Consigne « sur ta journée jusqu’ici, pas seulement maintenant », pour limiter le poids du moment le plus fort ou de la fin de journée.",
       "Raison de noter le soir ou le lendemain matin, et de compter à part les jours saisis deux jours ou plus après (étude plus réservée que la référence 6 sur la veille).",
       "Pas d’heure idéale démontrée : l’heure du rappel est laissée au choix de la personne.",
     ],
