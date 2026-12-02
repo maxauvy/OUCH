@@ -1,10 +1,11 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { IconArrowLeft, IconFileTypePdf, IconPencil, IconPrinter } from '@tabler/icons-react'
+import { IconArrowLeft, IconPencil, IconPrinter } from '@tabler/icons-react'
 import { useAllEntries } from '../hooks/useEntries'
 import { useMedications } from '../hooks/useMedications'
 import { useSettings } from '../hooks/useSettings'
 import { usePaperPdf } from '../hooks/usePaperPdf'
+import { PdfButton } from '../components/ui/PdfButton'
 import { careSheetData } from '../lib/careSheet'
 import { todayISO } from '../lib/dates'
 import { LANGUAGES, getTranslations, useLanguage, useTranslation, type Language } from '../i18n'
@@ -49,7 +50,7 @@ export function CareSheetPage({ onBack }: { onBack: () => void }) {
     info: settings.careSheet,
   }
 
-  const { captureRef, capturing, failed: exportFailed, start: startPdf } = usePaperPdf(`${docT.title} ${today}`, `${docT.title.replace(/\s+/g, '-').toLowerCase()}-${today}.pdf`, docT.title)
+  const { captureRef, capturing, progress, failed: exportFailed, start: startPdf } = usePaperPdf(`${docT.title} ${today}`, `${docT.title.replace(/\s+/g, '-').toLowerCase()}-${today}.pdf`, docT.title)
 
   return (
     <div className="flex flex-col gap-4 px-4 pt-4 pb-28">
@@ -75,10 +76,7 @@ export function CareSheetPage({ onBack }: { onBack: () => void }) {
           <IconPencil size={18} aria-hidden />
           {t.edit}
         </button>
-        <button type="button" onClick={startPdf} disabled={!input || capturing} aria-describedby={`${ids}-help`} className="btn-primary w-full">
-          <IconFileTypePdf size={18} aria-hidden />
-          {capturing ? t.exporting : t.exportPdf}
-        </button>
+        <PdfButton label={t.exportPdf} busyLabel={t.exporting} busy={capturing} progress={progress} disabled={!input} onClick={startPdf} describedBy={`${ids}-help`} />
         {canPrint && (
           <button type="button" onClick={() => window.print()} disabled={!input} className="btn-secondary w-full">
             <IconPrinter size={18} aria-hidden />

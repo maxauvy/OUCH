@@ -7,6 +7,10 @@ const en: Translations = {
       'A simple pain journal: track your symptoms, understand what influences them, share your daily weather.',
   },
 
+  pdf: {
+    progress: 'Page {{n}} of {{total}}…',
+  },
+
   tabs: {
     today: 'Today',
     journal: 'Journal',

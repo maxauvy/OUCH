@@ -1,12 +1,13 @@
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { format as formatDate } from 'date-fns'
-import { IconArrowLeft, IconCheck, IconCopy, IconFileTypePdf, IconPrinter } from '@tabler/icons-react'
+import { IconArrowLeft, IconCheck, IconCopy, IconPrinter } from '@tabler/icons-react'
 import { useAllEntries } from '../hooks/useEntries'
 import { useMedications } from '../hooks/useMedications'
 import { useSettings } from '../hooks/useSettings'
 import { db, updateSettings } from '../db'
 import { usePaperPdf } from '../hooks/usePaperPdf'
+import { PdfButton } from '../components/ui/PdfButton'
 import { todayISO } from '../lib/dates'
 import { formatPosology } from '../lib/medicationFormat'
 import { GESTURES, GESTURE_ANSWERS, MIN_TRACKED, PERIODS, cleanMdphGestures, mdphData, type MdphGesture, type MdphPeriod } from '../lib/mdph'
@@ -114,7 +115,7 @@ export function MdphPage({ onBack }: { onBack: () => void }) {
     return { b3: b3Sentence(data, fr, 'fr', from), d1: d1Sentence(data, fr, 'fr'), months }
   }, [data, months])
 
-  const { captureRef, capturing, failed: exportFailed, start: startPdf } = usePaperPdf(fileTitle, `${t.title.replace(/\s+/g, '-').toLowerCase()}-${today}.pdf`, t.title)
+  const { captureRef, capturing, progress, failed: exportFailed, start: startPdf } = usePaperPdf(fileTitle, `${t.title.replace(/\s+/g, '-').toLowerCase()}-${today}.pdf`, t.title)
 
   // Read from the stored settings, not from this render: two quick taps must not write over each other.
   const answer = (g: MdphGesture, a: (typeof GESTURE_ANSWERS)[number]) =>
@@ -255,10 +256,7 @@ export function MdphPage({ onBack }: { onBack: () => void }) {
               {t.cert.notesIntro}
             </p>
               <div className="flex flex-col gap-2">
-                <button type="button" onClick={startPdf} disabled={!input || capturing} aria-describedby={`${ids}-help`} className="btn-primary w-full">
-                  <IconFileTypePdf size={18} aria-hidden />
-                  {capturing ? t.exporting : t.exportPdf}
-                </button>
+                <PdfButton label={t.exportPdf} busyLabel={t.exporting} busy={capturing} progress={progress} disabled={!input} onClick={startPdf} describedBy={`${ids}-help`} />
                 {canPrint && (
                   <button type="button" onClick={() => window.print()} disabled={!input} className="btn-secondary w-full">
                     <IconPrinter size={18} aria-hidden />
