@@ -11,6 +11,7 @@ Chaque version est aussi une [release GitHub](https://github.com/maxauvy/OUCH/re
 - **La page du jour ne suppose plus l’heure ni la journée.** Avant que la douleur soit notée, le titre demande « Comment se passe ta journée ? » au lieu de « Comment était ta journée ? », qui laissait croire qu’il fallait attendre le soir : on peut remplir OUCH à toute heure. La carte qui propose d’écrire un mot pour un jour plus dur s’ouvre sur « Ces derniers jours ont été plus doux. » au lieu de « Aujourd’hui a l’air plus doux. » : elle vient des jours d’avant, pas d’une journée qu’on n’a pas encore notée.
 
 ### Corrigé
+- **Le rapport médecin ne tutoie plus le médecin dans « Ce qui s’est passé ».** Une période difficile notée par le patient y apparaissait comme « Période difficile notée par toi », la phrase de l’application. Le rapport écrit maintenant « Période difficile indiquée par le patient », comme dans le reste du rapport.
 - **Les onglets ne passent plus par une page blanche la première fois qu’on les ouvre.** En ouvrant Consultations (ou Soulager, ou les Réglages) pour la première fois, la page devenait blanche un instant avant d’apparaître d’un coup. La page qui s’en allait était cachée le temps que la nouvelle se prépare, et le fondu partait sur cette page vide. Il attend maintenant que la nouvelle page soit vraiment là, et une page déjà chargée en arrière-plan s’affiche aussitôt.
 
 ## [0.21.0] - 2026-12-01

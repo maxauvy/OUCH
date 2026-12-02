@@ -999,7 +999,7 @@ function ReportTimeline({ d, items, from, to, continued }: { d: ReportData; item
         }
       }
       case 'marked':
-        return { text: f.format(f.all.markedFlare.timeline, { n: item.flare.days }), note: range(item.flare.start, item.flare.last) }
+        return { text: f.format(f.all.report.markedTimeline, { n: item.flare.days }), note: range(item.flare.start, item.flare.last) }
       case 'treatment':
         return { text: treatmentEventText(item.event, f.all, d.options.language, locale), note: f.dayMonth(item.date) }
       case 'trial':
