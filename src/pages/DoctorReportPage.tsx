@@ -9,7 +9,7 @@ import { leadFactors } from '../lib/leads'
 import { formatISODate } from '../lib/medicationFormat'
 import { buildImagePdf } from '../lib/pdf'
 import { addCover, prepareCover } from '../lib/addCover'
-import { capturePages, preparePageCapture } from '../lib/capturePages'
+import { capturePages, nextPaint, preparePageCapture } from '../lib/capturePages'
 import { PdfButton } from '../components/ui/PdfButton'
 import { usePdfProgress } from '../lib/pdfProgress'
 import { ScaledPreview } from '../components/report/ScaledPreview'
@@ -177,9 +177,12 @@ export function DoctorReportPage({ onBack }: { onBack: () => void }) {
       const cover = guide && (await guide)
       if (guide && !cover) setGuideMissing(true)
       progress.set({ done: pages.length, total: pages.length + extra })
+      // The last step (the page for the doctor) is drawn before adding it keeps the browser busy, as between pages.
+      if (cover) await nextPaint()
       let blob = buildImagePdf(pages, title)
       if (cover) blob = await addCover(blob, cover)
       progress.set({ done: pages.length + extra, total: pages.length + extra })
+      await nextPaint()
       await sharePdf(blob, `${t.doctorReport.fileName}-${today}.pdf`, t.doctorReport.title)
     } catch (e) {
       console.error(e)

@@ -1,5 +1,11 @@
 import type { PdfImage } from './pdf'
 
+/** Lets the browser draw the screen once before what follows keeps it busy: two frames, the sure way in Safari, where a
+ * single frame then a timer can still run before the screen is drawn. Without it, the progress shown skips a step. */
+export function nextPaint(): Promise<void> {
+  return new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))
+}
+
 /** Loads the tool that turns pages into images ahead of time, so the first PDF doesn't wait for it. */
 export function preparePageCapture() {
   void import('html-to-image')
@@ -18,8 +24,8 @@ export async function capturePages(
   const images: PdfImage[] = []
   for (const page of pages) {
     onPage?.(images.length, pages.length)
-    // Turning a page into an image keeps the browser busy: let it draw the screen once in between, or the progress shown never moves.
-    await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve)))
+    // Turning a page into an image keeps the browser busy: let it draw the progress first.
+    await nextPaint()
     const canvas = await toCanvas(page, {
       pixelRatio: 2,
       backgroundColor: '#ffffff',
