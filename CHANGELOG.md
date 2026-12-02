@@ -7,6 +7,7 @@ Chaque version est aussi une [release GitHub](https://github.com/maxauvy/OUCH/re
 ## [Non publié]
 
 ### Modifié
+- **Le rapport médecin peut commencer par une page pour le médecin.** L’option qui ajoutait la fiche « Lire un rapport » à la fin du PDF devient « Commencer par une page pour le médecin », dans « Contenu ». La page se place maintenant en tête, avant les chiffres, et dit d’emblée ce qui se passe : « Votre patient vous confie son rapport OUCH. » Elle explique ensuite, en une page aux couleurs du flyer Aube, ce qu’est OUCH, comment lire la première page du rapport (repères numérotés sur une capture), ce qu’OUCH appelle une poussée, les deux formats et les limites. « Le rapport commence à la page suivante » est écrit en haut, et les captures portent « Exemple, données fictives » pour ne pas être prises pour celles du patient. L’option reste désactivée par défaut, et ne vaut que pour le PDF.
 - **La page du jour ne suppose plus l’heure ni la journée.** Avant que la douleur soit notée, le titre demande « Comment se passe ta journée ? » au lieu de « Comment était ta journée ? », qui laissait croire qu’il fallait attendre le soir : on peut remplir OUCH à toute heure. La carte qui propose d’écrire un mot pour un jour plus dur s’ouvre sur « Ces derniers jours ont été plus doux. » au lieu de « Aujourd’hui a l’air plus doux. » : elle vient des jours d’avant, pas d’une journée qu’on n’a pas encore notée.
 
 ### Corrigé
