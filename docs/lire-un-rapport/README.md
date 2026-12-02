@@ -12,6 +12,6 @@ Les PDF sont produits par `scripts/build-clinician-docs.sh` (fiche A4, plaquette
   --print-to-pdf=OUCH-flyer-lire-un-rapport-A5.pdf docs/lire-un-rapport/flyer.html
 ```
 
-Les polices viennent de `node_modules` (Public Sans) et de Google Fonts (flyer : connexion nécessaire). Les pages sont explicites : si un texte s'allonge, vérifier qu'il tient avant d'imprimer.
+Les polices viennent de `node_modules` (`docs/fonts.css` : Public Sans, et Bricolage avec sa taille optique), sans rien demander à Google ; seuls les anciens flyers classiques (`flyer`, `flyer-a4`) prennent encore Instrument Serif sur Google Fonts. Les pages sont explicites : si un texte s'allonge, vérifier qu'il tient avant d'imprimer.
 
 Les flyers n'ont pas d'ombre portée (Chrome les imprime en voiles gris) : un fin liseré tient lieu de relief. Les captures du rapport (`rapport*.png`) viennent de la démo (données fictives) : `node scripts/capture-docs.mjs` les refait (la période est fixée à un mois pour que les comparaisons s'affichent). Les repères numérotés des flyers A4 sont placés en pourcentage de la hauteur de `rapport-page1*.png` : à replacer si la page 1 change. La page pour le médecin en tête du rapport (`couverture*.html`) prend les mêmes captures en JPEG plus légers (`rapport*.jpg`), que `scripts/build-clinician-docs.sh` refait à partir des PNG.
