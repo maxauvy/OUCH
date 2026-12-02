@@ -8,6 +8,9 @@ mkdir -p "$OUT"
 pdf() { "$CHROME" --headless=new --no-pdf-header-footer --allow-file-access-from-files --virtual-time-budget=6000 --print-to-pdf="$OUT/$2" "$PWD/docs/$1" >/dev/null 2>&1; echo "$2"; }
 pdf lire-un-rapport/index.html lire-un-rapport.fr.pdf
 pdf lire-un-rapport/index.en.html lire-un-rapport.en.pdf
+# The first page of the doctor report, when the person adds it (DoctorReportPage): only there, not offered on its own.
+pdf lire-un-rapport/couverture.html couverture-rapport.fr.pdf
+pdf lire-un-rapport/couverture.en.html couverture-rapport.en.pdf
 pdf plaquette-soignants/index.html plaquette.fr.pdf
 pdf plaquette-soignants/index.en.html plaquette.en.pdf
 pdf note-methodologique/index.html note-methodologique.fr.pdf

@@ -8,7 +8,7 @@ import { useSettings } from '../hooks/useSettings'
 import { leadFactors } from '../lib/leads'
 import { formatISODate } from '../lib/medicationFormat'
 import { buildImagePdf } from '../lib/pdf'
-import { appendPdf } from '../lib/appendPdf'
+import { addCover } from '../lib/addCover'
 import { capturePages } from '../lib/capturePages'
 import { ScaledPreview } from '../components/report/ScaledPreview'
 import { sharePdf } from '../lib/sharePdf'
@@ -36,9 +36,9 @@ const inputClass = 'w-full rounded-xl px-3.5 py-2.5 text-body outline-none'
 // does nothing there, so only the PDF is offered.
 const canPrint = !(navigator as Navigator & { standalone?: boolean }).standalone
 
-/** The one-page « Lire un rapport » sheet (rebuilt by scripts/build-clinician-docs.sh), in the report's language; null when it can't be fetched (offline: PDFs aren't precached). */
+/** The report's one-page cover for the doctor (rebuilt by scripts/build-clinician-docs.sh), in the report's language; null when it can't be fetched (offline: PDFs aren't precached). */
 const fetchGuide = (language: Language): Promise<ArrayBuffer | null> =>
-  fetch(`${import.meta.env.BASE_URL}soignants/lire-un-rapport.${language}.pdf`)
+  fetch(`${import.meta.env.BASE_URL}soignants/couverture-rapport.${language}.pdf`)
     .then((r) => (r.ok ? r.arrayBuffer() : null))
     .catch(() => null)
 
@@ -158,8 +158,8 @@ export function DoctorReportPage({ onBack }: { onBack: () => void }) {
       const guide = includeGuide ? fetchGuide(language) : null
       let blob = buildImagePdf(await capturePages(previewRef.current), `${t.doctorReport.title} ${today}`)
       if (guide) {
-        const sheet = await guide
-        if (sheet) blob = await appendPdf(blob, sheet)
+        const cover = await guide
+        if (cover) blob = await addCover(blob, cover)
         else setGuideMissing(true)
       }
       await sharePdf(blob, `${t.doctorReport.fileName}-${today}.pdf`, t.doctorReport.title)
