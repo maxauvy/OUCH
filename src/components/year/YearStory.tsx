@@ -288,8 +288,10 @@ export function YearStory({ review, onClose }: { review: YearReview; onClose: ()
       )}
       <div className="absolute left-4 right-4 flex gap-1" style={{ top: 'calc(var(--root-pad-top, 0px) + 14px)' }} role="img" aria-label={f(t.progress, { i: i + 1, n: count })}>
         {Array.from({ length: count }, (_, k) => (
-          <span key={k} className="flex-1 h-[3px] rounded overflow-hidden" style={{ background: k < i ? '#2c2860' : 'rgba(44,40,96,.18)' }}>
-            {k === i && <span key={i} className="ys-fill block h-full" style={{ background: '#2c2860' }} />}
+          <span key={k} className="flex-1 h-[3px] rounded overflow-hidden" style={{ background: 'rgba(44,40,96,.18)' }}>
+            {/* Each bar keeps its own fill and slides it: forward fills the next one, back empties only the current one.
+                The first plays its fill once, on opening; it never empties, since there is no going back from it. */}
+            <span className={`${k === 0 ? 'ys-fill' : 'ys-bar'} block h-full`} style={{ background: '#2c2860', transform: k <= i ? undefined : 'scaleX(0)' }} />
           </span>
         ))}
       </div>
