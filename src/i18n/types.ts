@@ -2517,6 +2517,9 @@ export interface Translations {
     tourExit: string
     tourReplay: string
     tourSteps: { title: string; text: string }[]
+    /** At the top of Aujourd'hui while in the demo: what this is, and the way back. */
+    lineText: string
+    lineExit: string
   }
 
   sensitive: {

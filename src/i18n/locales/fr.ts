@@ -2706,8 +2706,10 @@ const fr: Translations = {
     tourSteps: [
       { title: 'Une journée, en quelques secondes', text: 'Touche une case pour noter ta douleur. Le reste est facultatif.' },
       { title: 'Ce que montre ton journal', text: 'La courbe, les poussées, le bilan d’un changement de traitement : tout est calculé sur ton appareil.' },
-      { title: 'Un rapport pour ton médecin', text: 'Il résume ta période. Ici, la mention « données fictives » figure sur chaque page.' },
+      { title: 'Un rapport pour ton médecin', text: 'Il résume ta période. Ici, la mention « données fictives » figure sur chaque page. Pour revenir à ton journal\u00a0: «\u00a0Revenir à mon journal\u00a0», en haut d’Aujourd’hui.' },
     ],
+    lineText: 'Tu explores la démo, avec des données fictives.',
+    lineExit: 'Revenir à mon journal',
   },
 
   sensitive: {

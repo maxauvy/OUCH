@@ -2701,8 +2701,10 @@ const en: Translations = {
     tourSteps: [
       { title: 'A day, in a few seconds', text: 'Touch a box to log your pain. The rest is optional.' },
       { title: 'What your journal shows', text: 'The curve, the flares, the review of a change of treatment: everything is computed on your device.' },
-      { title: 'A report for your doctor', text: 'It sums up your period. Here, “made-up data” is written on every page.' },
+      { title: 'A report for your doctor', text: 'It sums up your period. Here, “made-up data” is written on every page. To go back to your journal: “Back to my journal”, at the top of Today.' },
     ],
+    lineText: 'You are exploring the demo, with made-up data.',
+    lineExit: 'Back to my journal',
   },
 
   sensitive: {
