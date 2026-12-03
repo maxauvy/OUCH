@@ -6,6 +6,15 @@ Chaque version est aussi une [release GitHub](https://github.com/maxauvy/OUCH/re
 
 ## [Non publié]
 
+## [0.22.1] - 2026-12-03
+
+### Corrigé
+- **« Mon année » : en reculant, seule la barre de l’écran quitté se vide.** Les petites barres du haut se remplissent en avançant. En reculant, deux barres s’effaçaient d’un coup et l’une se remplissait à nouveau aussitôt. Chaque barre glisse maintenant d’elle-même : on voit seulement la barre de l’écran qu’on quitte se vider. Sans animation quand le téléphone demande moins de mouvement.
+- **« Mon année » garde le clavier et le lecteur d’écran dans le parcours.** Ouvert par-dessus le Journal, le parcours laissait la touche Tab, et peut-être VoiceOver, aller dans la page cachée derrière : la tuile, les mois, les jours du calendrier. La page derrière est maintenant inactive tant que le parcours est ouvert, et on retrouve la tuile en le fermant. Les boutons « Précédent » et « Suivant », visibles seulement au clavier, ne passent plus sous la consigne « Touche pour continuer ».
+- **La barre d’onglets ne cache plus ce qu’on atteint au clavier.** Tout en bas d’une page, un bouton qui recevait le focus pouvait se retrouver sous la barre flottante (« Une journée à part ? », « Code source »). La page défile maintenant assez pour qu’il reste au-dessus.
+- **Dans la mosaïque du Journal, les jours des mois voisins se lisent.** Leurs numéros étaient si pâles (contraste 2:1) qu’on les devinait à peine, alors qu’on peut les toucher pour ouvrir le jour. Seuls leur icône et leur trait s’estompent maintenant. Le numéro garde un gris lisible, en écriture plus fine que les jours du mois.
+- **OUCH Duo : les noms des onglets se lisent mieux en mode clair.** « Sa météo », « Comprendre » et « Être là » étaient un peu trop pâles sur la barre lilas (4,35:1). Ils passent à 4,9:1, au-dessus du minimum de 4,5:1. Rien ne change en mode sombre.
+
 ## [0.22.0] - 2026-12-03
 
 ### Modifié
@@ -745,7 +754,8 @@ Première version publique.
 - 84 tests sur les sauvegardes, les tendances, le rapport et la météo de la douleur.
 - GitHub Actions épinglées par SHA, mises à jour groupées par Dependabot, déploiement continu sur GitHub Pages.
 
-[Non publié]: https://github.com/maxauvy/OUCH/compare/v0.22.0...HEAD
+[Non publié]: https://github.com/maxauvy/OUCH/compare/v0.22.1...HEAD
+[0.22.1]: https://github.com/maxauvy/OUCH/compare/v0.22.0...v0.22.1
 [0.22.0]: https://github.com/maxauvy/OUCH/compare/v0.21.0...v0.22.0
 [0.21.0]: https://github.com/maxauvy/OUCH/compare/v0.20.0...v0.21.0
 [0.20.0]: https://github.com/maxauvy/OUCH/compare/v0.19.1...v0.20.0
