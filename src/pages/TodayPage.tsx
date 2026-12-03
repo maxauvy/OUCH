@@ -20,6 +20,7 @@ import { NewsButton } from '../components/news/NewsButton'
 import { useEarlyAccess } from '../lib/earlyAccess'
 import { shiftISO, todayISO } from '../lib/dates'
 import { DayMenu } from '../components/today/DayMenu'
+import { DemoExitLine } from '../components/demo/DemoExitLine'
 
 export function TodayPage({
   onGoToBackup,
@@ -93,7 +94,7 @@ export function TodayPage({
 
   return (
     <div className="relative isolate flex flex-col gap-4 px-4 pt-4 pb-28">
-      {!IS_DEMO && <BackupReminderCard onBackup={onGoToBackup} />}
+      {IS_DEMO ? <DemoExitLine /> : <BackupReminderCard onBackup={onGoToBackup} />}
       <DailyEntryForm
         key={date}
         date={date}
