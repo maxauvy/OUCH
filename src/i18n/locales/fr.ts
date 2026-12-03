@@ -2900,6 +2900,8 @@ const fr: Translations = {
     agendaStale: 'Il est encore à {{time}} dans ton agenda tant que tu ne l’as pas mis à jour.',
     agendaNote:
       'Pour l’arrêter, supprime-le dans ton agenda. Si tu as déjà noté ta météo, ignore-le. Vérifie que l’événement a bien une alerte : certains agendas la remplacent par la leur.',
+    agendaAddGoogle: 'Ajouter à Google Agenda',
+    agendaStaleGoogle: 'Il est encore à {{time}} dans ton agenda. Ajoute le nouvel horaire, puis supprime l’ancien rappel dans Google Agenda.',
     agendaIcsTitle: 'OUCH · 2 minutes pour toi',
     agendaIcsDescription: 'Ta météo du jour t’attend dans OUCH. Si tu l’as déjà notée, tu peux ignorer ce rappel.',
     reminderNote:

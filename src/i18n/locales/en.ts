@@ -2895,6 +2895,8 @@ const en: Translations = {
     agendaStale: 'It is still at {{time}} in your calendar until you update it.',
     agendaNote:
       'To stop it, delete it in your calendar. If you have already logged your weather, ignore it. Check that the event has an alert: some calendars replace it with their own.',
+    agendaAddGoogle: 'Add to Google Calendar',
+    agendaStaleGoogle: 'It is still at {{time}} in your calendar. Add the new time, then delete the old reminder in Google Calendar.',
     agendaIcsTitle: 'OUCH · 2 minutes for you',
     agendaIcsDescription: 'Your day’s weather is waiting in OUCH. If you have already logged it, you can ignore this reminder.',
     reminderNote:

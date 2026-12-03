@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { IconBell, IconCalendarEvent } from '@tabler/icons-react'
 import { updateSettings } from '../../db'
 import { useSettings } from '../../hooks/useSettings'
-import { buildReminderIcs, REMINDER_FILENAME } from '../../lib/agendaReminder'
+import { buildReminderIcs, googleCalendarUrl, isAndroid, REMINDER_FILENAME } from '../../lib/agendaReminder'
 import { downloadBlob } from '../../lib/backup'
 import { canNotify, requestNotificationPermission } from '../../lib/reminder'
 import { format, useTranslation } from '../../i18n'
@@ -25,6 +25,8 @@ export function ReminderSettings({ primary = false }: { primary?: boolean }) {
   const [denied, setDenied] = useState(false)
   const agenda = settings.agendaReminder
   const stale = agenda !== undefined && agenda.time !== settings.reminderTime
+  // Android only downloads a .ics: there, Google Calendar's own page, filled in.
+  const android = isAndroid(navigator.userAgent)
 
   async function toggleInApp(on: boolean) {
     setDenied(false)
@@ -41,15 +43,15 @@ export function ReminderSettings({ primary = false }: { primary?: boolean }) {
 
   async function addToAgenda() {
     const sequence = (agenda?.sequence ?? -1) + 1
-    const ics = buildReminderIcs({
+    const event = {
       time: settings.reminderTime,
       appUrl: location.origin + import.meta.env.BASE_URL,
       title: t.agendaIcsTitle,
       description: t.agendaIcsDescription,
-      sequence,
       now: new Date(),
-    })
-    downloadBlob(new Blob([ics], { type: 'text/calendar;charset=utf-8' }), REMINDER_FILENAME)
+    }
+    if (android) window.open(googleCalendarUrl(event), '_blank', 'noopener')
+    else downloadBlob(new Blob([buildReminderIcs({ ...event, sequence })], { type: 'text/calendar;charset=utf-8' }), REMINDER_FILENAME)
     await updateSettings({ agendaReminder: { time: settings.reminderTime, sequence } })
   }
 
@@ -89,11 +91,11 @@ export function ReminderSettings({ primary = false }: { primary?: boolean }) {
           </div>
         </div>
         <button type="button" onClick={addToAgenda} disabled={!settings.reminderTime} className={`${primary && !agenda ? 'btn-primary' : 'btn-secondary'} w-full mt-3`} style={primary && !agenda ? undefined : { background: 'var(--color-surface)' }}>
-          {stale ? t.agendaUpdate : t.agendaAdd}
+          {android ? t.agendaAddGoogle : stale ? t.agendaUpdate : t.agendaAdd}
         </button>
         {agenda && (
           <p className="text-caption mt-2 font-medium" role="status">
-            {stale ? format(t.agendaStale, { time: agenda.time }) : format(t.agendaSent, { time: agenda.time })}
+            {stale ? format(android ? t.agendaStaleGoogle : t.agendaStale, { time: agenda.time }) : format(t.agendaSent, { time: agenda.time })}
           </p>
         )}
         <p className="text-caption mt-2" style={{ color: 'var(--color-ink-muted)' }}>
