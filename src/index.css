@@ -337,6 +337,8 @@
 
 html {
   color-scheme: light dark;
+  /* What the keyboard reaches is scrolled clear of the floating tab bar (58 px, its offset from the edge, and a gap), not under it (WCAG 2.4.11). */
+  scroll-padding-bottom: calc(max(12px, calc(env(safe-area-inset-bottom) - 12px)) + 58px + 12px);
 }
 
 body {
