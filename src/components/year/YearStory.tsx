@@ -298,7 +298,7 @@ export function YearStory({ review, onClose }: { review: YearReview; onClose: ()
         type="button"
         onClick={onClose}
         aria-label={t.close}
-        className="absolute right-3 w-11 h-11 rounded-full flex items-center justify-center"
+        className="absolute z-10 right-3 w-11 h-11 rounded-full flex items-center justify-center"
         style={{ top: 'calc(var(--root-pad-top, 0px) + 26px)', background: 'rgba(255,255,255,.65)', color: '#2c2860' }}
       >
         <IconX size={20} aria-hidden />

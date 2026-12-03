@@ -2824,8 +2824,9 @@ const en: Translations = {
 
   weatherCard: {
     weekLabel: 'The last 14 days',
-    curveHarder: 'Harder',
-    curveEasier: 'Easier',
+    weekBefore: 'Week before',
+    thisWeek: 'This week',
+    gaugeHint: 'The fuller, the harder.',
     weekLower: 'Easier than the week before.',
     weekSame: 'Close to the week before.',
     weekHigher: 'Harder than the week before.',

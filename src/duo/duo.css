@@ -983,7 +983,8 @@ body {
   white-space: nowrap;
 }
 
-/* The tour: over the whole screen, the example image dimmed except the part explained. */
+/* The tour: over the whole screen, the example image dimmed except the part explained. Drawn in body, outside #root, so it
+   stays above the tab bar (Understand.tsx). */
 .tour {
   position: fixed;
   inset: 0;
@@ -1084,6 +1085,23 @@ body {
   align-items: center;
   gap: 12px;
   margin-top: 4px;
+}
+/* The tour's « next » button (lost with the old header in #454, the browser's own button since). */
+.pill {
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 46px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 15px;
+  background: var(--brand);
+  color: var(--on-brand);
+  cursor: pointer;
+  flex-shrink: 0;
 }
 /* The tour moving: it opens in a fade; from a part to the next, the window glides along the example image
    (the image and the light frame move together, 450 ms), the dot of the step stretches, the words fade in. */

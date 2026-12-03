@@ -7,7 +7,7 @@ import { sharedFlare, sharedFlareBands, type SharedFlare } from '../lib/sharedFl
 
 export interface ImageFlare {
   flare: SharedFlare
-  /** The flares' days to tint on the curve (the one named above and any other still on it). */
+  /** The flares' days to bracket under the 14 days (the one named above and any other still among them). */
   bands: { from: string; to: string }[]
   /** The person's sentence for relatives, while a flare is under way only. */
   note?: string

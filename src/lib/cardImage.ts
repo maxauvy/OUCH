@@ -18,7 +18,7 @@ export async function cardToPng(node: HTMLElement): Promise<Blob> {
   return res.blob()
 }
 
-/** Quality of the image kept at Dropbox: text and curve stay sharp, about 50 kB in WebP and 110-160 kB in JPEG against 300-380 kB in PNG. */
+/** Quality of the image kept at Dropbox: text and icons stay sharp, about 50 kB in WebP and 110-160 kB in JPEG against 300-380 kB in PNG. */
 const LIGHT_QUALITY = 0.85
 
 function encode(canvas: HTMLCanvasElement, type: string): Promise<Blob | null> {

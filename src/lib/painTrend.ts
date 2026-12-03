@@ -30,7 +30,7 @@ export function painVsRecent(
 }
 
 /** The 7 days ending on `date` against the 7 before them, as the mean pain of
- * each week: the line under the curve on the shared card. Null when either
+ * each week: the line under the 14 days on the shared card. Null when either
  * week has fewer than 3 logged days. */
 export function weekVsWeekBefore(
   date: string,
