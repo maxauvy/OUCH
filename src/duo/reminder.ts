@@ -1,12 +1,14 @@
 // The daily reminder as a calendar event (see lib/agendaReminder.ts, the same as OUCH's own): Duo's own event, with no key in it.
 
-import { buildReminderIcs } from '../lib/agendaReminder'
+import { buildReminderIcs, googleCalendarUrl, isAndroid } from '../lib/agendaReminder'
 import { loadReminder, saveReminder, type DuoReminder } from './store'
 import { strings as t } from './strings'
 
 /** Duo's own event, apart from OUCH's reminder if both are on the same phone. */
 const DUO_REMINDER_UID = 'ouch-duo-daily-reminder@maxauvy.github.io'
 export const PRESETS = ['08:00', '12:30', '19:00']
+/** Android only downloads a .ics: there, Google Calendar's own « new event » page, filled in. */
+export const ANDROID = isAndroid(navigator.userAgent)
 
 /** 'HH:MM' as Duo says it: « 19 h 00 », « 19:00 ». */
 export function clockOf(time: string): string {
@@ -20,15 +22,14 @@ export function clockOf(time: string): string {
  */
 export function makeReminder(time: string, title: string): DuoReminder {
   const sequence = (loadReminder()?.sequence ?? -1) + 1
-  const ics = buildReminderIcs({
-    time,
-    appUrl: location.origin + location.pathname,
-    title,
-    description: t.reminderEventText,
-    sequence,
-    now: new Date(),
-    uid: DUO_REMINDER_UID,
-  })
+  const reminder = { time, sequence }
+  const event = { time, appUrl: location.origin + location.pathname, title, description: t.reminderEventText, now: new Date() }
+  saveReminder(reminder)
+  if (ANDROID) {
+    window.open(googleCalendarUrl(event), '_blank', 'noopener')
+    return reminder
+  }
+  const ics = buildReminderIcs({ ...event, sequence, uid: DUO_REMINDER_UID })
   const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }))
   const a = document.createElement('a')
   a.href = url
@@ -38,8 +39,6 @@ export function makeReminder(time: string, title: string): DuoReminder {
   a.remove()
   // Not at once: some phones read the file after the click returns.
   setTimeout(() => URL.revokeObjectURL(url), 10_000)
-  const reminder = { time, sequence }
-  saveReminder(reminder)
   return reminder
 }
 

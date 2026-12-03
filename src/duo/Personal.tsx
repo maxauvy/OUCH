@@ -5,7 +5,7 @@
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { cleanAlias, shownName, type DuoTarget } from '../lib/duoLink'
 import { useLeave } from './leave'
-import { clockOf, makeReminder, PRESETS } from './reminder'
+import { ANDROID, clockOf, makeReminder, PRESETS } from './reminder'
 import { loadReminder, type DuoReminder } from './store'
 import { strings as t } from './strings'
 
@@ -158,7 +158,7 @@ function ReminderChoice({ title, onMade, after, before }: { title: string; onMad
     return (
       <>
         <p className="small" role="status">
-          {t.reminderCheck}
+          {ANDROID ? t.reminderCheckGoogle : t.reminderCheck}
         </p>
         {after}
       </>
@@ -187,7 +187,7 @@ function ReminderChoice({ title, onMade, after, before }: { title: string; onMad
           setMade(true)
         }}
       >
-        {t.reminderAdd}
+        {ANDROID ? t.reminderAddGoogle : t.reminderAdd}
       </button>
       {before}
     </>

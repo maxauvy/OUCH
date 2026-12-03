@@ -2726,6 +2726,10 @@ export interface Translations {
     /** `{{time}}`: the time still in the calendar. */
     agendaStale: string
     agendaNote: string
+    /** Android: the button opens Google Calendar's filled-in « new event » page instead of the file. */
+    agendaAddGoogle: string
+    /** Android, `{{time}}`: a new time adds a second event in Google Calendar, so the old one is deleted by hand. */
+    agendaStaleGoogle: string
     /** Neutral: it shows on the lock screen and in a shared calendar. */
     agendaIcsTitle: string
     agendaIcsDescription: string

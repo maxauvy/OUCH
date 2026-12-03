@@ -78,14 +78,19 @@ export function foldLine(line: string): string {
   return out.join('\r\n ')
 }
 
+/** The first occurrence: today if the time is still ahead, else tomorrow; and its end. */
+function firstOccurrence(time: string, now: Date): { start: Date; end: Date } {
+  if (!TIME.test(time)) throw new RangeError(`Invalid reminder time: ${time}`)
+  const [h, m] = time.split(':').map(Number)
+  const start = new Date(now)
+  start.setHours(h, m, 0, 0)
+  if (start <= now) start.setDate(start.getDate() + 1)
+  return { start, end: new Date(start.getTime() + EVENT_MINUTES * 60_000) }
+}
+
 /** The file, with CRLF line ends. The first occurrence is today if the time is still ahead, else tomorrow. */
 export function buildReminderIcs(input: ReminderIcsInput): string {
-  if (!TIME.test(input.time)) throw new RangeError(`Invalid reminder time: ${input.time}`)
-  const [h, m] = input.time.split(':').map(Number)
-  const start = new Date(input.now)
-  start.setHours(h, m, 0, 0)
-  if (start <= input.now) start.setDate(start.getDate() + 1)
-  const end = new Date(start.getTime() + EVENT_MINUTES * 60_000)
+  const { start, end } = firstOccurrence(input.time, input.now)
 
   const lines = [
     'BEGIN:VCALENDAR',
@@ -113,4 +118,28 @@ export function buildReminderIcs(input: ReminderIcsInput): string {
     'END:VCALENDAR',
   ]
   return lines.map(foldLine).join('\r\n') + '\r\n'
+}
+
+/**
+ * Android has no app that opens a .ics file from the browser: it is only downloaded. There, the button opens Google Calendar's own
+ * « new event » page, already filled in (same title, time, daily repeat, description and address), and the person saves it.
+ * What the link cannot carry: the alert (Google's default one applies), the free status on some versions, and a stable id — a new
+ * time adds a second event, so the screen says to delete the old one.
+ */
+export function isAndroid(userAgent: string): boolean {
+  return /Android/i.test(userAgent)
+}
+
+/** Google Calendar's « new event » link. The time has no zone: Google reads it in the calendar's own zone, like the floating time of the file. */
+export function googleCalendarUrl(input: Pick<ReminderIcsInput, 'time' | 'appUrl' | 'title' | 'description' | 'now'>): string {
+  const { start, end } = firstOccurrence(input.time, input.now)
+  const q = new URLSearchParams({
+    action: 'TEMPLATE',
+    text: input.title,
+    dates: `${floating(start)}/${floating(end)}`,
+    details: `${input.description}\n${input.appUrl}`,
+    recur: 'RRULE:FREQ=DAILY',
+    trp: 'false',
+  })
+  return `https://calendar.google.com/calendar/render?${q}`
 }

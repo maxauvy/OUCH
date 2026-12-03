@@ -1,7 +1,7 @@
 // Run with `npm test`.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { buildReminderIcs, escapeText, foldLine, REMINDER_UID } from '../src/lib/agendaReminder.ts'
+import { buildReminderIcs, escapeText, foldLine, googleCalendarUrl, isAndroid, REMINDER_UID } from '../src/lib/agendaReminder.ts'
 
 const base = {
   time: '20:00',
@@ -70,4 +70,22 @@ test('another app’s event (OUCH Duo) keeps its own id, apart from OUCH’s rem
   const ics = build({ time: '19:00', appUrl: 'https://maxauvy.github.io/OUCH/duo/', title: 'La météo de Maman', description: 'Ouvrir OUCH Duo', sequence: 0, now: new Date(2026, 11, 1, 12), uid: 'ouch-duo-daily-reminder@maxauvy.github.io' })
   assert.ok(ics.includes('UID:ouch-duo-daily-reminder@maxauvy.github.io\r\n'))
   assert.ok(!ics.includes('#'))
+})
+
+test('on Android, Google Calendar’s new-event link carries the same daily event', () => {
+  const url = new URL(googleCalendarUrl(base))
+  assert.equal(url.origin + url.pathname, 'https://calendar.google.com/calendar/render')
+  const q = url.searchParams
+  assert.equal(q.get('action'), 'TEMPLATE')
+  assert.equal(q.get('text'), base.title)
+  assert.equal(q.get('dates'), '20261109T200000/20261109T200500', 'local time, no zone, same first day as the file')
+  assert.equal(q.get('recur'), 'RRULE:FREQ=DAILY')
+  assert.equal(q.get('details'), `${base.description}\n${base.appUrl}`)
+  assert.equal(googleCalendarUrl({ ...base, now: new Date(2026, 10, 9, 21, 0) }).match(/dates=(\d{8})/)?.[1], '20261110', 'tomorrow once the time is past')
+})
+
+test('Android is told apart from the iPhone and the desktop', () => {
+  assert.ok(isAndroid('Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 Chrome/131 Mobile Safari/537.36'))
+  assert.ok(!isAndroid('Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 Version/18.1 Mobile/15E148 Safari/604.1'))
+  assert.ok(!isAndroid('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/18.1 Safari/605.1.15'))
 })
