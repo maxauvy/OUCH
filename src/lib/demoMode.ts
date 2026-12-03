@@ -12,6 +12,8 @@ export const DEMO_KEY = 'ouch:demo'
 /** localStorage: 'pending' until the guided tour has been seen or skipped. */
 export const DEMO_TOUR_KEY = 'ouch:demo-tour'
 export const DEMO_DB_NAME = 'ouch-demo'
+/** localStorage: the day (YYYY-MM-DD) the sandbox was filled. Its ninety days end on that day. */
+export const DEMO_DAY_KEY = 'ouch:demo-day'
 
 export function parseDemoFlag(value: string | null): DemoLanguage | null {
   return value === 'fr' || value === 'en' ? value : null

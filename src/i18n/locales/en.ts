@@ -2192,6 +2192,8 @@ const en: Translations = {
     print: 'Print',
     exportHelper: 'The PDF is made on your device. You can show it on screen or print it.',
     exportFailed: 'The PDF could not be made. You can try again, or print the sheet.',
+    lockedTitle: 'Even when your phone is locked',
+    lockedText: 'At the emergency room, your phone may be locked. So that someone can see the essentials without your code, you can also copy your illnesses, treatments and allergies into your phone’s own medical information. On iPhone: Health app › your photo › Medical ID, with “Show When Locked”. On Android: Settings › Safety & emergency › Medical information.',
     addAllergies: 'Add an allergy',
     addContacts: 'Add someone to contact',
     addNote: 'Add a word for the professional',

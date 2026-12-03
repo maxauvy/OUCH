@@ -1,6 +1,7 @@
 import Dexie from 'dexie'
 import { db } from '../db'
-import { DEMO_DB_NAME, DEMO_KEY, DEMO_TOUR_KEY, type DemoLanguage } from './demoMode'
+import { todayISO } from './dates'
+import { DEMO_DAY_KEY, DEMO_DB_NAME, DEMO_KEY, DEMO_TOUR_KEY, IS_DEMO, type DemoLanguage } from './demoMode'
 
 /** Starts the demo in `language`, with the guided tour, by reloading into its sandbox. */
 export function startDemo(language: DemoLanguage): void {
@@ -24,6 +25,7 @@ export async function exitDemo(): Promise<void> {
     try {
       localStorage.removeItem(DEMO_KEY)
       localStorage.removeItem(DEMO_TOUR_KEY)
+      localStorage.removeItem(DEMO_DAY_KEY)
     } catch {
       // The sandbox is gone; a stale flag would only recreate it.
     }
@@ -45,4 +47,30 @@ export function finishTour(): void {
   } catch {
     // The tour would show again at the next start: a courtesy lost, nothing more.
   }
+}
+
+/** Whether the sandbox was filled before `today`: its days would end yesterday, or earlier. */
+export function demoIsStale(today = todayISO()): boolean {
+  try {
+    return localStorage.getItem(DEMO_DAY_KEY) !== today
+  } catch {
+    return false
+  }
+}
+
+/** A demo left open past midnight, or reopened another day, starts again from a new day: the sandbox is emptied and filled
+ * afresh (the tour is not shown again). What was typed in the demo goes with it; it was fictional. To run before the app
+ * reads anything. */
+export async function refreshDemoIfStale(): Promise<void> {
+  if (!IS_DEMO || !demoIsStale()) return
+  // Our own connection is the only one open: deleting does not wait, and the next read opens and fills a new sandbox.
+  await db.delete({ disableAutoOpen: false })
+}
+
+/** The demo was left open and the day has changed: reload, which refills it (see refreshDemoIfStale). */
+export function watchDemoDay(): void {
+  if (!IS_DEMO) return
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && demoIsStale()) location.reload()
+  })
 }

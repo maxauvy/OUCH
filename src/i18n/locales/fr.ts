@@ -2197,6 +2197,8 @@ const fr: Translations = {
     print: 'Imprimer',
     exportHelper: 'Le PDF est fabriqué sur ton appareil. Tu peux le montrer à l’écran ou l’imprimer.',
     exportFailed: 'Le PDF n’a pas pu être fabriqué. Tu peux réessayer, ou imprimer la fiche.',
+    lockedTitle: 'Même quand ton téléphone est verrouillé',
+    lockedText: 'Aux urgences, ton téléphone sera peut-être verrouillé. Pour qu’un soignant voie l’essentiel sans ton code, tu peux aussi recopier tes maladies, traitements et allergies dans la fiche médicale de ton téléphone. Sur iPhone : app Santé › ta photo › Fiche médicale, avec « Afficher en mode verrouillé ». Sur Android : Paramètres › Sécurité et urgence › Informations médicales.',
     addAllergies: 'Ajouter une allergie',
     addContacts: 'Ajouter une personne à joindre',
     addNote: 'Ajouter un mot pour le soignant',
