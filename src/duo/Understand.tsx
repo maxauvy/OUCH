@@ -204,14 +204,16 @@ export function Tour({ step, name, onStep, onClose }: { step: number; name?: str
           {part.more}
         </p>
         <div className="tour-nav">
+          {/* Keyed, so each button keeps its own element from one step to the next: without keys, the button just tapped
+              became the other one (the pill turned into the way back), and iPhone drew its tap highlight on the swap. */}
           {step > 0 ? (
-            <button type="button" className="link-btn" onClick={() => onStep(step - 1)}>
+            <button key="back" type="button" className="link-btn" onClick={() => onStep(step - 1)}>
               ← {t.parts[step - 1].title}
             </button>
           ) : (
-            <span />
+            <span key="back" />
           )}
-          <button type="button" className="pill" onClick={() => (last ? onClose() : onStep(step + 1))}>
+          <button key="next" type="button" className="pill" onClick={() => (last ? onClose() : onStep(step + 1))}>
             {last ? t.done : `${t.parts[step + 1].title} →`}
           </button>
         </div>

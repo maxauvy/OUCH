@@ -341,6 +341,18 @@ html {
   scroll-padding-bottom: calc(max(12px, calc(env(safe-area-inset-bottom) - 12px)) + 58px + 12px);
 }
 
+/* No grey box from iPhone under the finger (a hard rectangle on plain links such as « Afficher le formulaire complet »):
+   a soft fade says the tap instead. In :where(), so any opacity a component sets for itself still wins. */
+button,
+summary,
+a,
+[role='button'] {
+  -webkit-tap-highlight-color: transparent;
+}
+:where(button:not(:disabled):active, summary:active, a[href]:active, [role='button']:active) {
+  opacity: 0.7;
+}
+
 body {
   margin: 0;
   background: var(--color-paper);
