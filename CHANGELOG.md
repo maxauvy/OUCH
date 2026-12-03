@@ -6,6 +6,21 @@ Chaque version est aussi une [release GitHub](https://github.com/maxauvy/OUCH/re
 
 ## [Non publié]
 
+## [0.22.2] - 2026-12-03
+
+### Ajouté
+- **En démo, une ligne en haut d’Aujourd’hui dit qu’on explore la démo et ramène à son journal.** « Tu explores la démo, avec des données fictives. », puis « Revenir à mon journal », qui quitte la démo d’un toucher. Un retour nous l’a dit : on ne comprenait pas bien qu’on était en démo, ni comment en sortir, l’étiquette « Démo » de la barre d’onglets ne le disant pas d’elle-même. La ligne est dans la couleur de l’app, pour se voir tout de suite. La dernière étape de la visite y renvoie, et l’étiquette reste pour les autres onglets.
+- **Sur Android, le rappel quotidien s’ajoute à Google Agenda.** Android ne sait pas ouvrir le petit fichier d’agenda depuis le navigateur : il était téléchargé, sans suite. Sur Android, le bouton devient « Ajouter à Google Agenda » et ouvre la page « nouvel évènement » de Google Agenda, déjà remplie : même titre discret, même heure, chaque jour, avec l’adresse de l’app. Il n’y a plus qu’à enregistrer. Google y met sa propre alerte, et changer d’heure ajoute un second évènement : l’écran dit de supprimer l’ancien. C’est le cas dans OUCH et dans OUCH Duo, dont l’adresse ne contient toujours pas la clé de l’image. Rien ne change sur iPhone.
+- **La fiche pour un soignant rappelle la fiche médicale du téléphone.** La fiche reste protégée par le code de l’app. Un court texte dessous suggère de recopier l’essentiel (maladies, traitements, allergies) dans la fiche médicale du téléphone, qu’un soignant peut lire téléphone verrouillé, et dit où la trouver sur iPhone et sur Android.
+
+### Modifié
+- **La ligne « Dernière sauvegarde » ne s’affiche plus que quand elle a quelque chose à dire.** Sous le titre d’Aujourd’hui, elle apparaît si le journal n’a jamais été sauvegardé, ou pas depuis 14 jours. Une sauvegarde récente ne prend plus de place à l’écran ; sa date reste dans Réglages.
+- **« Mon année » finit sur « Bravo d’avoir pris soin de toi. »** au lieu de « Merci… ».
+
+### Corrigé
+- **La démo ne reste plus sur la veille.** Laissée ouverte après minuit, ou rouverte un autre jour, elle gardait ses dates : « Aujourd’hui » n’avait rien de noté, et tout était décalé. Elle se remplit maintenant à nouveau quand le jour change, au lancement comme au retour au premier plan, sans refaire la visite.
+- **Plus de rectangle coloré sous le doigt sur iPhone.** Dans la visite « Comprendre » de Duo, toucher le bouton pour revenir en arrière faisait apparaître un moment un rectangle ; le même pouvait se voir sur les liens sans fond d’OUCH. Les boutons et liens s’estompent maintenant légèrement pendant le toucher, dans OUCH et dans Duo. Le contour de focus au clavier ne change pas.
+
 ## [0.22.1] - 2026-12-03
 
 ### Corrigé
@@ -754,7 +769,8 @@ Première version publique.
 - 84 tests sur les sauvegardes, les tendances, le rapport et la météo de la douleur.
 - GitHub Actions épinglées par SHA, mises à jour groupées par Dependabot, déploiement continu sur GitHub Pages.
 
-[Non publié]: https://github.com/maxauvy/OUCH/compare/v0.22.1...HEAD
+[Non publié]: https://github.com/maxauvy/OUCH/compare/v0.22.2...HEAD
+[0.22.2]: https://github.com/maxauvy/OUCH/compare/v0.22.1...v0.22.2
 [0.22.1]: https://github.com/maxauvy/OUCH/compare/v0.22.0...v0.22.1
 [0.22.0]: https://github.com/maxauvy/OUCH/compare/v0.21.0...v0.22.0
 [0.21.0]: https://github.com/maxauvy/OUCH/compare/v0.20.0...v0.21.0
