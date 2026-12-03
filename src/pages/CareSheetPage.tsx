@@ -91,6 +91,16 @@ export function CareSheetPage({ onBack }: { onBack: () => void }) {
         </p>
       </div>
 
+      {/* The sheet sits behind the app's code: the phone's own medical ID is what a rescuer can read on a locked phone. */}
+      <section className="border-t pt-4 px-1" style={{ borderColor: 'var(--color-hairline)' }} aria-labelledby={`${ids}-locked`}>
+        <h2 id={`${ids}-locked`} className="text-body font-semibold">
+          {t.lockedTitle}
+        </h2>
+        <p className="text-caption mt-1" style={{ color: 'var(--color-ink-muted)' }}>
+          {t.lockedText}
+        </p>
+      </section>
+
       {editing && <CareSheetForm info={settings.careSheet} onClose={() => setEditing(false)} />}
 
       {/* The copy that gets printed: full size, hidden on screen. */}

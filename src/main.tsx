@@ -7,6 +7,7 @@ import { ErrorBoundary } from './components/ui/ErrorBoundary'
 // before a screen that offers it is on show.
 import './hooks/useInstall'
 import { shouldReloadForChunk } from './lib/staleChunk'
+import { refreshDemoIfStale, watchDemoDay } from './lib/demoSession'
 
 // A new release installs in the background and takes over straight away
 // (skipWaiting + clientsClaim in vite.config.ts), but the page is not
@@ -34,10 +35,16 @@ window.addEventListener('vite:preloadError', (event) => {
   window.setTimeout(() => window.location.reload(), 500)
 })
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <ErrorBoundary>
-      <App />
-    </ErrorBoundary>
-  </StrictMode>,
-)
+// The demo's ninety days end on the day it was filled: on another day, it is filled afresh before the app reads it.
+watchDemoDay()
+void refreshDemoIfStale()
+  .catch(() => {})
+  .finally(() =>
+    createRoot(document.getElementById('root')!).render(
+      <StrictMode>
+        <ErrorBoundary>
+          <App />
+        </ErrorBoundary>
+      </StrictMode>,
+    ),
+  )

@@ -2002,6 +2002,9 @@ export interface Translations {
     print: string
     exportHelper: string
     exportFailed: string
+    /** A pointer to the phone's own medical ID, readable on a locked phone */
+    lockedTitle: string
+    lockedText: string
     /** Prompts on the preview, for what only the person can say */
     addAllergies: string
     addContacts: string

@@ -5,7 +5,7 @@ import { createLegacyConverter } from '../lib/medications'
 import { todayISO } from '../lib/dates'
 import { buildDemoHistory } from '../lib/demoData'
 import { isEarlyAccess } from '../lib/earlyAccess'
-import { DEMO_DB_NAME, DEMO_LANGUAGE, type DemoLanguage } from '../lib/demoMode'
+import { DEMO_DAY_KEY, DEMO_DB_NAME, DEMO_LANGUAGE, type DemoLanguage } from '../lib/demoMode'
 import { upgradeLegacySettings } from './settingsUpgrade'
 import { currentActionKey, currentGestures, currentLabel, currentLabels } from '../lib/renamedSuggestions'
 import { cleanDecisions } from '../lib/decisions'
@@ -41,7 +41,13 @@ class OuchDB extends Dexie {
     // days counted back from today, in the demo's language.
     if (demoLanguage) {
       this.on('populate', (tx) => {
-        const history = buildDemoHistory({ endDate: todayISO(), language: demoLanguage, autoWeather: false, physio: isEarlyAccess() })
+        const day = todayISO()
+        const history = buildDemoHistory({ endDate: day, language: demoLanguage, autoWeather: false, physio: isEarlyAccess() })
+        try {
+          localStorage.setItem(DEMO_DAY_KEY, day)
+        } catch {
+          // Without the stamp the sandbox is refilled at the next launch: fresh dates, nothing worse.
+        }
         tx.table('entries').bulkAdd(history.entries)
         tx.table('medications').bulkAdd(history.medications)
         tx.table('settings').add({ ...DEFAULT_SETTINGS, ...history.settings, id: 1 })
