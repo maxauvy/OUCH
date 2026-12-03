@@ -196,16 +196,16 @@ export function CalendarHeatmap({
                     : today
                       ? `inset 0 0 0 2px var(--cal-today, ${tone ? tone.mark : 'var(--color-ink)'})`
                       : undefined,
-                  opacity: inMonth ? 1 : 0.45,
                 }}
               >
+                {/* The neighbours' days fade their icon and strip, never their number: a day that can be opened stays readable (4.5:1). */}
                 <span>{format(day, 'd')}</span>
-                <span className={`flex-1 min-h-0 flex items-center justify-center ${inMonth ? '' : 'cal-neighbour-icon'}`}>
+                <span className={`flex-1 min-h-0 flex items-center justify-center ${inMonth ? '' : 'cal-neighbour-icon'}`} style={inMonth ? undefined : { opacity: 0.45 }}>
                   {weather && <WeatherIcon name={weather.icon as never} size={18} style={{ color: tone ? tone.glyph : 'var(--color-ink-muted)' }} />}
                   {noPain && <NoPainRing color="var(--color-ink-muted)" />}
                 </span>
                 {/* Kept even when empty, so every icon sits at the same height. */}
-                <span className="relative h-[11px] shrink-0" aria-hidden>
+                <span className="relative h-[11px] shrink-0" aria-hidden style={inMonth ? undefined : { opacity: 0.45 }}>
                   {inMarked && <span className="absolute inset-x-0 top-0 h-[6px] rounded-full box-border" style={{ border: `2px solid ${tone ? tone.glyph : 'var(--color-ink-muted)'}` }} />}
                   {inFlare && <span className={`absolute inset-x-0 h-[3px] rounded-full ${inMarked ? 'bottom-0' : 'bottom-[2px]'}`} style={{ background: tone ? tone.glyph : 'var(--color-ink-muted)' }} />}
                 </span>

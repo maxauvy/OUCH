@@ -248,9 +248,14 @@ export function YearStory({ review, onClose }: { review: YearReview; onClose: ()
     const opener = document.activeElement as HTMLElement | null
     const previousOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
+    // The story is drawn in body, outside #root: the page behind is made inert, so Tab and a screen reader stay in the story.
+    const root = document.getElementById('root')
+    const wasInert = root?.inert ?? false
+    if (root) root.inert = true
     closeRef.current?.focus()
     return () => {
       document.body.style.overflow = previousOverflow
+      if (root) root.inert = wasInert
       opener?.focus()
     }
   }, [])
@@ -317,11 +322,11 @@ export function YearStory({ review, onClose }: { review: YearReview; onClose: ()
       {!onCard && (
         <>
           {i > 0 && (
-            <button type="button" onClick={() => go(i - 1)} className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:bottom-4 focus:px-4 focus:min-h-11 focus:rounded-full focus:bg-white">
+            <button type="button" onClick={() => go(i - 1)} className="sr-only focus:not-sr-only focus:absolute focus:z-10 focus:left-3 focus:bottom-4 focus:px-4 focus:min-h-11 focus:rounded-full focus:bg-white">
               {t.previous}
             </button>
           )}
-          <button type="button" onClick={() => go(i + 1)} className="sr-only focus:not-sr-only focus:absolute focus:right-3 focus:bottom-4 focus:px-4 focus:min-h-11 focus:rounded-full focus:bg-white">
+          <button type="button" onClick={() => go(i + 1)} className="sr-only focus:not-sr-only focus:absolute focus:z-10 focus:right-3 focus:bottom-4 focus:px-4 focus:min-h-11 focus:rounded-full focus:bg-white">
             {t.next}
           </button>
           {i === 0 && (

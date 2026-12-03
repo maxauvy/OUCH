@@ -21,6 +21,8 @@
   --tabbar-bg: color-mix(in srgb, color-mix(in srgb, #3a3560 8%, #ebe8f3) 92%, transparent);
   --tabbar-edge: color-mix(in srgb, #3a3560 24%, transparent);
   --tabbar-disc: #ffffff;
+  /* The names of the tabs not chosen: a touch deeper than --ink-muted, for 4.5:1 on the lilac whatever the page under it. */
+  --tabbar-ink: #525d6f;
   --tabbar-shadow: 0 12px 28px -12px rgba(60, 40, 120, 0.45);
   /* The highlighter on key words, as in OUCH. */
   --mark: rgba(240, 190, 90, 0.38);
@@ -40,6 +42,7 @@
     --surface: #1b212b;
     --ink: #e7ecf3;
     --ink-muted: #9aa6b7;
+    --tabbar-ink: var(--ink-muted);
     --hairline: rgba(150, 170, 200, 0.16);
     --brand: #c9bff0;
     --on-brand: #1b1830;
@@ -1234,7 +1237,7 @@ body {
   font-size: min(12px, 3.1vw);
   font-weight: 600;
   line-height: 1.2;
-  color: var(--ink-muted);
+  color: var(--tabbar-ink);
   cursor: pointer;
 }
 .tabbar button[aria-current='page'] {
