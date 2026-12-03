@@ -1905,7 +1905,7 @@ const en: Translations = {
     trialTimes: '{{action}} ({{n}} times)',
     didNote: 'You wrote a note for harder days.',
     didAppointments: 'You noted {{n}} {{n:appointment|appointments}} with a health professional.',
-    endTitle: 'Thank you for taking care of yourself.',
+    endTitle: 'Well done for taking care of yourself.',
     endBody: 'Noting, resting, trying, talking about it: it all counts. Your journal will be there in {{next}} too.',
     keep: 'Keep my year as an image',
     cardKicker: 'My {{year}}',

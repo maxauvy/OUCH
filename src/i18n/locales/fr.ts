@@ -1910,7 +1910,7 @@ const fr: Translations = {
     trialTimes: '{{action}} ({{n}} fois)',
     didNote: 'Tu as écrit un mot pour les jours plus durs.',
     didAppointments: 'Tu as noté {{n}} {{n:rendez-vous|rendez-vous}} chez un soignant.',
-    endTitle: 'Merci d’avoir pris soin de toi.',
+    endTitle: 'Bravo d’avoir pris soin de toi.',
     endBody: 'Noter, se reposer, essayer, en parler : tout cela compte. Ton journal sera là en {{next}} aussi.',
     keep: 'Garder mon année en image',
     cardKicker: 'Mon année {{year}}',
