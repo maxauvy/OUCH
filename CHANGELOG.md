@@ -6,6 +6,8 @@ Chaque version est aussi une [release GitHub](https://github.com/maxauvy/OUCH/re
 
 ## [Non publié]
 
+## [0.22.0] - 2026-12-03
+
 ### Modifié
 - **L’image de la météo montre les 14 derniers jours d’une seule façon : deux rangées de ciels.** La semaine d’avant en haut, cette semaine en bas, chacune avec ses dates, le jour de l’image encadré, la phrase de comparaison dessous. Avant, la même chose apparaissait deux fois : une courbe sur 14 jours, au fond très pâle et sans autre repère que « Plus dur / Plus doux », puis les 7 derniers jours en cases. Les jours d’une poussée sont regroupés par une accolade sous chaque rangée (« depuis lundi », ou « Jours plus durs » pour une poussée passée). L’image d’exemple de Duo et sa visite « Lire la météo » suivent ; un script refait cette image d’exemple depuis la démo.
 - **Toutes les jauges de l’image se lisent dans le même sens : plus c’est rempli, plus c’est dur.** L’humeur se lisait à l’envers des autres (jauge pleine = bonne journée), ce qui prêtait à confusion. Sa jauge est maintenant remplie à l’envers de la note, le mot (« Bonne », « Difficile »…) ne change pas, et une ligne sous les jauges le dit. Dans les deux looks.
@@ -743,7 +745,8 @@ Première version publique.
 - 84 tests sur les sauvegardes, les tendances, le rapport et la météo de la douleur.
 - GitHub Actions épinglées par SHA, mises à jour groupées par Dependabot, déploiement continu sur GitHub Pages.
 
-[Non publié]: https://github.com/maxauvy/OUCH/compare/v0.21.0...HEAD
+[Non publié]: https://github.com/maxauvy/OUCH/compare/v0.22.0...HEAD
+[0.22.0]: https://github.com/maxauvy/OUCH/compare/v0.21.0...v0.22.0
 [0.21.0]: https://github.com/maxauvy/OUCH/compare/v0.20.0...v0.21.0
 [0.20.0]: https://github.com/maxauvy/OUCH/compare/v0.19.1...v0.20.0
 [0.19.1]: https://github.com/maxauvy/OUCH/compare/v0.19.0...v0.19.1
