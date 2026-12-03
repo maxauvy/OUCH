@@ -1252,6 +1252,10 @@ html[data-look='meteo'][data-lock-start] body {
   transform-origin: left;
   animation: ys-grow 450ms ease both;
 }
+.ys-bar {
+  transform-origin: left;
+  transition: transform 450ms ease;
+}
 @keyframes ys-rise {
   from {
     opacity: 0;
@@ -1303,5 +1307,8 @@ html[data-look='meteo'][data-lock-start] body {
   .ys-sweep,
   .ys-fill {
     animation: none;
+  }
+  .ys-bar {
+    transition: none;
   }
 }
