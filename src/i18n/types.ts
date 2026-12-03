@@ -2635,12 +2635,14 @@ export interface Translations {
   }
 
   weatherCard: {
-    /** The weather look's card: the label over the last 14 days (curve, then the last week as tiles). */
+    /** The weather look's card: the label over the last 14 days (two rows of tiles, a week each). */
     weekLabel: string
-    /** Ends of the curve's height, worded as how the day felt. */
-    curveHarder: string
-    curveEasier: string
-    /** The week against the week before, under the curve. */
+    /** The two rows of the last 14 days. */
+    weekBefore: string
+    thisWeek: string
+    /** Under the gauges: they all read the same way. */
+    gaugeHint: string
+    /** The week against the week before, under the tiles. */
     weekLower: string
     weekSame: string
     weekHigher: string

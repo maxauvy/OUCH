@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { AppLogo } from '../components/ui/AppLogo'
 import { EXAMPLE_FOCUS, EXAMPLE_IMAGE, EXAMPLE_PARTS, EXAMPLE_SIZE } from './example'
 import { strings as t } from './strings'
@@ -159,7 +160,9 @@ export function Tour({ step, name, onStep, onClose }: { step: number; name?: str
     }
   }, [onClose])
 
-  return (
+  // In body, not where it is opened: the « Comprendre » tab fades in (.panel-in), and that fade makes its own layer under the
+  // tab bar, which then covered the tour's buttons at the foot whatever the tour's z-index.
+  return createPortal(
     <div className="tour" role="dialog" aria-modal="true" aria-labelledby="duo-tour-title">
       <div className="sky" aria-hidden="true" />
       <div className="tour-top">
@@ -213,7 +216,8 @@ export function Tour({ step, name, onStep, onClose }: { step: number; name?: str
           </button>
         </div>
       </section>
-    </div>
+    </div>,
+    document.body
   )
 }
 

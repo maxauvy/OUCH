@@ -39,78 +39,76 @@ const FLARE = { ink: '#574a7a', text: '#45395f', tint: 'rgba(87, 74, 122, 0.12)'
 const CARD_INK = '#1d2433'
 const SKY_TOP_LIGHT = ['#fbe2b4', '#f6e5c1', '#e2dee9', '#d4e0ec', '#ddd4ec']
 
-/** The curve's drawing area, in the card's pixels (no stretching, so the dots stay round). */
-const CURVE = { w: 280, h: 116, pad: 8 }
-/** The five weathers as bands of the curve's background, by their 0–10 thresholds (lib/painWeather.ts). */
-const CURVE_BANDS: [number, number, PainWeatherLevel][] = [[0, 1.5, 1], [1.5, 3.5, 2], [3.5, 5.5, 3], [5.5, 7.5, 4], [7.5, 10, 5]]
+/** A day of the last 14, as in the Journal: its weekday, its sky, its date, the image's day framed in ink. */
+function DayTile({ date, entry, today, intlLocale }: { date: string; entry: LoggedEntry | undefined; today: boolean; intlLocale: string }) {
+  const w = entry ? computePainWeather(entry) : null
+  const d = new Date(date + 'T00:00:00')
+  return (
+    <div
+      style={{
+        borderRadius: 12,
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        gap: 2,
+        padding: '3.5px 0',
+        fontSize: 12,
+        fontWeight: 700,
+        background: w ? w.soft : '#eef1f5',
+        color: w ? w.ink : CARD_MUTED,
+        // A border, not an inset shadow: the image is drawn by the browser through SVG, and Safari on iPhone leaves shadows out there.
+        border: `2.5px solid ${today ? CARD_INK : 'transparent'}`,
+        boxSizing: 'border-box',
+      }}
+    >
+      <span style={{ fontWeight: 600 }}>{capitalizeFirst(d.toLocaleDateString(intlLocale, { weekday: 'narrow' }))}</span>
+      {w ? <WeatherIcon name={w.icon as never} size={26} /> : <span style={{ height: 26 }} />}
+      <span>{d.getDate()}</span>
+    </div>
+  )
+}
 
-/** The last 14 days' pain as a line over the weather bands, a dot per logged
- * day in its weather's colour, the day itself ringed. A day without a note
- * breaks the line. No numbers: the axis reads "harder" to "easier". */
-function CardCurve({ date, byDate, t, intlLocale, bands = [] }: { date: string; byDate: Map<string, LoggedEntry>; t: Translations; intlLocale: string; bands?: readonly { from: string; to: string }[] }) {
+/**
+ * The last 14 days as two rows of skies, the week before above this week, each named with its dates: one way of reading the
+ * history, the skies Duo explains, where a curve and a week of tiles said the same thing twice. A flare's days are grouped under
+ * each row by a soft bracket, named on its last piece: « depuis dimanche » for the one under way, « Jours plus durs » otherwise.
+ */
+function CardWeeks({ date, byDate, flare, bands = [], t, intlLocale }: { date: string; byDate: Map<string, LoggedEntry>; flare: SharedFlare | null; bands?: readonly { from: string; to: string }[]; t: Translations; intlLocale: string }) {
   const days = Array.from({ length: 14 }, (_, i) => shiftISO(date, i - 13))
-  const x = (i: number) => CURVE.pad + (i * (CURVE.w - 2 * CURVE.pad)) / 13
-  const y = (p: number) => CURVE.pad + ((10 - p) / 10) * (CURVE.h - 2 * CURVE.pad)
-  let path = ''
-  let open = false
-  days.forEach((d, i) => {
-    const e = byDate.get(d)
-    if (!e) return void (open = false)
-    path += `${open ? 'L' : 'M'}${x(i).toFixed(1)} ${y(e.painLevel).toFixed(1)}`
-    open = true
-  })
-  const short = (d: string) => new Date(d + 'T00:00:00').toLocaleDateString(intlLocale, { day: 'numeric', month: 'short' })
-  // The flares' days, tinted in the storm's violet from half a step before their first day to half a step after their last (or the edge).
-  const step = (CURVE.w - 2 * CURVE.pad) / 13
-  const tinted = bands
-    .map((band) => {
-      const from = Math.max(0, daysBetween(days[0]!, band.from))
-      const to = daysBetween(days[0]!, band.to)
-      if (to < 0 || from > 13) return null
-      return { x0: from === 0 && band.from < days[0]! ? 0 : x(from) - step / 2, x1: to >= 13 ? CURVE.w : x(to) + step / 2 }
-    })
-    .filter((b): b is { x0: number; x1: number } => b !== null)
+  const range = (from: string, to: string) => new Intl.DateTimeFormat(intlLocale, { day: 'numeric', month: 'short' }).formatRange(new Date(from + 'T00:00:00'), new Date(to + 'T00:00:00'))
+  const rows = [
+    { name: t.weatherCard.weekBefore, days: days.slice(0, 7) },
+    { name: t.weatherCard.thisWeek, days: days.slice(7) },
+  ]
   return (
     <div>
-      <div style={{ display: 'flex', gap: 8 }}>
-        <div style={{ width: 44, flexShrink: 0, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', fontSize: 12, lineHeight: 1.2, color: CARD_MUTED, padding: '4px 0' }}>
-          <span>{t.weatherCard.curveHarder}</span>
-          <span>{t.weatherCard.curveEasier}</span>
-        </div>
-        <svg width={CURVE.w} height={CURVE.h} viewBox={`0 0 ${CURVE.w} ${CURVE.h}`} style={{ display: 'block', borderRadius: 10 }} aria-hidden>
-          {CURVE_BANDS.map(([lo, hi, l]) => (
-            <rect key={l} x={0} y={y(hi)} width={CURVE.w} height={y(lo) - y(hi)} fill={painWeatherByLevel(l).soft} />
-          ))}
-          <rect x={0} y={0} width={CURVE.w} height={y(10)} fill={painWeatherByLevel(5).soft} />
-          <rect x={0} y={y(0)} width={CURVE.w} height={CURVE.h - y(0)} fill={painWeatherByLevel(1).soft} />
-          {tinted.map(({ x0, x1 }) => (
-            <g key={x0}>
-              <rect x={x0} y={0} width={x1 - x0} height={CURVE.h} fill={FLARE.ink} fillOpacity={0.13} />
-              {x0 > 0 && <line x1={x0} y1={0} x2={x0} y2={CURVE.h} stroke={FLARE.ink} strokeOpacity={0.45} strokeWidth={1.5} strokeDasharray="3 3" />}
-              {x1 < CURVE.w && <line x1={x1} y1={0} x2={x1} y2={CURVE.h} stroke={FLARE.ink} strokeOpacity={0.45} strokeWidth={1.5} strokeDasharray="3 3" />}
-            </g>
-          ))}
-          <path d={path} fill="none" stroke={CARD_MUTED} strokeWidth={2.4} strokeLinejoin="round" strokeLinecap="round" />
-          {days.map((d, i) => {
-            const e = byDate.get(d)
-            if (!e) return null
-            const today = d === date
-            return <circle key={d} cx={x(i)} cy={y(e.painLevel)} r={today ? 6 : 4} fill={colorForPainValue(e.painLevel)} stroke={today ? CARD_INK : '#ffffff'} strokeWidth={2} />
-          })}
-        </svg>
-      </div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: CARD_MUTED, margin: '4px 0 0 52px' }}>
-        <span>{short(days[0])}</span>
-        <span>{short(days[7])}</span>
-        <span>{short(date)}</span>
-      </div>
-      {/* The tint named, as on a chart: without it, a relative who sees the curve after the flare does not know what it stands for. */}
-      {tinted.length > 0 && (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, margin: '6px 0 0 52px', fontSize: 12.5, fontWeight: 700, color: FLARE.text }}>
-          <span style={{ width: 18, height: 11, borderRadius: 3, boxSizing: 'border-box', background: FLARE.tint, border: `1.5px dashed ${FLARE.line}`, flexShrink: 0 }} />
-          {t.weatherCard.flare.legend}
-        </div>
-      )}
+      {rows.map((row, r) => {
+        const first = r * 7
+        const pieces = bands.flatMap((band) => {
+          const from = Math.max(first, daysBetween(days[0]!, band.from))
+          const to = Math.min(first + 6, daysBetween(days[0]!, band.to))
+          if (to < first || from > first + 6 || from > to) return []
+          const last = daysBetween(days[0]!, band.to) <= first + 6
+          const label = !last ? null : flare?.kind === 'harder' && band.to === date ? format(t.weatherCard.flare.bracket, { since: sinceText(flare.start, date, t, intlLocale) }) : t.weatherCard.flare.legend
+          return [{ from: from - first, to: to - first, open: !last, label }]
+        })
+        return (
+          <div key={row.name} style={{ marginTop: r ? 10 : 0 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: CARD_MUTED, marginBottom: 5 }}>
+              <span>{row.name}</span>
+              <span>{range(row.days[0]!, row.days[6]!)}</span>
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: 5 }}>
+              {row.days.map((d) => (
+                <DayTile key={d} date={d} entry={byDate.get(d)} today={d === date} intlLocale={intlLocale} />
+              ))}
+            </div>
+            {pieces.map((p) => (
+              <WeekBracket key={p.from} from={p.from} to={p.to} open={p.open} label={p.label} />
+            ))}
+          </div>
+        )
+      })}
     </div>
   )
 }
@@ -161,19 +159,21 @@ function FlareNote({ note, t }: { note: string; t: Translations }) {
   )
 }
 
-/** Under the week, the days of the flare grouped by a soft bracket, « depuis dimanche » beneath. `from` is the first column (0–6). */
-function WeekBracket({ from, label }: { from: number; label: string }) {
+/** Under a row of days, a flare's days grouped by a soft bracket from column `from` to `to` (0–6), its name beneath. Open on the
+ * right when the flare goes on in the next row. */
+function WeekBracket({ from, to, open, label }: { from: number; to: number; open: boolean; label: string | null }) {
   const left = `calc(${(from / 7) * 100}% + 2px)`
+  const right = `calc(${((6 - to) / 7) * 100}% + 2px)`
   return (
     <div style={{ marginTop: 4 }}>
-      <div style={{ marginLeft: left, marginRight: 2, height: 7, border: `2px solid ${FLARE.line}`, borderTop: 'none', borderRadius: '0 0 8px 8px' }} />
-      <div style={{ marginLeft: left, marginRight: 2, textAlign: 'center', fontSize: 12, fontWeight: 700, color: FLARE.text, marginTop: 2 }}>{label}</div>
+      <div style={{ marginLeft: left, marginRight: open ? 0 : right, height: 7, border: `2px solid ${FLARE.line}`, borderTop: 'none', borderRight: open ? 'none' : undefined, borderRadius: open ? '0 0 0 8px' : '0 0 8px 8px' }} />
+      {label && <div style={{ marginLeft: left, marginRight: right, textAlign: 'center', fontSize: 12, fontWeight: 700, color: FLARE.text, marginTop: 2, whiteSpace: 'nowrap' }}>{label}</div>}
     </div>
   )
 }
 
-/** Five notches for a 0–10 score. Decorative: the word next to it carries
- * the meaning (and the direction, since a full mood gauge is a good day). */
+/** Five notches for a 0–10 score, read the same way for every measure: the fuller, the harder (mood is given turned round).
+ * Decorative: the word next to it carries the meaning. */
 function CardGauge({ value, size = 11 }: { value: number; size?: number }) {
   const filled = Math.ceil(value / 2)
   return (
@@ -304,17 +304,18 @@ export const WeatherCard = forwardRef<
   const flare = imageFlare?.flare ?? null
 
   // Scores are told in words with a gauge rather than as "6/10", which means
-  // little to someone who doesn't use the app.
+  // little to someone who doesn't use the app. Every gauge reads the same way,
+  // the fuller the harder: mood, where a high score is a good day, is turned round.
   const others = (
     [
-      [t.factors.fatigue.label, entry.fatigueLevel, t.factorIntensity.fatigue],
-      [t.factors.mood.label, entry.moodLevel, t.weatherCard.moodWords],
-      [t.factors.brainFog.label, entry.brainFog, t.factorIntensity.brainFog],
-      [t.factors.stress.label, entry.stressLevel, t.factorIntensity.stress],
+      [t.factors.fatigue.label, entry.fatigueLevel, t.factorIntensity.fatigue, false],
+      [t.factors.mood.label, entry.moodLevel, t.weatherCard.moodWords, true],
+      [t.factors.brainFog.label, entry.brainFog, t.factorIntensity.brainFog, false],
+      [t.factors.stress.label, entry.stressLevel, t.factorIntensity.stress, false],
     ] as const
   )
-    .filter((m): m is typeof m & [string, number, readonly string[]] => m[1] != null)
-    .map(([label, value, words]) => ({ label, value, word: words[intensityIndex(value)] }))
+    .filter((m): m is typeof m & [string, number, readonly string[], boolean] => m[1] != null)
+    .map(([label, value, words, good]) => ({ label, gauge: good ? 10 - value : value, word: words[intensityIndex(value)] }))
     .slice(0, 3)
 
   const shortDate = new Date(entry.date + 'T00:00:00').toLocaleDateString(intlLocale, {
@@ -326,7 +327,6 @@ export const WeatherCard = forwardRef<
   // The weather look: the day's sky over the whole image, the pain with its scale, the gauges, then the last seven days as in the Journal.
   if (rich) {
     const byDate = new Map(logged.map((e) => [e.date, e]))
-    const days = Array.from({ length: 7 }, (_, i) => shiftISO(entry.date, i - 6))
     const weekTrend = weekVsWeekBefore(entry.date, logged)
     const weekTrendText = weekTrend === 'lower' ? t.weatherCard.weekLower : weekTrend === 'same' ? t.weatherCard.weekSame : t.weatherCard.weekHigher
     const box: CSSProperties = { background: 'rgba(255, 255, 255, 0.82)', borderRadius: 20, padding: '14px 16px' }
@@ -396,47 +396,16 @@ export const WeatherCard = forwardRef<
                   <span style={{ fontSize: 13, color: CARD_MUTED }}>{m.label}</span>
                   <span style={{ fontSize: 15, fontWeight: 700 }}>{m.word}</span>
                 </span>
-                <CardGauge value={m.value} size={14} />
+                <CardGauge value={m.gauge} size={14} />
               </div>
             ))}
+            <div style={{ borderTop: '1px solid #e6e9ef', padding: '7px 0 3px', fontSize: 12.5, color: CARD_MUTED }}>{t.weatherCard.gaugeHint}</div>
           </div>
         )}
 
         <div style={box}>
           <div style={{ ...label, marginBottom: 8 }}>{t.weatherCard.weekLabel}</div>
-          <CardCurve date={entry.date} byDate={byDate} t={t} intlLocale={intlLocale} bands={imageFlare?.bands} />
-          <div style={{ display: 'grid', marginTop: 12, gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: 5 }}>
-            {days.map((date) => {
-              const e = byDate.get(date)
-              const w = e ? computePainWeather(e) : null
-              const d = new Date(date + 'T00:00:00')
-              return (
-                <div
-                  key={date}
-                  style={{
-                    borderRadius: 12,
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'center',
-                    gap: 2,
-                    padding: '3.5px 0',
-                    fontSize: 12,
-                    fontWeight: 700,
-                    background: w ? w.soft : '#eef1f5',
-                    color: w ? w.ink : CARD_MUTED,
-                    // A border, not an inset shadow: the image is drawn by the browser through SVG, and Safari on iPhone leaves shadows out there.
-                    border: `2.5px solid ${date === entry.date ? CARD_INK : 'transparent'}`,
-                    boxSizing: 'border-box',
-                  }}
-                >
-                  <span style={{ fontWeight: 600 }}>{capitalizeFirst(d.toLocaleDateString(intlLocale, { weekday: 'narrow' }))}</span>
-                  {w ? <WeatherIcon name={w.icon as never} size={26} /> : <span style={{ height: 26 }} />}
-                  <span>{d.getDate()}</span>
-                </div>
-              )
-            })}
-          </div>
-          {flare?.kind === 'harder' && <WeekBracket from={Math.max(0, daysBetween(days[0]!, flare.start))} label={format(t.weatherCard.flare.bracket, { since: sinceText(flare.start, entry.date, t, intlLocale) })} />}
+          <CardWeeks date={entry.date} byDate={byDate} flare={flare} bands={imageFlare?.bands} t={t} intlLocale={intlLocale} />
           {weekTrend && <div style={{ fontSize: 13.5, lineHeight: 1.4, marginTop: 10 }}>{weekTrendText}</div>}
         </div>
 
@@ -547,9 +516,10 @@ export const WeatherCard = forwardRef<
                     <span style={{ fontSize: 12, color: CARD_MUTED }}>{m.label}</span>
                     <span style={{ fontSize: 15, fontWeight: 700 }}>{m.word}</span>
                   </span>
-                  <CardGauge value={m.value} />
+                  <CardGauge value={m.gauge} />
                 </div>
               ))}
+              <div style={{ borderTop: `1px solid ${c.hairline}`, padding: '6px 0 4px', fontSize: 11.5, color: CARD_MUTED }}>{t.weatherCard.gaugeHint}</div>
             </div>
           )}
         </div>

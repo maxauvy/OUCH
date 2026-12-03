@@ -18,7 +18,7 @@ export type WeatherImageFlare =
   | { kind: 'harder'; start: string; day: number }
   /** Over: the first day back at the usual level. */
   | { kind: 'easing'; since: string }
-  /** Over, still on the image's curve. */
+  /** Over, still among the image's 14 days. */
   | { kind: 'past'; start: string; end: string }
 
 export type WeatherImageMeta = {

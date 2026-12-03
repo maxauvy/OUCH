@@ -2830,8 +2830,9 @@ const fr: Translations = {
   weatherCard: {
     levelOf: 'Niveau {{n}} sur 5',
     weekLabel: 'Ces 14 derniers jours',
-    curveHarder: 'Plus dur',
-    curveEasier: 'Plus doux',
+    weekBefore: 'Semaine d’avant',
+    thisWeek: 'Cette semaine',
+    gaugeHint: 'Plus c’est rempli, plus c’est dur.',
     weekLower: 'Plus douce que la semaine d’avant.',
     weekSame: 'Proche de la semaine d’avant.',
     weekHigher: 'Plus difficile que la semaine d’avant.',
