@@ -594,6 +594,15 @@ body {
 .link-btn:disabled {
   opacity: 0.5;
 }
+/* No grey box from iPhone under the finger (it showed as a hard rectangle on the plain links): a soft fade says the tap instead. */
+button,
+summary,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+:is(.btn, .link-btn, .round, .pill):active:not(:disabled) {
+  opacity: 0.7;
+}
 :is(.btn, .link-btn, .input, .round, .pill):focus-visible {
   outline: 2.5px solid var(--brand);
   outline-offset: 2px;
