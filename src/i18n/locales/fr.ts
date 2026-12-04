@@ -398,6 +398,13 @@ const fr: Translations = {
       evening: 'Quand tu veux, une minute pour ta journée.',
       night: 'Si tu es encore debout, une ligne suffit.',
     },
+    greetingNamed: {
+      morning: 'Bonjour {{name}}. Rien ne presse.',
+      afternoon: 'Prends le temps qu’il te faut, {{name}}.',
+      evening: 'Quand tu veux, {{name}}, une minute pour ta journée.',
+      night: 'Si tu es encore debout, {{name}}, une ligne suffit.',
+    },
+    thanksNamed: 'Merci, {{name}}. C’est noté.',
     backToToday: 'Aujourd’hui',
     shareTitle: 'Partager',
     shareWeather: 'Météo du jour',
@@ -792,6 +799,27 @@ const fr: Translations = {
     pluvieux: 'Pluvieux',
     orageux: 'Orageux',
     neige: 'Neige',
+  },
+
+  firstWeek: {
+    caption: 'Après 7 jours notés',
+    title: 'Ta première semaine',
+    skyTitle: 'Ta semaine en météo',
+    mostly: {
+      1: 'Une semaine plutôt dégagée.',
+      2: 'Une semaine avec quelques nuages.',
+      3: 'Une semaine plutôt nuageuse.',
+      4: 'Une semaine plutôt pluvieuse.',
+      5: 'Une semaine plutôt orageuse.',
+    },
+    clearest: 'Le ciel le plus clair : {{day}}.',
+    spread: 'Ta douleur est allée de {{min}} à {{max}}.',
+    same: 'Ta douleur est restée à {{min}}.',
+    softest: 'Le jour le plus doux était {{day}}.',
+    next: 'Les premiers motifs apparaîtront vers 2 semaines. Rien de plus à faire que noter, à ton rythme.',
+    see: 'Voir le Journal',
+    dayWeather: '{{day}} : {{weather}}',
+    dayPain: '{{day}} : {{n}} sur 10',
   },
 
   painWeatherLevels: {

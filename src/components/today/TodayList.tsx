@@ -13,6 +13,7 @@ import { updateLeadsSeen } from '../../lib/leadsSeenStore'
 import { DROP_HPA } from '../../lib/forecast'
 import { markDone, postpone, type TodayMessage, type TodayMessages } from '../../lib/todayMessages'
 import { FIRST_STEPS, firstStepNumber } from '../../lib/firstSteps'
+import { FirstWeekSky } from '../firstweek/FirstWeek'
 import { format, useLanguage, useLocale, useTranslation } from '../../i18n'
 import { TrialCard } from '../entry/LeadHintCards'
 import { BUTTON, PRIMARY, SECONDARY } from './cardStyles'
@@ -159,6 +160,28 @@ export function TodayList({
           </ListCard>
         )
       }
+      case 'firstWeek':
+        return (
+          <ListCard
+            key={m.key}
+            icon={IconCalendarWeek}
+            label={t.firstWeek.skyTitle}
+            actions={[
+              {
+                label: t.firstWeek.see,
+                primary: true,
+                onClick: () => {
+                  done(m.key)
+                  setOpen(false)
+                  onGoToTab('journal')
+                },
+              },
+              { label: t.firstSteps.later, onClick: () => later(m.key) },
+            ]}
+          >
+            <FirstWeekSky week={m.week} />
+          </ListCard>
+        )
       case 'yesterday':
         return (
           <ListCard

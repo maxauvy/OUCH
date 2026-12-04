@@ -29,6 +29,7 @@ import type { WeeklyFinding } from './weeklySentence.ts'
 import type { BeforeGoodDaysRow } from './beforeGoodDays.ts'
 import { daysBetween, shiftISO } from './dates.ts'
 import { firstStepKey, type FirstStep } from './firstSteps.ts'
+import { FIRST_WEEK_KEY, type FirstWeek } from './firstWeek.ts'
 
 /** A flare is still worth a word of recognition this many days after its last day. */
 export const CALM_DAYS = 7
@@ -55,6 +56,7 @@ export type TodayMessage =
   /** `firstStep`: offered to a new journal, as the first of its « Premiers pas ». */
   | { kind: 'reminder'; key: 'reminder'; firstStep?: true }
   | { kind: 'firstStep'; key: string; step: Exclude<FirstStep, 'reminder'> }
+  | { kind: 'firstWeek'; key: typeof FIRST_WEEK_KEY; week: FirstWeek }
   | { kind: 'weekly'; key: string; finding: WeeklyFinding }
   | { kind: 'lead'; key: string; lead: Lead }
   | { kind: 'invite'; key: 'invite' }
@@ -100,6 +102,8 @@ export interface TodayMessagesInput {
   newJournal?: boolean
   /** The later « Premiers pas » due by the days noted (`dueFirstSteps`), in their order. */
   firstSteps?: Exclude<FirstStep, 'reminder'>[]
+  /** A new journal's first seven days, until its patterns arrive (`firstWeek`): told once, in the weather. */
+  firstWeek?: FirstWeek | null
   /** Yesterday has no pain level, though the day before has (`missedYesterday`): a gentle offer to write it, today only. */
   yesterday?: string | null
   /** Yesterday was a big day for this person (`bigDayBefore`): a soft word for today only. */
@@ -135,7 +139,7 @@ export function recentReturn(episodes: readonly FlareEpisode[], today: string): 
 }
 
 export function todayMessages(input: TodayMessagesInput): TodayMessages {
-  const { today, quiet, later, allow, leads, leadChoices, tried, weekly, invite, calm, month, rest, yesterday, reminder, newJournal, firstSteps, weather, regularity, activity, goodDay, trial } = input
+  const { today, quiet, later, allow, leads, leadChoices, tried, weekly, invite, calm, month, rest, yesterday, reminder, newJournal, firstSteps, firstWeek, weather, regularity, activity, goodDay, trial } = input
   if (quiet) return { items: trial?.plan ? [{ kind: 'trial', key: 'trial', trial }] : [], count: 0 }
   const waiting = (key: string) => !isAway(later?.[key], today)
 
@@ -147,6 +151,8 @@ export function todayMessages(input: TodayMessagesInput): TodayMessages {
   if (reminderShown) items.push(newJournal ? { kind: 'reminder', key: 'reminder', firstStep: true } : { kind: 'reminder', key: 'reminder' })
   const step = reminderShown ? undefined : firstSteps?.find((s) => waiting(firstStepKey(s)))
   if (step) items.push({ kind: 'firstStep', key: firstStepKey(step), step })
+  // Something given back, not a step: it does not wait for the steps.
+  if (firstWeek && waiting(FIRST_WEEK_KEY)) items.push({ kind: 'firstWeek', key: FIRST_WEEK_KEY, week: firstWeek })
   if (allow.rest && rest && waiting(`rest:${today}`)) items.push({ kind: 'rest', key: `rest:${today}` })
   if (allow.weather && weather && waiting(`weather:${today}`)) items.push({ kind: 'weather', key: `weather:${today}`, reading: weather })
   const regularityKey = regularity ? `regularity:${regularity.medicationId}:${regularity.last}` : ''

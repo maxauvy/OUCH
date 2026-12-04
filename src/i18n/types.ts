@@ -203,6 +203,10 @@ export interface Translations {
     openSettings: string
     /** One soft line under the title, by time of day, until the pain is noted */
     greeting: Record<'morning' | 'afternoon' | 'evening' | 'night', string>
+    /** The same, with the first name given in the settings ({{name}}). */
+    greetingNamed: Record<'morning' | 'afternoon' | 'evening' | 'night', string>
+    /** Under today's title once the pain is noted, only when a first name is given ({{name}}). */
+    thanksNamed: string
     backToToday: string
     shareTitle: string
     shareWeather: string
@@ -599,6 +603,26 @@ export interface Translations {
     pluvieux: string
     orageux: string
     neige: string
+  }
+
+  /** « Ta première semaine »: a new journal's first seven days, in « Pour toi » (in the weather) and in the Journal (in bars). */
+  firstWeek: {
+    caption: string
+    title: string
+    skyTitle: string
+    /** The weather seen most often in the week, by level. */
+    mostly: Record<1 | 2 | 3 | 4 | 5, string>
+    /** {{day}}: the day's name. */
+    clearest: string
+    spread: string
+    same: string
+    softest: string
+    next: string
+    see: string
+    /** For screen readers, one per day: {{day}}, {{weather}}. */
+    dayWeather: string
+    /** For screen readers, one per day: {{day}}, {{n}}. */
+    dayPain: string
   }
 
   painWeatherLevels: Record<1 | 2 | 3 | 4 | 5, string>
