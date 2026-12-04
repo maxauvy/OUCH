@@ -64,6 +64,7 @@ import { cleanParcours } from './mdphParcours.ts'
 import { cleanDecisions } from './decisions.ts'
 import { yearWishFromBackup } from './yearReview.ts'
 import { isISODate } from './dates.ts'
+import { sanitizeOwnIndicators, sanitizeOwnValues } from './ownIndicators.ts'
 import { noteFromBackup } from './goodDayNote.ts'
 import { FLARE_NOTE_MAX } from './sharedFlare.ts'
 import { cleanFactors, cleanNote, MAX_MARKED } from './markedFlares.ts'
@@ -270,6 +271,7 @@ export function sanitizeEntry(raw: unknown, now = Date.now()): LegacyDailyEntry 
     })(),
     periodDay: typeof raw.periodDay === 'boolean' ? raw.periodDay : undefined,
     notes: str(raw.notes, MAX_TEXT),
+    own: sanitizeOwnValues(raw.own),
   })
 }
 
@@ -558,6 +560,7 @@ export function sanitizeSettings(raw: unknown): LegacySettings | undefined {
     reliefMusic: bool(raw.reliefMusic),
     reliefAuto: bool(raw.reliefAuto),
     weatherShare: weatherShare(raw.weatherShare),
+    ownIndicators: sanitizeOwnIndicators(raw.ownIndicators),
   })
 }
 

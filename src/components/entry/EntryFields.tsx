@@ -1,4 +1,4 @@
-import { useId } from 'react'
+import { useId, type ReactNode } from 'react'
 import type { Icon } from '@tabler/icons-react'
 import { IconBone, IconBrain, IconClock } from '@tabler/icons-react'
 import { HEADACHE_DURATIONS, JOINT_REGIONS, type DailyEntry, type JointKey } from '../../db/types'
@@ -7,7 +7,7 @@ import { Slider } from '../ui/Slider'
 import { Chip } from '../ui/Chip'
 import { TagInput } from './TagInput'
 
-export type Category = 'pain' | 'fatigue' | 'sleep' | 'stress' | 'fog' | 'mood' | 'activity' | 'cycle'
+export type Category = 'pain' | 'fatigue' | 'sleep' | 'stress' | 'fog' | 'mood' | 'activity' | 'cycle' | 'own'
 
 export function CategoryIcon({ icon: I, cat, size = 28 }: { icon: Icon; cat: Category; size?: number }) {
   return (
@@ -31,6 +31,7 @@ export function MetricRow({
   max = 10,
   step = 1,
   formatValue,
+  badge,
 }: {
   icon: Icon
   cat: Category
@@ -38,6 +39,8 @@ export function MetricRow({
   value: number | undefined
   onChange: (v: number) => void
   endLabels: [string, string]
+  /** A small tag after the label (« avec tes mots »). */
+  badge?: ReactNode
   max?: number
   step?: number
   formatValue?: (v: number) => string
@@ -46,7 +49,10 @@ export function MetricRow({
     <div className="px-4 pt-3.5 pb-3" style={{ borderTop: '1px solid var(--color-hairline)' }}>
       <div className="flex items-center gap-2.5">
         <CategoryIcon icon={icon} cat={cat} />
-        <span className="flex-1 text-body font-medium">{label}</span>
+        <span className="flex-1 text-body font-medium">
+          {label}
+          {badge}
+        </span>
         <span className="tabular-nums text-heading font-bold">
           {value === undefined ? (
             <span style={{ color: 'var(--color-ink-muted)', fontWeight: 500 }}>—</span>
@@ -86,6 +92,7 @@ export function ChoiceRow({
   value,
   onChange,
   asTitle = false,
+  badge,
 }: {
   icon: Icon
   cat: Category
@@ -93,6 +100,8 @@ export function ChoiceRow({
   options: { value: string; label: string }[]
   value: string | undefined
   onChange: (v: string | undefined) => void
+  /** A small tag after the label (« avec tes mots »). */
+  badge?: ReactNode
   /** Alone in its card (the lighter form), in the weather look: the label is the card's title, with no icon. */
   asTitle?: boolean
 }) {
@@ -104,6 +113,7 @@ export function ChoiceRow({
         {!asTitle && <CategoryIcon icon={icon} cat={cat} />}
         <span id={labelId} className={asTitle ? 'section-title flex-1 text-heading font-bold' : 'flex-1 text-body font-medium'}>
           {label}
+          {badge}
         </span>
       </div>
       <div role="group" aria-labelledby={labelId} className="flex flex-wrap gap-2 mt-3">

@@ -62,6 +62,7 @@ import { formatCoordinates } from '../lib/weather'
 import { saveCurrentLocation } from '../lib/weatherLocation'
 import { format, LANGUAGES, useTranslation } from '../i18n'
 import { IndicatorPicker } from '../components/settings/IndicatorPicker'
+import { OwnIndicatorsSettings } from '../components/own/OwnIndicatorsSettings'
 import { TrackingStep } from '../components/setup/TrackingStep'
 import { ModalSheet } from '../components/ui/ModalSheet'
 import { matchesSearch, type SettingId } from '../lib/settingsSearch'
@@ -254,6 +255,7 @@ export function SettingsPage({ openBackup = false, onReplayTour }: { openBackup?
           <button type="button" onClick={() => setReviewing(true)} className="mt-4 min-h-11 text-control font-semibold underline underline-offset-4" style={{ color: 'var(--color-brand)' }}>
             {t.settings.indicators.reviewButton}
           </button>
+          <OwnIndicatorsSettings settings={settings} />
         </Card>
       ),
     },
