@@ -17,8 +17,8 @@ const want = (k) => !only || only.has(k)
 const lang = opt('lang', 'fr') === 'en' ? 'en' : 'fr'
 // The labels the script clicks or looks for, in the app's two languages (the demo follows the browser's language).
 const L = {
-  fr: { skip: /Passer la visite/, fullForm: /Afficher le formulaire complet/, where: /Où as-tu mal/i, meds: /Médicaments pris|Mes médicaments/i, journal: /Journal/, trends: /Journal/, relief: /Soulager/, consultation: /Consultation/, d90: '90 j', zones: /Où ça fait mal/, treatments: /Ce que tes traitements ont donné/, compare: /Comparer deux périodes/, caresheet: /Fiche pour un soignant/, kids: /Mes enfants/, weather: /Météo du jour/, weatherSheet: /Partager ma météo/, plan: /Ouvrir mon plan/, breathe: /Respirer lentement/, gestures: /Voir et choisir mes gestes/, habits: /Mes habitudes/, leads: /Ce que tes notes racontent/, report: /Préparer le rapport/, gp: /Médecin traitant/, cetd: /Centre douleur/ },
-  en: { skip: /Skip the tour/, fullForm: /Show the full form/, where: /Where does it hurt/i, meds: /Medications taken|My medications/i, journal: /Journal/, trends: /Journal/, relief: /Relief/, consultation: /Appointments/, d90: '90 d', zones: /Where it hurts/, treatments: /What your treatments did/, compare: /Compare two periods/, caresheet: /Sheet for a health professional/, kids: /My kids/, weather: /Today's weather/, weatherSheet: /Share my weather/, plan: /Open my plan/, breathe: /Breathe slowly/, gestures: /See and choose my moves/, habits: /My habits/, leads: /What your notes say/, report: /Prepare the report/, gp: /General practitioner/, cetd: /Pain clinic/ },
+  fr: { skip: /Passer la visite/, fullForm: /Afficher le formulaire complet/, where: /Où as-tu mal/i, meds: /Médicaments pris|Mes médicaments/i, journal: /Journal/, trends: /Journal/, relief: /Soulager/, consultation: /Consultation/, d90: '90 j', zones: /Où ça fait mal/, treatments: /Ce que tes traitements ont donné/, compare: /Comparer deux périodes/, caresheet: /Fiche pour un soignant/, kids: /Mes enfants/, weather: /Météo du jour/, weatherSheet: /Partager ma météo/, plan: /Ouvrir mon plan/, breathe: /Respirer lentement/, gestures: /Voir et choisir mes gestes/, habits: /Mes habitudes/, leads: /Ce que tes notes racontent/, report: /Préparer le rapport/, gp: /Médecin traitant/, cetd: /Centre douleur/, prevMonth: 'Mois précédent' },
+  en: { skip: /Skip the tour/, fullForm: /Show the full form/, where: /Where does it hurt/i, meds: /Medications taken|My medications/i, journal: /Journal/, trends: /Journal/, relief: /Relief/, consultation: /Appointments/, d90: '90 d', zones: /Where it hurts/, treatments: /What your treatments did/, compare: /Compare two periods/, caresheet: /Sheet for a health professional/, kids: /My kids/, weather: /Today's weather/, weatherSheet: /Share my weather/, plan: /Open my plan/, breathe: /Breathe slowly/, gestures: /See and choose my moves/, habits: /My habits/, leads: /What your notes say/, report: /Prepare the report/, gp: /General practitioner/, cetd: /Pain clinic/, prevMonth: 'Previous month' },
 }[lang]
 mkdirSync(out, { recursive: true })
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
@@ -48,6 +48,8 @@ const hideFixed = (page, withNav) =>
     }
     // The demo's tag on the tab bar.
     document.querySelectorAll('[data-demo-pill]').forEach((el) => { el.style.display = 'none' })
+    // The line that says one is exploring the demo: the documents already say their pictures come from it.
+    document.querySelectorAll('[data-tour="demo-line"]').forEach((el) => { el.style.display = 'none' })
     // « Ton année » is a December and January tile that the demo shows all year round (early access): not what a document shows.
     document.querySelectorAll('[data-year-tile]').forEach((el) => { el.style.display = 'none' })
     // What floats in at the top once the page scrolls (the glass rounds, the period bar, the way back) is not the page itself.
@@ -106,6 +108,8 @@ await step('today', async () => {
 await step('journal', async () => {
   const { ctx, page } = await open(PHONE)
   await tab(page, L.journal)
+  // Early in a month its calendar is mostly empty: the month before shows what a month looks like.
+  if (new Date().getDate() < 15) { await page.getByRole('button', { name: L.prevMonth }).click(); await sleep(800) }
   await top(page)
   await shot(page, 'journal')
   await ctx.close()

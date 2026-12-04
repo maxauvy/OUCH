@@ -1,6 +1,6 @@
 # Lire un rapport OUCH
 
-Une fiche d'une page (A4, `index.html`, anglais `index.en.html`) un flyer A5 (`flyer.html`, `flyer.en.html`) et un flyer A4 plus complet (`flyer-a4.html`, `flyer-a4.en.html`), chacun aussi en version « Aube », aux couleurs du flyer patients Aube (`flyer-aube.html`, `flyer-a4-aube.html` et leurs `.en.html`), pour un soignant qui reçoit un rapport OUCH pour la première fois : ce que c'est, comment lire la première page, les deux versions, ce que le rapport ne dit pas. Décrits d'après la v0.22.0.
+Une fiche d'une page (A4, `index.html`, anglais `index.en.html`) un flyer A5 (`flyer.html`, `flyer.en.html`) et un flyer A4 plus complet (`flyer-a4.html`, `flyer-a4.en.html`), chacun aussi en version « Aube », aux couleurs du flyer patients Aube (`flyer-aube.html`, `flyer-a4-aube.html` et leurs `.en.html`), pour un soignant qui reçoit un rapport OUCH pour la première fois : ce que c'est, comment lire la première page, les deux versions, ce que le rapport ne dit pas. Décrits d'après la v0.23.0.
 
 La couverture du rapport (`couverture.html`, `couverture.en.html`) est une variante du flyer A4 Aube, écrite pour le médecin qui reçoit le rapport : « Votre patient vous confie son rapport OUCH. », puis comment le lire. Elle n’est pas distribuée seule : l’application la met en première page du PDF quand la personne coche « Commencer par une page pour le médecin ». Si le flyer A4 Aube change, la reporter ici.
 
