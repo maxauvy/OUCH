@@ -47,6 +47,7 @@ Le projet a surtout besoin de regards de terrain. Dans l'ordre où cela coûte l
 2. **Donner un retour précis** : un libellé qui prête à confusion, une donnée qui manque, un seuil que vous contestez. Le plus simple est le [formulaire « Retour clinique »](https://github.com/maxauvy/OUCH/issues/new?template=retour-clinique.yml) ; il ne demande pas de savoir utiliser GitHub.
 3. **Essayer avec quelques patients** qui le souhaitent, et dire ce que le rapport a changé, ou non, en consultation. Le [protocole de test](protocole-de-test.md) décrit comment, et ce qui est (ou n'est pas) recueilli.
 4. **Relire les références** : une étude manquante ou mal résumée se signale de la même façon.
+5. **Diriger ou faire une thèse, un mémoire** : cinq sujets clés en main (médecine générale, DU douleur, IPA, kinésithérapie) sont décrits dans [`sujets-de-these.md`](../recherche/sujets-de-these.md).
 
 Ne mettez jamais de donnée de patient identifiable dans un retour : l'historique de démonstration suffit pour illustrer.
 

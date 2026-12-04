@@ -6,6 +6,9 @@ Chaque version est aussi une [release GitHub](https://github.com/maxauvy/OUCH/re
 
 ## [Non publié]
 
+### Ajouté
+- **Sujets de thèse et de mémoire, et un mail pour les associations de patients.** Dans `docs/recherche/` : une page qui présente OUCH comme terrain de thèse ou de mémoire (ce que le projet apporte, ce qu’il ne peut pas apporter, cinq sujets : généralistes face au rapport, vécu des patients, faisabilité en consultation, utilisabilité, kinésithérapeutes ; le cadre éthique reste à qualifier par la faculté), et les mails types pour un département de médecine générale, un DU douleur, un IFMK ou une formation IPA. Dans `docs/associations/` : un mail pour présenter OUCH à une association de patients, et une version courte pour un groupe. Ces textes, le mail aux CPTS et « Pourquoi recommander OUCH » (nouvel encadré « À l’origine d’OUCH » au verso) racontent maintenant l’origine du projet : un patient, conseillé par son centre douleur de suivre quelques indicateurs, qui n’a pas trouvé d’outil pour le faire ; et ils montrent sur quoi OUCH s’appuie (échelle 0-10 recommandée par IMMPACT et la HAS, seuils publiés, plus de vingt références).
+
 ## [0.22.2] - 2026-12-03
 
 ### Ajouté
