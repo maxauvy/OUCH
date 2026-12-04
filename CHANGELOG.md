@@ -6,6 +6,8 @@ Chaque version est aussi une [release GitHub](https://github.com/maxauvy/OUCH/re
 
 ## [Non publié]
 
+## [0.23.0] - 2026-12-04
+
 ### Ajouté
 - **Suivre ce qui n’est pas dans la liste, avec tes mots.** Acouphènes, nausées, fourmillements : jusqu’à trois indicateurs à toi, nommés comme tu le dirais. Dans Réglages › Ce que je note, « Ajouter le mien » demande un nom et une façon de le noter : plus ou moins fort de 0 à 10 (avec, si tu veux, tes mots aux deux bouts de l’échelle), présent ou non (Non · Un peu · Oui), ou combien de fois (0 à 3 ou plus). Sur Aujourd’hui, en bas des mesures, « Il manque quelque chose ? Ajoute-le avec tes mots » le crée sur place, de 0 à 10, par son seul nom. Il apparaît alors avec les autres mesures, marqué « avec tes mots ». Son nom et ses mots se changent ensuite ; sa façon de le noter non, pour que les jours déjà notés gardent leur sens. Retiré, il sort de la saisie mais les jours notés le gardent. Il revient avec une sauvegarde. Dans Journal › Mes habitudes, une carte « Avec tes mots » le montre sur la période : pour une échelle, sa courbe avec la douleur en pointillés à côté et sa moyenne ; pour « présent ou non » et « combien de fois », un carré par jour et le nombre de jours. Le rapport pour le médecin a un bloc « Indicateurs nommés par la personne », descriptif, avec la moyenne de la période précédente pour une échelle et la mention que ces échelles ne sont pas validées. L’export CSV ajoute une colonne par indicateur (« own: » et son nom).
 - **Aujourd’hui t’appelle par ton prénom.** Le prénom donné à l’installation ne servait qu’au partage, au rapport et à « Mon année ». Il est maintenant dans le petit salut sous le titre (« Bonjour Léa. Rien ne presse. »), et, une fois la douleur notée, une ligne dit « Merci, Léa. C’est noté. ». Sans prénom, rien ne change : le salut reste le même et aucun merci n’apparaît.
@@ -15,6 +17,7 @@ Chaque version est aussi une [release GitHub](https://github.com/maxauvy/OUCH/re
 
 ### Modifié
 - **La visite de la démo montre tout ce qui a bougé, et finit sur Aujourd’hui.** Elle passe de 3 à 7 étapes : la douleur du jour, la carte des jours plus durs, Partager (météo du jour, page pour les enfants), la courbe du Journal, Soulager, le rapport, puis retour sur Aujourd’hui, sur la ligne « Revenir à mon journal ». Qu’on la termine ou qu’on la passe, on se retrouve sur Aujourd’hui, en haut de la page, au lieu de rester sur Consultations. Ce que montre chaque étape reste au-dessus de la carte de la visite, qui passe en haut de l’écran quand la partie est tout en bas de la page. Le reste de l’écran est légèrement voilé. À la dernière étape, « Revoir la visite » la reprend du début.
+- **Les documents décrivent la 0.23.** Le guide pour les utilisateurs présente les indicateurs « avec tes mots » et la semaine en météo ; la note méthodologique gagne une page sur les ajouts de cette version (19 pages) : les indicateurs nommés par la personne, sans validation ni norme, et ce que montrent « Ta semaine en météo » et « Premiers pas ». Captures refaites.
 
 ## [0.22.2] - 2026-12-03
 
@@ -779,7 +782,8 @@ Première version publique.
 - 84 tests sur les sauvegardes, les tendances, le rapport et la météo de la douleur.
 - GitHub Actions épinglées par SHA, mises à jour groupées par Dependabot, déploiement continu sur GitHub Pages.
 
-[Non publié]: https://github.com/maxauvy/OUCH/compare/v0.22.2...HEAD
+[Non publié]: https://github.com/maxauvy/OUCH/compare/v0.23.0...HEAD
+[0.23.0]: https://github.com/maxauvy/OUCH/compare/v0.22.2...v0.23.0
 [0.22.2]: https://github.com/maxauvy/OUCH/compare/v0.22.1...v0.22.2
 [0.22.1]: https://github.com/maxauvy/OUCH/compare/v0.22.0...v0.22.1
 [0.22.0]: https://github.com/maxauvy/OUCH/compare/v0.21.0...v0.22.0
