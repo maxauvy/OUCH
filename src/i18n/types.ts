@@ -2416,6 +2416,20 @@ export interface Translations {
     hintThanks: string
   }
   /** « Un petit rappel ? » in « Pour toi », once, instead of a step of the first opening */
+  /** « Premiers pas »: three steps brought one at a time in « Pour toi » to a new journal (lib/firstSteps). */
+  firstSteps: {
+    step: string
+    reminderNext: string
+    soulagerLabel: string
+    soulagerText: string
+    soulagerDo: string
+    soulagerNext: string
+    curveLabel: string
+    curveText: string
+    curveDo: string
+    curveNext: string
+    later: string
+  }
   reminderOffer: {
     label: string
     body: string

@@ -23,6 +23,7 @@ import { useLeadList } from './useLeadList'
 import { useAllEntries, useLoggedEntries } from './useEntries'
 import { isRestDay } from '../lib/restDay'
 import { reminderOfferDue } from '../lib/reminderOffer'
+import { dueFirstSteps, newJournal } from '../lib/firstSteps'
 import { useMedications } from './useMedications'
 import { useSettings } from './useSettings'
 
@@ -61,6 +62,8 @@ export function useTodayMessages(): TodayMessages | null {
     // A stretch the person marked counts like a detected one: nothing is brought.
     // A quiet day the person chose is quiet like a flare: nothing is brought.
     const flare = (flaresApply(settings.illnesses) && flareUnderWay(logged, today)) || !!ongoingMarked(settings.markedFlares, today) || (!!allEntries && isRestDay(allEntries, today))
+    // The first day noted: the entries come newest first, but the order is not relied on.
+    const firstDay = logged.reduce<string | undefined>((first, e) => (!first || e.date < first ? e.date : first), undefined)
     const trialsOn = settings.suggestionsEnabled && settings.enabledFactors.includes('positiveActions')
     return todayMessages({
       today,
@@ -80,6 +83,8 @@ export function useTodayMessages(): TodayMessages | null {
       regularity: medications ? regularityReading(logged, medications, today) : null,
       yesterday: settings.suggestionsEnabled ? missedYesterday(logged, today) : null,
       reminder: !IS_DEMO && reminderOfferDue({ loggedDays: logged.length, reminderEnabled: settings.reminderEnabled, agendaReminder: !!settings.agendaReminder }),
+      newJournal: !IS_DEMO && newJournal(firstDay, today),
+      firstSteps: IS_DEMO ? [] : dueFirstSteps({ loggedDays: logged.length, firstDay, today }),
       goodDay: goodDayHint(logged, flareDaySet(flares?.detectable ? flares.episodes : []), today),
       trial: settings.leadTrial,
     })
