@@ -37,7 +37,6 @@ Il manque aujourd’hui une évaluation de terrain, conduite de manière indépe
 
 - l’accès à l’application et au mode démonstration, ainsi que des explications détaillées sur son fonctionnement ;
 - la documentation existante : plaquette à destination des soignants, guide « Lire un rapport OUCH », note méthodologique, carte A6 à remettre aux patients, [protocole de pilote](../medecins-traitants/pilote.md) ;
-- la diffusion d’un appel à participation auprès des utilisateurs, dans la rubrique « Nouveautés » de l’application, une fois l’étude validée par le comité compétent ;
 - un appui technique tout au long du travail.
 
 Le projet ne peut en revanche pas assurer :
@@ -62,7 +61,7 @@ Chaque sujet peut être adapté, restreint ou réorienté par l’étudiant et s
 ### 2. Vécu des patients douloureux chroniques utilisant un carnet de douleur numérique
 
 - **Question de recherche.** Qu’apporte la tenue quotidienne d’un carnet de douleur, et quelle charge représente-t-elle : sentiment de maîtrise, effet sur la relation de soin, motifs d’abandon ?
-- **Méthode.** Étude qualitative par entretiens semi-dirigés auprès de 12 à 20 patients utilisant OUCH depuis au moins un mois, recrutés par un appel dans l’application ou par l’intermédiaire de leur médecin.
+- **Méthode.** Étude qualitative par entretiens semi-dirigés auprès de 12 à 20 patients utilisant OUCH depuis au moins un mois, recrutés par l’intermédiaire de leur médecin.
 - **Filières.** Thèse de médecine générale, mémoire de DU ou DIU douleur, mémoire d’IPA, master de santé publique.
 - **Faisabilité.** Bonne, sous réserve d’un examen attentif du cadre éthique, les participants étant des patients (voir ci-dessous).
 
