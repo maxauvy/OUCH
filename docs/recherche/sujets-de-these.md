@@ -75,7 +75,7 @@ Chaque sujet peut être adapté, restreint ou réorienté par l’étudiant et s
 ### 4. Évaluation de l’utilisabilité d’OUCH auprès de personnes douloureuses chroniques
 
 - **Question de recherche.** L’application reste-t-elle utilisable dans les périodes difficiles, en présence de fatigue, de douleurs des mains ou de troubles de la concentration ? Quelles difficultés les patients rencontrent-ils ?
-- **Méthode.** Tests d’utilisabilité auprès de 8 à 12 patients : réalisation de tâches avec verbalisation (saisir une journée, préparer un rapport), questionnaire d’utilisabilité standardisé (par exemple le System Usability Scale, sous réserve de vérifier l’existence d’une version française validée), puis court entretien.
+- **Méthode.** Tests d’utilisabilité auprès de 8 à 12 patients : réalisation de tâches avec verbalisation (saisir une journée, préparer un rapport), questionnaire d’utilisabilité standardisé, par exemple le F-SUS, version française validée du System Usability Scale (Gronier et Baudet, *International Journal of Human-Computer Interaction*, 2021, doi:10.1080/10447318.2021.1898828), puis court entretien.
 - **Filières.** Mémoire d’IPA, master en e-santé ou en ergonomie, mémoire de DU douleur.
 - **Faisabilité.** Bonne : les séances sont courtes et peuvent se tenir à distance. Les résultats sont directement exploitables pour améliorer l’application.
 
