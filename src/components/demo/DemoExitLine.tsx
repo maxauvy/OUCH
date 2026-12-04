@@ -12,6 +12,7 @@ export function DemoExitLine() {
   return (
     <aside
       aria-label={t.settingsTitle}
+      data-tour="demo-line"
       className="flex items-center gap-2.5 rounded-[var(--radius-card)] py-2 pl-3 pr-2 text-caption"
       style={{ background: 'var(--color-brand)', color: 'var(--color-on-brand)' }}
     >

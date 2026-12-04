@@ -110,7 +110,7 @@ export function TodayPage({
         }
       />
       {(canShareWeather || onOpenKids) && (
-        <section aria-labelledby="share-title" className="flex flex-col gap-2">
+        <section aria-labelledby="share-title" data-tour="share" className="flex flex-col gap-2">
           <GroupCaption>
             <span id="share-title">{t.today.shareTitle}</span>
           </GroupCaption>

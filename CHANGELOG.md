@@ -9,6 +9,9 @@ Chaque version est aussi une [release GitHub](https://github.com/maxauvy/OUCH/re
 ### Ajouté
 - **Sujets de thèse et de mémoire, et un mail pour les associations de patients.** Dans `docs/recherche/` : une page qui présente OUCH comme terrain de thèse ou de mémoire (ce que le projet apporte, ce qu’il ne peut pas apporter, cinq sujets : généralistes face au rapport, vécu des patients, faisabilité en consultation, utilisabilité, kinésithérapeutes ; le cadre éthique reste à qualifier par la faculté), et les mails types pour un département de médecine générale, un DU douleur, un IFMK ou une formation IPA. Dans `docs/associations/` : un mail pour présenter OUCH à une association de patients, et une version courte pour un groupe. Ces textes, le mail aux CPTS et « Pourquoi recommander OUCH » (nouvel encadré « À l’origine d’OUCH » au verso) racontent maintenant l’origine du projet : un patient, conseillé par son centre douleur de suivre quelques indicateurs, qui n’a pas trouvé d’outil pour le faire ; et ils montrent sur quoi OUCH s’appuie (échelle 0-10 recommandée par IMMPACT et la HAS, seuils publiés, plus de vingt références).
 
+### Modifié
+- **La visite de la démo montre tout ce qui a bougé, et finit sur Aujourd’hui.** Elle passe de 3 à 7 étapes : la douleur du jour, la carte des jours plus durs, Partager (météo du jour, page pour les enfants), la courbe du Journal, Soulager, le rapport, puis retour sur Aujourd’hui, sur la ligne « Revenir à mon journal ». Qu’on la termine ou qu’on la passe, on se retrouve sur Aujourd’hui, en haut de la page, au lieu de rester sur Consultations. Ce que montre chaque étape reste au-dessus de la carte de la visite, qui passe en haut de l’écran quand la partie est tout en bas de la page. Le reste de l’écran est légèrement voilé. À la dernière étape, « Revoir la visite » la reprend du début.
+
 ## [0.22.2] - 2026-12-03
 
 ### Ajouté

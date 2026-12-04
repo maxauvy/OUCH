@@ -93,7 +93,7 @@ export function SoulagerPage({ request, onExit }: { request?: SoulagerView; onEx
         </div>
 
         {view === 'home' && (
-          <section aria-label={p.title} className={`flex gap-3 rounded-[var(--radius-card)] ${rich ? 'p-[18px]' : 'py-3.5 px-3.5'}`} style={{ background: 'var(--color-brand-soft)', boxShadow: rich ? undefined : 'var(--tint-edge, none)' }}>
+          <section aria-label={p.title} data-tour="soulager" className={`flex gap-3 rounded-[var(--radius-card)] ${rich ? 'p-[18px]' : 'py-3.5 px-3.5'}`} style={{ background: 'var(--color-brand-soft)', boxShadow: rich ? undefined : 'var(--tint-edge, none)' }}>
             {!rich && (
               <span className="w-9 h-9 shrink-0 rounded-full flex items-center justify-center" style={{ background: 'var(--color-surface)', color: 'var(--color-brand)' }} aria-hidden>
                 <IconMessageHeart size={20} stroke={1.8} />
@@ -118,7 +118,7 @@ export function SoulagerPage({ request, onExit }: { request?: SoulagerView; onEx
         )}
 
         {view === 'home' && rich && (
-          <section aria-labelledby="relief-group" className="flex flex-col gap-2.5">
+          <section aria-labelledby="relief-group" data-tour="soulager" className="flex flex-col gap-2.5">
             <h2 id="relief-group" className="section-title text-heading font-bold px-1 mt-1">
               {s.group}
             </h2>
@@ -150,7 +150,7 @@ export function SoulagerPage({ request, onExit }: { request?: SoulagerView; onEx
         )}
 
         {view === 'home' && !rich && (
-          <Card>
+          <Card tour="soulager">
             <SectionTitle icon={IconWind}>{s.group}</SectionTitle>
             <div className="flex flex-col gap-2">
               <Pick icon={<IconWind size={20} stroke={1.8} aria-hidden />} title={t.breathTitle} hint={s.breathHint} onClick={() => setView('breath')} />
