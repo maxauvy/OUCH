@@ -363,8 +363,19 @@ export function HealthEntryLayout({
   if (notesBlock) lightItems.push({ key: 'note', label: t.hardDays.lightNote, icon: IconPencil, filled: !!local.notes, content: notesBlock })
 
   const [hour] = useState(() => new Date().getHours())
-  // One soft line under the title, only while nothing is noted and the form is the full one.
-  const greeting = isToday && ready && !lightToday && !restToday &&local.painLevel === undefined ? t.today.greeting[dayPart(hour)] : null
+  // One soft line under the title, on the full form of today: a greeting while nothing is noted, then, for someone who gave a first name,
+  // a thank-you once the pain is noted. The first name is used in both when there is one; without it, nothing is said after.
+  const name = settings.displayName.trim()
+  const fullToday = isToday && ready && !lightToday && !restToday
+  const greeting = !fullToday
+    ? null
+    : local.painLevel === undefined
+      ? name
+        ? format(t.today.greetingNamed[dayPart(hour)], { name })
+        : t.today.greeting[dayPart(hour)]
+      : name
+        ? format(t.today.thanksNamed, { name })
+        : null
 
   const header = (
       <div ref={page ? headAnchor : undefined} className="flex items-center justify-between px-1">

@@ -46,6 +46,8 @@ import { markedSpans, timelineItems, trialSpans } from '../lib/trendsTimeline'
 import { weekdayProfile } from '../lib/weekdays'
 import { format, useLocale, useTranslation } from '../i18n'
 import { IndicatorsCard } from '../components/trends/IndicatorsCard'
+import { FirstWeekBars } from '../components/firstweek/FirstWeek'
+import { firstWeek } from '../lib/firstWeek'
 import { PainWordsCard } from '../components/trends/PainWordsCard'
 import { isOffered } from '../lib/indicatorCatalog'
 import { useEarlyAccess } from '../lib/earlyAccess'
@@ -181,6 +183,8 @@ export default function JournalReading({ detail, setDetail }: { detail: Detail |
     ] as const
   ).flatMap(([key, label, there]) => (there ? [[key, label] as const] : []))
 
+  // A new journal's first seven days, until the patterns arrive.
+  const week = firstWeek(entries ?? [], today)
   if (!entries) return null
 
   const meanPain = filtered.length ? filtered.reduce((sum, e) => sum + e.painLevel, 0) / filtered.length : null
@@ -319,12 +323,19 @@ export default function JournalReading({ detail, setDetail }: { detail: Detail |
         </Card>
       ) : (
         <>
-          {entries.length < PATTERN_MIN_DAYS && (
+          {/* A new journal's first week, in place of the wait for the patterns: something given back before them. */}
+          {week ? (
             <Card>
-              <p className="text-control" style={{ color: t.inkMuted }}>
-                {format(i18n.trends.emptyEarly, { n: entries.length }, language)}
-              </p>
+              <FirstWeekBars week={week} />
             </Card>
+          ) : (
+            entries.length < PATTERN_MIN_DAYS && (
+              <Card>
+                <p className="text-control" style={{ color: t.inkMuted }}>
+                  {format(i18n.trends.emptyEarly, { n: entries.length }, language)}
+                </p>
+              </Card>
+            )
           )}
 
           <Card tour="trends-chart">

@@ -24,6 +24,7 @@ import { useAllEntries, useLoggedEntries } from './useEntries'
 import { isRestDay } from '../lib/restDay'
 import { reminderOfferDue } from '../lib/reminderOffer'
 import { dueFirstSteps, newJournal } from '../lib/firstSteps'
+import { firstWeek } from '../lib/firstWeek'
 import { useMedications } from './useMedications'
 import { useSettings } from './useSettings'
 
@@ -85,6 +86,7 @@ export function useTodayMessages(): TodayMessages | null {
       reminder: !IS_DEMO && reminderOfferDue({ loggedDays: logged.length, reminderEnabled: settings.reminderEnabled, agendaReminder: !!settings.agendaReminder }),
       newJournal: !IS_DEMO && newJournal(firstDay, today),
       firstSteps: IS_DEMO ? [] : dueFirstSteps({ loggedDays: logged.length, firstDay, today }),
+      firstWeek: IS_DEMO ? null : firstWeek(logged, today),
       goodDay: goodDayHint(logged, flareDaySet(flares?.detectable ? flares.episodes : []), today),
       trial: settings.leadTrial,
     })

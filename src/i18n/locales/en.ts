@@ -396,6 +396,13 @@ const en: Translations = {
       evening: 'Whenever you like, a minute for your day.',
       night: 'If you are awake, one line is enough.',
     },
+    greetingNamed: {
+      morning: 'Good morning, {{name}}. No rush.',
+      afternoon: 'Take the time you need, {{name}}.',
+      evening: 'Whenever you like, {{name}}, a minute for your day.',
+      night: 'If you are awake, {{name}}, one line is enough.',
+    },
+    thanksNamed: 'Thank you, {{name}}. It is noted.',
     backToToday: 'Today',
     shareTitle: 'Share',
     shareWeather: "Today's weather",
@@ -790,6 +797,27 @@ const en: Translations = {
     pluvieux: 'Rainy',
     orageux: 'Stormy',
     neige: 'Snowy',
+  },
+
+  firstWeek: {
+    caption: 'After 7 days noted',
+    title: 'Your first week',
+    skyTitle: 'Your week in weather',
+    mostly: {
+      1: 'A mostly clear week.',
+      2: 'A week with a few clouds.',
+      3: 'A mostly cloudy week.',
+      4: 'A mostly rainy week.',
+      5: 'A mostly stormy week.',
+    },
+    clearest: 'The clearest sky: {{day}}.',
+    spread: 'Your pain went from {{min}} to {{max}}.',
+    same: 'Your pain stayed at {{min}}.',
+    softest: 'The gentlest day was {{day}}.',
+    next: 'The first patterns will show at about 2 weeks. Nothing more to do than note, at your own pace.',
+    see: 'See the Journal',
+    dayWeather: '{{day}}: {{weather}}',
+    dayPain: '{{day}}: {{n}} out of 10',
   },
 
   painWeatherLevels: {
