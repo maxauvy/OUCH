@@ -142,6 +142,9 @@
   --cat-stress-soft: #fdece3;
   --cat-fog: #0d5c8c;
   --cat-fog-soft: #e3eef6;
+  /* The person's own indicators: the app's own colour, in every mode (the brand follows the mode). */
+  --cat-own: var(--color-brand);
+  --cat-own-soft: var(--color-brand-soft);
   --cat-mood: #1c7a4a;
   --cat-mood-soft: #e4f4ea;
   --cat-activity: #0f766e;

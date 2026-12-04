@@ -605,6 +605,49 @@ export interface Translations {
     neige: string
   }
 
+  /** « Avec tes mots »: the person's own indicators (lib/ownIndicators.ts). */
+  ownIndicators: {
+    tag: string
+    settingsTitle: string
+    settingsHelper: string
+    add: string
+    full: string
+    edit: string
+    retire: string
+    /** {{name}} */
+    retireConfirm: string
+    sheetAdd: string
+    /** {{name}} */
+    sheetEdit: string
+    close: string
+    nameLabel: string
+    nameHint: string
+    namePlaceholder: string
+    nameTaken: string
+    formLabel: string
+    formLocked: string
+    forms: Record<'scale' | 'presence' | 'count', string>
+    endsLabel: string
+    lowPlaceholder: string
+    highPlaceholder: string
+    save: string
+    saveEdit: string
+    sheetNote: string
+    /** A scale's end words when the person gave none. */
+    defaultLow: string
+    defaultHigh: string
+    /** No, a little, yes. */
+    presence: [string, string, string]
+    /** 0, 1, 2, 3 or more. */
+    count: [string, string, string, string]
+    inlineAsk: string
+    inlineLink: string
+    inlineTitle: string
+    inlineAdd: string
+    inlineCancel: string
+    inlineHint: string
+  }
+
   /** « Ta première semaine »: a new journal's first seven days, in « Pour toi » (in the weather) and in the Journal (in bars). */
   firstWeek: {
     caption: string

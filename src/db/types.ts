@@ -227,6 +227,9 @@ export interface DailyEntry {
   painLocations?: BodyZone[]
   periodDay?: boolean
   notes?: string
+  /** The person's own indicators (`Settings.ownIndicators`), by id: 0–10 for a scale, 0 / 1 / 2 (no, a little, yes) for a presence,
+   * 0–3 for a count (3: three or more). Named by the person, not validated, no score. */
+  own?: Record<string, number>
 }
 
 /** A day on which a pain level was actually given. The analyses (report,
@@ -615,6 +618,27 @@ export interface Settings {
   /** « Suivi kiné »: the series of sessions under way, how many were planned and the day it started; the sessions are counted from the days
    * marked « Séance de kiné » and the physio appointments noted. Restored from a backup. */
   physioSeries?: PhysioSeries
+  /** The person's own indicators, named with their words (see lib/ownIndicators.ts). A retired one stays listed, so its days still read. Restored from a backup. */
+  ownIndicators?: OwnIndicator[]
+}
+
+/** How an indicator of the person's own is noted: 0 to 10, present or not (no, a little, yes), or how many times (0 to 3 or more). */
+export const OWN_FORMS = ['scale', 'presence', 'count'] as const
+export type OwnForm = (typeof OWN_FORMS)[number]
+
+/** An indicator the person added, with their own name for it. */
+export interface OwnIndicator {
+  /** Stable key of its values in `DailyEntry.own`. */
+  id: string
+  name: string
+  form: OwnForm
+  /** For a scale: the person's words at 0 and at 10, when given. */
+  low?: string
+  high?: string
+  /** The day it was added. */
+  createdOn: string
+  /** Taken out of the day's form; its days keep their values. */
+  retired?: true
 }
 
 /** The evening answer on the physio's exercises. */

@@ -47,6 +47,7 @@ import { updateSettings } from '../../db'
 import { WeatherField } from './WeatherField'
 import { TodaySkyBackdrop, TodaySkyLine } from './TodaySky'
 import { format, useLocale, useTranslation } from '../../i18n'
+import { ownRows } from '../own/ownMeasureRows'
 import { useRichLook } from '../../lib/look'
 import { AppLogo } from '../ui/AppLogo'
 import { FloatingTop } from '../layout/FloatingTop'
@@ -283,7 +284,8 @@ export function HealthEntryLayout({
           ? loggedText(new Date(local.createdAt), daysLate({ date, createdAt: local.createdAt }))
           : ''
 
-  const metricRows = entryRows({ t, intlLocale, local, setField, settings, has, knownTriggers })
+  // The person's own indicators come after the others; the way to add one only on today's page.
+  const metricRows = [...entryRows({ t, intlLocale, local, setField, settings, has, knownTriggers }), ...ownRows({ settings, local, setField, canAddHere: isToday })]
 
   // A part of the form under its name: a caption above the card, or, in the weather look, the card's own title.
   const titled = (caption: string, icon: typeof IconMapPin, tone: string, body: ReactNode) =>
