@@ -6,6 +6,9 @@ Chaque version est aussi une [release GitHub](https://github.com/maxauvy/OUCH/re
 
 ## [Non publié]
 
+### Modifié
+- **La visite de la démo montre tout ce qui a bougé, et finit sur Aujourd’hui.** Elle passe de 3 à 7 étapes : la douleur du jour, la carte des jours plus durs, Partager (météo du jour, page pour les enfants), la courbe du Journal, Soulager, le rapport, puis retour sur Aujourd’hui, sur la ligne « Revenir à mon journal ». Qu’on la termine ou qu’on la passe, on se retrouve sur Aujourd’hui, en haut de la page, au lieu de rester sur Consultations. Ce que montre chaque étape reste au-dessus de la carte de la visite, qui passe en haut de l’écran quand la partie est tout en bas de la page. Le reste de l’écran est légèrement voilé. À la dernière étape, « Revoir la visite » la reprend du début.
+
 ## [0.22.2] - 2026-12-03
 
 ### Ajouté

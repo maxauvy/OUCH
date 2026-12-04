@@ -57,6 +57,7 @@ export function HardDaysCard({ date, card, light }: { date: string; card: Card |
   return (
     <section
       aria-label={t.label}
+      data-tour="hard-days"
       className={`relative flex gap-3 rounded-[var(--radius-card)] ${rich ? 'p-[18px] pr-12' : 'py-3.5 pl-3.5 pr-12'}`}
       style={{ background: 'var(--color-brand-soft)', boxShadow: rich ? undefined : 'var(--tint-edge, none)' }}
     >

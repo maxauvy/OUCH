@@ -824,6 +824,20 @@ html.page-fading main ~ nav {
   }
 }
 
+/* Around what the step speaks of, the rest of the screen lightly veiled: a soft dimming, not a dark mask. */
+.tour-veil {
+  border-radius: var(--radius-card);
+  box-shadow: 0 0 0 200vmax rgba(20, 24, 48, 0.16);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .tour-veil {
+    box-shadow: 0 0 0 200vmax rgba(0, 0, 0, 0.4);
+  }
+}
+:root[data-theme='dark'] .tour-veil {
+  box-shadow: 0 0 0 200vmax rgba(0, 0, 0, 0.4);
+}
+
 .tour-glow {
   outline: 3px solid color-mix(in srgb, var(--color-brand) 60%, transparent);
   outline-offset: 3px;
