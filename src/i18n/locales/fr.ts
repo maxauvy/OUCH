@@ -840,6 +840,14 @@ const fr: Translations = {
     inlineAdd: 'Ajouter',
     inlineCancel: 'Annuler',
     inlineHint: 'Avec tes mots, comme tu le dirais. Il se notera de 0 à 10, ici chaque jour. Tu pourras le renommer ou le retirer dans Réglages.',
+    journalTitle: 'Avec tes mots',
+    journalScale: 'En moyenne {{v}} sur 10, sur {{n}} {{n:jour noté|jours notés}}.',
+    journalPresence: 'Présent {{d}} {{d:jour|jours}} sur {{n}} {{n:jour noté|jours notés}} : un peu {{a}}, oui {{b}}.',
+    journalCount: 'Au moins une fois {{d}} {{d:jour|jours}} sur {{n}} {{n:jour noté|jours notés}}, {{total}} en tout.',
+    journalNone: 'Pas encore noté sur cette période.',
+    journalPain: 'la douleur, en pointillés',
+    retired: 'retiré',
+    journalNote: 'Ce que tu as nommé, tel que tu l’as noté : rien n’est comparé à une norme.',
   },
 
   firstWeek: {
@@ -1348,6 +1356,15 @@ const fr: Translations = {
       note: 'Durée du « dérouillage » telle que la personne l’a notée ; échelle non validée, sans seuil ni comparaison.',
       bands: { none: 'aucune', lt30: 'moins de 30 min', '30to60': '30 min à 1 h', '1to2h': '1 à 2 h', gt2h: 'plus de 2 h' },
       band: '{{n}} {{n:jour|jours}}',
+    },
+    own: {
+      title: 'Indicateurs nommés par la personne',
+      scale: '{{name}}{{ends}} : en moyenne {{v}} sur 10, sur {{n}} {{n:jour noté|jours notés}}.',
+      scaleEnds: ' (0 « {{low}} », 10 « {{high}} »)',
+      scalePrevious: 'Période précédente : {{v}}.',
+      presence: '{{name}} : présent {{d}} {{d:jour|jours}} sur {{n}} {{n:jour noté|jours notés}} (un peu {{a}}, oui {{b}}).',
+      count: '{{name}} : au moins une fois {{d}} {{d:jour|jours}} sur {{n}} {{n:jour noté|jours notés}}, {{total}} en tout (« 3 ou plus » compte pour 3).',
+      note: 'Nommés et notés par la personne avec ses mots ; échelles non validées, descriptives, sans seuil ni norme.',
     },
     nightWakings: {
       title: 'Réveils à cause de la douleur',

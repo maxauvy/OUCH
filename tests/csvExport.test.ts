@@ -144,3 +144,17 @@ test('the P2 indicators go out in their own columns', () => {
   const c = cells(journalCsv([entry('2026-10-01', { legPain: 'belowKnee', symptomTags: ['tingling', 'shocks'], spasms: 4, feverInfection: false, newSymptom: true, sensorySensitivity: 7 })], { includeNotes: true }))
   assert.deepEqual([c.leg_pain, c.symptom_tags, c.spasms, c.fever_infection, c.new_symptom, c.sensory_sensitivity], ['belowKnee', 'tingling|shocks', '4', '0', '1', '7'])
 })
+
+test('own indicators get a column each, before the notes, only when a day carries them', () => {
+  const list = [
+    { id: 'own-a', name: 'Acouphènes', form: 'scale' as const, createdOn: '2026-10-01' },
+    { id: 'own-b', name: 'Nausées', form: 'presence' as const, createdOn: '2026-10-01', retired: true as const },
+    { id: 'own-c', name: 'Nausées', form: 'count' as const, createdOn: '2026-10-02' },
+    { id: 'own-d', name: 'Vertiges', form: 'scale' as const, createdOn: '2026-10-01', retired: true as const },
+  ]
+  const csv = journalCsv([entry('2026-10-02', { own: { 'own-a': 6, 'own-c': 2 }, notes: 'n' }), entry('2026-10-01', { own: { 'own-b': 1, 'own-c': 9 } })], { includeNotes: true, ownIndicators: list })
+  const [header, first, second] = csv.trim().split('\r\n').map((l) => l.split(','))
+  assert.deepEqual(header.slice(-4), ['own:Acouphènes', 'own:Nausées', 'own:Nausées (2)', 'notes'])
+  assert.deepEqual(first.slice(-4), ['', '1', '', ''])
+  assert.deepEqual(second.slice(-4), ['6', '', '2', 'n'])
+})

@@ -46,6 +46,7 @@ import { markedSpans, timelineItems, trialSpans } from '../lib/trendsTimeline'
 import { weekdayProfile } from '../lib/weekdays'
 import { format, useLocale, useTranslation } from '../i18n'
 import { IndicatorsCard } from '../components/trends/IndicatorsCard'
+import { OwnJournalCard } from '../components/own/OwnJournalCard'
 import { FirstWeekBars } from '../components/firstweek/FirstWeek'
 import { firstWeek } from '../lib/firstWeek'
 import { PainWordsCard } from '../components/trends/PainWordsCard'
@@ -272,6 +273,7 @@ export default function JournalReading({ detail, setDetail }: { detail: Detail |
                 </Card>
               )}
               <IndicatorsCard entries={filtered} />
+              <OwnJournalCard list={settings.ownIndicators} entries={filtered} />
               {settings.enabledFactors.includes('activity') && <PacingCard entries={entries} />}
               {flares?.detectable && <BeforeFlaresCard entries={entries} episodes={flares.episodes} />}
               <BeforeGoodDaysCard entries={entries} flareDays={flareDays} />
