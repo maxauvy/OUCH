@@ -47,6 +47,7 @@ import { FLAT_BELOW, trend, type Trend } from '../../lib/trend'
 import { AppLogo } from '../ui/AppLogo'
 import { summarizeNightWakings } from '../../lib/nightWakings'
 import { otherIndicatorLines } from '../../lib/indicatorLines'
+import { ownLines } from '../../lib/ownSummary'
 import { isPaletteWord } from '../../lib/painWords'
 import { summarizeHeadaches } from '../../lib/indicatorSummaries'
 import { MORNING_STIFFNESS_BANDS } from '../../db/types'
@@ -301,6 +302,7 @@ function gpPages(d: ReportData): Block[][] {
       d.options.includeStiffness && <StiffnessBlock d={d} />,
       d.options.includeNightWakings && <NightWakingsBlock d={d} />,
       <OtherIndicatorsBlock d={d} />,
+      <OwnIndicatorsBlock d={d} />,
       d.weekdays && <WeekdaysBlock d={d} />,
       d.goodDays && <GoodDaysBlock d={d} />,
       (d.noticed.length > 0 || d.trials.length > 0) && <Noticed d={d} />,
@@ -492,6 +494,7 @@ function painClinicLayout(d: ReportData): { pages: Block[][]; labels: string[] }
         d.options.includeStiffness && <StiffnessBlock d={d} />,
         d.options.includeNightWakings && <NightWakingsBlock d={d} />,
         <OtherIndicatorsBlock d={d} />,
+        <OwnIndicatorsBlock d={d} />,
       ],
     },
     {
@@ -2388,6 +2391,25 @@ function References({
           </li>
         ))}
       </ol>
+    </>
+  )
+}
+
+/** The indicators the patient named in their own words: described as noted, marked as theirs, never scored. */
+function OwnIndicatorsBlock({ d }: { d: ReportData }) {
+  const { f } = d
+  const t = f.t.own
+  const lines = ownLines(d.options.ownIndicators, d.current, d.previous, t, f.format, (v) => f.nf(v))
+  if (lines.length === 0) return null
+  return (
+    <>
+      <H level={2} kind="indicators">{t.title}</H>
+      <ul>
+        {lines.map((line) => (
+          <li key={line}>{line}</li>
+        ))}
+      </ul>
+      <p className="r-small">{t.note}</p>
     </>
   )
 }

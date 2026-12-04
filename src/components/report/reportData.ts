@@ -1,5 +1,5 @@
 import { summarizePainWords, type PainWordsSummary } from '../../lib/painWords'
-import type { DailyEntry, FlareFactor, LoggedEntry, Illness, IllnessDetails, MarkedFlare, Medication, PastConsultation, PhysioSeries } from '../../db/types'
+import type { DailyEntry, FlareFactor, LoggedEntry, Illness, IllnessDetails, MarkedFlare, Medication, OwnIndicator, PastConsultation, PhysioSeries } from '../../db/types'
 import type { Language } from '../../i18n'
 import { canDetectFlares, detectFlares, flareDayCount, flareDaySet, flaresApply, type FlareEpisode } from '../../lib/flares'
 import { flareContext, type FlareContext } from '../../lib/flareContext'
@@ -59,6 +59,8 @@ interface ReportOptions {
   includeStiffness?: boolean
   /** Same for the wakings because of pain */
   includeNightWakings?: boolean
+  /** The indicators the patient named in their own words (Settings), retired ones included: those with days in the period go on the report */
+  ownIndicators?: OwnIndicator[]
   includeNotes: boolean
   includeCycle: boolean
   /** Made in the demo: every page says the data is made up */

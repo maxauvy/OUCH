@@ -838,6 +838,14 @@ const en: Translations = {
     inlineAdd: 'Add',
     inlineCancel: 'Cancel',
     inlineHint: 'In your words, the way you would say it. It will be noted from 0 to 10, here every day. You can rename or remove it in Settings.',
+    journalTitle: 'In your words',
+    journalScale: 'On average {{v}} out of 10, over {{n}} {{n:day|days}} noted.',
+    journalPresence: 'Present {{d}} {{d:day|days}} out of {{n}} {{n:day|days}} noted: a little {{a}}, yes {{b}}.',
+    journalCount: 'At least once on {{d}} {{d:day|days}} out of {{n}} {{n:day|days}} noted, {{total}} in all.',
+    journalNone: 'Not noted yet over this period.',
+    journalPain: 'pain, dotted',
+    retired: 'removed',
+    journalNote: 'What you named, as you noted it: nothing is compared with a norm.',
   },
 
   firstWeek: {
@@ -1343,6 +1351,15 @@ const en: Translations = {
       note: 'How long it took to loosen up, as the person noted it; not a validated scale, with no threshold or comparison.',
       bands: { none: 'none', lt30: 'under 30 min', '30to60': '30 min to 1 h', '1to2h': '1 to 2 h', gt2h: 'over 2 h' },
       band: '{{n}} {{n:day|days}}',
+    },
+    own: {
+      title: 'Indicators named by the person',
+      scale: '{{name}}{{ends}}: on average {{v}} out of 10, over {{n}} {{n:day|days}} noted.',
+      scaleEnds: ' (0 “{{low}}”, 10 “{{high}}”)',
+      scalePrevious: 'Previous period: {{v}}.',
+      presence: '{{name}}: present {{d}} {{d:day|days}} out of {{n}} {{n:day|days}} noted (a little {{a}}, yes {{b}}).',
+      count: '{{name}}: at least once on {{d}} {{d:day|days}} out of {{n}} {{n:day|days}} noted, {{total}} in all (“3 or more” counts as 3).',
+      note: 'Named and noted by the person in their own words; not validated scales, descriptive, with no threshold or norm.',
     },
     nightWakings: {
       title: 'Waking up because of pain',

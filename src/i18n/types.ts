@@ -646,6 +646,18 @@ export interface Translations {
     inlineAdd: string
     inlineCancel: string
     inlineHint: string
+    /** Journal › Mes habitudes: the card of the person's own indicators over the range. */
+    journalTitle: string
+    /** `{{v}}` mean, `{{n}}` days noted */
+    journalScale: string
+    /** `{{d}}` days present of `{{n}}` noted, `{{a}}` a little, `{{b}}` yes */
+    journalPresence: string
+    /** `{{d}}` days with at least one of `{{n}}` noted, `{{total}}` in all */
+    journalCount: string
+    journalNone: string
+    journalPain: string
+    retired: string
+    journalNote: string
   }
 
   /** « Ta première semaine »: a new journal's first seven days, in « Pour toi » (in the weather) and in the Journal (in bars). */
@@ -1142,6 +1154,21 @@ export interface Translations {
       band: string
     }
     /** Wakings because of pain, as the patient noted them (not validated), described. */
+    /** The person's own indicators (lib/ownSummary.ts). */
+    own: {
+      title: string
+      /** `{{name}}`, `{{ends}}` (scaleEnds or empty), `{{v}}` mean, `{{n}}` days noted */
+      scale: string
+      /** `{{low}}`, `{{high}}`: the person's words at both ends */
+      scaleEnds: string
+      /** `{{v}}` mean over the period before */
+      scalePrevious: string
+      /** `{{name}}`, `{{d}}` days present of `{{n}}` noted, `{{a}}` a little, `{{b}}` yes */
+      presence: string
+      /** `{{name}}`, `{{d}}` days with at least one of `{{n}}` noted, `{{total}}` in all */
+      count: string
+      note: string
+    }
     nightWakings: {
       title: string
       /** `{{n}}` days noted, `{{w}}` of them with at least one waking */

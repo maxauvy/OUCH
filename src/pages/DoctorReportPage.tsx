@@ -146,12 +146,13 @@ export function DoctorReportPage({ onBack }: { onBack: () => void }) {
             physio: physioOn ? { series: settings.physioSeries } : undefined,
             includeStiffness: settings.enabledFactors.includes('morningStiffness') && isOffered('morningStiffness', earlyAccess),
             includeNightWakings: settings.enabledFactors.includes('nightWaking') && isOffered('nightWaking', earlyAccess),
+            ownIndicators: settings.ownIndicators,
             includeNotes,
             includeCycle,
             demo: IS_DEMO,
           })
         : null,
-    [entries, medications, variant, language, consultation, lastOfKind?.date, previousStart, today, patientName, birthDate, settings.illnesses, settings.illnessStatus, settings.otherIllnessName, settings.illnessYear, settings.leadChoices, settings.enabledFactors, earlyAccess, settings.leadTrialHistory, settings.leadTrial, settings.markedFlares, physioOn, settings.physioSeries, pastAppointments, lastNote, includeLastNote, customCompare, compareValid, spanA, spanB, agenda, includeNotes, includeCycle]
+    [entries, medications, variant, language, consultation, lastOfKind?.date, previousStart, today, patientName, birthDate, settings.illnesses, settings.illnessStatus, settings.otherIllnessName, settings.illnessYear, settings.leadChoices, settings.enabledFactors, earlyAccess, settings.leadTrialHistory, settings.leadTrial, settings.markedFlares, physioOn, settings.physioSeries, settings.ownIndicators, pastAppointments, lastNote, includeLastNote, customCompare, compareValid, spanA, spanB, agenda, includeNotes, includeCycle]
   )
 
   // Browsers name the saved PDF after the page title.

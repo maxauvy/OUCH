@@ -4,12 +4,16 @@
 // that change with the treatments: one row per day, one row per intake.
 // Unlike the encrypted backup it cannot restore OUCH, and it is not encrypted.
 
-import type { DailyEntry, Medication } from '../db/types.ts'
+import type { DailyEntry, Medication, OwnIndicator } from '../db/types.ts'
 import { periodOn } from './medications.ts'
+import { ownValueFits } from './ownIndicators.ts'
+import { ownToShow } from './ownSummary.ts'
 
 interface CsvOptions {
   /** The free-text note of each day; off, the column is left out */
   includeNotes: boolean
+  /** The indicators the person named (Settings): one column each, `own:` and its name, for those with a day noted, before the notes */
+  ownIndicators?: OwnIndicator[]
 }
 
 const JOURNAL_COLUMNS = [
@@ -99,8 +103,16 @@ const byDate = (a: DailyEntry, b: DailyEntry) => a.date.localeCompare(b.date)
 /** One row per day with something noted, oldest first. An empty cell is "not
  * noted": a day without a pain level is not a day of pain 0. */
 export function journalCsv(entries: DailyEntry[], options: CsvOptions): string {
-  const columns = JOURNAL_COLUMNS.filter((c) => options.includeNotes || c !== 'notes')
-  const rows: Cell[][] = [[...columns]]
+  const columns = JOURNAL_COLUMNS.filter((c) => c !== 'notes')
+  const own = ownToShow(options.ownIndicators, entries)
+  // A retired one may carry the name of one in use: the later gets a number, so no two columns share a name.
+  const seen = new Map<string, number>()
+  const ownHeaders = own.map((o) => {
+    const n = (seen.get(o.name) ?? 0) + 1
+    seen.set(o.name, n)
+    return n > 1 ? `own:${o.name} (${n})` : `own:${o.name}`
+  })
+  const rows: Cell[][] = [[...columns, ...ownHeaders, ...(options.includeNotes ? ['notes'] : [])]]
   for (const e of [...entries].sort(byDate)) {
     const cells: Record<(typeof JOURNAL_COLUMNS)[number], Cell> = {
       date: e.date,
@@ -148,7 +160,11 @@ export function journalCsv(entries: DailyEntry[], options: CsvOptions): string {
       pain_words: e.painWords?.join(LIST_SEPARATOR),
       notes: e.notes,
     }
-    rows.push(columns.map((c) => cells[c]))
+    const ownCells = own.map((o) => {
+      const v = e.own?.[o.id]
+      return ownValueFits(o.form, v) ? v : undefined
+    })
+    rows.push([...columns.map((c) => cells[c]), ...ownCells, ...(options.includeNotes ? [cells.notes] : [])])
   }
   return lines(rows)
 }

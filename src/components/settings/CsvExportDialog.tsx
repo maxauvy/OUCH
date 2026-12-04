@@ -27,11 +27,11 @@ export function CsvExportDialog({ onClose }: { onClose: () => void }) {
     setBusy(true)
     setMessage(null)
     try {
-      const [entries, medications] = await Promise.all([db.entries.toArray(), db.medications.toArray()])
+      const [entries, medications, settings] = await Promise.all([db.entries.toArray(), db.medications.toArray(), db.settings.get(1)])
       const day = todayISO()
       const type = 'text/csv;charset=utf-8'
       const files = [
-        new File([journalCsv(entries, { includeNotes })], `ouch-journal-${day}.csv`, { type }),
+        new File([journalCsv(entries, { includeNotes, ownIndicators: settings?.ownIndicators })], `ouch-journal-${day}.csv`, { type }),
         new File([intakesCsv(entries, medications)], `ouch-prises-${day}.csv`, { type }),
       ]
       // On a phone the share sheet is the way to keep files (Files, mail…);
