@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { format as formatDate } from 'date-fns'
-import { IconAdjustmentsHorizontal, IconBell, IconCalendarEvent, IconCloudRain, IconCalendarMonth, IconCalendarWeek, IconBarbell, IconLeaf, IconPill, IconSparkles, IconSun, type Icon } from '@tabler/icons-react'
+import { IconAdjustmentsHorizontal, IconBell, IconCalendarEvent, IconCloudRain, IconCalendarMonth, IconCalendarWeek, IconBarbell, IconChartLine, IconLeaf, IconPill, IconSparkles, IconSun, IconWind, type Icon } from '@tabler/icons-react'
 import { updateSettings } from '../../db'
 import type { LoggedEntry, Settings } from '../../db/types'
 import { useLeadList } from '../../hooks/useLeadList'
@@ -12,6 +12,7 @@ import type { ActivityIllness } from '../../lib/activityEvidence'
 import { updateLeadsSeen } from '../../lib/leadsSeenStore'
 import { DROP_HPA } from '../../lib/forecast'
 import { markDone, postpone, type TodayMessage, type TodayMessages } from '../../lib/todayMessages'
+import { FIRST_STEPS, firstStepNumber } from '../../lib/firstSteps'
 import { format, useLanguage, useLocale, useTranslation } from '../../i18n'
 import { TrialCard } from '../entry/LeadHintCards'
 import { BUTTON, PRIMARY, SECONDARY } from './cardStyles'
@@ -28,14 +29,32 @@ interface CardAction {
   primary?: boolean
 }
 
+/** One of the « Premiers pas »: where it stands among them, and what comes next. */
+interface StepPath {
+  n: number
+  next: string
+}
+
 /** A message of the list: the soft tinted card of the day's page, without a cross (the list has "later"). */
-function ListCard({ icon: I, label, actions, children }: { icon: Icon; label: string; actions: CardAction[]; children: ReactNode }) {
+function ListCard({ icon: I, label, actions, step, children }: { icon: Icon; label: string; actions: CardAction[]; step?: StepPath; children: ReactNode }) {
+  const t = useTranslation().firstSteps
+  const language = useLanguage()
   return (
     <section aria-label={label} className="flex gap-3 rounded-[var(--radius-card)] py-3.5 px-3.5" style={{ background: 'var(--color-brand-soft)', boxShadow: 'var(--tint-edge, none)' }}>
       <span className="w-9 h-9 shrink-0 rounded-full flex items-center justify-center" style={{ background: 'var(--color-surface)', color: 'var(--color-brand)' }} aria-hidden>
         <I size={20} stroke={1.8} />
       </span>
       <div className="min-w-0">
+        {step && (
+          <p className="text-caption flex items-center gap-2 mb-0.5" style={{ color: 'var(--color-ink-muted)' }}>
+            {format(t.step, { n: step.n, total: FIRST_STEPS.length }, language)}
+            <span aria-hidden className="flex gap-1">
+              {FIRST_STEPS.map((s, i) => (
+                <i key={s} className="block h-1.5 rounded-full" style={{ width: i + 1 === step.n ? 14 : 6, background: i < step.n ? 'var(--color-brand)' : 'var(--color-hairline)' }} />
+              ))}
+            </span>
+          </p>
+        )}
         <p className="text-body font-semibold">{label}</p>
         {children}
         <div className="flex flex-wrap gap-2 mt-2.5">
@@ -45,6 +64,11 @@ function ListCard({ icon: I, label, actions, children }: { icon: Icon; label: st
             </button>
           ))}
         </div>
+        {step && (
+          <p className="text-caption mt-3 pt-2.5 border-t" style={{ color: 'var(--color-ink-muted)', borderColor: 'var(--color-hairline)' }}>
+            {step.next}
+          </p>
+        )}
       </div>
     </section>
   )
@@ -93,6 +117,7 @@ export function TodayList({
             key={m.key}
             icon={IconBell}
             label={t.reminderOffer.label}
+            step={m.firstStep ? { n: firstStepNumber('reminder'), next: t.firstSteps.reminderNext } : undefined}
             actions={[
               {
                 label: t.reminderOffer.choose,
@@ -108,6 +133,32 @@ export function TodayList({
             <p className="text-body mt-0.5">{t.reminderOffer.body}</p>
           </ListCard>
         )
+      case 'firstStep': {
+        const f = t.firstSteps
+        const soulager = m.step === 'soulager'
+        return (
+          <ListCard
+            key={m.key}
+            icon={soulager ? IconWind : IconChartLine}
+            label={soulager ? f.soulagerLabel : f.curveLabel}
+            step={{ n: firstStepNumber(m.step), next: soulager ? f.soulagerNext : f.curveNext }}
+            actions={[
+              {
+                label: soulager ? f.soulagerDo : f.curveDo,
+                primary: true,
+                onClick: () => {
+                  done(m.key)
+                  setOpen(false)
+                  onGoToTab(soulager ? 'soulager' : 'journal')
+                },
+              },
+              { label: f.later, onClick: () => later(m.key) },
+            ]}
+          >
+            <p className="text-body mt-0.5">{soulager ? f.soulagerText : f.curveText}</p>
+          </ListCard>
+        )
+      }
       case 'yesterday':
         return (
           <ListCard
