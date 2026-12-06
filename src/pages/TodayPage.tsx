@@ -23,6 +23,9 @@ import { DayMenu } from '../components/today/DayMenu'
 import { DemoExitLine } from '../components/demo/DemoExitLine'
 import { TrialBanner, TrialTodayCard } from '../components/trial/TrialToday'
 import { PhysioBanner } from '../components/physio/PhysioBanner'
+import { PhysioResultCard } from '../components/physio/PhysioResultCard'
+import { daysBetween } from '../lib/dates'
+import { RESULT_DAYS, seriesResult } from '../lib/physio'
 import { usePhysio } from '../hooks/usePhysio'
 
 export function TodayPage({
@@ -95,6 +98,9 @@ export function TodayPage({
   // « Suivi kiné »: its own line under the title too, a plain row when a trial's line is there.
   const physio = usePhysio(settings)
   const allEntries = useAllEntries()
+  // The end of a series: its result in the form for a week after its last session (not on a hard day: the line still opens it on the screen).
+  const result = physio && allEntries && settings.physioSeries ? seriesResult({ allEntries, past: settings.pastConsultations, series: settings.physioSeries, today }) : null
+  const showResult = !!result && result.end < today && daysBetween(result.end, today) <= RESULT_DAYS && !messages?.quiet
   const canShareWeather = !!entry && hasPain(entry)
   // The daily image went to Dropbox on its own today: the tile says when.
   const autoSentAt = settings.weatherShare?.sentAt
@@ -121,7 +127,12 @@ export function TodayPage({
             {messages && logged && <TodayList messages={messages} settings={settings} entries={logged} today={today} earlyAccess={earlyAccess} onGoToTab={goToTab} />}
           </>
         }
-        beforeHelped={trial && logged && <TrialTodayCard trial={trial} settings={settings} entries={logged} today={today} still={!!messages?.quiet} />}
+        beforeHelped={
+          <>
+            {showResult && settings.physioSeries && <PhysioResultCard result={result} series={settings.physioSeries} onShow={onOpenPhysio} />}
+            {trial && logged && <TrialTodayCard trial={trial} settings={settings} entries={logged} today={today} still={!!messages?.quiet} />}
+          </>
+        }
       />
       {(canShareWeather || onOpenKids) && (
         <section aria-labelledby="share-title" data-tour="share" className="flex flex-col gap-2">

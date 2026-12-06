@@ -654,6 +654,8 @@ export type PhysioSkipReason = (typeof PHYSIO_SKIP_REASONS)[number]
 export interface PhysioSeries {
   total: number
   start: string
+  /** The end-of-series result was kept for the doctor (« Garder pour mon médecin »): it goes in the report's physio block. */
+  kept?: true
 }
 
 /** Settings saved before schema v6. Before v4 they held a single illness

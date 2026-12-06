@@ -7,6 +7,7 @@ import type { DailyEntry, Settings } from '../../db/types'
 import { format, useLanguage, useTranslation } from '../../i18n'
 import { physioBanner } from '../../lib/physio'
 import { PHYSIO_CARD_ID } from './PhysioExercisesCard'
+import { PHYSIO_RESULT_ID } from './PhysioResultCard'
 
 const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
@@ -53,10 +54,11 @@ export function PhysioBanner({ settings, entry, allEntries, today, quiet, compac
   const eyebrow = b.therapist ? format(t.bannerEyebrowWith, { name: b.therapist }, language) : t.bannerEyebrow
   // The series is said once: in the line when it says it, otherwise after it.
   const seriesApart = shown && key !== 'series' && key !== 'sessionNotedSeries' ? format(t.bannerSeries, shown, language) : ''
-  const label = [eyebrow, `${start} ${word}`, seriesApart, b.sessionToday ? t.bannerOpen : ''].filter(Boolean).join(', ')
+  const label = [eyebrow, `${start} ${word}`, seriesApart, b.sessionToday ? t.bannerOpen : b.line === 'done' ? t.bannerResult : ''].filter(Boolean).join(', ')
 
   const go = () => {
-    const card = document.getElementById(PHYSIO_CARD_ID)
+    // The series' result when it is ready, otherwise the exercises; the screen for the physio on a session day or when the card is not shown.
+    const card = document.getElementById(b.line === 'done' ? PHYSIO_RESULT_ID : PHYSIO_CARD_ID)
     if (b.sessionToday || !card) return onOpenScreen()
     card.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'center' })
     if (quiet) return
@@ -99,9 +101,9 @@ export function PhysioBanner({ settings, entry, allEntries, today, quiet, compac
         <span className="block section-title text-heading font-bold leading-snug">
           {start} {quiet ? word : <span className="physio-word">{word}</span>}
         </span>
-        {b.sessionToday && (
+        {(b.sessionToday || b.line === 'done') && (
           <span className="block text-caption font-bold mt-0.5" style={{ color: 'var(--color-brand)' }}>
-            {t.bannerOpen} ›
+            {b.line === 'done' ? t.bannerResult : t.bannerOpen} ›
           </span>
         )}
       </span>

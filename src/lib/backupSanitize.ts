@@ -326,7 +326,7 @@ const MAX_LEAD_CHOICES = 100
 /** « Suivi kiné »: a series of a sensible size, from a real day. */
 function physioSeries(v: unknown): PhysioSeries | undefined {
   if (!isRecord(v) || !isISODate(v.start) || typeof v.total !== 'number' || !Number.isInteger(v.total) || v.total < 1 || v.total > 60) return undefined
-  return { total: v.total, start: v.start }
+  return { total: v.total, start: v.start, ...(v.kept === true ? { kept: true as const } : {}) }
 }
 
 function leadChoices(v: unknown): LeadChoices | undefined {
