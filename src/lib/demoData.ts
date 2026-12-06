@@ -56,7 +56,7 @@ interface DemoOptions {
   autoWeather?: boolean
   /** End the last flare before the end instead of leaving it going on, so the day's page is not in a flare */
   calmEnd?: boolean
-  /** « Suivi kiné » (early access): a series of physio sessions on Tuesdays, exercises given at the second, done most days, some in part */
+  /** « Suivi kiné »: a series of physio sessions on Tuesdays, exercises given at the second, done most days, some in part */
   physio?: boolean
 }
 

@@ -4,7 +4,6 @@ import { DEFAULT_SETTINGS } from './types'
 import { createLegacyConverter } from '../lib/medications'
 import { todayISO } from '../lib/dates'
 import { buildDemoHistory } from '../lib/demoData'
-import { isEarlyAccess } from '../lib/earlyAccess'
 import { DEMO_DAY_KEY, DEMO_DB_NAME, DEMO_LANGUAGE, type DemoLanguage } from '../lib/demoMode'
 import { upgradeLegacySettings } from './settingsUpgrade'
 import { currentActionKey, currentGestures, currentLabel, currentLabels } from '../lib/renamedSuggestions'
@@ -42,7 +41,7 @@ class OuchDB extends Dexie {
     if (demoLanguage) {
       this.on('populate', (tx) => {
         const day = todayISO()
-        const history = buildDemoHistory({ endDate: day, language: demoLanguage, autoWeather: false, physio: isEarlyAccess() })
+        const history = buildDemoHistory({ endDate: day, language: demoLanguage, autoWeather: false, physio: true })
         try {
           localStorage.setItem(DEMO_DAY_KEY, day)
         } catch {

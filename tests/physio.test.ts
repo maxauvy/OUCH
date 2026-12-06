@@ -19,10 +19,9 @@ const done = { positiveActions: ['Exercices du kiné'], physioExercises: 'done' 
 const part = { positiveActions: ['Exercices du kiné'], physioExercises: 'part' as const }
 const exercisesGiven: PastConsultation = { date: day(0), kind: 'kine', doctor: 'Mme Durand', decisions: [{ kind: 'habit', text: 'Gainage, 15 min', action: 'Exercices du kiné', perWeek: 5 }] }
 
-test('the switch needs the early access on this device', () => {
-  assert.equal(physioActive({ physioTracking: true }, true), true)
-  assert.equal(physioActive({ physioTracking: true }, false), false)
-  assert.equal(physioActive({}, true), false)
+test('« Suivi kiné » is on when switched on, for everyone', () => {
+  assert.equal(physioActive({ physioTracking: true }), true)
+  assert.equal(physioActive({}), false)
 })
 
 test('the old « Kiné / soins » becomes « Séance de kiné », in the days, the decisions and the keys', () => {

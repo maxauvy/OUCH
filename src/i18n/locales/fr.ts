@@ -3263,7 +3263,7 @@ const fr: Translations = {
   },
   physio: {
     settingTitle: 'Suivi kiné',
-    settingHelper: 'Tes séances et les exercices donnés par ton kiné : un rendez-vous « Kiné », chaque soir une question sur tes exercices, et un écran à lui montrer. Ton médecin voit les séances dans son rapport. À l’essai.',
+    settingHelper: 'Tes séances et les exercices donnés par ton kiné : un rendez-vous « Kiné », chaque soir une question sur tes exercices, et un écran à lui montrer. Ton médecin voit les séances dans son rapport.',
     sessionsTitle: 'Combien de séances ?',
     sessionsHint: 'Le nombre prévu sur l’ordonnance (sans ordonnance, 8 séances au plus). OUCH compte les rendez-vous chez le kiné et les jours où tu as coché « Séance de kiné ».',
     sessionsUnsure: 'Je ne sais pas',

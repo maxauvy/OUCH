@@ -4,4 +4,4 @@ La page pour le kiné (`couverture.html`, anglais `couverture.en.html`) est une 
 
 Les PDF (`public/soignants/couverture-kine.fr.pdf` et `.en.pdf`) sont produits par `scripts/build-clinician-docs.sh`.
 
-Les captures (`fiche*.png` : la fiche entière, et sa moitié haute pour l’image en biais) viennent de la démo, avec l’accès anticipé : `node scripts/capture-docs.mjs --only kine` les refait. Le script de construction en tire des JPEG plus légers (`fiche*.jpg`). Les repères numérotés sont placés en pourcentage de la hauteur de `fiche*.png`, à gauche pour la colonne de gauche et la série, à droite (`num r`) pour la colonne de droite : à replacer si la fiche change.
+Les captures (`fiche*.png` : la fiche entière, et sa moitié haute pour l’image en biais) viennent de la démo : `node scripts/capture-docs.mjs --only kine` les refait. Le script de construction en tire des JPEG plus légers (`fiche*.jpg`). Les repères numérotés sont placés en pourcentage de la hauteur de `fiche*.png`, à gauche pour la colonne de gauche et la série, à droite (`num r`) pour la colonne de droite : à replacer si la fiche change.

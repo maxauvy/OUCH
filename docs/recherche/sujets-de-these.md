@@ -82,7 +82,7 @@ Chaque sujet peut être adapté, restreint ou réorienté par l’étudiant et s
 ### 5. Attentes des masseurs-kinésithérapeutes vis-à-vis d’un carnet de suivi des exercices à domicile
 
 - **Question de recherche.** Qu’attendent les masseurs-kinésithérapeutes d’un carnet tenu par le patient entre les séances, concernant la réalisation des exercices à domicile et l’évolution de la douleur les jours suivants ?
-- **Méthode.** Étude qualitative par entretiens auprès de 10 à 15 masseurs-kinésithérapeutes, à partir du module « Suivi kiné » d’OUCH, actuellement en accès anticipé. La [note sur la kinésithérapie](../soignants/kinesitherapie.md) synthétise les données de la littérature.
+- **Méthode.** Étude qualitative par entretiens auprès de 10 à 15 masseurs-kinésithérapeutes, à partir du module « Suivi kiné » d’OUCH, ouvert à tous depuis décembre 2026. La [note sur la kinésithérapie](../soignants/kinesitherapie.md) synthétise les données de la littérature.
 - **Filière.** Mémoire de fin d’études en institut de formation en masso-kinésithérapie (IFMK).
 - **Faisabilité.** Bonne : aucune donnée de patient n’est recueillie.
 
