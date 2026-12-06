@@ -8,7 +8,7 @@ import { cleanDecisions } from '../src/lib/decisions.ts'
 import { currentActionKey, currentLabels } from '../src/lib/renamedSuggestions.ts'
 import { sanitizeBackup } from '../src/lib/backupSanitize.ts'
 import {
-  appointmentOn, seriesEnd, seriesResult, aroundSessions, countExercises, physioBanner, skipReasons, medianPain, painWithExercises, physioActive, physioReport, runningExercises, seriesProgress, sessionDates, sinceLastSession, withSeriesTotal,
+  appointmentOn, physioSheet, seriesEnd, seriesResult, aroundSessions, countExercises, physioBanner, skipReasons, medianPain, painWithExercises, physioActive, physioReport, runningExercises, seriesProgress, sessionDates, sinceLastSession, withSeriesTotal,
 } from '../src/lib/physio.ts'
 
 const D = '2026-11-03' // a Tuesday
@@ -243,4 +243,18 @@ test('the report carries the result only when it was kept for the doctor and the
   assert.equal(physioReport({ ...base, series: { total: 4, start: day(0) } })?.result, undefined)
   assert.equal(physioReport({ ...base, series: { total: 4, start: day(0), kept: true } })?.result?.end, day(9))
   assert.equal(physioReport({ ...base, from: day(10), series: { total: 4, start: day(0), kept: true } })?.result, undefined)
+})
+
+test('the page for the physio starts from the last session, counts the exercises since, and the series so far', () => {
+  // Sessions on days 0, 2, 7; exercises given on day 0 (5 a week); today day 10.
+  const marks = new Set([2, 7])
+  const entries: LoggedEntry[] = Array.from({ length: 10 }, (_, i) => entry(i, 5, marks.has(i) ? session : i === 8 ? { physioExercises: 'no', physioSkipReason: 'pain' } : i === 9 ? part : i > 0 ? done : {}))
+  const s = physioSheet({ allEntries: entries, past: [exercisesGiven], consultation: { date: day(10), kind: 'kine' }, series: { total: 10, start: day(0) }, today: day(10) })
+  assert.equal(s.session, day(7))
+  assert.deepEqual(s.days.map((d) => d.date), [day(7), day(8), day(9), day(10)])
+  assert.equal(s.nextDay, 5)
+  assert.deepEqual(s.exercises && { done: s.exercises.done, part: s.exercises.part, planned: s.exercises.planned, reasons: s.exercises.reasons }, { done: 0.5, part: 1, planned: 3, reasons: [{ reason: 'pain', n: 1 }] })
+  assert.deepEqual(s.series, { done: 3, total: 10, start: day(0), today: true })
+  assert.equal(s.seriesExercises?.planned, 7)
+  assert.equal(s.result, null)
 })

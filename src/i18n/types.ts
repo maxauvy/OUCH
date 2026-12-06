@@ -3119,6 +3119,53 @@ export interface Translations {
     exercisesReasons: string
     /** `{{reason}}`, `{{n}}` */
     exercisesReason: string
+    sheetTitle: string
+    sheetHint: string
+    sheetName: string
+    sheetQuestions: string
+    sheetGuide: string
+    sheetGuideHint: string
+    sheetGuideMissing: string
+    sheetShare: string
+    sheetSharing: string
+    sheetPrint: string
+    sheetFailed: string
+    /** The paper, in the app's language. `{{name}}` */
+    docRunning: string
+    docFor: string
+    docForAnon: string
+    /** `{{date}}` */
+    docSince: string
+    docDays: string
+    /** `{{n}}`, `{{total}}` */
+    docSessionToday: string
+    /** `{{date}}` */
+    docGiven: string
+    /** `{{n}}` */
+    docAge: string
+    docPain: string
+    docPainDays: string
+    /** `{{text}}`, `{{n}}`, `{{date}}` */
+    docExercises: string
+    docExDoneNoPlan: string
+    docExNone: string
+    docMedian: string
+    docQuestions: string
+    docExPlan: string
+    /** `{{text}}`, `{{date}}` */
+    docExGiven: string
+    /** `{{list}}` */
+    docWithout: string
+    docNotes: string
+    docSeries: string
+    /** `{{done}}`, `{{total}}`, `{{date}}` */
+    docSeriesLine: string
+    docSeriesToday: string
+    /** `{{done}}`, `{{planned}}` */
+    docSeriesEx: string
+    /** `{{done}}` */
+    docSeriesExNoPlan: string
+    docFoot: string
     reportTitle: string
     /** `{{n}}` */
     reportSessions: string

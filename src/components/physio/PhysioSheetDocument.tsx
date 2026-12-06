@@ -1,0 +1,223 @@
+import { format as formatDate } from 'date-fns'
+import { IconStretching } from '@tabler/icons-react'
+import { fr as dateFr, enUS as dateEn } from 'date-fns/locale'
+import type { Illness } from '../../db/types'
+import { ageOn } from '../../lib/careSheet'
+import { IS_DEMO } from '../../lib/demoMode'
+import { AppLogo } from '../ui/AppLogo'
+import { getIllnessLabel } from '../../lib/illnessNames'
+import { colorForPainValue } from '../../lib/painWeather'
+import type { PhysioSheet } from '../../lib/physio'
+import { format, getTranslations, type Language } from '../../i18n'
+import './physioSheet.css'
+
+const INTL: Record<Language, string> = { fr: 'fr-FR', en: 'en-US' }
+
+export interface PhysioSheetInput {
+  language: Language
+  today: string
+  sheet: PhysioSheet
+  /** The physio's name, as noted in the appointments. */
+  therapist?: string
+  /** Shown only when the person chose to. */
+  name?: string
+  birthDate?: string
+  illnesses: Illness[]
+  otherIllnessName?: string
+  /** Shown only when the person chose to. */
+  questions: string[]
+}
+
+/** A day's pain in a square of its weather colour, the figure inside (readable in greys too); the session day is ringed. */
+function Cell({ v, ring = false }: { v?: number; ring?: boolean }) {
+  return (
+    <span className={`ps-cell${ring ? ' ps-ring' : ''}`} style={{ background: v === undefined ? '#f3eef9' : colorForPainValue(v), color: v === undefined ? '#6b7480' : v >= 6 ? '#ffffff' : '#1f1d44' }}>
+      {v ?? '–'}
+    </span>
+  )
+}
+
+/**
+ * « Pour ton kiné » on one A4 sheet, to print or send the physio: the pain since the last session, around the last sessions, the exercises
+ * and why the days without, the person's questions, a few lines for the physio, and the series so far. In the Aube look of the doctor
+ * report, always light. Nothing is read into the figures; the footer says so.
+ */
+export function PhysioSheetDocument({ input }: { input: PhysioSheetInput }) {
+  const { language, today, sheet } = input
+  const t = getTranslations(language).physio
+  const locale = language === 'en' ? dateEn : dateFr
+  // « le 1er décembre » in French, not « le 1 décembre ».
+  const day = (iso: string, f: string) => {
+    const text = formatDate(new Date(iso + 'T00:00:00'), f, { locale })
+    return language === 'fr' ? text.replace(/(^|\s)1 (?=\p{L})/u, (_, before: string) => `${before}1er `) : text
+  }
+  const nf = (v: number) => new Intl.NumberFormat(INTL[language], { maximumFractionDigits: 1 }).format(v)
+  const age = ageOn(input.birthDate, today)
+  const illnesses = input.illnesses
+    .map((i) => (i === 'autre' ? input.otherIllnessName?.trim() : getIllnessLabel(language, i)))
+    .filter(Boolean)
+    .join(', ')
+  const who = [age !== null ? format(t.docAge, { n: age }, language) : '', illnesses].filter(Boolean).join(' · ')
+  const s = sheet.series
+  const eyebrow = input.therapist ? format(t.docFor, { name: input.therapist }, language) : t.docForAnon
+  const since = sheet.session ? format(t.docSince, { date: day(sheet.session, 'EEEE d MMMM') }, language) : t.docDays
+  const title = s?.today ? `${format(t.docSessionToday, { n: s.done + 1, total: s.total }, language)} · ${since.charAt(0).toLowerCase()}${since.slice(1)}` : since
+  const reasons = (list: { reason: keyof typeof t.reasons; n: number }[]) => list.map((r) => format(t.exercisesReason, { reason: t.reasons[r.reason].toLocaleLowerCase(), n: r.n }, language)).join(', ')
+  const ex = sheet.exercises
+  const r = sheet.result
+
+  return (
+    <section className="report-page ps">
+      <div className="r-running">
+        <span className="r-brand">
+          <AppLogo size={15} className="r-logo" />
+          OUCH · {t.docRunning}
+          {input.name && (
+            <>
+              {' · '}
+              <span className="r-who">{input.name}</span>
+            </>
+          )}
+        </span>
+        <span>{format(t.docGiven, { date: day(today, 'd MMMM yyyy') }, language)}</span>
+      </div>
+      {IS_DEMO && <div className="r-demo">{getTranslations(language).report.demoBand}</div>}
+      <div className="r-body ps-body">
+      <div className="r-titlebar">
+        <span className="r-pastille" style={{ width: 44, height: 44, background: '#e4f4ea', color: '#1c7a4a' }} aria-hidden>
+          <IconStretching size={27} stroke={1.8} />
+        </span>
+        <div>
+          <p className="ps-label">{eyebrow}</p>
+          <h1 className="r-h1">{title}</h1>
+          {who && <div className="r-sub">{who}</div>}
+        </div>
+      </div>
+
+      <div className="ps-cols">
+        <div className="ps-col">
+          <section className="r-card">
+            <h2 className="r-h2">{sheet.session ? t.docPain : t.docPainDays}</h2>
+            <table className="ps-cells">
+              <thead>
+                <tr>
+                  {sheet.days.map((d) => (
+                    <th key={d.date} scope="col">
+                      {d.date === sheet.session ? t.sessionMark : day(d.date, 'EEE').replace('.', '')}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  {sheet.days.map((d) => (
+                    <td key={d.date}>
+                      <Cell v={d.pain} ring={d.date === sheet.session} />
+                    </td>
+                  ))}
+                </tr>
+              </tbody>
+            </table>
+            <p className="ps-small">
+              {[sheet.nextDay !== undefined ? format(t.painNextDay, { v: sheet.nextDay }, language) : '', sheet.median !== null ? format(t.docMedian, { v: nf(sheet.median) }, language) : ''].filter(Boolean).join(' ')}
+            </p>
+          </section>
+          <section className="r-card">
+            <h2 className="r-h2">{t.aroundTitle}</h2>
+            {sheet.around.length ? (
+              <table className="ps-cells">
+                <thead>
+                  <tr>
+                    <th scope="col" />
+                    {t.aroundCols.map((c, i) => (
+                      <th key={c} scope="col" className={i === 1 ? 'ps-strong' : undefined}>
+                        {c}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {sheet.around.map((a) => (
+                    <tr key={a.date}>
+                      <th scope="row">{day(a.date, 'd MMM').replace('.', '')}</th>
+                      {a.pain.map((v, i) => (
+                        <td key={i}>
+                          <Cell v={v} ring={i === 1} />
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            ) : (
+              <p className="ps-small">{t.aroundNone}</p>
+            )}
+          </section>
+        </div>
+
+        <div className="ps-col">
+          <section className="r-card tint">
+            <h2 className="r-h2">{t.docExercises}</h2>
+            {ex ? (
+              <>
+                <p className="ps-big">
+                  <b>{ex.planned ? format(t.exercisesDone, { done: nf(ex.done), planned: ex.planned }, language) : format(t.docExDoneNoPlan, { done: nf(ex.done) }, language)}</b>
+                  {ex.part ? format(t.exercisesPart, { n: ex.part }, language) : ''}
+                </p>
+                <p className="ps-small">{ex.perWeek ? format(t.docExPlan, { text: ex.text, n: ex.perWeek, date: day(ex.given, 'd MMMM') }, language) : format(t.docExGiven, { text: ex.text, date: day(ex.given, 'd MMMM') }, language)}</p>
+                {ex.reasons.length > 0 && <p>{format(t.docWithout, { list: reasons(ex.reasons) }, language)}</p>}
+              </>
+            ) : (
+              <p className="ps-small">{t.docExNone}</p>
+            )}
+          </section>
+          {input.questions.length > 0 && (
+            <section className="r-card">
+              <h2 className="r-h2">{t.docQuestions}</h2>
+              <ul>
+                {input.questions.map((q) => (
+                  <li key={q}>{q}</li>
+                ))}
+              </ul>
+            </section>
+          )}
+          <section className="r-card">
+            <h2 className="r-h2">{t.docNotes}</h2>
+            <div className="ps-line" />
+            <div className="ps-line" />
+            <div className="ps-line" />
+          </section>
+        </div>
+      </div>
+
+      {s && (
+        <section className="r-card">
+          <h2 className="r-h2">{r ? t.reportResultTitle : t.docSeries}</h2>
+          <div className="ps-bar" aria-hidden>
+            {Array.from({ length: s.total }, (_, i) => (
+              <span key={i} style={{ background: i < s.done ? '#2d6f9e' : i === s.done && s.today ? '#d4502f' : '#ece5f6' }} />
+            ))}
+          </div>
+          <p>
+            {format(t.docSeriesLine, { done: Math.min(s.done, s.total), total: s.total, date: day(s.start, 'd MMMM') }, language)}
+            {s.today && s.done < s.total ? t.docSeriesToday : ''}.{' '}
+            {sheet.seriesExercises ? (sheet.seriesExercises.planned ? format(t.docSeriesEx, { done: nf(sheet.seriesExercises.done), planned: sheet.seriesExercises.planned }, language) : format(t.docSeriesExNoPlan, { done: nf(sheet.seriesExercises.done) }, language)) + '.' : ''}
+            {sheet.seriesExercises?.reasons.length ? ` ${format(t.docWithout, { list: reasons(sheet.seriesExercises.reasons) }, language)}` : ''}
+          </p>
+          {r && (
+            <>
+              <p>{format(t.reportResult, { first: r.first.mean === null ? '–' : nf(r.first.mean), n: r.window, nFirst: r.first.n, last: r.last.mean === null ? '–' : nf(r.last.mean), nLast: r.last.n, way: t.reportResultWays[r.way] }, language)}</p>
+              <p className="ps-small">{t.reportResultCaveat}</p>
+            </>
+          )}
+        </section>
+      )}
+
+      </div>
+      <div className="r-foot">
+        <span>{t.docFoot}</span>
+        <span className="num">1 / 1</span>
+      </div>
+    </section>
+  )
+}

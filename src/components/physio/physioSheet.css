@@ -1,0 +1,120 @@
+/* The page for the physio (PhysioSheetDocument.tsx): one A4 sheet in the doctor report's « Aube » (report.css gives the page, the dawn
+   header, the running band, the titles, the cards and the footer). Here only what the sheet adds: its columns, the pain squares, the
+   lines to write on and the bar of the series. Always light. */
+.report-preview .report-page.ps {
+  margin-bottom: 0;
+}
+.report .ps-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.report .ps-label {
+  margin: 0 0 2px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--r-coral);
+}
+.report .ps .r-h1 {
+  font-size: 22px;
+}
+.report .ps .r-h2 {
+  margin: 0 0 8px;
+}
+.report .ps-cols {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 14px;
+  margin-top: 4px;
+}
+.report .ps-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.report .ps .r-card {
+  padding: 10px 12px;
+}
+.report .ps .r-card p {
+  margin: 4px 0 0;
+}
+.report .ps .r-card ul {
+  margin: 0;
+  padding-left: 16px;
+}
+.report .ps .r-card li {
+  margin-bottom: 3px;
+}
+.report .ps-small {
+  color: var(--r-muted);
+  font-size: 11px;
+}
+.report .ps-big {
+  font-size: 14px;
+}
+.report .ps-cells {
+  width: auto;
+  border-collapse: separate;
+  border-spacing: 5px;
+  margin: -5px;
+}
+.report .ps-cells th,
+.report .ps-cells td {
+  border: 0;
+  padding: 0;
+  text-align: center;
+  vertical-align: middle;
+}
+.report .ps-cells th {
+  font-size: 9.5px;
+  white-space: nowrap;
+}
+.report .ps-cells th[scope='row'] {
+  text-align: left;
+  text-transform: none;
+  color: var(--r-ink);
+  font-size: 11px;
+  padding-right: 4px;
+}
+.report .ps-cells .ps-strong {
+  font-weight: 800;
+  color: var(--r-ink);
+}
+.report .ps-cell {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  font-weight: 800;
+  font-size: 12px;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.report .ps-ring {
+  box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px var(--r-ink);
+}
+.report .ps-line {
+  border-bottom: 1px dashed var(--r-axis);
+  height: 26px;
+}
+.report .ps-bar {
+  display: flex;
+  gap: 5px;
+  margin: 2px 0 8px;
+}
+.report .ps-bar span {
+  flex: 1;
+  height: 8px;
+  border-radius: 99px;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+/* The sheet the PDF is made from: out of sight, but laid out. */
+.ps-capture {
+  position: fixed;
+  left: -10000px;
+  top: 0;
+  pointer-events: none;
+}

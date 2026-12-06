@@ -8,7 +8,7 @@ import { useSettings } from '../hooks/useSettings'
 import { leadFactors } from '../lib/leads'
 import { formatISODate } from '../lib/medicationFormat'
 import { buildImagePdf } from '../lib/pdf'
-import { addCover, prepareCover } from '../lib/addCover'
+import { addCover, fetchCover, prepareCover } from '../lib/addCover'
 import { capturePages, nextPaint, preparePageCapture } from '../lib/capturePages'
 import { PdfButton } from '../components/ui/PdfButton'
 import { usePdfProgress } from '../lib/pdfProgress'
@@ -37,24 +37,6 @@ const inputClass = 'w-full rounded-xl px-3.5 py-2.5 text-body outline-none'
 // An app installed from Safari on iPhone has no print dialog: window.print()
 // does nothing there, so only the PDF is offered.
 const canPrint = !(navigator as Navigator & { standalone?: boolean }).standalone
-
-/** The report's one-page cover for the doctor (rebuilt by scripts/build-clinician-docs.sh), in the report's language; null when it can't be fetched (offline: PDFs aren't precached).
- * Fetched as soon as the option is on, so the PDF doesn't wait for it, and kept; a failed fetch is tried again next time. */
-const covers = new Map<Language, Promise<ArrayBuffer | null>>()
-function fetchGuide(language: Language): Promise<ArrayBuffer | null> {
-  let cover = covers.get(language)
-  if (!cover) {
-    cover = fetch(`${import.meta.env.BASE_URL}soignants/couverture-rapport.${language}.pdf`)
-      .then((r) => (r.ok ? r.arrayBuffer() : null))
-      .catch(() => null)
-      .then((bytes) => {
-        if (!bytes) covers.delete(language)
-        return bytes
-      })
-    covers.set(language, cover)
-  }
-  return cover
-}
 
 export function DoctorReportPage({ onBack }: { onBack: () => void }) {
   const t = useTranslation()
@@ -171,7 +153,7 @@ export function DoctorReportPage({ onBack }: { onBack: () => void }) {
     setGuideMissing(false)
     try {
       // Fetched while the pages are captured; without it, the report still goes out, and the person is told.
-      const guide = includeGuide ? fetchGuide(language) : null
+      const guide = includeGuide ? fetchCover('couverture-rapport', language) : null
       const extra = guide ? 1 : 0
       const pages = await capturePages(previewRef.current, { onPage: (done, total) => progress.set({ done, total: total + extra }) })
       const title = `${t.doctorReport.title} ${today}`
@@ -199,7 +181,7 @@ export function DoctorReportPage({ onBack }: { onBack: () => void }) {
   useEffect(() => {
     if (!includeGuide) return
     prepareCover()
-    void fetchGuide(language)
+    void fetchCover('couverture-rapport', language)
   }, [includeGuide, language])
 
   // Continuation sheets for content that doesn't fit its page: found by

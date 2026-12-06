@@ -76,7 +76,7 @@ export function CareSheetPage({ onBack }: { onBack: () => void }) {
           <IconPencil size={18} aria-hidden />
           {t.edit}
         </button>
-        <PdfButton label={t.exportPdf} busyLabel={t.exporting} busy={capturing} progress={progress} disabled={!input} onClick={startPdf} describedBy={`${ids}-help`} />
+        <PdfButton label={t.exportPdf} busyLabel={t.exporting} busy={capturing} progress={progress} disabled={!input} onClick={() => startPdf()} describedBy={`${ids}-help`} />
         {canPrint && (
           <button type="button" onClick={() => window.print()} disabled={!input} className="btn-secondary w-full">
             <IconPrinter size={18} aria-hidden />
