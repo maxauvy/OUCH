@@ -987,3 +987,51 @@
 .report .r-part-name {
   color: #6e4f84;
 }
+
+/* « Kinésithérapie »: lines a little apart, the question set off, the pain around the sessions in the ramp's cells with the days noted under. */
+.report .r-physio p + p {
+  margin-top: 3px;
+}
+.report .r-physio .r-quote {
+  margin-top: 6px;
+  padding: 5px 10px;
+}
+.report .r-physio .r-grid2 > div > .r-h3:first-child {
+  margin-top: 2px;
+}
+.report .r-around {
+  border-collapse: collapse;
+  margin-top: 2px;
+}
+.report .r-around th {
+  font-weight: 600;
+  color: var(--r-muted);
+  font-size: 10.5px;
+  padding: 0 8px 3px;
+  text-align: center;
+}
+.report .r-around th.on {
+  color: var(--r-ink);
+}
+.report .r-around td {
+  padding: 0 8px;
+  text-align: center;
+}
+.report .r-around .r-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 700;
+  font-size: 12px;
+}
+.report .r-around .r-cell i {
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+}
+.report .r-around .r-n {
+  display: block;
+  font-size: 9.5px;
+  color: var(--r-faint);
+  margin-top: 2px;
+}

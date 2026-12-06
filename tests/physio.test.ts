@@ -338,3 +338,20 @@ test('the question goes in the report with the kept result only, and a backup ke
   const r = sanitizeBackup({ entries: [], settings: { physioSeries: { total: 8, start: day(0), kept: true, question: '  Et   après ?  ' } } })
   assert.deepEqual(r?.settings?.physioSeries, { total: 8, start: day(0), kept: true, question: 'Et après ?' })
 })
+
+test('the report gives the pain around the sessions of the period from 3 sessions, and the reasons for the days without exercises', () => {
+  const marks = new Set([0, 3, 7])
+  const pain = [4, 6, 7, 4, 6, 6, 5, 3, 8, 5, 5, 5]
+  const entries: LoggedEntry[] = pain.map((p, i) => entry(i, p, marks.has(i) ? session : {}))
+  const base = { entries, allEntries: entries, past: [], series: undefined, to: day(11) }
+  const r = physioReport({ ...base, from: day(0) })
+  assert.equal(r?.around?.sessions, 3)
+  // The day before the first session is not noted; the session days are 4, 4, 3; the days after 6, 6, 8.
+  assert.deepEqual(r?.around?.cols.map((c) => c.n), [2, 3, 3, 3])
+  assert.equal(r?.around?.cols[1]?.mean, 11 / 3)
+  assert.equal(physioReport({ ...base, from: day(1) })?.around, undefined)
+
+  const given: PastConsultation = { ...exercisesGiven, date: day(-1) }
+  const withNo = entries.map((e, i) => (i === 2 ? { ...e, physioExercises: 'no' as const, physioSkipReason: 'pain' as const } : e))
+  assert.deepEqual(physioReport({ ...base, entries: withNo, allEntries: withNo, past: [given], from: day(0) })?.exercises?.reasons, [{ reason: 'pain', n: 1 }])
+})
