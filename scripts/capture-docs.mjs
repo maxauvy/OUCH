@@ -1,6 +1,6 @@
 // Retakes the screenshots used by the documents, flyers and leaflets from the app's demo mode (fictional data, French and English).
 // Needs the app served (npm run dev, or the preview) and Google Chrome:
-//   node scripts/capture-docs.mjs [--base http://localhost:5180] [--out DIR] [--only today,trends,report]
+//   node scripts/capture-docs.mjs [--base http://localhost:5180] [--out DIR] [--only today,trends,report,kine]
 // Without --out the images go where the documents read them (docs/, communication/). The images keep the app's own light background:
 // nothing dark is drawn behind or around them (no shadow, no frame, no transparent corner).
 import { chromium } from 'playwright'
@@ -13,19 +13,21 @@ const args = process.argv.slice(2)
 const opt = (name, fallback) => (args.includes(`--${name}`) ? args[args.indexOf(`--${name}`) + 1] : fallback)
 const base = opt('base', 'http://localhost:5180')
 const tmp = opt('out', join(root, 'node_modules', '.cache', 'doc-captures'))
-const only = new Set(opt('only', 'today,hard,trends,lead,report').split(','))
+const only = new Set(opt('only', 'today,hard,trends,lead,report,kine').split(','))
 mkdirSync(tmp, { recursive: true })
 
 const T = {
-  fr: { skip: /Passer la visite/, full: /Afficher le formulaire complet/, meds: /Mes médicaments/, ninety: '90 j', habits: /Mes habitudes/, trends: /Journal/, consult: /Consultation/, prepare: /Préparer le rapport/, langLabel: 'Français', clinic: /Centre douleur/, gp: /Médecin traitant/ },
-  en: { skip: /Skip the tour/, full: /Show the full form/, meds: /My medications/, ninety: '90 d', habits: /My habits/, trends: /Journal/, consult: /Appointments/, prepare: /Prepare the report/, langLabel: 'English', clinic: /Pain clinic/, gp: /General practitioner/ },
+  fr: { physio: /Pour ton kiné/, skip: /Passer la visite/, full: /Afficher le formulaire complet/, meds: /Mes médicaments/, ninety: '90 j', habits: /Mes habitudes/, trends: /Journal/, consult: /Consultation/, prepare: /Préparer le rapport/, langLabel: 'Français', clinic: /Centre douleur/, gp: /Médecin traitant/ },
+  en: { physio: /For your physio/, skip: /Skip the tour/, full: /Show the full form/, meds: /My medications/, ninety: '90 d', habits: /My habits/, trends: /Journal/, consult: /Appointments/, prepare: /Prepare the report/, langLabel: 'English', clinic: /Pain clinic/, gp: /General practitioner/ },
 }
 
 const browser = await chromium.launch({ channel: 'chrome' })
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
-async function open(lang, viewport, dpr) {
+async function open(lang, viewport, dpr, { earlyAccess = false } = {}) {
   const ctx = await browser.newContext({ viewport, deviceScaleFactor: dpr, locale: lang === 'fr' ? 'fr-FR' : 'en-US', colorScheme: 'light' })
+  // « Suivi kiné » is still in early access.
+  if (earlyAccess) await ctx.addInitScript(() => localStorage.setItem('ouch:early-access', '1'))
   const page = await ctx.newPage()
   await page.goto(`${base}/?demo=${lang}`)
   await sleep(1800)
@@ -165,6 +167,21 @@ for (const lang of ['fr', 'en']) {
       await s.ctx.close()
     }
   }
+  if (only.has('kine')) {
+    // The page for the physio, from the demo, at its printed size: the copy made for printing is shown and taken.
+    const s = await open(lang, { width: 1000, height: 1400 }, 2, { earlyAccess: true })
+    await s.page.locator('nav').getByRole('button', { name: t.consult }).click()
+    await sleep(900)
+    await s.page.getByText(t.physio).first().click()
+    await sleep(1500)
+    await s.page.addStyleTag({ content: '.report-print{display:block!important;position:absolute;left:0;top:0;z-index:99999}' })
+    await sleep(600)
+    const sheet = s.page.locator('.report-print .report-page')
+    await sheet.screenshot({ path: shot(`${pre}kine-page.png`) })
+    const box = await sheet.boundingBox()
+    await s.page.screenshot({ path: shot(`${pre}kine-top.png`), fullPage: true, clip: { x: box.x, y: box.y, width: box.width, height: Math.round(box.height * 0.5) } })
+    await s.ctx.close()
+  }
 }
 await browser.close()
 console.log('captures in', tmp)
@@ -200,5 +217,7 @@ if (!args.includes('--out')) {
     put(`${pre}gp-top.png`, `docs/lire-un-rapport/rapport${suffix}.png`)
     put(`${pre}gp-page1.png`, `docs/lire-un-rapport/rapport-page1${suffix}.png`)
     put(`${pre}gp-top.png`, `${visuals}/rapport${suffix}.png`)
+    put(`${pre}kine-page.png`, `docs/lire-une-fiche-kine/fiche${suffix}.png`)
+    put(`${pre}kine-top.png`, `docs/lire-une-fiche-kine/fiche-haut${suffix}.png`)
   }
 }

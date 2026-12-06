@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>OUCH, page pour le kiné</title>
+<link rel="stylesheet" href="../fonts.css">
+<style>
+/* Aube: dawn colours (little ink), one big line in Bricolage with a coral-to-violet word, tilted pictures, white panels. Same family as flyer-a4-aube. */
+@page{size:A4;margin:0}
+:root{--night:#1f1d44;--coral:#ff7a59;--apricot:#ffc285;--sky:#9cc8ff;--lilac:#e4dcff;--peach:#fff1e8;--ink:#1f1d44;--sub:#3b3863;--display:"Bricolage Grotesque","Public Sans",sans-serif}
+*{box-sizing:border-box}html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;font-family:"Public Sans",sans-serif;color:var(--ink)}
+.page{position:relative;overflow:hidden;background:radial-gradient(130mm 100mm at 88% 6%,#ffb58a66,transparent 70%),radial-gradient(150mm 120mm at 0% 45%,#c9bdff55,transparent 70%),linear-gradient(180deg,#fff3ea 0%,#f6efff 60%,#ece6ff 100%)}
+@media screen{body{background:#777}.page{margin:0 auto 8mm}}
+h1 em{font-style:normal}
+.top{position:absolute;display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;font-family:var(--display);font-weight:800;letter-spacing:.02em}
+.pill{background:var(--ink);border-radius:99px;font-weight:700;color:#fff}
+.stk{position:absolute;font-family:var(--display);font-weight:800;color:var(--ink);line-height:1}
+.stk small{display:block;font-family:"Public Sans";font-weight:700;letter-spacing:.01em}
+.panel{position:absolute;background:#fff;box-shadow:0 0 0 .3mm #1f1d4422;color:var(--ink)}
+.num{display:inline-block;border-radius:50%;background:var(--coral);color:#fff;text-align:center;font-family:var(--display);font-weight:800}
+.qr{background:#fff;flex:none}.qr img{width:100%;height:100%;display:block}
+.u{color:#e0502f;font-family:var(--display);font-weight:800;display:block}
+.fine{position:absolute;color:#6b668e}
+
+.ar{display:flex;align-items:center;gap:2.2mm;font-weight:600;flex-wrap:wrap}
+.p{display:inline-flex;align-items:center;gap:1.3mm;background:var(--peach);border-radius:99px;padding:.8mm 2.4mm}
+.t{display:inline-block;width:0;height:0;border-left:1.4mm solid transparent;border-right:1.4mm solid transparent}
+.t.g{border-top:2.5mm solid #1f7a45}.t.o{border-bottom:2.5mm solid #b45309}.t.f{width:2.8mm;height:.65mm;border:0;background:#8a99a3}
+h2{letter-spacing:.14em;text-transform:uppercase;color:#e0502f;margin:0 0 1.8mm;font-weight:700}
+ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;flex:1}
+ol li{display:flex}ol b{display:block}
+ol .num{flex:none}
+.vs{display:grid;grid-template-columns:1fr 1fr}
+.v{background:var(--peach);border-radius:3mm}
+.v small{font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#7a5a8f}
+.v h3{font-family:var(--display);font-weight:800;line-height:1.05}.v p{margin:0}
+.lim{background:var(--lilac);border-radius:3.4mm}
+.shot{position:absolute;background:#fff;overflow:hidden;border:.3mm solid #1f1d4433;transform:rotate(3deg)}.shot img{display:block;width:100%}
+
+body{font-size:8.8pt;line-height:1.38}
+.page{width:210mm;height:296.5mm}
+.top{left:13mm;top:12mm;right:13mm}.brand{gap:3mm;font-size:14pt}.brand img{width:10mm;height:10mm}
+.pill{padding:1.4mm 4mm;font-size:8.4pt}
+h1{position:absolute;left:13mm;top:29mm;width:112mm;margin:0;font-family:var(--display);font-weight:800;font-size:33pt;line-height:.92;letter-spacing:-.04em}
+.lead{position:absolute;left:13mm;top:56mm;width:100mm;margin:0;font-size:9.2pt;line-height:1.4;color:var(--sub)}
+.shot{right:11mm;top:30mm;width:68mm;border-radius:3mm;box-shadow:4mm 4.6mm 0 #ffb58a}
+.panel{left:8mm;right:8mm;top:86mm;bottom:36mm;border-radius:7mm;padding:5mm 6.5mm;display:flex;flex-direction:column;gap:3.2mm}
+h2{font-size:7.6pt}
+.read{display:flex;gap:7mm;align-items:flex-start}
+.cardimg{position:relative;flex:none;width:42mm;margin-top:1mm;background:#fff;border-radius:2.4mm;border:.3mm solid #1f1d4433;transform:rotate(-1.5deg)}.cardimg img{display:block;width:100%;border-radius:2.4mm}
+.cardimg .num{position:absolute;left:-3.2mm;width:6.2mm;height:6.2mm;font-size:8.6pt;line-height:6.2mm;border:.4mm solid #fff}
+ol{gap:1.6mm}ol li{gap:3mm;font-size:7.9pt;line-height:1.3}ol b{font-size:8.8pt;margin-bottom:.2mm}
+ol .num{width:6mm;height:6mm;font-size:8.4pt;line-height:6mm}
+.ar{font-size:8.2pt;margin-top:2.6mm}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:5mm}
+.fl{display:flex;gap:2.4mm}.fl div{flex:1;border-radius:3mm;padding:2.2mm 2.6mm}.fl div:nth-child(1){background:var(--apricot)}.fl div:nth-child(2){background:var(--sky)}.fl div:nth-child(3){background:#ffb49f}
+.fl b{display:block;font-family:var(--display);font-weight:800;font-size:15pt;letter-spacing:-.03em;line-height:1}.fl span{display:block;margin-top:.8mm;font-size:7.3pt;line-height:1.25;font-weight:600}
+.note{font-size:7.6pt;line-height:1.35;color:var(--sub);margin:2mm 0 0}
+.add{background:var(--peach);border-radius:3.4mm;padding:3mm 3.6mm}.add p{margin:0;font-size:8.1pt;line-height:1.35}
+.vs{gap:4mm}.v{padding:2.4mm 3.4mm}.v small{font-size:6.8pt}.v h3{font-size:12.5pt;margin:.4mm 0 .8mm}.v p{font-size:7.8pt;line-height:1.3}
+.lim{padding:3mm 4.4mm}.lim ul{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:1mm 6mm;font-size:8.1pt}.lim li:before{content:"•";color:#e0502f;margin-right:1.8mm}
+.ft{position:absolute;left:13mm;right:13mm;bottom:8mm;display:flex;gap:5mm;align-items:center}
+.qr{width:24mm;height:24mm;border-radius:2.6mm;padding:1.5mm}
+.ft .u{font-size:13pt}
+.ft ul{margin:.8mm 0;padding:0;list-style:none;font-size:7.9pt;line-height:1.35}.ft li span{color:var(--sub)}
+.ft .n{font-size:7pt;line-height:1.3;color:var(--sub);margin:0}
+.fine{left:13mm;right:13mm;bottom:2.8mm;font-size:6pt;line-height:1.2}
+
+/* Cover: a longer title than the flyer's, so smaller, and the lead and panel tighter. */
+h1{font-size:27pt!important;width:118mm!important;line-height:.95!important}.lead{top:51mm!important;width:108mm!important}
+.panel{gap:2.4mm!important}.shot .ex{position:absolute;right:2mm;bottom:2mm;background:#2c2860;color:#fff;font-size:6.6pt;font-weight:700;padding:.6mm 2mm;border-radius:99px}
+/* For the physio: one capture of the sheet, numbered on both sides (left column, right column). */
+.read{gap:6mm!important}.cardimg{width:56mm!important}.cardimg .num.r{left:auto;right:-3.2mm}
+ol li{font-size:7.8pt!important}
+.row2{grid-template-columns:1.35fr 1fr!important}.notes{display:grid;grid-template-columns:repeat(3,1fr);gap:2.4mm}.notes div{border-radius:3mm;padding:2.2mm 2.6mm;font-size:7.6pt;line-height:1.3}.notes div:nth-child(1){background:var(--apricot)}.notes div:nth-child(2){background:var(--sky)}.notes div:nth-child(3){background:#ffb49f}
+.notes b{display:block;font-family:var(--display);font-weight:800;font-size:10.5pt;letter-spacing:-.02em;line-height:1.05;margin-bottom:.8mm}
+</style></head><body>
+<div class="page">
+<div class="top"><div class="brand"><img src="logo.svg" alt="">OUCH</div><div class="pill">La fiche commence à la page suivante →</div></div>
+<h1>Votre patient vous confie sa fiche <em><span style="color:#ff5f3d">O</span><span style="color:#eb6370">U</span><span style="color:#d867a3">C</span><span style="color:#c46bd6">H</span>.</em></h1>
+<p class="lead">OUCH est un carnet de douleur gratuit que votre patient remplit sur son téléphone, en une minute par jour. Pas de compte : ses données restent chez lui. La page suivante résume ce qu’il a noté depuis sa dernière séance avec vous : sa douleur, ses exercices, ses questions. Voici comment la lire.</p>
+<div class="shot"><img src="fiche-haut.jpg" alt=""><span class="ex">Exemple, données fictives</span></div>
+<div class="panel">
+<div><h2>Comment lire la fiche</h2><div class="read"><div class="cardimg"><img src="fiche.jpg" alt=""><span class="num" style="top:7%">1</span><span class="num" style="top:17%">2</span><span class="num" style="top:28%">3</span><span class="num r" style="top:15%">4</span><span class="num r" style="top:28%">5</span><span class="num" style="top:45%">6</span></div>
+<div style="flex:1"><ol><li><span class="num">1</span><span><b>En haut</b>Depuis quelle séance (un rendez-vous kiné ou une séance cochée le jour même), et la date à laquelle la fiche vous est remise.</span></li><li><span class="num">2</span><span><b>La douleur depuis la séance</b>Une case par jour, notée le soir de 0 à 10 ; la séance est entourée. Un tiret : jour non noté, jamais estimé. Dessous, le lendemain de la séance et la médiane.</span></li><li><span class="num">3</span><span><b>Autour des séances</b>Pour les dernières séances : la veille, le jour même, puis un et deux jours après. Pour voir comment il réagit après une séance.</span></li><li><span class="num">4</span><span><b>Les exercices</b>Ceux que vous avez donnés, tels que le patient les a notés, et les jours où il les a faits (« en partie » compte pour un demi), face à la fréquence prévue. Puis pourquoi les jours sans, avec ses mots.</span></li><li><span class="num">5</span><span><b>Ses questions, et ce qui change</b>Ce qu’il souhaite vous demander, s’il a choisi de les ajouter. Trois lignes sont laissées pour vous : un exercice qui change, une fréquence, un conseil.</span></li><li><span class="num">6</span><span><b>La série</b>Les séances faites sur celles prescrites. En fin de série : la douleur moyenne des premiers jours face aux derniers (au moins 5 jours notés de chaque côté).</span></li></ol></div></div></div>
+<div class="row2"><div><h2>Ce que le patient note</h2><div class="notes"><div><b>Chaque soir</b>Sa douleur, de 0 à 10, sur l’ensemble de la journée.</div><div><b>Les jours d’exercices</b>Faits, en partie, ou « pas aujourd’hui » avec une raison s’il le veut.</div><div><b>Les séances</b>Ses rendez-vous kiné, et ce que vous avez décidé ensemble.</div></div></div><div class="add"><h2>Ce qui vient du patient</h2><p>Les exercices et la fréquence sont ceux qu’il a notés après la séance ; les raisons des jours sans et ses questions sont son ressenti, pas une mesure. Son nom n’y figure que s’il le souhaite.</p></div></div>
+<div class="lim"><h2>À savoir</h2><ul><li>Données déclarées par le patient, non vérifiées.</li><li>Une série commence souvent quand la douleur est forte : une baisse peut venir de l’évolution naturelle.</li><li>Deux choses qui arrivent ensemble ne prouvent pas un lien.</li><li>Ni diagnostic, ni conseil de traitement.</li></ul></div>
+</div>
+<div class="ft"><div class="qr"><img src="qr.svg" alt=""></div><div><span class="u">maxauvy.github.io/OUCH</span><ul><li><b>Lire un rapport OUCH</b> <span>1 page, pour le rapport médecin</span></li><li><b>Plaquette pour les soignants</b> <span>2 pages</span></li><li><b>Note méthodologique</b> <span>19 pages : formules, seuils, sources</span></li></ul><p class="n">Dans l’application (« Vous êtes soignant ? » à l’accueil) et sur la page de la dernière version. Mode démo : 90 jours fictifs.</p></div></div>
+<div class="fine">Capture réalisée avec des données fictives. OUCH n’est ni un dispositif médical ni un avis médical. Logiciel libre, licence CeCILL v2.1.</div>
+</div>
+</body></html>

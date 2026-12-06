@@ -3123,11 +3123,15 @@ export interface Translations {
     sheetHint: string
     sheetName: string
     sheetQuestions: string
+    sheetGuide: string
+    sheetGuideHint: string
+    sheetGuideMissing: string
     sheetShare: string
     sheetSharing: string
     sheetPrint: string
     sheetFailed: string
     /** The paper, in the app's language. `{{name}}` */
+    docRunning: string
     docFor: string
     docForAnon: string
     /** `{{date}}` */
@@ -3142,6 +3146,9 @@ export interface Translations {
     docPain: string
     docPainDays: string
     /** `{{text}}`, `{{n}}`, `{{date}}` */
+    docExercises: string
+    docExDoneNoPlan: string
+    docExNone: string
     docExPlan: string
     /** `{{text}}`, `{{date}}` */
     docExGiven: string

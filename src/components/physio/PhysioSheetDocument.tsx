@@ -1,8 +1,10 @@
 import { format as formatDate } from 'date-fns'
+import { IconStretching } from '@tabler/icons-react'
 import { fr as dateFr, enUS as dateEn } from 'date-fns/locale'
 import type { Illness } from '../../db/types'
 import { ageOn } from '../../lib/careSheet'
 import { IS_DEMO } from '../../lib/demoMode'
+import { AppLogo } from '../ui/AppLogo'
 import { getIllnessLabel } from '../../lib/illnessNames'
 import { colorForPainValue } from '../../lib/painWeather'
 import type { PhysioSheet } from '../../lib/physio'
@@ -51,7 +53,7 @@ export function PhysioSheetDocument({ input }: { input: PhysioSheetInput }) {
     .map((i) => (i === 'autre' ? input.otherIllnessName?.trim() : getIllnessLabel(language, i)))
     .filter(Boolean)
     .join(', ')
-  const who = [input.name, age !== null ? format(t.docAge, { n: age }, language) : '', illnesses].filter(Boolean).join(' · ')
+  const who = [age !== null ? format(t.docAge, { n: age }, language) : '', illnesses].filter(Boolean).join(' · ')
   const s = sheet.series
   const eyebrow = input.therapist ? format(t.docFor, { name: input.therapist }, language) : t.docForAnon
   const since = sheet.session ? format(t.docSince, { date: day(sheet.session, 'EEEE d MMMM') }, language) : t.docDays
@@ -61,30 +63,37 @@ export function PhysioSheetDocument({ input }: { input: PhysioSheetInput }) {
   const r = sheet.result
 
   return (
-    <div className="ps">
-      <div className="ps-dawn" aria-hidden />
+    <section className="report-page ps">
+      <div className="r-running">
+        <span className="r-brand">
+          <AppLogo size={15} className="r-logo" />
+          OUCH · {t.docRunning}
+          {input.name && (
+            <>
+              {' · '}
+              <span className="r-who">{input.name}</span>
+            </>
+          )}
+        </span>
+        <span>{format(t.docGiven, { date: day(today, 'd MMMM yyyy') }, language)}</span>
+      </div>
       {IS_DEMO && <div className="r-demo">{getTranslations(language).report.demoBand}</div>}
-      <header className="ps-head">
+      <div className="r-body ps-body">
+      <div className="r-titlebar">
+        <span className="r-pastille" style={{ width: 44, height: 44, background: '#e4f4ea', color: '#1c7a4a' }} aria-hidden>
+          <IconStretching size={27} stroke={1.8} />
+        </span>
         <div>
           <p className="ps-label">{eyebrow}</p>
-          <h1 className="ps-title">{title}</h1>
+          <h1 className="r-h1">{title}</h1>
+          {who && <div className="r-sub">{who}</div>}
         </div>
-        <svg className="ps-icon" width="40" height="40" viewBox="0 0 24 24" aria-hidden fill="none" stroke="#2d6f9e" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <circle cx="16" cy="4" r="1.6" />
-          <path d="M4 17l5 -1l.75 -1.5" />
-          <path d="M15 21l0 -4l-4 -3l1 -6" />
-          <path d="M7 12l0 -3l5 -1l3 3l3 1" />
-        </svg>
-      </header>
-      <div className="ps-meta">
-        <span>{who}</span>
-        <span>{format(t.docGiven, { date: day(today, 'EEEE d MMMM yyyy') }, language)}</span>
       </div>
 
       <div className="ps-cols">
         <div className="ps-col">
-          <section className="ps-box">
-            <h2 className="ps-h">{sheet.session ? t.docPain : t.docPainDays}</h2>
+          <section className="r-card">
+            <h2 className="r-h2">{sheet.session ? t.docPain : t.docPainDays}</h2>
             <table className="ps-cells">
               <thead>
                 <tr>
@@ -109,8 +118,8 @@ export function PhysioSheetDocument({ input }: { input: PhysioSheetInput }) {
               {[sheet.nextDay !== undefined ? format(t.painNextDay, { v: sheet.nextDay }, language) : '', sheet.median !== null ? format(t.painMedian, { v: nf(sheet.median) }, language) : ''].filter(Boolean).join(' ')}
             </p>
           </section>
-          <section className="ps-box">
-            <h2 className="ps-h">{t.aroundTitle}</h2>
+          <section className="r-card">
+            <h2 className="r-h2">{t.aroundTitle}</h2>
             {sheet.around.length ? (
               <table className="ps-cells">
                 <thead>
@@ -143,24 +152,24 @@ export function PhysioSheetDocument({ input }: { input: PhysioSheetInput }) {
         </div>
 
         <div className="ps-col">
-          <section className="ps-box ps-tint">
-            <h2 className="ps-h">{t.exercisesTitle}</h2>
+          <section className="r-card tint">
+            <h2 className="r-h2">{t.docExercises}</h2>
             {ex ? (
               <>
                 <p className="ps-big">
-                  <b>{ex.planned ? format(t.exercisesDone, { done: nf(ex.done), planned: ex.planned }, language) : format(t.exercisesDoneNoPlan, { done: nf(ex.done) }, language)}</b>
+                  <b>{ex.planned ? format(t.exercisesDone, { done: nf(ex.done), planned: ex.planned }, language) : format(t.docExDoneNoPlan, { done: nf(ex.done) }, language)}</b>
                   {ex.part ? format(t.exercisesPart, { n: ex.part }, language) : ''}
                 </p>
                 <p className="ps-small">{ex.perWeek ? format(t.docExPlan, { text: ex.text, n: ex.perWeek, date: day(ex.given, 'd MMMM') }, language) : format(t.docExGiven, { text: ex.text, date: day(ex.given, 'd MMMM') }, language)}</p>
                 {ex.reasons.length > 0 && <p>{format(t.docWithout, { list: reasons(ex.reasons) }, language)}</p>}
               </>
             ) : (
-              <p className="ps-small">{t.exercisesNone}</p>
+              <p className="ps-small">{t.docExNone}</p>
             )}
           </section>
           {input.questions.length > 0 && (
-            <section className="ps-box">
-              <h2 className="ps-h">{t.sheetQuestions}</h2>
+            <section className="r-card">
+              <h2 className="r-h2">{t.sheetQuestions}</h2>
               <ul>
                 {input.questions.map((q) => (
                   <li key={q}>{q}</li>
@@ -168,8 +177,8 @@ export function PhysioSheetDocument({ input }: { input: PhysioSheetInput }) {
               </ul>
             </section>
           )}
-          <section className="ps-box">
-            <h2 className="ps-h">{t.docNotes}</h2>
+          <section className="r-card">
+            <h2 className="r-h2">{t.docNotes}</h2>
             <div className="ps-line" />
             <div className="ps-line" />
             <div className="ps-line" />
@@ -178,8 +187,8 @@ export function PhysioSheetDocument({ input }: { input: PhysioSheetInput }) {
       </div>
 
       {s && (
-        <section className="ps-box">
-          <h2 className="ps-h">{r ? t.reportResultTitle : t.docSeries}</h2>
+        <section className="r-card">
+          <h2 className="r-h2">{r ? t.reportResultTitle : t.docSeries}</h2>
           <div className="ps-bar" aria-hidden>
             {Array.from({ length: s.total }, (_, i) => (
               <span key={i} style={{ background: i < s.done ? '#2d6f9e' : i === s.done && s.today ? '#d4502f' : '#ece5f6' }} />
@@ -200,10 +209,11 @@ export function PhysioSheetDocument({ input }: { input: PhysioSheetInput }) {
         </section>
       )}
 
-      <footer className="ps-foot">
+      </div>
+      <div className="r-foot">
         <span>{t.docFoot}</span>
-        <span>1 / 1</span>
-      </footer>
-    </div>
+        <span className="num">1 / 1</span>
+      </div>
+    </section>
   )
 }

@@ -17,6 +17,14 @@ for s in "" .en; do
 done
 pdf lire-un-rapport/couverture.html couverture-rapport.fr.pdf
 pdf lire-un-rapport/couverture.en.html couverture-rapport.en.pdf
+# The first page of the sheet for the physio, when the person adds it (PhysioPage): only there too. Its captures (fiche*.png, from
+# scripts/capture-docs.mjs --only kine) go in as JPEG: the whole sheet (56 mm wide) and its top half (68 mm wide).
+for s in "" .en; do
+  sips --resampleWidth 700 -s format jpeg -s formatOptions 85 "docs/lire-une-fiche-kine/fiche$s.png" --out "docs/lire-une-fiche-kine/fiche$s.jpg" >/dev/null
+  sips --resampleWidth 800 -s format jpeg -s formatOptions 85 "docs/lire-une-fiche-kine/fiche-haut$s.png" --out "docs/lire-une-fiche-kine/fiche-haut$s.jpg" >/dev/null
+done
+pdf lire-une-fiche-kine/couverture.html couverture-kine.fr.pdf
+pdf lire-une-fiche-kine/couverture.en.html couverture-kine.en.pdf
 pdf plaquette-soignants/index.html plaquette.fr.pdf
 pdf plaquette-soignants/index.en.html plaquette.en.pdf
 pdf note-methodologique/index.html note-methodologique.fr.pdf

@@ -14,6 +14,7 @@ import { ScaledPreview } from '../components/report/ScaledPreview'
 import { usePaperPdf } from '../hooks/usePaperPdf'
 import { PdfButton } from '../components/ui/PdfButton'
 import { Toggle } from '../components/ui/Toggle'
+import { fetchCover, prepareCover } from '../lib/addCover'
 import '../components/report/report.css'
 import { Card, SectionTitle } from '../components/ui/Card'
 import { kindOf } from '../lib/consultation'
@@ -82,6 +83,13 @@ export function PhysioPage({ onBack }: { onBack: () => void }) {
   const ids = useId()
   const [withName, setWithName] = useState(false)
   const [withQuestions, setWithQuestions] = useState(true)
+  // A first page on what OUCH is and how to read the sheet, for a physio who receives it for the first time: in the PDF only.
+  const [withGuide, setWithGuide] = useState(false)
+  useEffect(() => {
+    if (!withGuide) return
+    prepareCover()
+    void fetchCover('couverture-kine', language)
+  }, [withGuide, language])
   const name = settings.displayName.trim()
   const asked = [...questions, ...(c && kindOf(c) === 'kine' && c.goal ? [c.goal] : [])]
   const sheetInput: PhysioSheetInput = {
@@ -97,7 +105,7 @@ export function PhysioPage({ onBack }: { onBack: () => void }) {
   const therapist = [...(settings.pastConsultations ?? [])].filter((p) => p.kind === 'kine' && p.doctor).sort((a, b) => b.date.localeCompare(a.date))[0]?.doctor ?? (c && kindOf(c) === 'kine' ? c.doctor : undefined)
   if (therapist?.trim()) sheetInput.therapist = therapist.trim()
   const fileTitle = t.reportTitle
-  const { captureRef, capturing, progress, failed, start } = usePaperPdf(`${fileTitle} ${today}`, `${fileTitle.replace(/\s+/g, '-').toLowerCase()}-${today}.pdf`, fileTitle)
+  const { captureRef, capturing, progress, failed, coverMissing, start } = usePaperPdf(`${fileTitle} ${today}`, `${fileTitle.replace(/\s+/g, '-').toLowerCase()}-${today}.pdf`, fileTitle)
 
   return (
     <div className="flex flex-col gap-4 px-4 pt-4 pb-28">
@@ -240,15 +248,24 @@ export function PhysioPage({ onBack }: { onBack: () => void }) {
               <Toggle checked={withQuestions} onChange={setWithQuestions} label={t.sheetQuestions} />
             </div>
           )}
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <p className="text-control" aria-hidden>
+                {t.sheetGuide}
+              </p>
+              <p id={`${ids}-guide`} className="text-caption" style={{ color: 'var(--color-ink-muted)' }}>
+                {t.sheetGuideHint}
+              </p>
+            </div>
+            <Toggle checked={withGuide} onChange={setWithGuide} label={t.sheetGuide} />
+          </div>
         </div>
         <div className="report report-preview rounded-[12px] overflow-hidden" aria-hidden>
           <ScaledPreview>
-            <div className="report-page" style={{ marginBottom: 0 }}>
-              <PhysioSheetDocument input={sheetInput} />
-            </div>
+            <PhysioSheetDocument input={sheetInput} />
           </ScaledPreview>
         </div>
-        <PdfButton label={t.sheetShare} busyLabel={t.sheetSharing} busy={capturing} progress={progress} onClick={start} describedBy={`${ids}-hint`} />
+        <PdfButton label={t.sheetShare} busyLabel={t.sheetSharing} busy={capturing} progress={progress} onClick={() => start(withGuide ? () => fetchCover('couverture-kine', language) : undefined)} describedBy={`${ids}-hint`} />
         {canPrint && (
           <button type="button" onClick={() => window.print()} className="btn-secondary w-full">
             <IconPrinter size={18} aria-hidden />
@@ -258,14 +275,17 @@ export function PhysioPage({ onBack }: { onBack: () => void }) {
         <p role="alert" className="text-caption text-center font-medium" style={{ color: 'var(--color-weather-5-text)' }}>
           {failed ? t.sheetFailed : ''}
         </p>
+        {coverMissing && (
+          <p role="status" className="text-caption text-center" style={{ color: 'var(--color-ink-muted)' }}>
+            {t.sheetGuideMissing}
+          </p>
+        )}
       </section>
 
       {/* The copy that gets printed: full size, hidden on screen. */}
       {createPortal(
         <div className="report report-print" lang={language}>
-          <div className="report-page">
-            <PhysioSheetDocument input={sheetInput} />
-          </div>
+          <PhysioSheetDocument input={sheetInput} />
         </div>,
         document.body
       )}
@@ -273,9 +293,7 @@ export function PhysioPage({ onBack }: { onBack: () => void }) {
       {capturing &&
         createPortal(
           <div ref={captureRef} className="report ps-capture" lang={language} aria-hidden="true">
-            <div className="report-page">
-              <PhysioSheetDocument input={sheetInput} />
-            </div>
+            <PhysioSheetDocument input={sheetInput} />
           </div>,
           document.body
         )}
