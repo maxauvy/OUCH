@@ -633,7 +633,8 @@ export function HealthEntryLayout({
 
       {!lightToday && medicationsBlock}
 
-      {!lightToday && physio && <PhysioExercisesCard date={date} local={local} setField={setField} settings={settings} allEntries={allEntries} />}
+      {/* Shown on the lighter form too, shorter: on a hard day « Pas aujourd'hui » is an answer the physio should see. */}
+      {physio && <PhysioExercisesCard date={date} local={local} setField={setField} settings={settings} allEntries={allEntries} light={lightToday} />}
       {isToday && beforeHelped}
       {!lightToday && has('positiveActions') && (
         <>

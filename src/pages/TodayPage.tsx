@@ -4,7 +4,7 @@ import { IS_DEMO } from '../lib/demoMode'
 import { DailyEntryForm } from '../components/entry/DailyEntryForm'
 import { Footer } from '../components/layout/Footer'
 import { hasPain } from '../lib/loggedEntries'
-import { useLoggedEntries, useTodayEntry } from '../hooks/useEntries'
+import { useAllEntries, useLoggedEntries, useTodayEntry } from '../hooks/useEntries'
 import type { TodayMessages } from '../lib/todayMessages'
 import type { Tab } from '../components/layout/TabBar'
 import type { Detail } from './JournalReading'
@@ -22,6 +22,8 @@ import { shiftISO, todayISO } from '../lib/dates'
 import { DayMenu } from '../components/today/DayMenu'
 import { DemoExitLine } from '../components/demo/DemoExitLine'
 import { TrialBanner, TrialTodayCard } from '../components/trial/TrialToday'
+import { PhysioBanner } from '../components/physio/PhysioBanner'
+import { usePhysio } from '../hooks/usePhysio'
 
 export function TodayPage({
   onGoToBackup,
@@ -30,6 +32,7 @@ export function TodayPage({
   onOpenKids,
   onGoToTab,
   messages,
+  onOpenPhysio,
 }: {
   onGoToBackup: () => void
   onOpenSettings: () => void
@@ -40,6 +43,8 @@ export function TodayPage({
   onGoToTab: (tab: Tab, date?: string, detail?: Detail) => void
   /** What waits on the day's page: worked out once, by the app, which also needs it for the Trends dot. */
   messages: TodayMessages | null
+  /** « Suivi kiné »: opens « Pour ton kiné », the screen to show the physio. */
+  onOpenPhysio: () => void
 }) {
   const entry = useTodayEntry()
   const settings = useSettings()
@@ -87,6 +92,9 @@ export function TodayPage({
   const logged = useLoggedEntries()
   // A drawn trial under way has its own line under the title and its card in the form (a week from before the draw stays in « Pour toi »).
   const trial = settings.leadTrial?.plan ? settings.leadTrial : undefined
+  // « Suivi kiné »: its own line under the title too, a plain row when a trial's line is there.
+  const physio = usePhysio(settings)
+  const allEntries = useAllEntries()
   const canShareWeather = !!entry && hasPain(entry)
   // The daily image went to Dropbox on its own today: the tile says when.
   const autoSentAt = settings.weatherShare?.sentAt
@@ -109,6 +117,7 @@ export function TodayPage({
         afterHeader={
           <>
             {trial && logged && <TrialBanner trial={trial} entries={logged} today={today} still={!!messages?.quiet} />}
+            {physio && allEntries && <PhysioBanner settings={settings} entry={entry} allEntries={allEntries} today={today} quiet={!!messages?.quiet} compact={!!(trial && logged)} onOpenScreen={onOpenPhysio} />}
             {messages && logged && <TodayList messages={messages} settings={settings} entries={logged} today={today} earlyAccess={earlyAccess} onGoToTab={goToTab} />}
           </>
         }

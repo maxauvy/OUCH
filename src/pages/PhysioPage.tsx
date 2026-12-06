@@ -6,7 +6,7 @@ import { useSettings } from '../hooks/useSettings'
 import { format, useLanguage, useLocale, useTranslation } from '../i18n'
 import { shiftISO, todayISO } from '../lib/dates'
 import { colorForPainValue } from '../lib/painWeather'
-import { aroundSessions, countExercises, medianPain, runningExercises, sessionDates, sinceLastSession } from '../lib/physio'
+import { aroundSessions, countExercises, medianPain, runningExercises, sessionDates, sinceLastSession, skipReasons } from '../lib/physio'
 import { Card, SectionTitle } from '../components/ui/Card'
 import { kindOf } from '../lib/consultation'
 
@@ -59,6 +59,8 @@ export function PhysioPage({ onBack }: { onBack: () => void }) {
   const count = running && exFrom <= today ? countExercises(all, exFrom, today, undefined) : null
   // Planned over the days covered, from the times a week (rounded to the day).
   const planned = running?.decision.perWeek && count ? Math.round((running.decision.perWeek * (Math.round((Date.parse(today) - Date.parse(exFrom)) / 86_400_000) + 1)) / 7) : null
+  // Why the days without, when the person said it.
+  const reasons = running && exFrom <= today ? skipReasons(all, exFrom, today) : []
   const around = aroundSessions(all, sessions, today)
   const c = settings.consultation
   const questions = c && kindOf(c) === 'kine' ? c.questions : []
@@ -107,6 +109,11 @@ export function PhysioPage({ onBack }: { onBack: () => void }) {
             <p className="text-caption mt-1" style={{ color: 'var(--color-ink-muted)' }}>
               {format(t.exercisesGiven, { text: running.decision.text, date: day(running.date, 'd MMMM') }, language)}
             </p>
+            {reasons.length > 0 && (
+              <p className="text-control mt-2">
+                {format(t.exercisesReasons, { list: reasons.map((r) => format(t.exercisesReason, { reason: t.reasons[r.reason].toLocaleLowerCase(), n: r.n }, language)).join(', ') }, language)}
+              </p>
+            )}
           </>
         ) : (
           <p className="text-control -mt-1" style={{ color: 'var(--color-ink-muted)' }}>

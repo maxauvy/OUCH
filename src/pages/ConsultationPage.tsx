@@ -33,7 +33,7 @@ const { Page: DoctorReportPage, load: loadDoctorReport } = lazyPage(() => import
  * Everything that prepares a visit to the doctor, in one place: the appointment, its questions, the report, the treatments and the
  * prescription. `openTreatments`: open « Mes traitements » at once (asked from the settings or the journal).
  */
-export function ConsultationPage({ openTreatments = false }: { openTreatments?: boolean }) {
+export function ConsultationPage({ openTreatments = false, openPhysio = false }: { openTreatments?: boolean; /** Opens on « Pour ton kiné » (asked from the day's page). */ openPhysio?: boolean }) {
   const i18n = useTranslation()
   const t = i18n.consultation
   const language = useLanguage()
@@ -57,7 +57,7 @@ export function ConsultationPage({ openTreatments = false }: { openTreatments?: 
   }, [])
   const [careSheet, setCareSheet] = useState(false)
   const [mdph, setMdph] = useState(false)
-  const [physioPage, setPhysioPage] = useState(false)
+  const [physioPage, setPhysioPage] = useState(openPhysio)
   const physio = usePhysio(settings)
   const mdphRow = useRef<HTMLButtonElement>(null)
   const mdphFrom = useRef(false)

@@ -9,7 +9,8 @@
 //
 // Imports carry a `.ts` extension so this file can be tested with plain Node.
 
-import type { DailyEntry, LoggedEntry, PastConsultation, PhysioSeries, Settings } from '../db/types.ts'
+import type { Consultation, DailyEntry, LoggedEntry, PastConsultation, PhysioSeries, PhysioSkipReason, Settings } from '../db/types.ts'
+import { PHYSIO_SKIP_REASONS } from '../db/types.ts'
 import { daysBetween, shiftISO } from './dates.ts'
 import { mean } from './stats.ts'
 import type { Decision } from './decisions.ts'
@@ -35,7 +36,7 @@ export function physioActive(settings: Pick<Settings, 'physioTracking'> | undefi
   return earlyAccess && !!settings?.physioTracking
 }
 
-const hasSession = (e: Pick<DailyEntry, 'positiveActions'>) => (e.positiveActions ?? []).some(isSessionLabel)
+export const hasSession = (e: Pick<DailyEntry, 'positiveActions'>) => (e.positiveActions ?? []).some(isSessionLabel)
 /** The day counts as a day of exercises (done or in part). */
 export const exercisesDone = (e: Pick<DailyEntry, 'positiveActions'>) => (e.positiveActions ?? []).some(isExercisesLabel)
 /** In part: some of the exercises, half a day. Only when the action is there too (it may have been taken off by hand). */
@@ -147,4 +148,68 @@ export function physioReport(input: { entries: readonly LoggedEntry[]; allEntrie
   if (!inPeriod && !exercises) return null
   const therapist = [...(input.past ?? [])].filter((p) => p.kind === 'kine' && p.doctor).sort((a, b) => b.date.localeCompare(a.date))[0]?.doctor
   return { sessions: inPeriod, series: seriesProgress(input.series, sessions, to), ...(therapist ? { therapist } : {}), exercises }
+}
+
+/** A physio appointment is noted for that day (the next appointment, in Consultation). */
+export function appointmentOn(consultation: Pick<Consultation, 'date' | 'kind'> | undefined, date: string): boolean {
+  return !!consultation && consultation.kind === 'kine' && consultation.date === date
+}
+
+/** Why the exercises were not done, over a stretch, as the person said it: each reason given, with its days, in a fixed order. */
+export function skipReasons(entries: readonly Pick<DailyEntry, 'date' | 'physioExercises' | 'physioSkipReason'>[], from: string, to: string): { reason: PhysioSkipReason; n: number }[] {
+  const n = new Map<PhysioSkipReason, number>()
+  for (const e of entries) if (e.date >= from && e.date <= to && e.physioExercises === 'no' && e.physioSkipReason) n.set(e.physioSkipReason, (n.get(e.physioSkipReason) ?? 0) + 1)
+  return PHYSIO_SKIP_REASONS.filter((r) => n.has(r)).map((reason) => ({ reason, n: n.get(reason)! }))
+}
+
+/** What the line under the day's title says. */
+export type PhysioBannerLine = 'session' | 'sessionNoted' | 'hard' | 'hardNoted' | 'waiting' | 'noted' | 'skipped' | 'series'
+
+export interface PhysioBanner {
+  line: PhysioBannerLine
+  /** The series, counted with today's session once it is noted; `pending` when a session is due today and not noted yet. */
+  series: { done: number; total: number; pending: boolean } | null
+  /** A session today, noted or not: the line opens the screen for the physio. */
+  sessionToday: boolean
+  therapist?: string
+}
+
+/**
+ * The line under the day's title while the physio follow-up has something for today: a session today, exercises under way, or a series
+ * not finished. Null otherwise. A hard day (`quiet`) has its own gentle words; nothing here is a reproach.
+ */
+export function physioBanner(input: {
+  today: string
+  entry: Pick<DailyEntry, 'positiveActions' | 'physioExercises'> | undefined
+  allEntries: readonly Pick<DailyEntry, 'date' | 'positiveActions'>[]
+  past: readonly PastConsultation[] | undefined
+  consultation: Pick<Consultation, 'date' | 'kind' | 'doctor'> | undefined
+  series: PhysioSeries | undefined
+  quiet: boolean
+}): PhysioBanner | null {
+  const { today, entry, quiet } = input
+  // Today's own entry may be fresher than the list (the form saves as it goes).
+  const others = input.allEntries.filter((e) => e.date !== today)
+  const sessions = sessionDates(entry ? [...others, { date: today, positiveActions: entry.positiveActions }] : others, input.past, today)
+  const noted = !!entry && hasSession(entry)
+  const sessionToday = noted || appointmentOn(input.consultation, today)
+  const progress = seriesProgress(input.series, sessions, today)
+  const pending = sessionToday && !noted && !sessions.includes(today)
+  const seriesOn = !!progress && (progress.done < progress.total || pending || sessions.includes(today))
+  const running = runningExercises(input.past, today)
+  const exercises = !!running && running.date < today
+  if (!sessionToday && !exercises && !seriesOn) return null
+  const answer = entry && exercisesDone(entry) ? (entry.physioExercises === 'part' ? 'part' : 'done') : entry?.physioExercises
+  let line: PhysioBannerLine
+  if (sessionToday) line = pending ? 'session' : 'sessionNoted'
+  else if (quiet) line = answer === 'no' ? 'hardNoted' : answer ? 'noted' : 'hard'
+  else if (exercises) line = answer === 'no' ? 'skipped' : answer ? 'noted' : 'waiting'
+  else line = 'series'
+  const therapist = [...(input.past ?? [])].filter((p) => p.kind === 'kine' && p.doctor).sort((a, b) => b.date.localeCompare(a.date))[0]?.doctor ?? (input.consultation?.kind === 'kine' ? input.consultation.doctor : undefined)
+  return {
+    line,
+    series: progress && seriesOn ? { done: Math.min(progress.done, progress.total), total: progress.total, pending: pending && progress.done < progress.total } : null,
+    sessionToday,
+    ...(therapist?.trim() ? { therapist: therapist.trim() } : {}),
+  }
 }
