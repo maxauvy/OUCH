@@ -1828,7 +1828,7 @@ const en: Translations = {
     trialCardAnswer: 'Your answer',
     trialCardAnswerSub: 'Tomorrow morning.',
     trialCardCaption: 'Day {{day}} of {{n}} · drawn at random when the trial started, without looking at your days.',
-    trialCardCaptionStart: '{{n}} days, drawn at random tonight, without looking at your days: half with, half without.',
+    trialCardCaptionStart: '{{n}} days, drawn at random today, without looking at your days: half with, half without.',
     trialReadyNote: 'Day logged. Tomorrow’s card is ready.',
     trialNothingMore: 'Nothing more to do: log your day as usual.',
     trialRescueKept: 'This day still counts among the days without, so that the result stays honest.',

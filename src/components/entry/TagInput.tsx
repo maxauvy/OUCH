@@ -24,14 +24,18 @@ export function TagInput({
   const t = useTranslation()
   const [draft, setDraft] = useState('')
 
+  // « Chaleur » and « chaleur » are the same action: one chip, never a suggestion beside it.
+  const chosen = new Set(values.map((v) => v.trim().toLocaleLowerCase()))
+  const isChosen = (v: string) => chosen.has(v.trim().toLocaleLowerCase())
+
   function commit(raw: string) {
     const v = raw.trim()
-    if (!v || values.includes(v)) return
+    if (!v || isChosen(v)) return
     onChange([...values, v])
     setDraft('')
   }
 
-  const unusedSuggestions = suggestions.filter((s) => !values.includes(s)).slice(0, 10)
+  const unusedSuggestions = suggestions.filter((s) => !isChosen(s)).slice(0, 10)
 
   return (
     <div>

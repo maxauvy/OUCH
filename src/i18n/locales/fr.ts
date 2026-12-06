@@ -1833,7 +1833,7 @@ const fr: Translations = {
     trialCardAnswer: 'Ta réponse',
     trialCardAnswerSub: 'Demain matin.',
     trialCardCaption: 'Jour {{day}} sur {{n}} · tiré au sort au début de l’essai, sans regarder tes journées.',
-    trialCardCaptionStart: '{{n}} jours, tirés au sort ce soir, sans regarder tes journées : la moitié avec, la moitié sans.',
+    trialCardCaptionStart: '{{n}} jours, tirés au sort aujourd’hui, sans regarder tes journées : la moitié avec, la moitié sans.',
     trialReadyNote: 'Journée notée. Ta carte de demain est prête.',
     trialNothingMore: 'Rien à faire de plus : note ta journée comme d’habitude.',
     trialRescueKept: 'Ce jour compte quand même parmi les jours sans, pour que le résultat reste honnête.',
