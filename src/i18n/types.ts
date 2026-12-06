@@ -3077,6 +3077,16 @@ export interface Translations {
     goalNoted: string
     /** In the end-of-series result */
     goalEndQuestion: string
+    /** Under the end-of-series result: a question for the doctor */
+    questionTitle: string
+    /** `{{goal}}`: the person's first goal, lower-cased first letter */
+    questionOptions: { lower: string; same: string; higher: string; newSeries: string; goal: string }
+    questionOwn: string
+    /** `{{date}}`: the doctor's appointment noted */
+    questionWithAppointment: string
+    questionKept: string
+    /** In the doctor report: `{{q}}` */
+    reportQuestion: string
     goalFirst: string
     goalNow: string
     /** On « Pour ton kiné »: `{{list}}` the ratings, session after session */

@@ -145,6 +145,8 @@ export interface PhysioReport {
   result?: SeriesResult
   /** The goals rated at least twice, first and last rating. */
   goals?: GoalTrack[]
+  /** The patient's question for the doctor, kept with the result. */
+  question?: string
 }
 
 export function physioReport(input: { entries: readonly LoggedEntry[]; allEntries: readonly DailyEntry[]; past: readonly PastConsultation[] | undefined; series: PhysioSeries | undefined; from: string; to: string; goals?: readonly PhysioGoal[] }): PhysioReport | null {
@@ -163,7 +165,8 @@ export function physioReport(input: { entries: readonly LoggedEntry[]; allEntrie
   const goals = goalTracks({ goals: input.goals, allEntries: input.allEntries, sessions, series: input.series, today: to }).filter((g) => g.points.length + (g.end !== undefined ? 1 : 0) >= 2 && (g.points.at(-1)?.date ?? to) >= from)
   if (!inPeriod && !exercises && !result && !goals.length) return null
   const therapist = [...(input.past ?? [])].filter((p) => p.kind === 'kine' && p.doctor).sort((a, b) => b.date.localeCompare(a.date))[0]?.doctor
-  return { sessions: inPeriod, series: seriesProgress(input.series, sessions, to), ...(therapist ? { therapist } : {}), exercises, ...(result ? { result } : {}), ...(goals.length ? { goals } : {}) }
+  const question = result && input.series?.question?.trim()
+  return { sessions: inPeriod, series: seriesProgress(input.series, sessions, to), ...(therapist ? { therapist } : {}), exercises, ...(result ? { result } : {}), ...(goals.length ? { goals } : {}), ...(question ? { question } : {}) }
 }
 
 /** A physio appointment is noted for that day (the next appointment, in Consultation). */
@@ -434,3 +437,14 @@ export function goalTracks(input: { goals: readonly PhysioGoal[] | undefined; al
 /** The goals' tracks over the series under way, from the journal and the appointments. */
 export const seriesGoals = (input: { goals: readonly PhysioGoal[] | undefined; allEntries: readonly DailyEntry[]; past: readonly PastConsultation[] | undefined; series: PhysioSeries | undefined; today: string }): GoalTrack[] =>
   goalTracks({ ...input, sessions: sessionDates(input.allEntries, input.past, input.today) })
+
+/** The longest question kept with the result. */
+export const MAX_SERIES_QUESTION = 140
+
+/** The questions offered under the end-of-series result, for the doctor: one that follows the way the pain went (none when too few days
+ * were noted), one per goal (the first only), and a new series. Questions only: OUCH does not say what to do. */
+export type SeriesQuestion = { key: 'lower' | 'same' | 'higher' | 'newSeries' } | { key: 'goal'; goal: string }
+export function seriesQuestions(way: SeriesWay, goals: readonly PhysioGoal[] | undefined): SeriesQuestion[] {
+  const first = goals?.[0]?.text
+  return [...(way === 'few' ? [] : [{ key: way }]), ...(first ? [{ key: 'goal' as const, goal: first }] : []), { key: 'newSeries' as const }]
+}
