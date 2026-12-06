@@ -1587,36 +1587,67 @@ export interface Translations {
     monthThanks: string
     trialKeep: string
     trialAgain: string
-    trialDrawnDay: string
-    trialStartsTomorrow: string
-    trialTodayIs: string
-    trialTomorrowIs: string
-    trialArmWith: string
-    trialArmWithout: string
-    trialDrawnHow: string
-    trialWithHint: string
     trialDidIt: string
-    /** On Today's trial card: to the trial's home, in Soulager */
-    trialSee: string
     trialDidItNoted: string
-    trialWithoutHint: string
-    trialWas: string
-    trialLastDone: string
     trialNeedIt: string
     trialRescueTitle: string
-    trialRescueBody: string
     trialRescueUndo: string
-    trialLegendWith: string
-    trialLegendWithout: string
-    trialLegendRescue: string
-    trialDrawnTitle: string
-    trialNextTitle: string
-    trialNextLine: string
-    trialDrawnFair: string
     trialRescues: string
-    trialDrawnSmall: string
-    trialDrawnFew: string
     trialEnd: string
+    trialBannerLabel: string
+    trialBannerEyebrow: string
+    /** Banner line before its word in colour: « Ton essai commence » + « demain » */
+    trialBannerStart: string
+    trialBannerStartWord: string
+    /** + trialWordWith / trialWordWithout */
+    trialBannerToday: string
+    trialBannerTomorrow: string
+    trialBannerWaiting: string
+    trialBannerWaitingWord: string
+    trialBannerReady: string
+    trialBannerReadyWord: string
+    trialWordWith: string
+    trialWordWithout: string
+    /** The card's title: « Chaleur : est-ce que ça » + « t’aide » + « ? » (the action as the person wrote it, capitalised) */
+    trialQuestion: string
+    trialQuestionWord: string
+    trialQuestionEnd: string
+    trialCardToday: string
+    trialCardTomorrow: string
+    trialCardAfter: string
+    trialCardADay: string
+    trialCardHidden: string
+    trialCardHiddenLater: string
+    trialCardHiddenSub: string
+    trialCardReady: string
+    trialCardTurn: string
+    trialCardTurnLabel: string
+    trialCardAnswer: string
+    trialCardAnswerSub: string
+    trialCardCaption: string
+    trialCardCaptionStart: string
+    trialReadyNote: string
+    trialNothingMore: string
+    trialRescueKept: string
+    trialChipWith: string
+    trialChipWithout: string
+    trialResultEyebrow: string
+    trialResultLabel: string
+    /** The result's sentence, then its word in colour, then a full stop */
+    trialOutcomeLower: string
+    trialOutcomeLowerWord: string
+    trialOutcomeSame: string
+    trialOutcomeSameWord: string
+    trialOutcomeHigher: string
+    trialOutcomeHigherWord: string
+    trialOutcomeFew: string
+    trialResultWith: string
+    trialResultWithout: string
+    trialNextSame: string
+    trialNextOpposite: string
+    trialNextPlain: string
+    trialFirstAnswer: string
+    trialFewAgain: string
     weeklyLabel: string
     /** `{{action}}` in the middle of a sentence */
     weeklyAction: string
@@ -2335,6 +2366,11 @@ export interface Translations {
     trialTomorrowWithout: string
     trialOver: string
     trialOne: string
+    trialStop: string
+    trialStopTitle: string
+    trialStopBody: string
+    trialStopKeep: string
+    trialStopConfirm: string
     sheetTitle: string
     sheetClose: string
     sheetIntroBefore: string

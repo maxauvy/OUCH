@@ -46,6 +46,8 @@ export interface LeadTrial {
   plan?: TrialArm[]
   /** Suggested by the doctor at an appointment (« Ce qu'on a décidé »): said on the trial's card and in the report. */
   byDoctor?: true
+  /** Drawn trials: the last day whose card the person turned over the evening before (the card of « tomorrow », face up). */
+  turned?: string
 }
 
 /** Half the days with the action, half without, in an order drawn at random (Fisher–Yates). */
@@ -222,7 +224,54 @@ export const MAX_TRIAL_HISTORY = 30
 /** `history` with `trial` added once (the same action from the same day is the same trial), the oldest dropped past a cap. */
 export function archiveTrial(history: LeadTrial[] | undefined, trial: LeadTrial): LeadTrial[] {
   const rest = (history ?? []).filter((t) => !(t.key === trial.key && t.start === trial.start))
-  return [...rest, trial].slice(-MAX_TRIAL_HISTORY)
+  // Which card was turned over says nothing once the trial is closed.
+  const { turned: _turned, ...closed } = trial
+  return [...rest, closed].slice(-MAX_TRIAL_HISTORY)
+}
+
+/** What the draw gave a day, when it falls within a drawn trial. */
+export function trialArmOn(trial: LeadTrial | undefined, date: string): TrialArm | undefined {
+  if (!trial?.plan || date < trial.start || date > trial.end) return undefined
+  return trial.plan[daysBetween(trial.start, date)]
+}
+
+/** A gap of at least half a point on the 0–10 scale counts as a difference; less, the two sorts of days are said to be alike. */
+export const TRIAL_GAP = 0.5
+
+/** What a drawn trial's result says in one sentence: the days with the action were softer, alike, or not softer. */
+export type TrialOutcome = 'lower' | 'same' | 'higher'
+
+export function trialOutcome(c: Comparison): TrialOutcome {
+  return c.gap <= -TRIAL_GAP ? 'lower' : c.gap < TRIAL_GAP ? 'same' : 'higher'
+}
+
+/** The next day beside the day itself: the same way, the other way (the gap does not hold), or nothing to say about the way. */
+export function nextDayWay(result: TrialResult): 'same' | 'opposite' | 'plain' | null {
+  if (!result.next) return null
+  const day = trialOutcome(result)
+  const next = trialOutcome(result.next)
+  if (day === 'same' || next === 'same') return 'plain'
+  return day === next ? 'same' : 'opposite'
+}
+
+/** Where a drawn trial stands on a day: today's card, tomorrow's once it can be shown, and whether it was turned over. */
+export interface TrialCards {
+  /** Today's day of the trial, absent the day before it starts */
+  today?: TrialDay
+  /** Tomorrow's day of the trial, absent after the last day */
+  tomorrow?: TrialDay
+  /** Tomorrow's card can be turned over: its day is drawn and shown (today is logged, or the trial starts tomorrow) */
+  ready: boolean
+  /** It was turned over */
+  turned: boolean
+}
+
+export function trialCards(trial: LeadTrial, status: TrialStatus): TrialCards {
+  const i = status.day - 1
+  const todayDay = i >= 0 ? status.days[i] : undefined
+  const tomorrow = status.days[i + 1]
+  const ready = !!tomorrow?.revealed
+  return { today: todayDay, tomorrow, ready, turned: ready && trial.turned === tomorrow?.date }
 }
 
 /** The leads a trial was made of, under way or closed: what the day's page does not bring as a lead. */

@@ -9,6 +9,7 @@ export function TagInput({
   label,
   suggestions = [],
   autoFocus,
+  mark,
 }: {
   values: string[]
   onChange: (v: string[]) => void
@@ -17,6 +18,8 @@ export function TagInput({
   label: string
   suggestions?: string[]
   autoFocus?: boolean
+  /** A word set beside one value, chosen or suggested: the action of a trial under way, with what the draw gave the day (« essai · jour avec »). */
+  mark?: { is: (v: string) => boolean; text: string }
 }) {
   const t = useTranslation()
   const [draft, setDraft] = useState('')
@@ -43,6 +46,11 @@ export function TagInput({
             style={{ background: 'var(--color-brand-soft)', color: 'var(--color-brand)', boxShadow: 'inset 0 0 0 1px var(--color-brand)' }}
           >
             {v}
+            {mark?.is(v) && (
+              <span className="text-caption font-bold" style={{ color: 'var(--trial-accent, var(--color-brand))' }}>
+                {mark.text}
+              </span>
+            )}
             <span aria-hidden>×</span>
           </button>
         ))}
@@ -66,7 +74,7 @@ export function TagInput({
       {unusedSuggestions.length > 0 && (
         <div className="flex flex-wrap gap-2 mt-2">
           {unusedSuggestions.map((s) => (
-            <Chip key={s} label={s} selected={false} onClick={() => commit(s)} actionLabel={format(t.entryForm.addTag, { tag: s })} />
+            <Chip key={s} label={mark?.is(s) ? `${s} · ${mark.text}` : s} selected={false} onClick={() => commit(s)} actionLabel={format(t.entryForm.addTag, { tag: s })} />
           ))}
         </div>
       )}

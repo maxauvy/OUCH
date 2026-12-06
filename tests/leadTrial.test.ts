@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import type { LoggedEntry } from '../src/db/types.ts'
 import type { Lead } from '../src/lib/leads.ts'
-import { DRAWN_DAYS, MAX_TRIAL_HISTORY, archiveTrial, drawPlan, newTrial, reportTrials, restartTrial, startTrial, trialStatus, triedKeys, type LeadTrial, type TrialArm } from '../src/lib/leadTrial.ts'
+import { DRAWN_DAYS, MAX_TRIAL_HISTORY, archiveTrial, drawPlan, newTrial, nextDayWay, reportTrials, restartTrial, startTrial, trialArmOn, trialCards, trialOutcome, trialStatus, triedKeys, type LeadTrial, type TrialArm, type TrialResult } from '../src/lib/leadTrial.ts'
 import { shiftISO } from '../src/lib/dates.ts'
 
 const START = '2026-10-05'
@@ -219,4 +219,71 @@ test('the next day is left out when it rests on too few pairs', () => {
   const r = trialStatus(drawn, [...sparse, entry(8, 3)], day(10)).result
   assert.ok(r)
   assert.equal(r.next, null)
+})
+
+// ---- The day's page: the two cards, the answer's sentence ----
+
+const CARDS_PLAN: TrialArm[] = ['with', 'without', 'with', 'without', 'without', 'with', 'with', 'without', 'with', 'without']
+const ten: LeadTrial = { key: 'action:marche', action: 'Marche', start: START, end: day(9), plan: CARDS_PLAN }
+
+test('the cards of a day: the day before, only tomorrow, which can be turned over at once', () => {
+  const cards = trialCards(ten, trialStatus(ten, [], day(-1)))
+  assert.equal(cards.today, undefined)
+  assert.equal(cards.tomorrow?.date, day(0))
+  assert.equal(cards.ready, true)
+  assert.equal(cards.turned, false)
+})
+
+test('the cards of a day: tomorrow waits for the day to be logged, then for the person to turn it over', () => {
+  const morning = trialCards(ten, trialStatus(ten, [], day(2)))
+  assert.equal(morning.today?.arm, 'with')
+  assert.equal(morning.ready, false)
+  const evening = trialCards(ten, trialStatus(ten, [entry(2, 4)], day(2)))
+  assert.equal(evening.ready, true)
+  assert.equal(evening.turned, false)
+  assert.equal(evening.tomorrow?.arm, 'without')
+  // Turned over: only for that card, not the next one.
+  const turned = { ...ten, turned: day(3) }
+  assert.equal(trialCards(turned, trialStatus(turned, [entry(2, 4)], day(2))).turned, true)
+  assert.equal(trialCards(turned, trialStatus(turned, [entry(2, 4), entry(3, 4)], day(3))).turned, false)
+})
+
+test('the last day has no tomorrow', () => {
+  const cards = trialCards(ten, trialStatus(ten, [entry(9, 3)], day(9)))
+  assert.equal(cards.today?.date, day(9))
+  assert.equal(cards.tomorrow, undefined)
+  assert.equal(cards.ready, false)
+})
+
+test('the draw of a day, only within a ten trial', () => {
+  assert.equal(trialArmOn(ten, day(0)), 'with')
+  assert.equal(trialArmOn(ten, day(1)), 'without')
+  assert.equal(trialArmOn(ten, day(10)), undefined)
+  assert.equal(trialArmOn(ten, day(-1)), undefined)
+  assert.equal(trialArmOn(trial, day(0)), undefined)
+  assert.equal(trialArmOn(undefined, day(0)), undefined)
+})
+
+test('the answer says lower from half a point, alike under it, not gentler above', () => {
+  const c = (w: number, wo: number) => ({ with: { mean: w, n: 5 }, without: { mean: wo, n: 5 }, gap: w - wo })
+  assert.equal(trialOutcome(c(3.4, 5)), 'lower')
+  assert.equal(trialOutcome(c(4.5, 5)), 'lower')
+  assert.equal(trialOutcome(c(4.6, 5)), 'same')
+  assert.equal(trialOutcome(c(5.4, 5)), 'same')
+  assert.equal(trialOutcome(c(5.5, 5)), 'higher')
+})
+
+test('the next day goes the same way, the other way, or is only told', () => {
+  const c = (w: number, wo: number) => ({ with: { mean: w, n: 5 }, without: { mean: wo, n: 5 }, gap: w - wo })
+  const r = (day: ReturnType<typeof c>, next: ReturnType<typeof c> | null): TrialResult => ({ ...day, sameDirection: null, next })
+  assert.equal(nextDayWay(r(c(3.4, 5), c(4, 4.6))), 'same')
+  assert.equal(nextDayWay(r(c(3.4, 5), c(4.6, 4))), 'opposite')
+  assert.equal(nextDayWay(r(c(3.4, 5), c(4.4, 4.5))), 'plain')
+  assert.equal(nextDayWay(r(c(4.4, 4.5), c(3, 5))), 'plain')
+  assert.equal(nextDayWay(r(c(3.4, 5), null)), null)
+})
+
+test('a closed trial forgets which card was turned over', () => {
+  const out = archiveTrial([], { ...ten, turned: day(4) })
+  assert.deepEqual(out, [ten])
 })

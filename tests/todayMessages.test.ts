@@ -34,13 +34,14 @@ test('nothing waiting: no items and no count', () => {
 
 test('a hard day brings nothing, whatever is waiting', () => {
   const r = todayMessages({ ...base, quiet: true, leads: [lead('sleep')], invite: true, trial: trial(), weekly: { kind: 'sleep' } })
-  assert.deepEqual(r, { items: [], count: 0 })
+  assert.deepEqual(r, { items: [], count: 0, quiet: true })
 })
 
-test('a drawn trial under way stays within reach on a hard day, and nothing else', () => {
+test('a drawn trial under way is never in the list: it has its own line and card on the day’s page, hard day or not', () => {
   const drawn: LeadTrial = { ...trial(), end: '2026-11-03', plan: ['with', 'without', 'with', 'without', 'with', 'without', 'with', 'without', 'with', 'without'] }
-  const r = todayMessages({ ...base, quiet: true, leads: [lead('sleep')], invite: true, trial: drawn })
-  assert.deepEqual(r, { items: [{ kind: 'trial', key: 'trial', trial: drawn }], count: 0 })
+  assert.deepEqual(todayMessages({ ...base, quiet: true, leads: [lead('sleep')], invite: true, trial: drawn }), { items: [], count: 0, quiet: true })
+  assert.deepEqual(kinds(todayMessages({ ...base, leads: [lead('sleep')], trial: drawn })), ['lead:sleep'])
+  assert.deepEqual(todayMessages({ ...base, trial: drawn }), { items: [], count: 0 })
 })
 
 test('the sheet lists the Sunday sentence, then the leads, the invitation, and the trial under way last', () => {
@@ -155,7 +156,7 @@ test('the day after a big day brings one soft word, for that day only, never on 
   const on = { ...base, allow: { ...base.allow, rest: true }, rest: true }
   assert.deepEqual(kinds(todayMessages(on)), [`rest:${TODAY}`])
   assert.equal(todayMessages(on).count, 1)
-  assert.deepEqual(todayMessages({ ...on, quiet: true }), { items: [], count: 0 })
+  assert.deepEqual(todayMessages({ ...on, quiet: true }), { items: [], count: 0, quiet: true })
   assert.deepEqual(todayMessages({ ...on, allow: { ...base.allow, rest: false } }), { items: [], count: 0 })
   assert.deepEqual(todayMessages({ ...base, rest: true }), { items: [], count: 0 })
   // answered, it stays away; tomorrow it is another key
@@ -169,7 +170,7 @@ test('yesterday to write comes first, only today, and goes once answered', () =>
   assert.deepEqual(kinds(r), [key, 'lead:sleep'])
   assert.equal(r.count, 2)
   assert.deepEqual(kinds(todayMessages({ ...base, yesterday: '2026-10-28', later: markDone(undefined, key) })), [])
-  assert.deepEqual(todayMessages({ ...base, yesterday: '2026-10-28', quiet: true }), { items: [], count: 0 })
+  assert.deepEqual(todayMessages({ ...base, yesterday: '2026-10-28', quiet: true }), { items: [], count: 0, quiet: true })
 })
 
 test('a fall of pressure tomorrow is a word of the day when the person lets it through; a hard day, a closed switch or an answer leave it out', () => {
@@ -177,7 +178,7 @@ test('a fall of pressure tomorrow is a word of the day when the person lets it t
   const on = { ...base, allow: { ...base.allow, weather: true }, weather: reading }
   assert.deepEqual(kinds(todayMessages(on)), [`weather:${TODAY}`])
   assert.equal(todayMessages(on).count, 1)
-  assert.deepEqual(todayMessages({ ...on, quiet: true }), { items: [], count: 0 })
+  assert.deepEqual(todayMessages({ ...on, quiet: true }), { items: [], count: 0, quiet: true })
   assert.deepEqual(todayMessages({ ...on, allow: { ...base.allow, weather: false } }), { items: [], count: 0 })
   assert.deepEqual(todayMessages({ ...base, weather: reading }), { items: [], count: 0 })
   assert.deepEqual(todayMessages({ ...on, weather: null }), { items: [], count: 0 })
