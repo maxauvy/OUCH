@@ -5,7 +5,7 @@ import { PHYSIO_EXERCISES_ANSWERS, PHYSIO_SKIP_REASONS } from '../../db/types'
 import { format, useLanguage, useLocale, useTranslation } from '../../i18n'
 import { shiftISO } from '../../lib/dates'
 import { appointmentOn, exercisesDone, exercisesPart, hasSession, isExercisesLabel, isSessionLabel, runningExercises, SESSION_LABELS } from '../../lib/physio'
-import { Card, SectionTitle } from '../ui/Card'
+import { SectionTitle } from '../ui/Card'
 import { Chip } from '../ui/Chip'
 
 const EMPTY = 'var(--chip-bg, var(--color-surface-raised))'
@@ -60,7 +60,11 @@ export function PhysioExercisesCard({ date, local, setField, settings, allEntrie
 
   return (
     <div id={PHYSIO_CARD_ID} className="scroll-mt-24 rounded-[var(--radius-card)]">
-      <Card className={`!p-4 flex flex-col gap-3${light ? '' : ' physio-bg'}`}>
+      {/* Not a Card: its own background would cover the physio's sea-blue glow. Same edge and shadow; plain on a hard day. */}
+      <div
+        className={`rounded-[var(--radius-card)] p-4 flex flex-col gap-3${light ? '' : ' physio-bg'}`}
+        style={{ border: 'var(--card-border, 1px solid var(--color-hairline))', ...(light ? { background: 'var(--color-surface)', boxShadow: 'var(--card-shadow)' } : {}) }}
+      >
         {sessionDay && (
           <div className="flex items-center gap-3 rounded-[16px] px-3 py-2" style={{ background: 'var(--physio-soft)' }}>
             <IconStretching size={22} aria-hidden style={{ color: 'var(--physio-accent)', flex: 'none' }} />
@@ -70,11 +74,18 @@ export function PhysioExercisesCard({ date, local, setField, settings, allEntrie
         )}
         {running && (
           <>
-            <div>
+            <div className="flex items-start gap-3">
+              {!light && (
+                <span className="w-10 h-10 rounded-full grid place-items-center shrink-0" style={{ background: 'var(--physio-soft)' }} aria-hidden>
+                  <IconStretching size={22} style={{ color: 'var(--physio-accent)' }} />
+                </span>
+              )}
+              <div className="flex-1 min-w-0">
               <SectionTitle>{t.cardTitle}</SectionTitle>
               <p className="text-caption -mt-2" style={{ color: 'var(--color-ink-muted)' }}>
                 {running.decision.perWeek ? format(t.cardPlan, { text: running.decision.text, n: running.decision.perWeek }, language) : running.decision.text}
               </p>
+              </div>
             </div>
             <div role="group" aria-label={t.cardTitle} className="flex flex-wrap gap-2">
               {PHYSIO_EXERCISES_ANSWERS.map((v) => (
@@ -122,7 +133,7 @@ export function PhysioExercisesCard({ date, local, setField, settings, allEntrie
             </p>
           </>
         )}
-      </Card>
+      </div>
     </div>
   )
 }

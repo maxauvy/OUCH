@@ -3010,6 +3010,11 @@ export interface Translations {
     sessionsTitle: string
     sessionsHint: string
     sessionsUnsure: string
+    sessionsOther: string
+    sessionsFewer: string
+    sessionsMore: string
+    sessionsCount: string
+    sessionsNone: string
     /** `{{date}}` */
     seriesRestart: string
     seriesTitle: string
