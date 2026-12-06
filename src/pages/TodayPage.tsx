@@ -95,7 +95,7 @@ export function TodayPage({
   const logged = useLoggedEntries()
   // A drawn trial under way has its own line under the title and its card in the form (a week from before the draw stays in « Pour toi »).
   const trial = settings.leadTrial?.plan ? settings.leadTrial : undefined
-  // « Suivi kiné »: its own line under the title too, a plain row when a trial's line is there.
+  // « Suivi kiné »: its own banner under the title too, slimmer when a trial's banner is there.
   const physio = usePhysio(settings)
   const allEntries = useAllEntries()
   // The end of a series: its result in the form for a week after its last session (not on a hard day: the line still opens it on the screen).

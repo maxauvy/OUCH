@@ -22,6 +22,9 @@ export const EXERCISES_LABELS = { fr: 'Exercices du kiné', en: 'Physio exercise
 
 /** Sessions a series can have: what a prescription usually says, and the 8 of direct access. */
 export const SERIES_TOTALS = [6, 8, 10, 12, 15, 20] as const
+/** Any other number of sessions, one at a time with − and +. */
+export const SERIES_MIN = 1
+export const SERIES_MAX = 40
 /** Sessions shown around: the last ones before today. */
 export const AROUND_SESSIONS = 4
 /** Days needed on each side before a mean pain is quoted. */
