@@ -117,8 +117,8 @@
 .report .ps-spark {
   display: flex;
   align-items: flex-end;
-  gap: 4px;
-  height: 46px;
+  gap: 5px;
+  height: 62px;
   margin: 4px 0 2px;
 }
 .report .ps-spark span {

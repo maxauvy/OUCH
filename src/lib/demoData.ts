@@ -511,7 +511,7 @@ export function buildDemoHistory(options: DemoOptions): DemoHistory {
       },
       ...(physioSettings.pastConsultations ?? []),
     ],
-    ...(physioSettings.physioTracking ? { physioTracking: true, physioSeries: physioSettings.physioSeries } : {}),
+    ...(physioSettings.physioTracking ? { physioTracking: true, physioSeries: physioSettings.physioSeries, physioGoals: physioSettings.physioGoals } : {}),
   }
 
   const history = { entries, medications, settings }
