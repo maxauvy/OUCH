@@ -8,7 +8,7 @@ import { cleanDecisions } from '../src/lib/decisions.ts'
 import { currentActionKey, currentLabels } from '../src/lib/renamedSuggestions.ts'
 import { sanitizeBackup } from '../src/lib/backupSanitize.ts'
 import {
-  appointmentOn, cleanGoals, goalTracks, physioSheet, seriesEnd, seriesResult, aroundSessions, countExercises, physioBanner, skipReasons, medianPain, painWithExercises, physioActive, physioReport, runningExercises, seriesProgress, sessionDates, sinceLastSession, withSeriesTotal,
+  appointmentOn, cleanGoals, goalTracks, seriesQuestions, physioSheet, seriesEnd, seriesResult, aroundSessions, countExercises, physioBanner, skipReasons, medianPain, painWithExercises, physioActive, physioReport, runningExercises, seriesProgress, sessionDates, sinceLastSession, withSeriesTotal,
 } from '../src/lib/physio.ts'
 
 const D = '2026-11-03' // a Tuesday
@@ -321,4 +321,20 @@ test('a backup keeps the goals, their ratings from 0 to 10 and the end-of-series
   assert.deepEqual(r?.entries[0]?.physioGoals, { 'g-a': 6 })
   assert.deepEqual(r?.settings?.physioGoals, [{ id: 'g-a', text: 'Monter un étage' }])
   assert.deepEqual(r?.settings?.physioSeries, { total: 8, start: day(0), goalsEnd: { 'g-a': 8 } })
+})
+
+test('the questions for the doctor follow the way of the result and the first goal, then a new series', () => {
+  const goals = [{ id: 'g-a', text: 'Monter un étage' }, { id: 'g-b', text: 'Porter mon fils' }]
+  assert.deepEqual(seriesQuestions('lower', goals), [{ key: 'lower' }, { key: 'goal', goal: 'Monter un étage' }, { key: 'newSeries' }])
+  assert.deepEqual(seriesQuestions('few', undefined), [{ key: 'newSeries' }])
+})
+
+test('the question goes in the report with the kept result only, and a backup keeps it tidy', () => {
+  const marks = new Set([0, 3, 7, 9])
+  const entries: LoggedEntry[] = Array.from({ length: 12 }, (_, i) => entry(i, 5, marks.has(i) ? session : {}))
+  const base = { entries, allEntries: entries, past: [], from: day(0), to: day(11) }
+  assert.equal(physioReport({ ...base, series: { total: 4, start: day(0), question: 'Et après ?' } })?.question, undefined)
+  assert.equal(physioReport({ ...base, series: { total: 4, start: day(0), kept: true, question: ' Et après ? ' } })?.question, 'Et après ?')
+  const r = sanitizeBackup({ entries: [], settings: { physioSeries: { total: 8, start: day(0), kept: true, question: '  Et   après ?  ' } } })
+  assert.deepEqual(r?.settings?.physioSeries, { total: 8, start: day(0), kept: true, question: 'Et après ?' })
 })

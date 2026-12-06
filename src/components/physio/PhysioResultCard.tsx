@@ -8,7 +8,9 @@ import { updateSettings } from '../../db'
 import type { PhysioSeries } from '../../db/types'
 import { format, useLanguage, useLocale, useTranslation } from '../../i18n'
 import { colorForPainValue } from '../../lib/painWeather'
-import type { GoalTrack, SeriesResult } from '../../lib/physio'
+import { MAX_SERIES_QUESTION, seriesQuestions, type GoalTrack, type SeriesResult, type SeriesWay } from '../../lib/physio'
+import { cleanLine, kindOf, MAX_QUESTIONS } from '../../lib/consultation'
+import { useSettings } from '../../hooks/useSettings'
 import { Slider } from '../ui/Slider'
 
 /** Where the card is, for the line under the title to bring it into view. */
@@ -83,6 +85,90 @@ function SeriesCurve({ result, nf }: { result: SeriesResult; nf: (v: number) => 
           {mean(result.last.mean, n - result.window, n - 1, 'end')}
           {result.days.map((d, i) => (d.session ? <circle key={d.date} cx={x(i)} cy={base + 8} r={3.4} fill="var(--physio-accent)" /> : null))}
         </svg>
+      )}
+    </div>
+  )
+}
+
+const lowerFirst = (s: string) => s.charAt(0).toLocaleLowerCase() + s.slice(1)
+
+/**
+ * « Une question pour ton médecin ? » under the result on the day's page: questions that follow the result and the first goal, or one in the
+ * person's words. Picking one keeps the result for the doctor with it (it goes in the report's physio block); when an appointment with a
+ * doctor is noted, it is added to its questions too (the report then shows it once, with them). Touched again, it goes from both.
+ */
+function QuestionBlock({ series, way }: { series: PhysioSeries; way: SeriesWay }) {
+  const t = useTranslation().physio
+  const language = useLanguage()
+  const { dateFnsLocale } = useLocale()
+  const settings = useSettings()
+  const options = seriesQuestions(way, settings.physioGoals).map((q) => (q.key === 'goal' ? format(t.questionOptions.goal, { goal: lowerFirst(q.goal) }, language) : t.questionOptions[q.key]))
+  const current = series.question
+  const custom = current && !options.includes(current) ? current : ''
+  const [draft, setDraft] = useState(custom)
+  const c = settings.consultation
+  const doctor = c && kindOf(c) !== 'kine' ? c : undefined
+  const choose = (q: string | undefined) => {
+    const clean = q ? cleanLine(q, MAX_SERIES_QUESTION) : ''
+    let consultation = doctor
+    if (doctor) {
+      let questions = current ? doctor.questions.filter((x) => x !== current) : doctor.questions
+      if (clean && !questions.includes(clean) && questions.length < MAX_QUESTIONS) questions = [...questions, clean]
+      consultation = { ...doctor, questions }
+    }
+    const { question: _old, ...rest } = series
+    void updateSettings({ physioSeries: clean ? { ...rest, kept: true, question: clean } : rest, ...(consultation ? { consultation } : {}) })
+  }
+  const commitDraft = () => {
+    const text = cleanLine(draft, MAX_SERIES_QUESTION)
+    if (text ? text !== current : !!custom) choose(text || undefined)
+  }
+  return (
+    <div className="flex flex-col gap-2 pt-3" style={{ borderTop: '1px solid var(--color-hairline)' }}>
+      <p className="text-caption font-bold" style={{ color: 'var(--physio-accent)' }}>
+        {t.questionTitle}
+      </p>
+      <div role="group" aria-label={t.questionTitle} className="flex flex-col gap-2">
+        {options.map((q) => {
+          const on = current === q
+          return (
+            <button
+              key={q}
+              type="button"
+              aria-pressed={on}
+              onClick={() => {
+                setDraft('')
+                choose(on ? undefined : q)
+              }}
+              className={`rounded-[14px] px-3 py-2.5 text-left text-control min-h-11${on ? ' font-semibold' : ''}`}
+              style={{ background: 'var(--color-surface)', boxShadow: on ? 'inset 0 0 0 2px var(--color-brand)' : 'inset 0 0 0 1px var(--color-hairline)' }}
+            >
+              {on && <span aria-hidden style={{ color: 'var(--physio-accent)' }}>✓ </span>}
+              {q}
+            </button>
+          )
+        })}
+      </div>
+      <input
+        value={draft}
+        maxLength={MAX_SERIES_QUESTION}
+        onChange={(e) => setDraft(e.target.value)}
+        onBlur={commitDraft}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault()
+            commitDraft()
+          }
+        }}
+        placeholder={t.questionOwn}
+        aria-label={t.questionOwn}
+        className="w-full rounded-xl px-3.5 py-2.5 text-body outline-none"
+        style={{ background: 'var(--color-input)', color: 'var(--color-ink)', boxShadow: 'inset 0 0 0 1px var(--color-input-ring)' }}
+      />
+      {current && (
+        <p className="text-caption" role="status" style={{ color: 'var(--color-ink-muted)' }}>
+          {doctor ? format(t.questionWithAppointment, { date: formatDate(new Date(doctor.date + 'T00:00:00'), 'd MMMM', { locale: dateFnsLocale }) }, language) : t.questionKept}
+        </p>
       )}
     </div>
   )
@@ -213,6 +299,7 @@ export function PhysioResultCard({ result, series, curve = false, onShow, goals 
           )}
         </div>
       )}
+      {!curve && <QuestionBlock series={series} way={result.way} />}
       <p className="text-caption rounded-[14px] px-3 py-2.5" style={{ background: EMPTY, color: 'var(--color-ink-muted)' }}>
         {t.resultCaveat}
       </p>

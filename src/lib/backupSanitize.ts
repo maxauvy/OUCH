@@ -66,7 +66,7 @@ import { cleanDecisions } from './decisions.ts'
 import { yearWishFromBackup } from './yearReview.ts'
 import { isISODate } from './dates.ts'
 import { sanitizeOwnIndicators, sanitizeOwnValues } from './ownIndicators.ts'
-import { cleanGoalRatings, cleanGoals } from './physio.ts'
+import { cleanGoalRatings, cleanGoals, MAX_SERIES_QUESTION } from './physio.ts'
 import { noteFromBackup } from './goodDayNote.ts'
 import { FLARE_NOTE_MAX } from './sharedFlare.ts'
 import { cleanFactors, cleanNote, MAX_MARKED } from './markedFlares.ts'
@@ -332,7 +332,8 @@ const MAX_LEAD_CHOICES = 100
 function physioSeries(v: unknown): PhysioSeries | undefined {
   if (!isRecord(v) || !isISODate(v.start) || typeof v.total !== 'number' || !Number.isInteger(v.total) || v.total < 1 || v.total > 60) return undefined
   const goalsEnd = cleanGoalRatings(v.goalsEnd)
-  return { total: v.total, start: v.start, ...(v.kept === true ? { kept: true as const } : {}), ...(goalsEnd ? { goalsEnd } : {}) }
+  const question = typeof v.question === 'string' ? v.question.replace(/\s+/g, ' ').trim().slice(0, MAX_SERIES_QUESTION) : ''
+  return { total: v.total, start: v.start, ...(v.kept === true ? { kept: true as const } : {}), ...(goalsEnd ? { goalsEnd } : {}), ...(question ? { question } : {}) }
 }
 
 function leadChoices(v: unknown): LeadChoices | undefined {

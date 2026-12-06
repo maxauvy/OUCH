@@ -2058,6 +2058,7 @@ function PhysioBlock({ d }: { d: ReportData }) {
             {f.format(t.reportResult, { first: r.first.mean === null ? '–' : f.nf(r.first.mean), n: r.window, nFirst: r.first.n, last: r.last.mean === null ? '–' : f.nf(r.last.mean), nLast: r.last.n, way: t.reportResultWays[r.way] })}
             {r.reasons.length ? ` ${f.format(t.reportReasons, { list: r.reasons.map((x) => f.format(t.exercisesReason, { reason: t.reasons[x.reason].toLocaleLowerCase(), n: x.n })).join(', ') })}` : ''}
           </p>
+          {physio.question && !agendaItems(d).includes(physio.question) && <p>{f.format(t.reportQuestion, { q: physio.question })}</p>}
           <p className="r-small">{t.reportResultCaveat}</p>
         </>
       )}

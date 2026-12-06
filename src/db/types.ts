@@ -668,6 +668,8 @@ export interface PhysioSeries {
   kept?: true
   /** « Et maintenant, où en es-tu ? », asked once in the end-of-series result: each goal's last rating, by id (0–10). */
   goalsEnd?: Record<string, number>
+  /** A question for the doctor, picked or written under the end-of-series result: it goes with the result kept for the doctor. */
+  question?: string
 }
 
 /** « Ton objectif »: something the person would like to be able to do again, in their words. */
