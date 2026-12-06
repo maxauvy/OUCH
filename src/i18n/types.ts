@@ -3149,6 +3149,8 @@ export interface Translations {
     docExercises: string
     docExDoneNoPlan: string
     docExNone: string
+    docMedian: string
+    docQuestions: string
     docExPlan: string
     /** `{{text}}`, `{{date}}` */
     docExGiven: string

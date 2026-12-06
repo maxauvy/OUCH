@@ -46,7 +46,11 @@ export function PhysioSheetDocument({ input }: { input: PhysioSheetInput }) {
   const { language, today, sheet } = input
   const t = getTranslations(language).physio
   const locale = language === 'en' ? dateEn : dateFr
-  const day = (iso: string, f: string) => formatDate(new Date(iso + 'T00:00:00'), f, { locale })
+  // « le 1er décembre » in French, not « le 1 décembre ».
+  const day = (iso: string, f: string) => {
+    const text = formatDate(new Date(iso + 'T00:00:00'), f, { locale })
+    return language === 'fr' ? text.replace(/(^|\s)1 (?=\p{L})/u, (_, before: string) => `${before}1er `) : text
+  }
   const nf = (v: number) => new Intl.NumberFormat(INTL[language], { maximumFractionDigits: 1 }).format(v)
   const age = ageOn(input.birthDate, today)
   const illnesses = input.illnesses
@@ -115,7 +119,7 @@ export function PhysioSheetDocument({ input }: { input: PhysioSheetInput }) {
               </tbody>
             </table>
             <p className="ps-small">
-              {[sheet.nextDay !== undefined ? format(t.painNextDay, { v: sheet.nextDay }, language) : '', sheet.median !== null ? format(t.painMedian, { v: nf(sheet.median) }, language) : ''].filter(Boolean).join(' ')}
+              {[sheet.nextDay !== undefined ? format(t.painNextDay, { v: sheet.nextDay }, language) : '', sheet.median !== null ? format(t.docMedian, { v: nf(sheet.median) }, language) : ''].filter(Boolean).join(' ')}
             </p>
           </section>
           <section className="r-card">
@@ -169,7 +173,7 @@ export function PhysioSheetDocument({ input }: { input: PhysioSheetInput }) {
           </section>
           {input.questions.length > 0 && (
             <section className="r-card">
-              <h2 className="r-h2">{t.sheetQuestions}</h2>
+              <h2 className="r-h2">{t.docQuestions}</h2>
               <ul>
                 {input.questions.map((q) => (
                   <li key={q}>{q}</li>
