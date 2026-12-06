@@ -8,7 +8,7 @@ import { cleanDecisions } from '../src/lib/decisions.ts'
 import { currentActionKey, currentLabels } from '../src/lib/renamedSuggestions.ts'
 import { sanitizeBackup } from '../src/lib/backupSanitize.ts'
 import {
-  appointmentOn, aroundSessions, countExercises, physioBanner, skipReasons, medianPain, painWithExercises, physioActive, physioReport, runningExercises, seriesProgress, sessionDates, sinceLastSession, withSeriesTotal,
+  appointmentOn, seriesEnd, seriesResult, aroundSessions, countExercises, physioBanner, skipReasons, medianPain, painWithExercises, physioActive, physioReport, runningExercises, seriesProgress, sessionDates, sinceLastSession, withSeriesTotal,
 } from '../src/lib/physio.ts'
 
 const D = '2026-11-03' // a Tuesday
@@ -177,8 +177,70 @@ test('the line under the title: a session today, then the exercises, then a gent
   assert.equal(physioBanner({ ...base, quiet: true, today: day(5), entry: { physioExercises: 'no' }, consultation: undefined })?.line, 'hardNoted')
   // No exercises, a series under way: the series alone.
   assert.equal(physioBanner({ ...base, past: [], today: day(5), entry: undefined, consultation: undefined })?.line, 'series')
-  // A finished series and no exercises: nothing.
-  assert.equal(physioBanner({ ...base, past: [], series: { total: 2, start: day(0) }, today: day(5), entry: undefined, consultation: undefined }), null)
+  // A series finished more than a week ago and no exercises: nothing.
+  assert.equal(physioBanner({ ...base, past: [], series: { total: 2, start: day(0) }, today: day(11), entry: undefined, consultation: undefined }), null)
   // The exercises given today start tomorrow.
   assert.equal(physioBanner({ ...base, allEntries: [], series: undefined, past: [{ ...exercisesGiven, date: day(5) }], today: day(5), entry: undefined, consultation: undefined }), null)
+})
+
+test('a series ends on its last planned session; until then it has no result', () => {
+  const sessions = [day(0), day(2), day(7), day(9)]
+  assert.equal(seriesEnd({ total: 4, start: day(0) }, sessions), day(9))
+  assert.equal(seriesEnd({ total: 5, start: day(0) }, sessions), null)
+  assert.equal(seriesEnd({ total: 2, start: day(2) }, sessions), day(7))
+  assert.equal(seriesEnd(undefined, sessions), null)
+})
+
+test('the result compares the first and last 14 days of the series, from 5 days noted each side and a gap of 0.5', () => {
+  // A series of 4 sessions over 30 days: days 0, 10, 20, 29; pain 6 the first two weeks, then 4.
+  const marks = new Set([0, 10, 20, 29])
+  const entries: LoggedEntry[] = Array.from({ length: 30 }, (_, i) => entry(i, i < 14 ? 6 : 4, marks.has(i) ? session : {}))
+  const r = seriesResult({ allEntries: entries, past: [], series: { total: 4, start: day(0) }, today: day(31) })!
+  assert.equal(r.end, day(29))
+  assert.equal(r.window, 14)
+  assert.deepEqual([r.first, r.last], [{ mean: 6, n: 14 }, { mean: 4, n: 14 }])
+  assert.equal(r.way, 'lower')
+  assert.equal(r.days.length, 30)
+  assert.equal(r.days.filter((d) => d.session).length, 4)
+  // Higher, the same, too few days.
+  const higher = entries.map((e) => ({ ...e, painLevel: e.date < day(14) ? 4 : 5 }))
+  assert.equal(seriesResult({ allEntries: higher, past: [], series: { total: 4, start: day(0) }, today: day(31) })!.way, 'higher')
+  const same = entries.map((e) => ({ ...e, painLevel: e.date < day(14) ? 5 : 5.4 }))
+  assert.equal(seriesResult({ allEntries: same, past: [], series: { total: 4, start: day(0) }, today: day(31) })!.way, 'same')
+  const few = entries.filter((e) => e.date >= day(12) || marks.has(daysFrom(e.date)))
+  const rf = seriesResult({ allEntries: few, past: [], series: { total: 4, start: day(0) }, today: day(31) })!
+  assert.equal(rf.way, 'few')
+  assert.equal(rf.first.mean, null)
+  // Not finished: nothing.
+  assert.equal(seriesResult({ allEntries: entries, past: [], series: { total: 5, start: day(0) }, today: day(31) }), null)
+})
+
+test('a short series compares its two halves; the exercises count from the day after they were given to the last session', () => {
+  const marks = new Set([0, 3, 7, 9])
+  const entries: LoggedEntry[] = Array.from({ length: 10 }, (_, i) => entry(i, 5, marks.has(i) ? session : i === 4 ? { physioExercises: 'no', physioSkipReason: 'time' } : done))
+  const r = seriesResult({ allEntries: entries, past: [{ ...exercisesGiven, date: day(0) }], series: { total: 4, start: day(0) }, today: day(12) })!
+  assert.equal(r.window, 5)
+  assert.equal(r.way, 'same')
+  assert.deepEqual(r.exercises?.count, { done: 5, part: 0, planned: 5 })
+  assert.deepEqual(r.reasons, [{ reason: 'time', n: 1 }])
+})
+
+test('the line under the title says the series is finished for a week after its last session, ring full', () => {
+  const allEntries = [0, 2, 7, 9].map((n) => entry(n, 4, session))
+  const at = (n: number) => physioBanner({ today: day(n), entry: undefined, allEntries, past: [], consultation: undefined, series: { total: 4, start: day(0) }, quiet: false })
+  assert.equal(at(10)?.line, 'done')
+  assert.deepEqual(at(10)?.series, { done: 4, total: 4, pending: false })
+  assert.equal(at(16)?.line, 'done')
+  assert.equal(at(17), null)
+})
+
+const daysFrom = (iso: string) => Math.round((Date.parse(iso) - Date.parse(D)) / 86_400_000)
+
+test('the report carries the result only when it was kept for the doctor and the series ended in the period', () => {
+  const marks = new Set([0, 3, 7, 9])
+  const entries: LoggedEntry[] = Array.from({ length: 12 }, (_, i) => entry(i, 5, marks.has(i) ? session : {}))
+  const base = { entries, allEntries: entries, past: [], from: day(0), to: day(11) }
+  assert.equal(physioReport({ ...base, series: { total: 4, start: day(0) } })?.result, undefined)
+  assert.equal(physioReport({ ...base, series: { total: 4, start: day(0), kept: true } })?.result?.end, day(9))
+  assert.equal(physioReport({ ...base, from: day(10), series: { total: 4, start: day(0), kept: true } })?.result, undefined)
 })

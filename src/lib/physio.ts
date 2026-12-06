@@ -132,6 +132,8 @@ export interface PhysioReport {
   series: { done: number; total: number; start: string } | null
   therapist?: string
   exercises: { text: string; perWeek?: number; since: string; count: ExercisesCount; pain: ReturnType<typeof painWithExercises> } | null
+  /** The end-of-series result, when the patient kept it for the doctor and the series ended in the period. */
+  result?: SeriesResult
 }
 
 export function physioReport(input: { entries: readonly LoggedEntry[]; allEntries: readonly DailyEntry[]; past: readonly PastConsultation[] | undefined; series: PhysioSeries | undefined; from: string; to: string }): PhysioReport | null {
@@ -145,9 +147,11 @@ export function physioReport(input: { entries: readonly LoggedEntry[]; allEntrie
     running && since <= to
       ? { text: running.decision.text, perWeek: running.decision.perWeek, since, count: countExercises(input.allEntries, since, to, running.decision.perWeek), pain: painWithExercises(input.entries, since, to) }
       : null
-  if (!inPeriod && !exercises) return null
+  const kept = input.series?.kept ? seriesResult({ allEntries: input.allEntries, past: input.past, series: input.series, today: to }) : null
+  const result = kept && kept.end >= from ? kept : null
+  if (!inPeriod && !exercises && !result) return null
   const therapist = [...(input.past ?? [])].filter((p) => p.kind === 'kine' && p.doctor).sort((a, b) => b.date.localeCompare(a.date))[0]?.doctor
-  return { sessions: inPeriod, series: seriesProgress(input.series, sessions, to), ...(therapist ? { therapist } : {}), exercises }
+  return { sessions: inPeriod, series: seriesProgress(input.series, sessions, to), ...(therapist ? { therapist } : {}), exercises, ...(result ? { result } : {}) }
 }
 
 /** A physio appointment is noted for that day (the next appointment, in Consultation). */
@@ -163,7 +167,7 @@ export function skipReasons(entries: readonly Pick<DailyEntry, 'date' | 'physioE
 }
 
 /** What the line under the day's title says. */
-export type PhysioBannerLine = 'session' | 'sessionNoted' | 'hard' | 'hardNoted' | 'waiting' | 'noted' | 'skipped' | 'series'
+export type PhysioBannerLine = 'done' | 'session' | 'sessionNoted' | 'hard' | 'hardNoted' | 'waiting' | 'noted' | 'skipped' | 'series'
 
 export interface PhysioBanner {
   line: PhysioBannerLine
@@ -196,20 +200,89 @@ export function physioBanner(input: {
   const progress = seriesProgress(input.series, sessions, today)
   const pending = sessionToday && !noted && !sessions.includes(today)
   const seriesOn = !!progress && (progress.done < progress.total || pending || sessions.includes(today))
+  // The series ended on an earlier day, not long ago: its result is ready, the ring is full.
+  const end = seriesEnd(input.series, sessions)
+  const finished = !sessionToday && !!end && end < today && daysBetween(end, today) <= RESULT_DAYS
   const running = runningExercises(input.past, today)
   const exercises = !!running && running.date < today
-  if (!sessionToday && !exercises && !seriesOn) return null
+  if (!sessionToday && !exercises && !seriesOn && !finished) return null
   const answer = entry && exercisesDone(entry) ? (entry.physioExercises === 'part' ? 'part' : 'done') : entry?.physioExercises
   let line: PhysioBannerLine
-  if (sessionToday) line = pending ? 'session' : 'sessionNoted'
+  if (finished) line = 'done'
+  else if (sessionToday) line = pending ? 'session' : 'sessionNoted'
   else if (quiet) line = answer === 'no' ? 'hardNoted' : answer ? 'noted' : 'hard'
   else if (exercises) line = answer === 'no' ? 'skipped' : answer ? 'noted' : 'waiting'
   else line = 'series'
   const therapist = [...(input.past ?? [])].filter((p) => p.kind === 'kine' && p.doctor).sort((a, b) => b.date.localeCompare(a.date))[0]?.doctor ?? (input.consultation?.kind === 'kine' ? input.consultation.doctor : undefined)
   return {
     line,
-    series: progress && seriesOn ? { done: Math.min(progress.done, progress.total), total: progress.total, pending: pending && progress.done < progress.total } : null,
+    series: progress && (seriesOn || finished) ? { done: Math.min(progress.done, progress.total), total: progress.total, pending: pending && progress.done < progress.total } : null,
     sessionToday,
     ...(therapist?.trim() ? { therapist: therapist.trim() } : {}),
   }
+}
+
+/** Days after the last session of a series during which the day's page says its result is ready. */
+export const RESULT_DAYS = 7
+/** The days compared at each end of a series (fewer on a short one: half of it). */
+export const RESULT_WINDOW = 14
+/** Days noted needed at each end before the two are compared. */
+export const RESULT_MIN_DAYS = 5
+/** The gap in mean pain from which the end is said lower or higher (as for a trial's answer). */
+export const RESULT_GAP = 0.5
+
+/** The day of the series' last planned session, once they are all done; null while it runs or without a series. */
+export function seriesEnd(series: PhysioSeries | undefined, sessions: readonly string[]): string | null {
+  if (!series) return null
+  return sessions.filter((d) => d >= series.start)[series.total - 1] ?? null
+}
+
+export type SeriesWay = 'lower' | 'same' | 'higher' | 'few'
+
+export interface SeriesResult {
+  start: string
+  end: string
+  total: number
+  /** Days compared at each end. */
+  window: number
+  first: { mean: number | null; n: number }
+  last: { mean: number | null; n: number }
+  way: SeriesWay
+  /** Every day of the series, its pain as noted (undefined when not) and whether it had a session. */
+  days: { date: string; pain?: number; session: boolean }[]
+  exercises: { count: ExercisesCount; perWeek?: number } | null
+  reasons: { reason: PhysioSkipReason; n: number }[]
+}
+
+/**
+ * The end-of-series result: the series' sessions all done, what the journal saw from its first day to its last session. The mean pain of
+ * its first days against its last ones (only with enough days noted on each side), the exercises done against planned, and the reasons
+ * given for the days without. Described, never judged: a series often starts when the pain is high, and pain can ease on its own.
+ */
+export function seriesResult(input: { allEntries: readonly DailyEntry[]; past: readonly PastConsultation[] | undefined; series: PhysioSeries | undefined; today: string }): SeriesResult | null {
+  const { series, today } = input
+  const sessions = sessionDates(input.allEntries, input.past, today)
+  const end = seriesEnd(series, sessions)
+  if (!series || !end) return null
+  const length = daysBetween(series.start, end) + 1
+  const window = Math.max(1, Math.min(RESULT_WINDOW, Math.floor(length / 2)))
+  const pain = new Map(input.allEntries.filter((e) => e.painLevel !== undefined).map((e) => [e.date, e.painLevel!]))
+  const side = (from: string, to: string) => {
+    const v = [...pain].filter(([d]) => d >= from && d <= to).map(([, p]) => p)
+    return { mean: v.length >= RESULT_MIN_DAYS ? mean(v) : null, n: v.length }
+  }
+  const first = side(series.start, shiftISO(series.start, window - 1))
+  const last = side(shiftISO(end, -(window - 1)), end)
+  const gap = first.mean !== null && last.mean !== null ? last.mean - first.mean : null
+  const way: SeriesWay = gap === null ? 'few' : gap <= -RESULT_GAP ? 'lower' : gap >= RESULT_GAP ? 'higher' : 'same'
+  const inSeries = new Set(sessions.filter((d) => d >= series.start && d <= end))
+  const days = Array.from({ length }, (_, i) => {
+    const date = shiftISO(series.start, i)
+    return { date, pain: pain.get(date), session: inSeries.has(date) }
+  })
+  // The exercises given during the series (or before it) count from the day after they were given, up to its last session.
+  const running = runningExercises(input.past, end)
+  const since = running ? (running.date >= series.start ? shiftISO(running.date, 1) : series.start) : null
+  const exercises = running && since && since <= end ? { count: countExercises(input.allEntries, since, end, running.decision.perWeek), perWeek: running.decision.perWeek } : null
+  return { start: series.start, end, total: series.total, window, first, last, way, days, exercises, reasons: since && since <= end ? skipReasons(input.allEntries, since, end) : [] }
 }

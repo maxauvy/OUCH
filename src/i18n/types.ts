@@ -3070,6 +3070,7 @@ export interface Translations {
     bannerEyebrowWith: string
     /** Each line: the start, then the words in the dawn colours. `{{done}}`, `{{total}}` where the series is said. */
     bannerLines: {
+      done: [string, string]
       session: [string, string]
       sessionNoted: [string, string]
       sessionNotedSeries: [string, string]
@@ -3081,6 +3082,37 @@ export interface Translations {
       series: [string, string]
     }
     bannerOpen: string
+    bannerResult: string
+    /** `{{total}}`, `{{from}}`, `{{to}}` */
+    resultEyebrow: string
+    /** The sentence: its start, then the words in the dawn colours. */
+    resultLines: { lower: [string, string]; same: [string, string]; higher: [string, string]; few: [string, string] }
+    resultHigher: string
+    resultFew: string
+    resultPain: string
+    /** `{{n}}` */
+    resultFirst: string
+    /** `{{n}}` */
+    resultLast: string
+    resultExercises: string
+    resultWithout: string
+    resultCaveat: string
+    resultShow: string
+    resultKeep: string
+    resultKept: string
+    resultSession: string
+    /** `{{n}}` */
+    resultMean: string
+    /** `{{first}}`, `{{last}}`: for screen readers */
+    resultCurve: string
+    resultUnknown: string
+    reportResultTitle: string
+    /** `{{first}}`, `{{n}}`, `{{nFirst}}`, `{{last}}`, `{{nLast}}`, `{{way}}` */
+    reportResult: string
+    reportResultWays: { lower: string; same: string; higher: string; few: string }
+    /** `{{list}}` */
+    reportReasons: string
+    reportResultCaveat: string
     /** `{{done}}`, `{{total}}`: for screen readers */
     bannerSeries: string
     /** `{{list}}`: the reasons given, on the screen for the physio */

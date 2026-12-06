@@ -6,7 +6,8 @@ import { useSettings } from '../hooks/useSettings'
 import { format, useLanguage, useLocale, useTranslation } from '../i18n'
 import { shiftISO, todayISO } from '../lib/dates'
 import { colorForPainValue } from '../lib/painWeather'
-import { aroundSessions, countExercises, medianPain, runningExercises, sessionDates, sinceLastSession, skipReasons } from '../lib/physio'
+import { aroundSessions, countExercises, medianPain, runningExercises, seriesResult, sessionDates, sinceLastSession, skipReasons } from '../lib/physio'
+import { PhysioResultCard } from '../components/physio/PhysioResultCard'
 import { Card, SectionTitle } from '../components/ui/Card'
 import { kindOf } from '../lib/consultation'
 
@@ -62,6 +63,8 @@ export function PhysioPage({ onBack }: { onBack: () => void }) {
   // Why the days without, when the person said it.
   const reasons = running && exFrom <= today ? skipReasons(all, exFrom, today) : []
   const around = aroundSessions(all, sessions, today)
+  // A finished series: its result at the top, with the curve, until a new series starts.
+  const result = settings.physioSeries ? seriesResult({ allEntries: all, past: settings.pastConsultations, series: settings.physioSeries, today }) : null
   const c = settings.consultation
   const questions = c && kindOf(c) === 'kine' ? c.questions : []
 
@@ -78,6 +81,8 @@ export function PhysioPage({ onBack }: { onBack: () => void }) {
       <p className="text-body px-1 -mt-2" style={{ color: 'var(--color-ink-muted)' }}>
         {session ? format(t.screenSince, { date: day(session, 'EEEE d MMMM') }, language) : t.screenSinceDays}
       </p>
+
+      {result && settings.physioSeries && <PhysioResultCard result={result} series={settings.physioSeries} curve />}
 
       <Card className="!p-4">
         <SectionTitle>{t.painTitle}</SectionTitle>

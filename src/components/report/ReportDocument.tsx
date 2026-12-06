@@ -2027,6 +2027,7 @@ function PhysioBlock({ d }: { d: ReportData }) {
   const t = getTranslations(d.options.language).physio
   const lang = d.options.language
   const ex = physio.exercises
+  const r = physio.result
   const sessions =
     f.format(t.reportSessions, { n: physio.sessions }) +
     (physio.series ? f.format(t.reportSeries, { total: physio.series.total, date: f.fullDate(physio.series.start), done: physio.series.done }) : '') +
@@ -2045,6 +2046,16 @@ function PhysioBlock({ d }: { d: ReportData }) {
         </p>
       )}
       <p className="r-small">{t.reportCaveat}</p>
+      {r && (
+        <>
+          <p>
+            <b>{t.reportResultTitle}</b> ({f.fullDate(r.start)} – {f.fullDate(r.end)}).{' '}
+            {f.format(t.reportResult, { first: r.first.mean === null ? '–' : f.nf(r.first.mean), n: r.window, nFirst: r.first.n, last: r.last.mean === null ? '–' : f.nf(r.last.mean), nLast: r.last.n, way: t.reportResultWays[r.way] })}
+            {r.reasons.length ? ` ${f.format(t.reportReasons, { list: r.reasons.map((x) => f.format(t.exercisesReason, { reason: t.reasons[x.reason].toLocaleLowerCase(), n: x.n })).join(', ') })}` : ''}
+          </p>
+          <p className="r-small">{t.reportResultCaveat}</p>
+        </>
+      )}
     </div>
   )
 }
