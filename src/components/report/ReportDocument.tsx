@@ -38,6 +38,7 @@ import { DEFAULT_REVIEW_OPTIONS, type TreatmentReview } from '../../lib/treatmen
 import { CONTEXT_KEYS, type ContextKey, type TreatmentEvent } from '../../lib/flareContext'
 import { PainCalendar, PainChart, PainHistogram, SmallMultiple, TreatmentTimeline } from './ReportCharts'
 import { MIX_COLORS, R, RELIEF_COLORS, rampColor } from './reportColors'
+import { isExercisesLabel, isSessionLabel } from '../../lib/physio'
 import { SYMPTOMS, type ReportData } from './reportData'
 import type { ReportFormat } from './reportFormat'
 import { REFERENCES } from '../../lib/references'
@@ -1991,9 +1992,11 @@ function ZoneFigure({ d }: { d: ReportData }) {
   )
 }
 
+/** With the physio block in the report, its sessions and exercises are told there, not again among what helped. */
 function nonDrugShares(d: ReportData) {
-  return tagShares(d.current, (e) => e.positiveActions)
+  return tagShares(d.current, (e) => (d.physio ? e.positiveActions?.filter((a) => !isSessionLabel(a) && !isExercisesLabel(a)) : e.positiveActions))
 }
+const physioMoved = (d: ReportData) => !!d.physio && d.current.some((e) => e.positiveActions?.some((a) => isSessionLabel(a) || isExercisesLabel(a)))
 
 function NonDrug({ d }: { d: ReportData }) {
   const { f } = d
@@ -2015,17 +2018,22 @@ function NonDrug({ d }: { d: ReportData }) {
           </div>
         ))}
       </div>
+      {physioMoved(d) && <p className="r-small">{getTranslations(d.options.language).physio.reportNonDrugMoved}</p>}
     </>
   )
 }
 
-/** « Suivi kiné »: the physio sessions of the period, the series under way, the exercises done against those planned (a day in part counts as
- * half) and the pain on the days with and without them. Counted, as the patient noted it; nothing is read into it. */
+/**
+ * « Suivi kiné », in the report. For the family doctor, what helps decide, in a few lines: the sessions, the result kept for them with the
+ * goals, the exercises in one figure, the patient's question. For the pain clinic, all of it once, in two columns (the exercises: how many,
+ * how they felt, why not; the result: the pain, the goals, with and without exercises), then the pain around the sessions of the period.
+ */
 function PhysioBlock({ d }: { d: ReportData }) {
   const { f, physio } = d
   if (!physio) return null
   const t = getTranslations(d.options.language).physio
   const lang = d.options.language
+  const gp = d.options.variant === 'gp'
   const ex = physio.exercises
   const r = physio.result
   const sessions =
@@ -2033,35 +2041,111 @@ function PhysioBlock({ d }: { d: ReportData }) {
     (physio.series ? f.format(t.reportSeries, { total: physio.series.total, date: f.fullDate(physio.series.start), done: physio.series.done }) : '') +
     (physio.therapist ? f.format(t.reportTherapist, { name: physio.therapist }) : '') +
     '.'
+  const exercisesLine = ex && (
+    <>
+      {f.format(gp ? t.reportExercises : t.reportExercisesShort, { text: ex.text, done: Number.isInteger(ex.count.done) ? ex.count.done : f.nf(ex.count.done), date: f.fullDate(ex.since) })}
+      {ex.count.planned ? f.format(t.reportPlanned, { planned: ex.count.planned }) : ''}
+      {ex.count.part ? getTranslations(lang).decisions.habitPartial.replace('{{n}}', String(ex.count.part)) : ''}
+      {!gp && ex.count.gentle ? f.format(t.exercisesGentle, { n: ex.count.gentle }) : ''}.
+    </>
+  )
+  const resultLine = r && (
+    <p>
+      <b>{t.reportResultTitle}</b> ({f.fullDate(r.start)} – {f.fullDate(r.end)}).{' '}
+      {f.format(t.reportResult, { first: r.first.mean === null ? '–' : f.nf(r.first.mean), n: r.window, nFirst: r.first.n, last: r.last.mean === null ? '–' : f.nf(r.last.mean), nLast: r.last.n, way: t.reportResultWays[r.way] })}
+    </p>
+  )
+  const goalLines = physio.goals?.map((g) => <p key={g.goal.id}>{f.format(t.reportGoal, { text: g.goal.text, first: g.first ?? '–', last: g.last ?? '–', when: t.reportGoalWhen[g.end !== undefined ? 'end' : 'last'] })}</p>)
+  // Shown once: not when it is already among the questions for the appointment.
+  const question = physio.question && !agendaItems(d).includes(physio.question) && <p className="r-quote">{f.format(t.reportQuestion, { q: physio.question })}</p>
+  const caveat = (
+    <p className="r-small">
+      {gp ? t.reportCaveatShort : t.reportCaveat}
+      {r ? ` ${t.reportResultCaveat}` : ''}
+    </p>
+  )
+
+  if (gp)
+    return (
+      <div className="r-card r-physio">
+        <H level={2} kind="physio">{t.reportTitle}</H>
+        <p>{sessions}</p>
+        {resultLine}
+        {goalLines}
+        {ex && <p>{exercisesLine}</p>}
+        {question}
+        {caveat}
+      </div>
+    )
+
+  const painWith = ex && ex.pain.with !== null && ex.pain.without !== null ? <p>{f.format(t.reportPain, { with: f.nf(ex.pain.with), without: f.nf(ex.pain.without) })}</p> : null
+  const right = (resultLine || goalLines?.length || painWith) && (
+    <div>
+      <H level={3}>{r ? t.reportResultTitle : t.reportPainGoalTitle}</H>
+      {r ? <p>{f.format(t.reportResult, { first: r.first.mean === null ? '–' : f.nf(r.first.mean), n: r.window, nFirst: r.first.n, last: r.last.mean === null ? '–' : f.nf(r.last.mean), nLast: r.last.n, way: t.reportResultWays[r.way] })} <span className="r-faint">({f.fullDate(r.start)} – {f.fullDate(r.end)})</span></p> : null}
+      {goalLines}
+      {painWith}
+    </div>
+  )
+  const left = ex && (
+    <div>
+      <H level={3}>{t.reportExercisesTitle}</H>
+      <p>{exercisesLine}</p>
+      {ex.count.strain ? <p>{f.format(t.docStrain, { n: ex.count.strain, m: ex.count.done - ex.count.part / 2 })}</p> : null}
+      {ex.reasons.length ? <p>{f.format(t.reportReasons, { list: ex.reasons.map((x) => f.format(t.exercisesReason, { reason: t.reasons[x.reason].toLocaleLowerCase(), n: x.n })).join(', ') })}</p> : null}
+    </div>
+  )
+  const a = physio.around
   return (
-    <div className="r-card">
-      <H level={2} kind="physio">{t.reportTitle}</H>
-      <p>{sessions}</p>
-      {ex && (
-        <p>
-          {f.format(t.reportExercises, { text: ex.text, done: Number.isInteger(ex.count.done) ? ex.count.done : f.nf(ex.count.done), date: f.fullDate(ex.since) })}
-          {ex.count.planned ? f.format(t.reportPlanned, { planned: ex.count.planned }) : ''}
-          {ex.count.part ? getTranslations(lang).decisions.habitPartial.replace('{{n}}', String(ex.count.part)) : ''}
-          {ex.count.gentle ? f.format(t.exercisesGentle, { n: ex.count.gentle }) : ''}.
-          {ex.count.strain ? ` ${f.format(t.docStrain, { n: ex.count.strain, m: ex.count.done - ex.count.part / 2 })}` : ''}
-          {ex.pain.with !== null && ex.pain.without !== null ? ` ${f.format(t.reportPain, { with: f.nf(ex.pain.with), without: f.nf(ex.pain.without) })}` : ''}
-        </p>
+    <div className="r-card r-physio">
+      <H level={2} kind="physio">
+        {t.reportTitle} <span className="r-hint">{sessions}</span>
+      </H>
+      {left && right ? (
+        <div className="r-grid2">
+          {left}
+          {right}
+        </div>
+      ) : (
+        left || right
       )}
-      {physio.goals?.map((g) => (
-        <p key={g.goal.id}>{f.format(t.reportGoal, { text: g.goal.text, first: g.first ?? '–', last: g.last ?? '–', when: t.reportGoalWhen[g.end !== undefined ? 'end' : 'last'] })}</p>
-      ))}
-      <p className="r-small">{t.reportCaveat}</p>
-      {r && (
+      {a && (
         <>
-          <p>
-            <b>{t.reportResultTitle}</b> ({f.fullDate(r.start)} – {f.fullDate(r.end)}).{' '}
-            {f.format(t.reportResult, { first: r.first.mean === null ? '–' : f.nf(r.first.mean), n: r.window, nFirst: r.first.n, last: r.last.mean === null ? '–' : f.nf(r.last.mean), nLast: r.last.n, way: t.reportResultWays[r.way] })}
-            {r.reasons.length ? ` ${f.format(t.reportReasons, { list: r.reasons.map((x) => f.format(t.exercisesReason, { reason: t.reasons[x.reason].toLocaleLowerCase(), n: x.n })).join(', ') })}` : ''}
-          </p>
-          {physio.question && !agendaItems(d).includes(physio.question) && <p>{f.format(t.reportQuestion, { q: physio.question })}</p>}
-          <p className="r-small">{t.reportResultCaveat}</p>
+          <H level={3}>
+            {t.reportAroundTitle} <span className="r-hint">{f.format(t.reportAroundHint, { n: a.sessions })}</span>
+          </H>
+          <table className="r-around">
+            <thead>
+              <tr>
+                {t.reportAroundCols.map((c, i) => (
+                  <th key={c} scope="col" className={i === 1 ? 'on' : undefined}>
+                    {c}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                {a.cols.map((c, i) => (
+                  <td key={i}>
+                    {c.mean === null ? (
+                      <span className="r-faint">–</span>
+                    ) : (
+                      <span className="r-cell num">
+                        <i aria-hidden style={{ background: rampColor(c.mean) }} />
+                        {f.nf(c.mean)}
+                      </span>
+                    )}
+                    <span className="r-n">{f.format(t.reportAroundN, { n: c.n })}</span>
+                  </td>
+                ))}
+              </tr>
+            </tbody>
+          </table>
         </>
       )}
+      {question}
+      {caveat}
     </div>
   )
 }

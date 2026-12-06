@@ -135,12 +135,17 @@ export function medianPain(entries: readonly LoggedEntry[], from: string, to: st
   return v.length % 2 ? v[m]! : (v[m - 1]! + v[m]!) / 2
 }
 
+/** The reports show the pain around the sessions from this many sessions in the period. */
+export const AROUND_MIN_SESSIONS = 3
+
 /** What the reports say of the physio over their period: the sessions, the series, the exercises and the pain with and without them. */
 export interface PhysioReport {
   sessions: number
   series: { done: number; total: number; start: string } | null
   therapist?: string
-  exercises: { text: string; perWeek?: number; since: string; count: ExercisesCount; pain: ReturnType<typeof painWithExercises> } | null
+  exercises: { text: string; perWeek?: number; since: string; count: ExercisesCount; pain: ReturnType<typeof painWithExercises>; reasons: { reason: PhysioSkipReason; n: number }[] } | null
+  /** The pain around the sessions of the period (day before, day, day after, two days after): the mean of the days noted, from 3 sessions. */
+  around?: { sessions: number; cols: { mean: number | null; n: number }[] }
   /** The end-of-series result, when the patient kept it for the doctor and the series ended in the period. */
   result?: SeriesResult
   /** The goals rated at least twice, first and last rating. */
@@ -158,15 +163,26 @@ export function physioReport(input: { entries: readonly LoggedEntry[]; allEntrie
   const since = running ? (running.date >= from ? shiftISO(running.date, 1) : from) : from
   const exercises =
     running && since <= to
-      ? { text: running.decision.text, perWeek: running.decision.perWeek, since, count: countExercises(input.allEntries, since, to, running.decision.perWeek), pain: painWithExercises(input.entries, since, to) }
+      ? { text: running.decision.text, perWeek: running.decision.perWeek, since, count: countExercises(input.allEntries, since, to, running.decision.perWeek), pain: painWithExercises(input.entries, since, to), reasons: skipReasons(input.allEntries, since, to) }
       : null
+  const aroundList = aroundSessions(input.allEntries, sessions.filter((d) => d >= from), shiftISO(to, 1), Infinity)
+  const around =
+    aroundList.length >= AROUND_MIN_SESSIONS
+      ? {
+          sessions: aroundList.length,
+          cols: [0, 1, 2, 3].map((i) => {
+            const v = aroundList.map((s) => s.pain[i]).filter((p): p is number => p !== undefined)
+            return { mean: v.length ? v.reduce((a, b) => a + b, 0) / v.length : null, n: v.length }
+          }),
+        }
+      : undefined
   const kept = input.series?.kept ? seriesResult({ allEntries: input.allEntries, past: input.past, series: input.series, today: to }) : null
   const result = kept && kept.end >= from ? kept : null
   const goals = goalTracks({ goals: input.goals, allEntries: input.allEntries, sessions, series: input.series, today: to }).filter((g) => g.points.length + (g.end !== undefined ? 1 : 0) >= 2 && (g.points.at(-1)?.date ?? to) >= from)
   if (!inPeriod && !exercises && !result && !goals.length) return null
   const therapist = [...(input.past ?? [])].filter((p) => p.kind === 'kine' && p.doctor).sort((a, b) => b.date.localeCompare(a.date))[0]?.doctor
   const question = result && input.series?.question?.trim()
-  return { sessions: inPeriod, series: seriesProgress(input.series, sessions, to), ...(therapist ? { therapist } : {}), exercises, ...(result ? { result } : {}), ...(goals.length ? { goals } : {}), ...(question ? { question } : {}) }
+  return { sessions: inPeriod, series: seriesProgress(input.series, sessions, to), ...(therapist ? { therapist } : {}), exercises, ...(around ? { around } : {}), ...(result ? { result } : {}), ...(goals.length ? { goals } : {}), ...(question ? { question } : {}) }
 }
 
 /** A physio appointment is noted for that day (the next appointment, in Consultation). */

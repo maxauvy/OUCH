@@ -3236,6 +3236,21 @@ export interface Translations {
     /** `{{with}}`, `{{without}}` */
     reportPain: string
     reportCaveat: string
+    /** Family doctor report: no pain with and without exercises there */
+    reportCaveatShort: string
+    reportExercisesTitle: string
+    /** Under that title: `{{text}}`, `{{done}}`, `{{date}}` */
+    reportExercisesShort: string
+    /** Pain clinic report, right column without a kept result */
+    reportPainGoalTitle: string
+    reportAroundTitle: string
+    /** `{{n}}`: sessions in the period */
+    reportAroundHint: string
+    reportAroundCols: [string, string, string, string]
+    /** `{{n}}`: days noted */
+    reportAroundN: string
+    /** Under « Approches non médicamenteuses » when the physio actions moved to their block */
+    reportNonDrugMoved: string
     reportTile: string
     reportTileHint: string
     afterRow: string
