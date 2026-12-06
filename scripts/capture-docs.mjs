@@ -24,10 +24,8 @@ const T = {
 const browser = await chromium.launch({ channel: 'chrome' })
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
-async function open(lang, viewport, dpr, { earlyAccess = false } = {}) {
+async function open(lang, viewport, dpr) {
   const ctx = await browser.newContext({ viewport, deviceScaleFactor: dpr, locale: lang === 'fr' ? 'fr-FR' : 'en-US', colorScheme: 'light' })
-  // « Suivi kiné » is still in early access.
-  if (earlyAccess) await ctx.addInitScript(() => localStorage.setItem('ouch:early-access', '1'))
   const page = await ctx.newPage()
   await page.goto(`${base}/?demo=${lang}`)
   await sleep(1800)
@@ -169,7 +167,7 @@ for (const lang of ['fr', 'en']) {
   }
   if (only.has('kine')) {
     // The page for the physio, from the demo, at its printed size: the copy made for printing is shown and taken.
-    const s = await open(lang, { width: 1000, height: 1400 }, 2, { earlyAccess: true })
+    const s = await open(lang, { width: 1000, height: 1400 }, 2)
     await s.page.locator('nav').getByRole('button', { name: t.consult }).click()
     await sleep(900)
     await s.page.getByText(t.physio).first().click()

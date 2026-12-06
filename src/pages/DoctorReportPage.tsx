@@ -98,7 +98,7 @@ export function DoctorReportPage({ onBack }: { onBack: () => void }) {
   const lastNoteText = lastOfKind?.date === consultation ? lastOfKind.notes : undefined
   const lastNote = useMemo(() => (lastNoteText ? { date: consultation, text: lastNoteText } : undefined), [lastNoteText, consultation])
 
-  const physioOn = physioActive(settings, earlyAccess)
+  const physioOn = physioActive(settings)
   const pastAppointments = useMemo(
     () => pastConsultations({ pastConsultations: settings.pastConsultations, lastConsultation: settings.lastConsultation }),
     [settings.pastConsultations, settings.lastConsultation]

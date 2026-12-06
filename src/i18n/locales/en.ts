@@ -3258,7 +3258,7 @@ const en: Translations = {
   },
   physio: {
     settingTitle: 'Physio follow-up',
-    settingHelper: 'Your sessions and the exercises your physio gave you: a “Physio” appointment, a question every evening on your exercises, and a screen to show them. Your doctor sees the sessions in their report. Trial feature.',
+    settingHelper: 'Your sessions and the exercises your physio gave you: a “Physio” appointment, a question every evening on your exercises, and a screen to show them. Your doctor sees the sessions in their report.',
     sessionsTitle: 'How many sessions?',
     sessionsHint: 'Those on the prescription, or up to 8 without one (direct access in France). OUCH counts the physio appointments and the days marked “Physio session”.',
     sessionsUnsure: 'Not sure',

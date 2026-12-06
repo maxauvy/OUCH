@@ -34,9 +34,9 @@ const tidy = (s: string) => s.replace(/\s+/g, ' ').trim().toLocaleLowerCase()
 export const isSessionLabel = (s: string) => Object.values(SESSION_LABELS).some((l) => tidy(l) === tidy(s))
 export const isExercisesLabel = (s: string) => Object.values(EXERCISES_LABELS).some((l) => tidy(l) === tidy(s))
 
-/** The switch is on, and this device has the early access. */
-export function physioActive(settings: Pick<Settings, 'physioTracking'> | undefined, earlyAccess: boolean): boolean {
-  return earlyAccess && !!settings?.physioTracking
+/** « Suivi kiné » is switched on in the settings (open to everyone since it left the early access). */
+export function physioActive(settings: Pick<Settings, 'physioTracking'> | undefined): boolean {
+  return !!settings?.physioTracking
 }
 
 export const hasSession = (e: Pick<DailyEntry, 'positiveActions'>) => (e.positiveActions ?? []).some(isSessionLabel)

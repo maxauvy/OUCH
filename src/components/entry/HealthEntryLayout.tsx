@@ -219,7 +219,7 @@ export function HealthEntryLayout({
   const t = useTranslation()
   const { intlLocale } = useLocale()
   const earlyAccess = useEarlyAccess()
-  const physio = physioActive(settings, earlyAccess)
+  const physio = physioActive(settings)
   const has = (key: FactorKey) => settings.enabledFactors.includes(key) && isOffered(key, earlyAccess)
   const isToday = date === todayISO()
   // The weather look: titles inside the cards, no small icons in front of them; today's page opens on the day's sky.

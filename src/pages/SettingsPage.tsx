@@ -147,12 +147,6 @@ export function SettingsPage({ openBackup = false, onReplayTour }: { openBackup?
   // Every setting shown on this device, in page order. The groups and the search both read this list.
   const all: (SettingEntry | false)[] = [
     // À l'essai: the features under test, in one place; each joins its group once it opens to everyone.
-    earlyAccess && {
-      id: 'physio',
-      group: 'trial',
-      title: t.physio.settingTitle,
-      node: <SettingToggle icon={IconStretching} title={t.physio.settingTitle} helper={t.physio.settingHelper} checked={!!settings.physioTracking} onChange={(v) => updateSettings({ physioTracking: v })} />,
-    },
     earlyAccess && flaresApply(settings.illnesses) && { id: 'flareImage', group: 'trial', title: t.settings.flareImage.title, node: <FlareImageSetting settings={settings} /> },
     earlyAccess &&
       !IS_DEMO && {
@@ -281,6 +275,12 @@ export function SettingsPage({ openBackup = false, onReplayTour }: { openBackup?
       group: 'tracking',
       title: t.settings.cycleTracking,
       node: <SettingToggle icon={IconCalendarHeart} title={t.settings.cycleTracking} helper={t.settings.cycleTrackingHelper} checked={settings.cycleTrackingEnabled} onChange={(v) => updateSettings({ cycleTrackingEnabled: v })} />,
+    },
+    {
+      id: 'physio',
+      group: 'tracking',
+      title: t.physio.settingTitle,
+      node: <SettingToggle icon={IconStretching} title={t.physio.settingTitle} helper={t.physio.settingHelper} checked={!!settings.physioTracking} onChange={(v) => updateSettings({ physioTracking: v })} />,
     },
 
     // Ce que l'app fait pour moi
