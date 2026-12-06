@@ -1343,3 +1343,269 @@ html[data-look='meteo'][data-lock-start] body {
     transition: none;
   }
 }
+
+/* ---- The drawn trial on the day's page (components/trial/TrialToday.tsx) ----
+   A line under the title, and the card of the day in the form: today's card face up, tomorrow's turned over in the evening.
+   Each gesture plays once (the component decides when); with reduced motion the global rule above makes them instant. */
+:root {
+  --trial-accent: var(--color-brand);
+  --trial-bg: var(--color-brand-soft);
+  --trial-back: color-mix(in srgb, var(--color-brand) 14%, var(--color-surface));
+  --trial-back-ink: var(--color-brand);
+}
+:root[data-look='meteo'] {
+  --trial-accent: #d4502f;
+  --trial-bg: radial-gradient(120% 140% at 0% 0%, #ffd6bf 0%, transparent 60%), radial-gradient(120% 140% at 100% 100%, #e3d8ff 0%, transparent 65%), var(--color-surface);
+  --trial-back: radial-gradient(90% 80% at 85% 0%, #ffb58a, transparent 70%), radial-gradient(90% 90% at 0% 100%, #b59cf0, transparent 70%), #f6d6e6;
+  --trial-back-ink: #2c2860;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-look='meteo']:not([data-theme='light']) {
+    --trial-accent: #ff8a6b;
+    --trial-bg: radial-gradient(120% 140% at 0% 0%, #4a2c33 0%, transparent 60%), radial-gradient(120% 140% at 100% 100%, #2f2850 0%, transparent 65%), var(--color-surface);
+  }
+}
+:root[data-look='meteo'][data-theme='dark'] {
+  --trial-accent: #ff8a6b;
+  --trial-bg: radial-gradient(120% 140% at 0% 0%, #4a2c33 0%, transparent 60%), radial-gradient(120% 140% at 100% 100%, #2f2850 0%, transparent 65%), var(--color-surface);
+}
+.trial-bg {
+  background: var(--trial-bg);
+  box-shadow: var(--card-shadow, none), var(--tint-edge, none);
+  color: var(--color-ink);
+}
+.trial-word {
+  color: var(--trial-accent);
+}
+:root[data-look='meteo'] .trial-word {
+  background: var(--title-dawn, var(--trial-accent));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.trial-flip {
+  position: relative;
+  display: block;
+  height: 160px;
+  perspective: 800px;
+  border-radius: 18px;
+}
+.trial-flip.can-turn {
+  cursor: pointer;
+}
+.trial-flip.can-turn:focus-visible {
+  outline: 3px solid var(--trial-accent);
+  outline-offset: 2px;
+}
+.trial-inner {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transition: transform 650ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.trial-flip.is-turned .trial-inner {
+  transform: rotateY(180deg);
+}
+.trial-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 18px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  text-align: left;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.trial-front {
+  background: var(--color-surface);
+  box-shadow: var(--card-shadow, 0 0 0 1px var(--color-hairline));
+}
+.trial-flip:not(.is-plain) .trial-front {
+  transform: rotateY(180deg);
+}
+.trial-back {
+  background: var(--trial-back);
+  color: var(--trial-back-ink);
+}
+.trial-back.trial-ready {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--trial-accent) 45%, transparent);
+}
+.trial-turn {
+  display: inline-block;
+  font-weight: 700;
+  border-radius: 999px;
+  padding: 3px 9px;
+  background: rgba(255, 255, 255, 0.72);
+  color: #2c2860;
+}
+/* Tomorrow's card turned over: its sun or moon comes last. */
+.trial-flip.just-turned .trial-front .trial-sun {
+  animation: trial-pop 350ms 520ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.trial-core {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  overflow: hidden;
+}
+.trial-halo {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, #ffb58a 55%, transparent), transparent 70%);
+  opacity: 0;
+  animation: trial-halo 1100ms 500ms ease-out both;
+}
+.trial-drop {
+  animation: trial-drop 450ms 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.trial-deal-l,
+.trial-deal-r {
+  animation: trial-deal-l 520ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.trial-deal-r {
+  animation-name: trial-deal-r;
+  animation-delay: 140ms;
+}
+.trial-slide {
+  animation: trial-slide 550ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.trial-arrive {
+  animation: trial-arrive 450ms 350ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.trial-breath .trial-back {
+  animation: trial-breath 1200ms 600ms ease-in-out both;
+}
+.trial-arc-step {
+  animation: trial-arc 600ms 300ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.trial-glow {
+  animation: trial-glow 1200ms ease-out;
+}
+.trial-rise {
+  animation: trial-up 350ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.trial-answer-in .trial-rise-sun {
+  animation: trial-sunrise 700ms 600ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.trial-answer-in .trial-say {
+  animation: trial-up 400ms 1100ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.trial-answer-in .trial-figure {
+  animation: trial-up 400ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.trial-leave {
+  animation: trial-leave 300ms cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+}
+@keyframes trial-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+@keyframes trial-halo {
+  0% {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+@keyframes trial-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+}
+@keyframes trial-deal-l {
+  from {
+    opacity: 0;
+    transform: translate(60px, 40px) rotate(-8deg) scale(0.9);
+  }
+}
+@keyframes trial-deal-r {
+  from {
+    opacity: 0;
+    transform: translate(-60px, 40px) rotate(8deg) scale(0.9);
+  }
+}
+@keyframes trial-slide {
+  from {
+    transform: translateX(calc(100% + 10px));
+  }
+}
+@keyframes trial-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(18px) rotate(4deg);
+  }
+}
+@keyframes trial-breath {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--trial-accent) 0%, transparent);
+    transform: none;
+  }
+  50% {
+    box-shadow: 0 0 0 8px color-mix(in srgb, var(--trial-accent) 22%, transparent);
+    transform: translateY(-3px);
+  }
+  100% {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--trial-accent) 45%, transparent);
+    transform: none;
+  }
+}
+@keyframes trial-arc {
+  from {
+    stroke-dasharray: var(--arc-from);
+  }
+  to {
+    stroke-dasharray: var(--arc-to);
+  }
+}
+@keyframes trial-glow {
+  30% {
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--trial-accent) 35%, transparent);
+  }
+}
+@keyframes trial-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes trial-sunrise {
+  from {
+    transform: translateY(34px);
+  }
+}
+@keyframes trial-leave {
+  to {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* No waiting for a gesture that is not played. */
+  .trial-drop,
+  .trial-deal-l,
+  .trial-deal-r,
+  .trial-arrive,
+  .trial-arc-step,
+  .trial-halo,
+  .trial-breath .trial-back,
+  .trial-flip .trial-sun,
+  .trial-answer-in * {
+    animation-delay: 0s !important;
+  }
+}

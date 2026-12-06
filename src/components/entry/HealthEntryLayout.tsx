@@ -19,6 +19,8 @@ import {
 import { MORNING_STIFFNESS_BANDS, type DailyEntry, type FactorKey, type Medication, type PainWeather, type Settings } from '../../db/types'
 import { WEATHER_SCALE_GRADIENT, colorForPainValue, computePainWeather, inkForPainValue } from '../../lib/painWeather'
 import { shiftISO } from '../../lib/dates'
+import { actionKey } from '../../lib/leads'
+import { trialArmOn } from '../../lib/leadTrial'
 import { daysLate } from '../../lib/lateEntries'
 import { CategoryIcon, ChoiceRow } from './EntryFields'
 import { entryRows } from './entryRows'
@@ -182,6 +184,7 @@ export function HealthEntryLayout({
   headerAction,
   afterHeader,
   afterPain,
+  beforeHelped,
   dayPage,
 }: {
   date: string
@@ -204,6 +207,8 @@ export function HealthEntryLayout({
   afterHeader?: ReactNode
   /** Right after the pain, on the day's page: what not to forget (seen even when only the pain is noted). */
   afterPain?: ReactNode
+  /** Today only, just before « Ce qui a aidé » (where the trial's action is noted): the card of a trial under way. Shown on the lighter form too. */
+  beforeHelped?: ReactNode
   /**
    * The day's page, on today or on yesterday (its title is a small menu of the two): the header stays the day's page's (logo, date,
    * buttons, sky) with `title` in place of the name; `past` tints it amber, so yesterday is never taken for today. What only today has
@@ -369,6 +374,12 @@ export function HealthEntryLayout({
   // a thank-you once the pain is noted. The first name is used in both when there is one; without it, nothing is said after.
   const name = settings.displayName.trim()
   const fullToday = isToday && ready && !lightToday && !restToday
+  // A drawn trial on this day: its action is marked among what helped, with what the draw gave the day.
+  const trialArm = trialArmOn(settings.leadTrial, date)
+  const trialMark =
+    trialArm && settings.leadTrial
+      ? { is: (v: string) => actionKey(v) === actionKey(settings.leadTrial!.action), text: trialArm === 'with' ? t.leadHints.trialChipWith : t.leadHints.trialChipWithout }
+      : undefined
   const greeting = !fullToday
     ? null
     : local.painLevel === undefined
@@ -623,6 +634,7 @@ export function HealthEntryLayout({
       {!lightToday && medicationsBlock}
 
       {!lightToday && physio && <PhysioExercisesCard date={date} local={local} setField={setField} settings={settings} allEntries={allEntries} />}
+      {isToday && beforeHelped}
       {!lightToday && has('positiveActions') && (
         <>
           <GroupCaption icon={IconLeaf} tone="mood">
@@ -635,6 +647,7 @@ export function HealthEntryLayout({
               placeholder={t.entryForm.addPositiveActionPlaceholder}
               label={t.entryForm.positiveActionsTitle}
               suggestions={knownPositiveActions}
+              mark={trialMark}
             />
           </Card>
         </>

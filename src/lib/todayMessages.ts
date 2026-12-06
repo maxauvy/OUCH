@@ -4,16 +4,17 @@
 //
 // The rules:
 // - A hard day (a flare under way) has no list at all: the soft word of the
-//   hard days stands alone, and nothing else is asked. The one exception is a
-//   drawn trial under way: the person needs to know whether today is a day with
-//   or without, and its card is where a hard day becomes a rescue day.
+//   hard days stands alone, and nothing else is asked. A drawn trial under way
+//   is not in the list at all: it has its own line under the title and its card
+//   in the form, there on a hard day too (the person needs to know whether today
+//   is a day with or without, and its card is where a hard day becomes a rescue day).
 // - Opening the sheet consumes nothing. A message leaves the list when the
 //   person acts on it, or says "later": it is then away for 7 days, and the
 //   second "later" is the last, it does not come back on the day's page (a lead
 //   stays in Trends, an invitation in Settings).
-// - A trial under way is a state, not a message: it is in the sheet, it is not
-//   counted, and a list with only a trial has its own line ("a trial is under way"),
-//   so the card is never out of reach.
+// - A week of trial started before the draw came in is a state, not a message:
+//   it is in the sheet, it is not counted, and a list with only that week has its
+//   own line ("a trial is under way"), so the card is never out of reach.
 // - The reminder to back up is not part of it: it keeps its own card.
 //
 // Imports carry a `.ts` extension so this file can be tested with plain Node.
@@ -74,6 +75,8 @@ export interface TodayMessages {
   items: TodayMessage[]
   /** What the line counts: the things that wait for an answer. A trial under way is not one. */
   count: number
+  /** A flare is under way: the day's page stays still (no animation for the trial either). */
+  quiet?: true
 }
 
 export interface TodayMessagesInput {
@@ -140,7 +143,8 @@ export function recentReturn(episodes: readonly FlareEpisode[], today: string): 
 
 export function todayMessages(input: TodayMessagesInput): TodayMessages {
   const { today, quiet, later, allow, leads, leadChoices, tried, weekly, invite, calm, month, rest, yesterday, reminder, newJournal, firstSteps, firstWeek, weather, regularity, activity, goodDay, trial } = input
-  if (quiet) return { items: trial?.plan ? [{ kind: 'trial', key: 'trial', trial }] : [], count: 0 }
+  // A drawn trial has its own place on the day's page (a line under the title, its card in the form): it is not in this list.
+  if (quiet) return { items: [], count: 0, quiet: true }
   const waiting = (key: string) => !isAway(later?.[key], today)
 
   const items: TodayMessage[] = []
@@ -176,7 +180,8 @@ export function todayMessages(input: TodayMessagesInput): TodayMessages {
   if (allow.month && month && waiting(monthKey)) items.push({ kind: 'month', key: monthKey, summary: month })
 
   const count = items.length
-  if (trial) items.push({ kind: 'trial', key: 'trial', trial })
+  // A week started before the draw came in keeps its card here.
+  if (trial && !trial.plan) items.push({ kind: 'trial', key: 'trial', trial })
   return { items, count }
 }
 

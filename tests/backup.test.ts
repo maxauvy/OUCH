@@ -286,6 +286,14 @@ test('a drawn trial keeps its draw, and is dropped when the draw does not cover 
   assert.equal(sanitizeSettings({ leadTrial: { ...trial, plan: 'with' } })?.leadTrial, undefined)
 })
 
+test('the card turned over the evening before comes back with the trial, when it is one of its days', () => {
+  const plan = ['with', 'without', 'without', 'with', 'with', 'without', 'with', 'without', 'with', 'without']
+  const trial = { key: 'action:marche', action: 'Marche', start: '2026-10-05', end: '2026-10-14', plan }
+  assert.deepEqual(sanitizeSettings({ leadTrial: { ...trial, turned: '2026-10-07' } })?.leadTrial, { ...trial, turned: '2026-10-07' })
+  assert.deepEqual(sanitizeSettings({ leadTrial: { ...trial, turned: '2026-11-07' } })?.leadTrial, trial)
+  assert.deepEqual(sanitizeSettings({ leadTrial: { ...trial, turned: 'yes' } })?.leadTrial, trial)
+})
+
 test('the closed weeks are restored, each one well formed', () => {
   const week = { key: 'action:marche', action: 'Marche', start: '2026-10-05', end: '2026-10-11' }
   const out = sanitizeSettings({ leadTrialHistory: [week, { ...week, key: 'sleep' }, { ...week, end: 'x' }, 'no', { ...week, start: '2026-09-01', end: '2026-09-07' }] })

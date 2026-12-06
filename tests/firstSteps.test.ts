@@ -75,5 +75,5 @@ test('a first step comes before the other suggestions, after yesterday to write,
 })
 
 test('a hard day brings no first step', () => {
-  assert.deepEqual(todayMessages({ ...base, quiet: true, reminder: true, newJournal: true, firstSteps: ['soulager'] }), { items: [], count: 0 })
+  assert.deepEqual(todayMessages({ ...base, quiet: true, reminder: true, newJournal: true, firstSteps: ['soulager'] }), { items: [], count: 0, quiet: true })
 })

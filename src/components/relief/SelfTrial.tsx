@@ -90,7 +90,39 @@ function RunningTrial({ trial }: { trial: LeadTrial }) {
       <p className="text-caption" style={{ color: 'var(--color-ink-muted)' }}>
         {t.trialOne}
       </p>
+      {!status.over && <StopTrial action={action} />}
     </>
+  )
+}
+
+/** Stopping a trial half way, here and not on the day's card: asked once more, since it cannot pick up where it was. */
+function StopTrial({ action }: { action: string }) {
+  const t = useTranslation().gestures
+  const language = useLanguage()
+  const [asking, setAsking] = useState(false)
+  if (!asking)
+    return (
+      <div>
+        <button type="button" className="text-control font-semibold underline underline-offset-2 min-h-11" style={{ color: 'var(--color-ink-muted)' }} onClick={() => setAsking(true)}>
+          {t.trialStop}
+        </button>
+      </div>
+    )
+  return (
+    <div role="group" aria-label={format(t.trialStopTitle, { action }, language)} className="rounded-2xl p-3.5 flex flex-col gap-2" style={{ background: 'var(--color-surface-raised)', boxShadow: 'inset 0 0 0 1px var(--color-hairline)' }}>
+      <p className="text-body font-semibold">{format(t.trialStopTitle, { action }, language)}</p>
+      <p className="text-caption" style={{ color: 'var(--color-ink-muted)' }}>
+        {t.trialStopBody}
+      </p>
+      <div className="flex flex-wrap gap-2">
+        <button type="button" className={BUTTON} style={SECONDARY} onClick={() => setAsking(false)} autoFocus>
+          {t.trialStopKeep}
+        </button>
+        <button type="button" className={BUTTON} style={{ color: 'var(--color-ink-muted)' }} onClick={() => void updateSettings({ leadTrial: undefined })}>
+          {t.trialStopConfirm}
+        </button>
+      </div>
+    </div>
   )
 }
 

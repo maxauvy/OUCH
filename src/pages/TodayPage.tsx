@@ -21,6 +21,7 @@ import { useEarlyAccess } from '../lib/earlyAccess'
 import { shiftISO, todayISO } from '../lib/dates'
 import { DayMenu } from '../components/today/DayMenu'
 import { DemoExitLine } from '../components/demo/DemoExitLine'
+import { TrialBanner, TrialTodayCard } from '../components/trial/TrialToday'
 
 export function TodayPage({
   onGoToBackup,
@@ -84,6 +85,8 @@ export function TodayPage({
   // list (never during a flare: the soft word of the hard days stands alone).
   // The backup reminder keeps its own card: losing the journal is the worst case.
   const logged = useLoggedEntries()
+  // A drawn trial under way has its own line under the title and its card in the form (a week from before the draw stays in « Pour toi »).
+  const trial = settings.leadTrial?.plan ? settings.leadTrial : undefined
   const canShareWeather = !!entry && hasPain(entry)
   // The daily image went to Dropbox on its own today: the tile says when.
   const autoSentAt = settings.weatherShare?.sentAt
@@ -105,9 +108,11 @@ export function TodayPage({
         afterPain={<RemindersCard />}
         afterHeader={
           <>
+            {trial && logged && <TrialBanner trial={trial} entries={logged} today={today} still={!!messages?.quiet} />}
             {messages && logged && <TodayList messages={messages} settings={settings} entries={logged} today={today} earlyAccess={earlyAccess} onGoToTab={goToTab} />}
           </>
         }
+        beforeHelped={trial && logged && <TrialTodayCard trial={trial} settings={settings} entries={logged} today={today} still={!!messages?.quiet} />}
       />
       {(canShareWeather || onOpenKids) && (
         <section aria-labelledby="share-title" data-tour="share" className="flex flex-col gap-2">
