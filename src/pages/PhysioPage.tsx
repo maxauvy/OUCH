@@ -1,17 +1,27 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { format as formatDate } from 'date-fns'
-import { IconArrowLeft, IconChevronRight } from '@tabler/icons-react'
+import { IconArrowLeft, IconChevronRight, IconPrinter } from '@tabler/icons-react'
 import { useAllEntries, useLoggedEntries } from '../hooks/useEntries'
 import { useSettings } from '../hooks/useSettings'
 import { format, useLanguage, useLocale, useTranslation } from '../i18n'
 import { shiftISO, todayISO } from '../lib/dates'
 import { colorForPainValue } from '../lib/painWeather'
-import { aroundSessions, countExercises, medianPain, runningExercises, seriesResult, sessionDates, sinceLastSession, skipReasons } from '../lib/physio'
+import { aroundSessions, countExercises, medianPain, physioSheet, runningExercises, seriesResult, sessionDates, sinceLastSession, skipReasons } from '../lib/physio'
 import { PhysioResultCard } from '../components/physio/PhysioResultCard'
+import { PhysioSheetDocument, type PhysioSheetInput } from '../components/physio/PhysioSheetDocument'
+import { ScaledPreview } from '../components/report/ScaledPreview'
+import { usePaperPdf } from '../hooks/usePaperPdf'
+import { PdfButton } from '../components/ui/PdfButton'
+import { Toggle } from '../components/ui/Toggle'
+import '../components/report/report.css'
 import { Card, SectionTitle } from '../components/ui/Card'
 import { kindOf } from '../lib/consultation'
 
 const EMPTY = 'var(--chip-bg, var(--color-surface-raised))'
+
+// An app installed from Safari on iPhone has no print dialog: window.print() does nothing there, so only the PDF is offered.
+const canPrint = !(navigator as Navigator & { standalone?: boolean }).standalone
 
 /** A day's pain in a square of its weather colour, the figure inside; the session day is ringed. */
 function Cell({ v, size = 32, ring = false }: { v?: number; size?: number; ring?: boolean }) {
@@ -67,6 +77,27 @@ export function PhysioPage({ onBack }: { onBack: () => void }) {
   const result = settings.physioSeries ? seriesResult({ allEntries: all, past: settings.pastConsultations, series: settings.physioSeries, today }) : null
   const c = settings.consultation
   const questions = c && kindOf(c) === 'kine' ? c.questions : []
+
+  // The page to give the physio: the same figures on one A4 sheet, the name and the questions only if the person wants them on it.
+  const ids = useId()
+  const [withName, setWithName] = useState(false)
+  const [withQuestions, setWithQuestions] = useState(true)
+  const name = settings.displayName.trim()
+  const asked = [...questions, ...(c && kindOf(c) === 'kine' && c.goal ? [c.goal] : [])]
+  const sheetInput: PhysioSheetInput = {
+    language,
+    today,
+    sheet: physioSheet({ allEntries: all, past: settings.pastConsultations, consultation: c, series: settings.physioSeries, today }),
+    ...(withName && name ? { name } : {}),
+    birthDate: settings.birthDate,
+    illnesses: settings.illnesses,
+    otherIllnessName: settings.otherIllnessName,
+    questions: withQuestions ? asked : [],
+  }
+  const therapist = [...(settings.pastConsultations ?? [])].filter((p) => p.kind === 'kine' && p.doctor).sort((a, b) => b.date.localeCompare(a.date))[0]?.doctor ?? (c && kindOf(c) === 'kine' ? c.doctor : undefined)
+  if (therapist?.trim()) sheetInput.therapist = therapist.trim()
+  const fileTitle = t.reportTitle
+  const { captureRef, capturing, progress, failed, start } = usePaperPdf(`${fileTitle} ${today}`, `${fileTitle.replace(/\s+/g, '-').toLowerCase()}-${today}.pdf`, fileTitle)
 
   return (
     <div className="flex flex-col gap-4 px-4 pt-4 pb-28">
@@ -182,6 +213,72 @@ export function PhysioPage({ onBack }: { onBack: () => void }) {
           </ul>
         </Card>
       )}
+
+      <section className="flex flex-col gap-3 border-t pt-4" style={{ borderColor: 'var(--color-hairline)' }} aria-labelledby={`${ids}-sheet`}>
+        <div className="px-1">
+          <h2 id={`${ids}-sheet`} className="text-heading font-semibold">
+            {t.sheetTitle}
+          </h2>
+          <p id={`${ids}-hint`} className="text-caption mt-1" style={{ color: 'var(--color-ink-muted)' }}>
+            {t.sheetHint}
+          </p>
+        </div>
+        <div className="flex flex-col gap-2 px-1">
+          {name && (
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-control" aria-hidden>
+                {t.sheetName}
+              </span>
+              <Toggle checked={withName} onChange={setWithName} label={t.sheetName} />
+            </div>
+          )}
+          {asked.length > 0 && (
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-control" aria-hidden>
+                {t.sheetQuestions}
+              </span>
+              <Toggle checked={withQuestions} onChange={setWithQuestions} label={t.sheetQuestions} />
+            </div>
+          )}
+        </div>
+        <div className="report report-preview rounded-[12px] overflow-hidden" aria-hidden>
+          <ScaledPreview>
+            <div className="report-page" style={{ marginBottom: 0 }}>
+              <PhysioSheetDocument input={sheetInput} />
+            </div>
+          </ScaledPreview>
+        </div>
+        <PdfButton label={t.sheetShare} busyLabel={t.sheetSharing} busy={capturing} progress={progress} onClick={start} describedBy={`${ids}-hint`} />
+        {canPrint && (
+          <button type="button" onClick={() => window.print()} className="btn-secondary w-full">
+            <IconPrinter size={18} aria-hidden />
+            {t.sheetPrint}
+          </button>
+        )}
+        <p role="alert" className="text-caption text-center font-medium" style={{ color: 'var(--color-weather-5-text)' }}>
+          {failed ? t.sheetFailed : ''}
+        </p>
+      </section>
+
+      {/* The copy that gets printed: full size, hidden on screen. */}
+      {createPortal(
+        <div className="report report-print" lang={language}>
+          <div className="report-page">
+            <PhysioSheetDocument input={sheetInput} />
+          </div>
+        </div>,
+        document.body
+      )}
+      {/* The copy the PDF is made from. */}
+      {capturing &&
+        createPortal(
+          <div ref={captureRef} className="report ps-capture" lang={language} aria-hidden="true">
+            <div className="report-page">
+              <PhysioSheetDocument input={sheetInput} />
+            </div>
+          </div>,
+          document.body
+        )}
     </div>
   )
 }

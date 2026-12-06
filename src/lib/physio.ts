@@ -286,3 +286,72 @@ export function seriesResult(input: { allEntries: readonly DailyEntry[]; past: r
   const exercises = running && since && since <= end ? { count: countExercises(input.allEntries, since, end, running.decision.perWeek), perWeek: running.decision.perWeek } : null
   return { start: series.start, end, total: series.total, window, first, last, way, days, exercises, reasons: since && since <= end ? skipReasons(input.allEntries, since, end) : [] }
 }
+
+/** What the page to give the physio holds: what « Pour ton kiné » shows, as of `today`. Everything is as noted, nothing read into it. */
+export interface PhysioSheet {
+  /** The session the page starts from (the last one before today), or null when it covers the last 7 days. */
+  session: string | null
+  /** The days covered, oldest first, at most 8, with the pain noted (undefined when not). */
+  days: { date: string; pain?: number }[]
+  nextDay?: number
+  median: number | null
+  /** The exercises since the last session: done (in part as half), in part, planned over those days (rounded), the reasons for the days without. */
+  exercises: { text: string; perWeek?: number; given: string; done: number; part: number; planned: number | null; reasons: { reason: PhysioSkipReason; n: number }[] } | null
+  around: { date: string; pain: (number | undefined)[] }[]
+  /** The series: sessions done before today, the total, its start; `today` when a physio appointment or a session is today. */
+  series: { done: number; total: number; start: string; today: boolean } | null
+  /** The exercises over the whole series (from the day after they were given). */
+  seriesExercises: { done: number; planned: number | null; reasons: { reason: PhysioSkipReason; n: number }[] } | null
+  result: SeriesResult | null
+}
+
+export function physioSheet(input: { allEntries: readonly DailyEntry[]; past: readonly PastConsultation[] | undefined; consultation: Pick<Consultation, 'date' | 'kind'> | undefined; series: PhysioSeries | undefined; today: string }): PhysioSheet {
+  const { allEntries, past, series, today } = input
+  const sessions = sessionDates(allEntries, past, today)
+  const { from, session } = sinceLastSession(sessions, today)
+  const pain = new Map(allEntries.filter((e) => e.painLevel !== undefined).map((e) => [e.date, e.painLevel!]))
+  const length = daysBetween(from, today) + 1
+  const days = Array.from({ length }, (_, i) => shiftISO(from, i))
+    .slice(-8)
+    .map((date) => ({ date, pain: pain.get(date) }))
+  const logged = allEntries.filter((e): e is LoggedEntry => e.painLevel !== undefined)
+  const running = runningExercises(past, today)
+  const exFrom = running ? (running.date >= from ? shiftISO(running.date, 1) : from) : from
+  let exercises: PhysioSheet['exercises'] = null
+  if (running && exFrom <= today) {
+    const count = countExercises(allEntries, exFrom, today, undefined)
+    const span = daysBetween(exFrom, today) + 1
+    exercises = {
+      text: running.decision.text,
+      perWeek: running.decision.perWeek,
+      given: running.date,
+      done: count.done,
+      part: count.part,
+      planned: running.decision.perWeek ? Math.round((running.decision.perWeek * span) / 7) : null,
+      reasons: skipReasons(allEntries, exFrom, today),
+    }
+  }
+  const before = sessions.filter((d) => d < today)
+  const sessionToday = sessions.includes(today) || appointmentOn(input.consultation, today)
+  const series_ = series ? { done: before.filter((d) => d >= series.start).length, total: series.total, start: series.start, today: sessionToday } : null
+  let seriesExercises: PhysioSheet['seriesExercises'] = null
+  if (series && running) {
+    const since = running.date >= series.start ? shiftISO(running.date, 1) : series.start
+    if (since <= today) {
+      const count = countExercises(allEntries, since, today, undefined)
+      const span = daysBetween(since, today) + 1
+      seriesExercises = { done: count.done, planned: running.decision.perWeek ? Math.round((running.decision.perWeek * span) / 7) : null, reasons: skipReasons(allEntries, since, today) }
+    }
+  }
+  return {
+    session,
+    days,
+    ...(session && pain.has(shiftISO(session, 1)) ? { nextDay: pain.get(shiftISO(session, 1)) } : {}),
+    median: medianPain(logged, from, today),
+    exercises,
+    around: aroundSessions(allEntries, sessions, today),
+    series: series_,
+    seriesExercises,
+    result: seriesResult({ allEntries, past, series, today }),
+  }
+}

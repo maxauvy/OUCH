@@ -1,0 +1,162 @@
+/* The page for the physio (PhysioSheetDocument.tsx): one A4 sheet in the doctor report's Aube look, always light. Sits inside
+   .report > .report-page, which gives the size, the ink and the fonts; the physio's own blue for the headings. */
+.report .ps {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+  position: relative;
+}
+.report .ps-dawn {
+  /* Bleeds to the page edges (the page padding is 9mm 14mm). */
+  margin: -9mm -14mm 4px;
+  height: 6px;
+  background: linear-gradient(90deg, #ff9a76, #e0a3c8, #a98be6);
+}
+.report .ps-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+.report .ps-label {
+  margin: 0 0 2px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--r-coral);
+}
+.report .ps-title {
+  margin: 0;
+  font-family: var(--r-display);
+  font-size: 24px;
+  line-height: 1.1;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--r-ink);
+}
+.report .ps-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  color: var(--r-muted);
+  font-size: 11px;
+}
+.report .ps-cols {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 16px;
+}
+.report .ps-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.report .ps-box {
+  border: 1px solid var(--r-hair);
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+.report .ps-box p {
+  margin: 4px 0 0;
+}
+.report .ps-box ul {
+  margin: 0;
+  padding-left: 16px;
+}
+.report .ps-box li {
+  margin-bottom: 3px;
+}
+.report .ps-tint {
+  background: #f6fbff;
+  border-color: #d9e9f5;
+}
+.report .ps-h {
+  margin: 0 0 6px;
+  font-family: var(--r-display);
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: #2d6f9e;
+}
+.report .ps-small {
+  color: var(--r-muted);
+  font-size: 11px;
+}
+.report .ps-big {
+  font-size: 14px;
+}
+.report .ps-cells {
+  border-collapse: separate;
+  border-spacing: 5px;
+  margin: -5px;
+}
+.report .ps-cells th {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--r-muted);
+  text-align: center;
+  white-space: nowrap;
+}
+.report .ps-cells th[scope='row'] {
+  text-align: left;
+  color: var(--r-ink);
+  font-size: 11px;
+  padding-right: 4px;
+}
+.report .ps-cells .ps-strong {
+  font-weight: 800;
+  color: var(--r-ink);
+}
+.report .ps-cell {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  font-weight: 800;
+  font-size: 12px;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.report .ps-ring {
+  box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px var(--r-ink);
+}
+.report .ps-line {
+  border-bottom: 1px dashed var(--r-axis);
+  height: 26px;
+}
+.report .ps-bar {
+  display: flex;
+  gap: 5px;
+  margin: 4px 0 8px;
+}
+.report .ps-bar span {
+  flex: 1;
+  height: 8px;
+  border-radius: 99px;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.report .ps-foot {
+  margin-top: auto;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  border-top: 1px solid var(--r-hair);
+  padding-top: 6px;
+  color: var(--r-faint);
+  font-size: 10px;
+}
+
+/* The sheet the PDF is made from: out of sight, but laid out. */
+.ps-capture {
+  position: fixed;
+  left: -10000px;
+  top: 0;
+  pointer-events: none;
+}
+.report .ps-icon {
+  width: 40px;
+  height: 40px;
+  flex: none;
+}
