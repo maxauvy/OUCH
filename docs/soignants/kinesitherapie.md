@@ -1,6 +1,6 @@
 # Kinésithérapie et douleur chronique : ce que disent les études
 
-*Version 0.1, brouillon pour relecture. Établie le 26 novembre 2026, avant tout travail sur un lien entre le patient et son kinésithérapeute dans OUCH. **Ce document n'est pas un avis médical.** Les sources ont été vérifiées sur leur page officielle (PubMed, Europe PMC, Cochrane Library, HAS, NICE, Légifrance) : ce sont les **résumés** qui ont été lus, rarement les textes complets. Un chiffre qui n'apparaît que dans un texte complet non lu est marqué « non vérifié ».*
+*Version 0.1, brouillon pour relecture. Établie le 26 novembre 2026, avant tout travail sur un lien entre le patient et son kinésithérapeute dans OUCH ; complétée le 6 décembre 2026 (v0.24.0) par ce qu'OUCH en a fait (§ 10). **Ce document n'est pas un avis médical.** Les sources ont été vérifiées sur leur page officielle (PubMed, Europe PMC, Cochrane Library, HAS, NICE, Légifrance) : ce sont les **résumés** qui ont été lus, rarement les textes complets. Un chiffre qui n'apparaît que dans un texte complet non lu est marqué « non vérifié ».*
 
 Cette note répond à une question posée avant de construire quoi que ce soit : *les études sur la kinésithérapie dans la douleur chronique sont-elles assez solides pour qu'OUCH s'appuie dessus ?* Elle dit, maladie par maladie, ce qu'on peut affirmer, avec quelle certitude, et ce qu'on ne peut pas.
 
@@ -53,7 +53,7 @@ Le « modèle de surveillance de la douleur » (Silbernagel 2007) a été testé
 
 ## 6. Un questionnaire pour le kiné ?
 
-La **Patient-Specific Functional Scale (PSFS)** (le patient choisit trois activités difficiles et les note de 0 à 10) est valide et sensible au changement en anglais (Horn 2012 ; Pathak 2022, avec une validité de construit jugée insuffisante). **Aucune version française validée n'a été trouvée**, et ses droits d'usage sont à confirmer. Elle n'est donc pas envisagée pour l'instant ; voir aussi la note sur les [questionnaires validés](questionnaires-valides.md).
+La **Patient-Specific Functional Scale (PSFS)** (le patient choisit trois activités difficiles et les note de 0 à 10) est valide et sensible au changement en anglais (Horn 2012 ; Pathak 2022, avec une validité de construit jugée insuffisante). **Aucune version française validée n'a été trouvée**, et ses droits d'usage sont à confirmer. Elle n'est donc pas reprise telle quelle. OUCH propose un « objectif » qui s'en inspire, sans en être une passation (§ 10) ; voir aussi la note sur les [questionnaires validés](questionnaires-valides.md).
 
 ## 7. Accès direct au kinésithérapeute en France
 
@@ -76,6 +76,19 @@ Depuis la loi n° 2023-379 du 19 mai 2023 (article L4321-1 du code de la santé 
 
 - Les recommandations EULAR 2018 sur l'activité physique (carte « Bouger » pour la polyarthrite et la spondylarthrite) sont remplacées par leur mise à jour 2025, publiée en 2026. Seul son résumé a été lu : la phrase de la carte reprend ce qu'il dit (la promotion de l'activité physique fait partie des soins courants).
 - La phrase sur la douleur myofasciale précise qu'il s'agit d'une petite revue, à court terme, sans effet montré sur l'incapacité.
+
+## 10. Ce qu'OUCH en a fait (version 0.24)
+
+Le « Suivi kiné » est un réglage facultatif, ouvert à tous depuis la 0.24.0. Il reste dans le cadre du § 8 :
+
+- **Séances.** Une série prévue (1 à 40 séances) ; une séance est un jour coché « Séance de kiné » ou un rendez-vous « Kiné » passé.
+- **Exercices.** Notés comme une décision du rendez-vous chez le kiné (fréquence par semaine). Chaque soir : « Faits, ça allait », « Faits, ça a tiré », « En partie », « Pas aujourd'hui » avec une raison facultative. Une « version douce » écrite avec le kiné est proposée après « Pas aujourd'hui » pour douleur ou fatigue, et compte comme « en partie ».
+- **Objectif du patient.** Une à trois activités, dans ses mots, notées de 0 (impossible) à 10 (comme avant) les jours de séance et en fin de série. C'est **inspiré** de la PSFS, sans en être une passation (pas d'entretien guidé, notes à chaque séance), et non validé en français.
+- **Bilan de fin de série.** Douleur moyenne des 14 premiers et des 14 derniers jours (ou de chaque moitié d'une série courte), au moins 5 jours notés de chaque côté, écart d'au moins 0,5 point ; avec la mise en garde de la régression vers la moyenne. La personne peut le garder pour son médecin, avec une question.
+- **Pour le kiné.** Un écran et une fiche A4 : douleur depuis la dernière séance, autour des séances (veille, séance, +1 j, +2 j), exercices faits sur prévus et raisons, objectif ; une page « Comment lire » peut la précéder.
+- **Rapports.** Médecin traitant : séances, bilan gardé, objectif, exercices en un chiffre, question. Centre douleur : le détail, dont la douleur avec et sans exercices (avec sa limite) et la douleur moyenne autour des séances (à partir de 3 séances).
+
+Rien n'est proposé ni dosé ; aucun seuil ne qualifie une « réaction » à une séance. Le détail des calculs est dans la [note méthodologique](../note-methodologique/README.md) (annexe « Ajouts de la version 0.24 »).
 
 ## Références
 

@@ -73,7 +73,7 @@ td:first-child{font-weight:700}tr{break-inside:avoid}
  <figure class="shot"><div class="scr"><img src="img/journal.png"></div></figure>
 </div>
 <div style="position:absolute;left:15mm;right:15mm;bottom:14mm;display:flex;gap:8mm;align-items:flex-end;justify-content:space-between">
- <div class="small" style="max-width:112mm">Décrit d’après la version 0.23.0 · 4 décembre 2026. Captures d’écran du mode démonstration : <b>données fictives</b>. OUCH n’est ni un dispositif médical ni un avis médical ; les données sont auto-déclarées par le patient et non vérifiées. Logiciel libre, licence CeCILL v2.1.</div>
+ <div class="small" style="max-width:112mm">Décrit d’après la version 0.24.0 · 6 décembre 2026. Captures d’écran du mode démonstration : <b>données fictives</b>. OUCH n’est ni un dispositif médical ni un avis médical ; les données sont auto-déclarées par le patient et non vérifiées. Logiciel libre, licence CeCILL v2.1.</div>
  <div style="text-align:center;font-size:7.6pt;line-height:1.3"><img src="qr.svg" style="width:22mm;display:block;margin:0 auto 1mm"><b>maxauvy.github.io/OUCH</b></div>
 </div></div>
 
@@ -230,6 +230,7 @@ td:first-child{font-weight:700}tr{break-inside:avoid}
 <li><b>Avant :</b> la personne note la date, ses questions et ce dont elle veut parler en priorité. La page du jour le rappelle quinze jours avant, dans « À ne pas oublier ».</li>
 <li><b>Pendant :</b> elle vous montre le rapport (ou l’imprime). Ses questions figurent en tête du rapport.</li>
 <li><b>Après :</b> elle écrit ce que vous avez dit, note <b>une à quatre décisions</b> (traitement, habitude, essai, examen) et, si une ordonnance a été remise, sa durée (dans « Mes traitements », avec la liste des traitements) : l’app prévient une semaine avant la fin (ou deux), sans rien calculer à partir des prises. Un essai que vous proposez commence le lendemain, sur des jours tirés au sort.</li>
+<li><b>Chez le kiné :</b> un réglage facultatif, « Suivi kiné », compte les séances de la série, demande chaque soir si les exercices donnés sont faits, propose la version douce prévue les jours durs, et fait un bilan de fin de série que la personne peut garder pour vous. OUCH ne propose ni ne dose aucun exercice.</li>
 </ul>
 <h3>La fiche pour un soignant qui ne connaît pas la personne</h3>
 <p>Pour les urgences ou un nouveau médecin : maladies suivies et leur statut, traitements en cours, effets indésirables notés, douleur habituelle des 90 derniers jours, zones les plus signalées, ce qui soulage. La personne y ajoute <b>elle-même</b> ses allergies, des personnes à joindre et un mot libre : rien n’est deviné. À montrer sur l’écran (le numéro se touche pour appeler), imprimer ou enregistrer en PDF, en français ou en anglais.</p></div>
@@ -258,7 +259,7 @@ td:first-child{font-weight:700}tr{break-inside:avoid}
 <div class="co"><i>4</i><span><b>Depuis la consultation du …</b> : vos décisions et ce que le journal a vu depuis, sans verdict.</span></div>
 <div class="co"><i>5</i><span><b>Traitements pris au besoin</b>, face à la période d’avant.</span></div>
 <div class="co"><i>6</i><span><b>Ce que le patient veut aborder</b> : ses questions, sa note.</span></div>
-<div class="co"><i>7</i><span><b>Page 2</b> : courbe et répartition des jours ; puis frise, traitements, pistes et essais.</span></div>
+<div class="co"><i>7</i><span><b>Page 2</b> : courbe et répartition des jours ; puis frise, traitements, kinésithérapie en quelques lignes, pistes et essais.</span></div>
 </div></div>
 <h3>Au fil des pages</h3>
 <div class="three">
@@ -284,7 +285,7 @@ td:first-child{font-weight:700}tr{break-inside:avoid}
 <tr><td style="width:7mm">1</td><td><b>Douleur</b> : répartition, évolution, jours plus difficiles (poussées) et leurs 3 jours précédents.</td></tr>
 <tr><td>2</td><td><b>Traitements</b> : chronologie, consommation d’antalgiques semaine par semaine, changements de fond.</td></tr>
 <tr><td>3</td><td><b>Symptômes et sommeil</b> : fatigue, qualité du sommeil, brouillard mental, humeur, stress, activité.</td></tr>
-<tr><td>4</td><td><b>Habitudes et contexte</b> : approches non médicamenteuses, calendrier, météo, zones, jours de la semaine.</td></tr>
+<tr><td>4</td><td><b>Habitudes et contexte</b> : approches non médicamenteuses, kinésithérapie (exercices, ressenti, douleur autour des séances), calendrier, météo, zones, jours de la semaine.</td></tr>
 <tr><td>5</td><td><b>Questions et notes du patient</b>.</td></tr>
 <tr><td>6</td><td><b>Méthode et références</b> : chaque seuil, sa source, ses limites.</td></tr>
 </table></div>
@@ -311,7 +312,7 @@ td:first-child{font-weight:700}tr{break-inside:avoid}
 <div class="card b"><b class="t">Pour la personne</b><ul style="margin:0;font-size:8.8pt"><li>Se souvenir : des données plutôt qu’un récit de mémoire.</li><li>Repérer, à son rythme, ce qui précède ses poussées et ce qui revient les bons jours.</li><li>Avoir un plan écrit à l’avance pour les jours difficiles.</li><li>Préparer ses questions, et arriver avec elles.</li><li>Choisir ce qu’elle partage, et avec qui.</li></ul></div>
 <div class="card"><b class="t">Pour le médecin traitant</b><ul style="margin:0;font-size:8.8pt"><li>Une comparaison avec la période précédente, d’un coup d’œil.</li><li>Les jours nettement plus douloureux que d’habitude, et leur contexte.</li><li>Les traitements pris, le soulagement et les effets déclarés.</li><li>Un appui pour l’anamnèse, qui n’est pas une aide à la décision.</li></ul></div>
 <div class="card i"><b class="t">Pour le centre douleur (CETD)</b><ul style="margin:0;font-size:8.8pt"><li>Statistiques détaillées par parties numérotées, avec méthode et références.</li><li>Consommation d’antalgiques semaine par semaine.</li><li>Symptômes, sommeil, facteurs associés, localisations (25 zones).</li><li>Les pistes et essais de la personne, présentés comme tels.</li></ul></div>
-<div class="card l"><b class="t">Pour les autres soignants</b><ul style="margin:0;font-size:8.8pt"><li><b>Kiné, activité physique adaptée :</b> ce que la personne note de l’activité et de la douleur du lendemain.</li><li><b>Psychologue, infirmier·e :</b> sommeil, humeur, stress ; périodes difficiles que la personne a nommées.</li><li><b>Pharmacien :</b> un historique des prises et des effets, une ordonnance dont la fin est notée.</li><li><b>Urgences, nouveau médecin :</b> la fiche d’une page.</li></ul></div>
+<div class="card l"><b class="t">Pour les autres soignants</b><ul style="margin:0;font-size:8.8pt"><li><b>Kiné :</b> avec le « Suivi kiné », les séances, les exercices faits sur prévus et leur ressenti, la douleur autour des séances et l’objectif du patient, sur une fiche A4 qui lui est destinée.</li><li><b>Activité physique adaptée :</b> l’activité et la douleur du lendemain.</li><li><b>Psychologue, infirmier·e :</b> sommeil, humeur, stress ; périodes difficiles que la personne a nommées.</li><li><b>Pharmacien :</b> un historique des prises et des effets, une ordonnance dont la fin est notée.</li><li><b>Urgences, nouveau médecin :</b> la fiche d’une page.</li></ul></div>
 </div>
 <h3 style="margin-top:5mm">En consultation, concrètement</h3>
 <table>
@@ -344,7 +345,7 @@ td:first-child{font-weight:700}tr{break-inside:avoid}
 <li>L’effet du carnet sur la personne (chercher des causes, s’y fixer, anxiété) n’a pas été étudié. C’est pourquoi il n’y a ni série ni score, et un seul réglage pour tout couper.</li>
 <li>Les textes des fonctions les plus récentes (rythme, « Bouger », gestes de la nuque) sont à relire par un professionnel.</li>
 </ul>
-<p class="small">Détail complet : note méthodologique (19 pages), statut de validation, cadre réglementaire et dictionnaire des données, dans le dossier « soignants » du projet.</p>
+<p class="small">Détail complet : note méthodologique (20 pages), statut de validation, cadre réglementaire et dictionnaire des données, dans le dossier « soignants » du projet.</p>
 <div class="foot"><span>OUCH · guide de présentation pour les professionnels de santé</span><span>11</span></div></div>
 
 <!-- 12. Essayer, aider -->
@@ -371,7 +372,7 @@ td:first-child{font-weight:700}tr{break-inside:avoid}
 <table>
 <tr><td style="width:46mm">Plaquette (2 pages)</td><td>Le patient, la pertinence, le rapport, en un coup d’œil.</td></tr>
 <tr><td>Lire un rapport OUCH (1 page)</td><td>À glisser avec un rapport reçu pour la première fois.</td></tr>
-<tr><td>Note méthodologique (19 pages)</td><td>Chaque calcul, seuil, source, limite, et dix questions qui vous sont posées.</td></tr>
+<tr><td>Note méthodologique (20 pages)</td><td>Chaque calcul, seuil, source, limite, et dix questions qui vous sont posées.</td></tr>
 <tr><td>Carte patient (A6), « Pourquoi recommander OUCH »</td><td>La carte à donner, dont le code QR ouvre OUCH sur le prochain rendez-vous ; une feuille pour les médecins traitants.</td></tr>
 <tr><td>Dictionnaire des données, statut de validation, cadre réglementaire, protocole de test</td><td>Dans le dossier « soignants » du projet.</td></tr>
 </table>
@@ -386,10 +387,10 @@ td:first-child{font-weight:700}tr{break-inside:avoid}
 <tr><th style="width:17mm">Durée</th><th style="width:44mm">Temps</th><th>Contenu et diapositives</th></tr>
 <tr><td>5 min</td><td>Le constat</td><td>La mémoire d’une semaine, les jours où l’on ne peut pas écrire. Demandez à la salle : « Combien de vos patients tiennent déjà un carnet ? Que vous en reste-t-il en consultation ? » <span class="m">(diapos 2 à 4)</span></td></tr>
 <tr><td>5 min</td><td>OUCH en bref</td><td>Trois principes, ce que fait et ne fait pas OUCH. Insistez : descriptif, privé, simple. <span class="m">(diapos 5 à 7)</span></td></tr>
-<tr><td>12 min</td><td>Démonstration en direct</td><td>Mode démo sur un téléphone : Aujourd’hui (jour difficile, zones, traitements), Journal (courbe, poussées, pistes), Soulager, Consultations. Les diapositives 8 à 18 servent de filet si le réseau fait défaut. <span class="m">(diapos 8 à 18)</span></td></tr>
-<tr><td>8 min</td><td>Le rapport</td><td>Faire lire la page 1 du rapport à la salle en deux minutes, puis leur demander ce qui manque, ce qui gêne. <span class="m">(diapos 19 à 21)</span></td></tr>
-<tr><td>5 min</td><td>Confiance et limites</td><td>Vie privée, cadre réglementaire, ce qui n’est pas validé. Ne rien atténuer : c’est ce qui rend l’outil crédible. <span class="m">(diapos 22 à 24)</span></td></tr>
-<tr><td>10 min</td><td>Discussion</td><td>Les questions ci-dessous ; recueillir les retours dans le formulaire pendant la séance. <span class="m">(diapos 25 à 27)</span></td></tr>
+<tr><td>12 min</td><td>Démonstration en direct</td><td>Mode démo sur un téléphone : Aujourd’hui (jour difficile, zones, traitements), Journal (courbe, poussées, pistes), Soulager, Consultations. Les diapositives 8 à 19 servent de filet si le réseau fait défaut. <span class="m">(diapos 8 à 19)</span></td></tr>
+<tr><td>8 min</td><td>Le rapport</td><td>Faire lire la page 1 du rapport à la salle en deux minutes, puis leur demander ce qui manque, ce qui gêne. <span class="m">(diapos 20 à 22)</span></td></tr>
+<tr><td>5 min</td><td>Confiance et limites</td><td>Vie privée, cadre réglementaire, ce qui n’est pas validé. Ne rien atténuer : c’est ce qui rend l’outil crédible. <span class="m">(diapos 23 à 25)</span></td></tr>
+<tr><td>10 min</td><td>Discussion</td><td>Les questions ci-dessous ; recueillir les retours dans le formulaire pendant la séance. <span class="m">(diapos 26 à 28)</span></td></tr>
 </table>
 <div class="two" style="margin-top:5mm">
 <div><h3 style="margin-top:0">Questions à poser à la salle</h3>

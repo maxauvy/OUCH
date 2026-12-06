@@ -1,6 +1,6 @@
 # OUCH, terrain de thèse ou de mémoire : cinq sujets proposés
 
-*À l’attention des départements de médecine générale, des responsables de DU et DIU douleur, des instituts de formation (masso-kinésithérapie, pratique avancée) et des étudiants. Version du 4 décembre 2026.*
+*À l’attention des départements de médecine générale, des responsables de DU et DIU douleur, des instituts de formation (masso-kinésithérapie, pratique avancée) et des étudiants. Version du 6 décembre 2026.*
 
 ## Présentation
 

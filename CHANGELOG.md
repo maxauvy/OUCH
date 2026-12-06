@@ -6,6 +6,10 @@ Chaque version est aussi une [release GitHub](https://github.com/maxauvy/OUCH/re
 
 ## [Non publié]
 
+## [0.24.0] - 2026-12-06
+
+Le suivi kiné sort de l'accès anticipé, et un essai en cours se voit enfin sur Aujourd'hui.
+
 ### Ajouté
 - **Le suivi kiné, ouvert à tous.** Il était en accès anticipé. Il s'active dans Réglages › Ce que je note › « Suivi kiné ».
   - **Le rendez-vous chez le kiné.** On y note le nombre de séances prévues (de 1 à 40) et, si on veut, jusqu'à trois choses qu'on aimerait pouvoir refaire (« Monter un étage sans m'arrêter »).
@@ -19,6 +23,7 @@ Chaque version est aussi une [release GitHub](https://github.com/maxauvy/OUCH/re
 
 ### Modifié
 - **Un essai en cours ne se manque plus, et se lit comme un petit tirage de cartes.** Avant, l’essai tiré au sort n’apparaissait que dans « Pour toi », derrière une ligne qui ne le nommait même pas dès qu’il y avait autre chose. Maintenant, tant qu’il tourne, une ligne sous le titre d’Aujourd’hui dit son action et le jour (« Aujourd’hui, un jour avec »), avec un anneau qui compte les jours (« 3/10 ») ; la toucher amène à sa carte. La carte est dans la saisie, juste avant « Ce qui a aidé » : la question en titre (« Est-ce que la chaleur t’aide ? »), la carte du jour face visible (un soleil pour un jour avec, une lune pour un jour sans) et celle de demain face cachée. Le soir, une fois la journée notée, on la retourne d’un toucher. Un seul bouton selon le jour : « Je l’ai fait » un jour avec ; un jour sans, « J’en ai eu besoin quand même » reste un lien discret, et le jour de secours est dit simplement. Dans « Ce qui a aidé », l’action porte « essai · jour avec » ou « essai · jour sans ». Le lendemain du dernier jour, l’anneau se referme sur la réponse, dite en une phrase (« Les jours avec la chaleur, ta douleur était plus basse. », ou « tes journées se sont ressemblé », ou « n’ont pas été plus doux »), avec les deux moyennes, le lendemain quand il y a assez de jours, et une seule précaution : sur 10 jours, c’est une première réponse. « Garder pour ma consultation » n’est proposé que si la réponse va dans le bon sens. « Arrêter l’essai » passe dans Soulager, avec une confirmation. Les gestes sont doux et ne se jouent qu’une fois : les cartes distribuées au début, la carte du jour qui glisse à sa place le matin, celle de demain qui se soulève avant d’être retournée, l’anneau qui avance, puis se referme sur la réponse ; rien un jour de poussée, et un simple changement sans mouvement si le téléphone demande moins d’animations. Les semaines d’essai lancées avant le tirage au sort restent dans « Pour toi », comme avant.
+- **Les documents décrivent la 0.24.** Le guide pour les utilisateurs gagne une page « Ton kiné » (13 pages) et décrit l'essai tiré au sort ; la note méthodologique gagne une page sur le suivi kiné (séances, exercices, douleur autour des séances, bilan de fin de série et ses seuils, objectif inspiré de la PSFS, non validé) ; la présentation aux soignants a une diapositive sur le suivi kiné ; la politique de confidentialité liste les données du suivi kiné. Captures refaites.
 
 ## [0.23.0] - 2026-12-04
 
@@ -796,7 +801,8 @@ Première version publique.
 - 84 tests sur les sauvegardes, les tendances, le rapport et la météo de la douleur.
 - GitHub Actions épinglées par SHA, mises à jour groupées par Dependabot, déploiement continu sur GitHub Pages.
 
-[Non publié]: https://github.com/maxauvy/OUCH/compare/v0.23.0...HEAD
+[Non publié]: https://github.com/maxauvy/OUCH/compare/v0.24.0...HEAD
+[0.24.0]: https://github.com/maxauvy/OUCH/compare/v0.23.0...v0.24.0
 [0.23.0]: https://github.com/maxauvy/OUCH/compare/v0.22.2...v0.23.0
 [0.22.2]: https://github.com/maxauvy/OUCH/compare/v0.22.1...v0.22.2
 [0.22.1]: https://github.com/maxauvy/OUCH/compare/v0.22.0...v0.22.1

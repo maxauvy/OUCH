@@ -73,7 +73,7 @@ td:first-child{font-weight:700}tr{break-inside:avoid}
  <figure class="shot"><div class="scr"><img src="img-en/consultation.png"></div></figure>
 </div>
 <div style="position:absolute;left:15mm;right:15mm;bottom:14mm;display:flex;gap:8mm;align-items:flex-end;justify-content:space-between">
- <div class="small" style="max-width:112mm">Based on version 0.23.0 · 4 December 2026. The screenshots come from the demo mode: <b>made-up data</b>. OUCH is a diary: it does not replace your doctor’s advice, makes no diagnosis and recommends no treatment. Free software, CeCILL v2.1 licence.</div>
+ <div class="small" style="max-width:112mm">Based on version 0.24.0 · 6 December 2026. The screenshots come from the demo mode: <b>made-up data</b>. OUCH is a diary: it does not replace your doctor’s advice, makes no diagnosis and recommends no treatment. Free software, CeCILL v2.1 licence.</div>
  <div style="text-align:center;font-size:7.6pt;line-height:1.3"><img src="../presentation-soignants/qr.svg" style="width:22mm;display:block;margin:0 auto 1mm"><b>maxauvy.github.io/OUCH</b></div>
 </div></div>
 
@@ -218,7 +218,7 @@ td:first-child{font-weight:700}tr{break-inside:avoid}
 <p>Over the weeks, the app may spot a link in your notes: sleep, stress, the previous day’s activity, what helped. It shows you both averages and the number of days, and you choose:</p>
 <ul class="ic">
 <li><b>Note it for my appointment</b>: the lead will appear in your report.</li>
-<li><b>Try it for ten days</b>: the app draws five days with and five days without, and tells you each evening about the next day. On a day without that gets too hard, you can do it anyway. At the end, the app puts the days with and without side by side.</li>
+<li><b>Try it for ten days</b>: the app draws five days with and five days without. A line under Today’s title follows the trial; in the evening, you turn over tomorrow’s card. On a day without that gets too hard, you can do it anyway. At the end, the ring closes on the answer: the days with and without, side by side.</li>
 <li><b>“Not really”</b>: it is set aside, and only comes back if it becomes clearer.</li>
 </ul>
 <div class="q"><b>A lead is just a lead.</b> On days you walk, you may hurt less; or you walk because you hurt less. The app reminds you every time. It is an idea to look at, and to talk over with your doctor if it speaks to you.</div>
@@ -290,9 +290,38 @@ td:first-child{font-weight:700}tr{break-inside:avoid}
 </div></div>
 <div class="foot"><span>OUCH · a guide for users</span><span>8</span></div></div>
 
+<!-- 8 bis. Physio -->
+<div class="page"><div class="bar"></div>
+<p class="eyebrow">8 · Your physio</p><h2>Your sessions and exercises, from one appointment to the next</h2>
+<div style="display:grid;grid-template-columns:50mm 50mm 1fr;gap:5mm;align-items:start">
+<figure class="shot"><div class="scr"><img src="img-en/kine-card.png" style="object-position:center 82%"></div><figcaption><b>In the evening</b>Your exercises, in one tap.</figcaption></figure>
+<figure class="shot"><div class="scr"><img src="img-en/kine.png"></div><figcaption><b>“For your physio”</b>The screen to show them.</figcaption></figure>
+<div>
+<h3 style="margin-top:0">Getting started</h3>
+<p>Turn on “Physio follow-up” in Settings › What I track. Then, in Appointments, note a “Physio” appointment: how many sessions are planned and, if you like, up to three things you would like to be able to do again (“Climb a flight of stairs without stopping”).</p>
+<p>After a session, note the exercises you were given in “What we decided”: pick “Habit”, then the action “Physio exercises”, and how many times a week. An “On a bad day” field keeps the gentle version your physio planned.</p>
+</div></div>
+<div class="two" style="margin-top:4mm">
+<div>
+<h3 style="margin-top:0">Every day</h3>
+<div class="step"><div class="n">1</div><div><b>Your sessions</b>On Today, a line with a ring counts the sessions of your series. A session counts when you tick “Physio session” in “What helped”, whatever the day.</div></div>
+<div class="step"><div class="n">2</div><div><b>Your exercises</b>In the evening, the card asks: “Done, it was fine”, “Done, it pulled”, “In part” or “Not today”, with a reason if you like. On a day that is too hard, it offers the gentle version.</div></div>
+<div class="step"><div class="n">3</div><div><b>Your goal</b>On session days, it asks where you are, from “Impossible” to “As before”. It does not remind you of your last rating.</div></div>
+</div>
+<div>
+<h3 style="margin-top:0">At the end of the series</h3>
+<p>A summary compares your pain at the start and the end of the series, and where you are with your goal. You can keep it for your doctor, with a question to ask them: it also joins your questions for your next appointment.</p>
+<h3>For your physio</h3>
+<p>In Appointments, “For your physio” shows your pain since the last session, around the sessions, and your exercises done against those planned. It makes an A4 sheet to print or send, with a page that explains how to read it.</p>
+<h3>For your doctor</h3>
+<p>The report covers it: a few lines for your GP, the details for a pain clinic.</p>
+</div></div>
+<div class="box g" style="margin-top:3mm"><p style="margin:0"><b>What OUCH does not do:</b> it never suggests or doses an exercise. Your physio decides; the app keeps track of what you note, without judging the days without.</p></div>
+<div class="foot"><span>OUCH · a guide for users</span><span>9</span></div></div>
+
 <!-- 9. Loved ones -->
 <div class="page"><div class="bar"></div>
-<p class="eyebrow">8 · Your loved ones</p><h2>Saying how you are, without explaining everything</h2>
+<p class="eyebrow">9 · Your loved ones</p><h2>Saying how you are, without explaining everything</h2>
 <div style="display:grid;grid-template-columns:50mm 50mm 1fr;gap:5mm;align-items:start">
 <figure class="shot"><div class="scr"><img src="img-en/weather.png"></div><figcaption><b>Today’s weather</b>A picture, a short note, and you send it yourself.</figcaption></figure>
 <figure class="shot"><div class="scr"><img src="img-en/kids.png"></div><figcaption><b>Explaining to your child</b>Simple words, for three age groups.</figcaption></figure>
@@ -313,11 +342,11 @@ td:first-child{font-weight:700}tr{break-inside:avoid}
 </table>
 <div class="box l" style="margin-top:4mm"><h3>Your weather, every day, on its own</h3><p style="margin:0">If you have turned on the Dropbox backup, your weather of the day can go out by itself, encrypted, once your day is filled in. Your loved one scans a code you show them once, and looks at it whenever they like in <b>OUCH Duo</b>, a small app made for them, which also explains how to read the picture, paints the sky of your day and reads the picture aloud to anyone who can’t see it. They can call you what they call you (“Mum”), follow several people and add a daily reminder to their calendar. They are not notified, and you can turn it all off in one tap: the link then leads nowhere. Anyone who has this code can see your picture of the day: only give it to people you trust. To turn it on: the automatic backup (Settings › Privacy and data), then “Share my weather” › “Every day, on its own”.</p></div>
 <div class="box g"><p style="margin:0"><b>An idea:</b> today’s weather is often easier to send than a long message. It says “today is hard” without you having to justify yourself, and your loved ones know how to adjust.</p></div>
-<div class="foot"><span>OUCH · a guide for users</span><span>9</span></div></div>
+<div class="foot"><span>OUCH · a guide for users</span><span>10</span></div></div>
 
 <!-- 10. Data -->
 <div class="page"><div class="bar"></div>
-<p class="eyebrow">9 · Your data</p><h2>Your diary lives with you: keep it safe</h2>
+<p class="eyebrow">10 · Your data</p><h2>Your diary lives with you: keep it safe</h2>
 <div class="three" style="margin-bottom:4mm">
 <div class="card b"><b class="t">Where it is</b><p>In your phone’s browser, and nowhere else: no account, no server. Nobody but you can reach it remotely, not even OUCH’s developer.</p></div>
 <div class="card"><b class="t">What can make it disappear</b><p>Losing or changing your phone, clearing the browser’s data, or a browser making room. Safari even clears sites that aren’t installed after a week without a visit: <b>install OUCH</b> on your home screen.</p></div>
@@ -349,11 +378,11 @@ td:first-child{font-weight:700}tr{break-inside:avoid}
 <div class="box" style="margin:0"><h3>If you lose your phone</h3><p style="margin:0">Your diary goes with it: that is why the backup matters. With your latest backup and its password, you get everything back on a new phone, up to the day of that backup.</p></div>
 <div class="box l" style="margin:0"><h3>If you want to stop</h3><p style="margin:0">Settings › Privacy and data › “Delete my data” erases everything from this device, for good. The backups you exported stay where you stored them: delete them yourself if you no longer want them.</p></div>
 </div>
-<div class="foot"><span>OUCH · a guide for users</span><span>10</span></div></div>
+<div class="foot"><span>OUCH · a guide for users</span><span>11</span></div></div>
 
 <!-- 11. FAQ -->
 <div class="page"><div class="bar"></div>
-<p class="eyebrow">10 · Frequently asked questions</p><h2>What people often wonder</h2>
+<p class="eyebrow">11 · Frequently asked questions</p><h2>What people often wonder</h2>
 <div class="two faq" style="gap:8mm">
 <div>
 <b>I haven’t logged anything for a week. Is it ruined?</b>
@@ -380,7 +409,7 @@ td:first-child{font-weight:700}tr{break-inside:avoid}
 <p>Your diary lives on one device: the two don’t sync. A backup lets you move it from one to the other, but the simplest is to pick one.</p>
 </div></div>
 <div class="box l" style="margin-top:2mm"><h3>What OUCH doesn’t replace</h3><p style="margin:0">OUCH is a diary. It makes no diagnosis, recommends no treatment and doesn’t monitor your health: nobody looks at what you log. If your pain changes in nature, if a new symptom worries you, or if you are not doing well emotionally, talk to your doctor without waiting for your next appointment. <b>In an emergency, call your local emergency number (112 across Europe).</b> If you have thoughts of suicide, contact a crisis line straight away: in France, the <b>3114</b>; in the UK and Ireland, Samaritans on <b>116 123</b>; both free, day and night.</p></div>
-<div class="foot"><span>OUCH · a guide for users</span><span>11</span></div></div>
+<div class="foot"><span>OUCH · a guide for users</span><span>12</span></div></div>
 
 <!-- 12. Appendix -->
 <div class="page"><div class="bar" style="background:var(--ind)"></div>
@@ -420,6 +449,6 @@ td:first-child{font-weight:700}tr{break-inside:avoid}
 <h3>Words to keep</h3>
 <p class="m" style="font-size:8.8pt">“One number is enough.” · “A missed day doesn’t matter.” · “A lead is not proof.” · “I decide what I share.”</p>
 </div></div>
-<div class="foot"><span>OUCH · a guide for users · maxauvy.github.io/OUCH</span><span>12</span></div></div>
+<div class="foot"><span>OUCH · a guide for users · maxauvy.github.io/OUCH</span><span>13</span></div></div>
 
 </body></html>
