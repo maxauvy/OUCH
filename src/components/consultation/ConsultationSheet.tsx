@@ -26,6 +26,7 @@ import { DecisionsEditor } from './DecisionsEditor'
 import { followLines } from './decisionTexts'
 import { kindLabel } from './kindLabel'
 import { SessionsField } from '../physio/SessionsField'
+import { GoalsField } from '../physio/GoalsField'
 import { usePhysio } from '../../hooks/usePhysio'
 
 const field = { background: 'var(--color-input)', color: 'var(--color-ink)', boxShadow: 'inset 0 0 0 1px var(--color-input-ring)' }
@@ -149,6 +150,7 @@ export function ConsultationSheet({
       </div>
 
       {physio && kindChoice === 'kine' && <SessionsField settings={settings} today={today} appointment={c?.date} />}
+      {physio && kindChoice === 'kine' && <GoalsField settings={settings} />}
 
       {c && (
         <div>

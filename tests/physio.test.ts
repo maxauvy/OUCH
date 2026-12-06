@@ -8,7 +8,7 @@ import { cleanDecisions } from '../src/lib/decisions.ts'
 import { currentActionKey, currentLabels } from '../src/lib/renamedSuggestions.ts'
 import { sanitizeBackup } from '../src/lib/backupSanitize.ts'
 import {
-  appointmentOn, physioSheet, seriesEnd, seriesResult, aroundSessions, countExercises, physioBanner, skipReasons, medianPain, painWithExercises, physioActive, physioReport, runningExercises, seriesProgress, sessionDates, sinceLastSession, withSeriesTotal,
+  appointmentOn, cleanGoals, goalTracks, physioSheet, seriesEnd, seriesResult, aroundSessions, countExercises, physioBanner, skipReasons, medianPain, painWithExercises, physioActive, physioReport, runningExercises, seriesProgress, sessionDates, sinceLastSession, withSeriesTotal,
 } from '../src/lib/physio.ts'
 
 const D = '2026-11-03' // a Tuesday
@@ -285,4 +285,40 @@ test('the gentle version is kept with the physio exercises only, and a backup ke
   assert.equal(r?.entries[1]?.physioSkipReason, 'tired')
   assert.equal(r?.entries[2]?.physioStrain, undefined)
   assert.equal(r?.entries[2]?.physioGentle, undefined)
+})
+
+test('« Ton objectif »: the ratings of the session days of the series, oldest first, then the end-of-series one; three goals at most', () => {
+  const goals = cleanGoals([
+    { id: 'g-a', text: '  Monter   un étage ' },
+    { id: 'g-a', text: 'Doublon' },
+    { id: 'BAD ID', text: 'x' },
+    { id: 'g-b', text: '' },
+    { id: 'g-c', text: 'Porter mes courses' },
+    { id: 'g-d', text: 'Dormir sur le côté' },
+    { id: 'g-e', text: 'Marcher' },
+  ])
+  assert.deepEqual(goals?.map((g) => g.text), ['Monter un étage', 'Porter mes courses', 'Dormir sur le côté'])
+  const entries: Pick<DailyEntry, 'date' | 'physioGoals'>[] = [
+    { date: day(-3), physioGoals: { 'g-a': 1 } }, // before the series
+    { date: day(1), physioGoals: { 'g-a': 3 } },
+    { date: day(2), physioGoals: { 'g-a': 9 } }, // not a session day any more
+    { date: day(8), physioGoals: { 'g-a': 5, 'g-c': 2 } },
+  ]
+  const sessions = [day(-3), day(1), day(8)]
+  const [a, c] = goalTracks({ goals, allEntries: entries, sessions, series: { total: 6, start: day(0), goalsEnd: { 'g-a': 7 } }, today: day(10) })
+  assert.deepEqual(a!.points.map((p) => p.value), [3, 5])
+  assert.equal(a!.first, 3)
+  assert.equal(a!.last, 7)
+  assert.equal(c!.last, 2)
+  assert.equal(c!.end, undefined)
+})
+
+test('a backup keeps the goals, their ratings from 0 to 10 and the end-of-series one', () => {
+  const r = sanitizeBackup({
+    entries: [{ date: day(1), painLevel: 4, physioGoals: { 'g-a': 6, 'g-b': 11, 'g-c': 2.5 } }],
+    settings: { physioGoals: [{ id: 'g-a', text: 'Monter un étage' }], physioSeries: { total: 8, start: day(0), goalsEnd: { 'g-a': 8, 'g-b': -1 } } },
+  })
+  assert.deepEqual(r?.entries[0]?.physioGoals, { 'g-a': 6 })
+  assert.deepEqual(r?.settings?.physioGoals, [{ id: 'g-a', text: 'Monter un étage' }])
+  assert.deepEqual(r?.settings?.physioSeries, { total: 8, start: day(0), goalsEnd: { 'g-a': 8 } })
 })

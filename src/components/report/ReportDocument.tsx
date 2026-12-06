@@ -2047,6 +2047,9 @@ function PhysioBlock({ d }: { d: ReportData }) {
           {ex.pain.with !== null && ex.pain.without !== null ? ` ${f.format(t.reportPain, { with: f.nf(ex.pain.with), without: f.nf(ex.pain.without) })}` : ''}
         </p>
       )}
+      {physio.goals?.map((g) => (
+        <p key={g.goal.id}>{f.format(t.reportGoal, { text: g.goal.text, first: g.first ?? '–', last: g.last ?? '–', when: t.reportGoalWhen[g.end !== undefined ? 'end' : 'last'] })}</p>
+      ))}
       <p className="r-small">{t.reportCaveat}</p>
       {r && (
         <>

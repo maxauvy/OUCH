@@ -173,6 +173,28 @@ export function PhysioSheetDocument({ input }: { input: PhysioSheetInput }) {
               <p className="ps-small">{t.docExNone}</p>
             )}
           </section>
+          {sheet.goals.length > 0 && (
+            <section className="r-card">
+              <h2 className="r-h2">{format(t.docGoals, { n: sheet.goals.length }, language)}</h2>
+              {sheet.goals.map((g) => (
+                <div key={g.goal.id} className="ps-goal">
+                  <p>
+                    <b>{g.goal.text}</b>
+                  </p>
+                  <div className="ps-spark" aria-hidden>
+                    {[...g.points.map((p) => ({ k: p.date, v: p.value, end: false })), ...(g.end !== undefined ? [{ k: 'end', v: g.end, end: true }] : [])].slice(-10).map((p) => (
+                      <span key={p.k}>
+                        <i style={{ height: `${Math.max(p.v, 0.4) * 10}%`, background: p.end ? '#1f1d44' : '#2d6f9e' }} />
+                        {p.v}
+                      </span>
+                    ))}
+                  </div>
+                  <p className="ps-sr">{[...g.points.map((p) => p.value), ...(g.end !== undefined ? [`${t.docGoalEnd} ${g.end}`] : [])].join(', ')}</p>
+                </div>
+              ))}
+              <p className="ps-small">{t.docGoalsScale}</p>
+            </section>
+          )}
           {input.questions.length > 0 && (
             <section className="r-card">
               <h2 className="r-h2">{t.docQuestions}</h2>

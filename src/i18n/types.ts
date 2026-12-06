@@ -3064,6 +3064,31 @@ export interface Translations {
     answers: { ok: string; strain: string; part: string; no: string }
     /** After « Pas aujourd'hui » for pain or tiredness, when the physio planned a gentle version. */
     gentleTitle: string
+    /** « Ton objectif » (what the person would like to do again), in the appointment sheet */
+    goalsLabel: string
+    goalsPlaceholder: string
+    goalsMore: string
+    goalsHint: string
+    goalRemove: string
+    /** On the card, on session days: `{{n}}` goals */
+    goalEyebrow: string
+    goalQuestion: string
+    goalEnds: [string, string]
+    goalNoted: string
+    /** In the end-of-series result */
+    goalEndQuestion: string
+    goalFirst: string
+    goalNow: string
+    /** On « Pour ton kiné »: `{{list}}` the ratings, session after session */
+    goalSessions: string
+    goalScale: string
+    /** On the sheet and in the report (about the patient): `{{n}}` goals */
+    docGoals: string
+    docGoalsScale: string
+    docGoalEnd: string
+    /** In the doctor report: `{{text}}`, `{{first}}`, `{{last}}`, `{{when}}` */
+    reportGoal: string
+    reportGoalWhen: { end: string; last: string }
     gentleDo: string
     gentleNoted: string
     /** `{{n}}`: days of the gentle version, among those in part */
@@ -3084,7 +3109,6 @@ export interface Translations {
     cardHard: string
     sessionRow: string
     sessionAsk: string
-    sessionDone: string
     bannerEyebrow: string
     /** `{{name}}` */
     bannerEyebrowWith: string

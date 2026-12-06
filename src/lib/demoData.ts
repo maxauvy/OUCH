@@ -425,8 +425,13 @@ export function buildDemoHistory(options: DemoOptions): DemoHistory {
         if (n % 7 === 2) e.physioStrain = true
       }
     }
+    // « Ton objectif », rated on each session day since the series started: from 3 at the first, slowly up, a step back on a hard week.
+    const sessionDays = entries.filter((e) => e.date >= first && e.date <= endDate && e.positiveActions?.includes('Séance de kiné')).sort((a, b) => a.date.localeCompare(b.date))
+    const ratings = [3, 3, 4, 4, 3, 5, 6, 6, 7, 7]
+    sessionDays.forEach((e, i) => (e.physioGoals = { 'g-stairs': ratings[Math.min(i, ratings.length - 1)]! }))
     physioSettings = {
       physioTracking: true,
+      physioGoals: [{ id: 'g-stairs', text: 'Monter un étage sans m’arrêter' }],
       physioSeries: { total: 10, start: first },
       pastConsultations: [
         { date: given, kind: 'kine', doctor: 'Mme Durand', notes: 'Gainage et étirements les jours sans séance. On refait le point dans trois semaines.', decisions: [{ kind: 'habit', text: 'Gainage et étirements, 15 min', action: 'Exercices du kiné', perWeek: 5, gentle: 'Respiration et deux étirements doux, 5 min' }] },
@@ -506,7 +511,7 @@ export function buildDemoHistory(options: DemoOptions): DemoHistory {
       },
       ...(physioSettings.pastConsultations ?? []),
     ],
-    ...(physioSettings.physioTracking ? { physioTracking: true, physioSeries: physioSettings.physioSeries } : {}),
+    ...(physioSettings.physioTracking ? { physioTracking: true, physioSeries: physioSettings.physioSeries, physioGoals: physioSettings.physioGoals } : {}),
   }
 
   const history = { entries, medications, settings }
@@ -519,6 +524,7 @@ const EN_STRINGS: Record<string, string> = {
   'Méditation / respiration': 'Meditation / breathing', 'Marche courte': 'Short walk', 'Séance de kiné': 'Physio session', 'Exercices du kiné': 'Physio exercises',
   'Gainage et étirements, 15 min': 'Core work and stretching, 15 min',
   'Respiration et deux étirements doux, 5 min': 'Breathing and two gentle stretches, 5 min',
+  'Monter un étage sans m’arrêter': 'Climb a flight of stairs without stopping',
   'Gainage et étirements les jours sans séance. On refait le point dans trois semaines.': 'Core work and stretching on the days without a session. We will review it in three weeks.',
   'Étirements doux': 'Gentle stretching', 'Bain / douche chaude': 'Warm bath / shower', 'Moment social agréable': 'Pleasant social time', 'Repos / sieste': 'Rest / nap',
   'Bonne journée, balade au parc avec les enfants.': 'Good day, walk in the park with the kids.',

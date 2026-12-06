@@ -7,7 +7,7 @@ import { useSettings } from '../hooks/useSettings'
 import { format, useLanguage, useLocale, useTranslation } from '../i18n'
 import { shiftISO, todayISO } from '../lib/dates'
 import { colorForPainValue } from '../lib/painWeather'
-import { aroundSessions, countExercises, medianPain, physioSheet, runningExercises, seriesResult, sessionDates, sinceLastSession, skipReasons } from '../lib/physio'
+import { aroundSessions, countExercises, medianPain, physioSheet, runningExercises, seriesGoals, seriesResult, sessionDates, sinceLastSession, skipReasons } from '../lib/physio'
 import { PhysioResultCard } from '../components/physio/PhysioResultCard'
 import { PhysioSheetDocument, type PhysioSheetInput } from '../components/physio/PhysioSheetDocument'
 import { ScaledPreview } from '../components/report/ScaledPreview'
@@ -76,6 +76,7 @@ export function PhysioPage({ onBack }: { onBack: () => void }) {
   const around = aroundSessions(all, sessions, today)
   // A finished series: its result at the top, with the curve, until a new series starts.
   const result = settings.physioSeries ? seriesResult({ allEntries: all, past: settings.pastConsultations, series: settings.physioSeries, today }) : null
+  const goals = seriesGoals({ goals: settings.physioGoals, allEntries: all, past: settings.pastConsultations, series: settings.physioSeries, today })
   const c = settings.consultation
   const questions = c && kindOf(c) === 'kine' ? c.questions : []
 
@@ -95,7 +96,7 @@ export function PhysioPage({ onBack }: { onBack: () => void }) {
   const sheetInput: PhysioSheetInput = {
     language,
     today,
-    sheet: physioSheet({ allEntries: all, past: settings.pastConsultations, consultation: c, series: settings.physioSeries, today }),
+    sheet: physioSheet({ allEntries: all, past: settings.pastConsultations, consultation: c, series: settings.physioSeries, today, goals: settings.physioGoals }),
     ...(withName && name ? { name } : {}),
     birthDate: settings.birthDate,
     illnesses: settings.illnesses,
@@ -121,7 +122,7 @@ export function PhysioPage({ onBack }: { onBack: () => void }) {
         {session ? format(t.screenSince, { date: day(session, 'EEEE d MMMM') }, language) : t.screenSinceDays}
       </p>
 
-      {result && settings.physioSeries && <PhysioResultCard result={result} series={settings.physioSeries} curve />}
+      {result && settings.physioSeries && <PhysioResultCard result={result} series={settings.physioSeries} curve goals={goals} />}
 
       <Card className="!p-4">
         <SectionTitle>{t.painTitle}</SectionTitle>
@@ -169,6 +170,25 @@ export function PhysioPage({ onBack }: { onBack: () => void }) {
           </p>
         )}
       </Card>
+
+      {goals.some((g) => g.points.length) && (
+        <Card className="!p-4">
+          <SectionTitle>{format(t.goalEyebrow, { n: goals.length }, language)}</SectionTitle>
+          <ul className="flex flex-col gap-2 -mt-1">
+            {goals.map((g) =>
+              g.points.length ? (
+                <li key={g.goal.id}>
+                  <p className="text-body font-semibold">{g.goal.text}</p>
+                  <p className="text-control">{format(t.goalSessions, { list: g.points.map((p) => p.value).join(' · ') }, language)}</p>
+                </li>
+              ) : null,
+            )}
+          </ul>
+          <p className="text-caption mt-2" style={{ color: 'var(--color-ink-muted)' }}>
+            {t.goalScale}
+          </p>
+        </Card>
+      )}
 
       <Card className="!p-4">
         <SectionTitle>{t.aroundTitle}</SectionTitle>

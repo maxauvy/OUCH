@@ -8,7 +8,8 @@ import { updateSettings } from '../../db'
 import type { PhysioSeries } from '../../db/types'
 import { format, useLanguage, useLocale, useTranslation } from '../../i18n'
 import { colorForPainValue } from '../../lib/painWeather'
-import type { SeriesResult } from '../../lib/physio'
+import type { GoalTrack, SeriesResult } from '../../lib/physio'
+import { Slider } from '../ui/Slider'
 
 /** Where the card is, for the line under the title to bring it into view. */
 export const PHYSIO_RESULT_ID = 'physio-result'
@@ -87,7 +88,26 @@ function SeriesCurve({ result, nf }: { result: SeriesResult; nf: (v: number) => 
   )
 }
 
-export function PhysioResultCard({ result, series, curve = false, onShow }: { result: SeriesResult; series: PhysioSeries; /** On « Pour ton kiné »: the curve, and no buttons. */ curve?: boolean; onShow?: () => void }) {
+/** A goal's first rating and its last, as two soft squares: the numbers only, no comment. */
+function GoalRow({ track, t }: { track: GoalTrack; t: { goalFirst: string; goalNow: string } }) {
+  const first = track.points[0]?.value
+  const cell = 'inline-grid place-items-center w-10 h-[30px] rounded-[9px] font-extrabold tabular-nums'
+  return (
+    <span className="flex items-center gap-2 flex-wrap">
+      {first !== undefined && (
+        <>
+          <span className={cell} style={{ background: 'var(--physio-soft)', color: 'var(--physio-accent)' }}>{first}</span>
+          <span className="text-caption" style={{ color: 'var(--color-ink-muted)' }}>{t.goalFirst}</span>
+          <span aria-hidden>→</span>
+        </>
+      )}
+      <span className={cell} style={{ background: 'var(--physio-accent)', color: 'var(--color-surface)' }}>{track.end}</span>
+      <span className="text-caption" style={{ color: 'var(--color-ink-muted)' }}>{t.goalNow}</span>
+    </span>
+  )
+}
+
+export function PhysioResultCard({ result, series, curve = false, onShow, goals = [] }: { result: SeriesResult; series: PhysioSeries; /** On « Pour ton kiné »: the curve, and no buttons. */ curve?: boolean; onShow?: () => void; /** The person's goals: « Et maintenant ? » on the day's page, the first and last rating on both. */ goals?: GoalTrack[] }) {
   const i18n = useTranslation()
   const t = i18n.physio
   const language = useLanguage()
@@ -169,6 +189,30 @@ export function PhysioResultCard({ result, series, curve = false, onShow }: { re
           </li>
         )}
       </ul>
+      {goals.length > 0 && (curve ? goals.some((g) => g.end !== undefined) : true) && (
+        <div className="flex flex-col gap-3 pt-3" style={{ borderTop: '1px solid var(--color-hairline)' }}>
+          {!curve && (
+            <p className="text-caption font-bold" style={{ color: 'var(--physio-accent)' }}>
+              {t.goalEndQuestion}
+            </p>
+          )}
+          {goals.map((g) =>
+            curve ? (
+              g.end !== undefined && (
+                <div key={g.goal.id} className="flex flex-col gap-1.5">
+                  <span className="text-control font-semibold">{g.goal.text}</span>
+                  <GoalRow track={g} t={t} />
+                </div>
+              )
+            ) : (
+              <div key={g.goal.id} className="flex flex-col gap-2">
+                <Slider label={g.goal.text} value={g.end} onChange={(v) => void updateSettings({ physioSeries: { ...series, goalsEnd: { ...series.goalsEnd, [g.goal.id]: v } } })} endLabels={t.goalEnds} accent="var(--physio-accent)" />
+                {g.end !== undefined && <GoalRow track={g} t={t} />}
+              </div>
+            ),
+          )}
+        </div>
+      )}
       <p className="text-caption rounded-[14px] px-3 py-2.5" style={{ background: EMPTY, color: 'var(--color-ink-muted)' }}>
         {t.resultCaveat}
       </p>
@@ -179,7 +223,7 @@ export function PhysioResultCard({ result, series, curve = false, onShow }: { re
               {t.resultShow}
             </button>
           )}
-          <button type="button" aria-pressed={kept} onClick={() => void updateSettings({ physioSeries: kept ? { total: series.total, start: series.start } : { ...series, kept: true } })} className="btn-secondary">
+          <button type="button" aria-pressed={kept} onClick={() => void updateSettings({ physioSeries: kept ? { total: series.total, start: series.start, ...(series.goalsEnd ? { goalsEnd: series.goalsEnd } : {}) } : { ...series, kept: true } })} className="btn-secondary">
             {kept ? `✓ ${t.resultKept}` : t.resultKeep}
           </button>
         </div>

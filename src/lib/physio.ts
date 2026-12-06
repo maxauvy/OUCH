@@ -9,7 +9,7 @@
 //
 // Imports carry a `.ts` extension so this file can be tested with plain Node.
 
-import type { Consultation, DailyEntry, LoggedEntry, PastConsultation, PhysioSeries, PhysioSkipReason, Settings } from '../db/types.ts'
+import type { Consultation, DailyEntry, LoggedEntry, PastConsultation, PhysioGoal, PhysioSeries, PhysioSkipReason, Settings } from '../db/types.ts'
 import { PHYSIO_SKIP_REASONS } from '../db/types.ts'
 import { daysBetween, shiftISO } from './dates.ts'
 import { mean } from './stats.ts'
@@ -143,9 +143,11 @@ export interface PhysioReport {
   exercises: { text: string; perWeek?: number; since: string; count: ExercisesCount; pain: ReturnType<typeof painWithExercises> } | null
   /** The end-of-series result, when the patient kept it for the doctor and the series ended in the period. */
   result?: SeriesResult
+  /** The goals rated at least twice, first and last rating. */
+  goals?: GoalTrack[]
 }
 
-export function physioReport(input: { entries: readonly LoggedEntry[]; allEntries: readonly DailyEntry[]; past: readonly PastConsultation[] | undefined; series: PhysioSeries | undefined; from: string; to: string }): PhysioReport | null {
+export function physioReport(input: { entries: readonly LoggedEntry[]; allEntries: readonly DailyEntry[]; past: readonly PastConsultation[] | undefined; series: PhysioSeries | undefined; from: string; to: string; goals?: readonly PhysioGoal[] }): PhysioReport | null {
   const { from, to } = input
   const sessions = sessionDates(input.allEntries, input.past, to)
   const inPeriod = sessions.filter((d) => d >= from).length
@@ -158,9 +160,10 @@ export function physioReport(input: { entries: readonly LoggedEntry[]; allEntrie
       : null
   const kept = input.series?.kept ? seriesResult({ allEntries: input.allEntries, past: input.past, series: input.series, today: to }) : null
   const result = kept && kept.end >= from ? kept : null
-  if (!inPeriod && !exercises && !result) return null
+  const goals = goalTracks({ goals: input.goals, allEntries: input.allEntries, sessions, series: input.series, today: to }).filter((g) => g.points.length + (g.end !== undefined ? 1 : 0) >= 2 && (g.points.at(-1)?.date ?? to) >= from)
+  if (!inPeriod && !exercises && !result && !goals.length) return null
   const therapist = [...(input.past ?? [])].filter((p) => p.kind === 'kine' && p.doctor).sort((a, b) => b.date.localeCompare(a.date))[0]?.doctor
-  return { sessions: inPeriod, series: seriesProgress(input.series, sessions, to), ...(therapist ? { therapist } : {}), exercises, ...(result ? { result } : {}) }
+  return { sessions: inPeriod, series: seriesProgress(input.series, sessions, to), ...(therapist ? { therapist } : {}), exercises, ...(result ? { result } : {}), ...(goals.length ? { goals } : {}) }
 }
 
 /** A physio appointment is noted for that day (the next appointment, in Consultation). */
@@ -313,9 +316,11 @@ export interface PhysioSheet {
   /** The exercises over the whole series (from the day after they were given). */
   seriesExercises: { done: number; planned: number | null; reasons: { reason: PhysioSkipReason; n: number }[] } | null
   result: SeriesResult | null
+  /** The person's goals with at least one rating. */
+  goals: GoalTrack[]
 }
 
-export function physioSheet(input: { allEntries: readonly DailyEntry[]; past: readonly PastConsultation[] | undefined; consultation: Pick<Consultation, 'date' | 'kind'> | undefined; series: PhysioSeries | undefined; today: string }): PhysioSheet {
+export function physioSheet(input: { allEntries: readonly DailyEntry[]; past: readonly PastConsultation[] | undefined; consultation: Pick<Consultation, 'date' | 'kind'> | undefined; series: PhysioSeries | undefined; today: string; goals?: readonly PhysioGoal[] }): PhysioSheet {
   const { allEntries, past, series, today } = input
   const sessions = sessionDates(allEntries, past, today)
   const { from, session } = sinceLastSession(sessions, today)
@@ -365,5 +370,67 @@ export function physioSheet(input: { allEntries: readonly DailyEntry[]; past: re
     series: series_,
     seriesExercises,
     result: seriesResult({ allEntries, past, series, today }),
+    goals: goalTracks({ goals: input.goals, allEntries, sessions, series, today }).filter((g) => g.points.length || g.end !== undefined),
   }
 }
+
+// « Ton objectif »: what the person would like to be able to do again, rated on session days from 0 (impossible) to 10 (as before). The idea of
+// the physios' Patient-Specific Functional Scale (Stratford 1995): the person's own activities, the same 0–10 numbers. Shown as noted, no threshold.
+
+export const MAX_GOALS = 3
+export const MAX_GOAL_LENGTH = 80
+const GOAL_ID = /^[a-z0-9-]{1,40}$/
+
+const isRating = (v: unknown): v is number => typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= 10
+
+/** The goals as stored or restored: a sentence each, a valid id, no repeat, three at most. */
+export function cleanGoals(raw: unknown): PhysioGoal[] | undefined {
+  if (!Array.isArray(raw)) return undefined
+  const out: PhysioGoal[] = []
+  for (const r of raw) {
+    if (!r || typeof r !== 'object') continue
+    const { id, text } = r as Record<string, unknown>
+    const clean = typeof text === 'string' ? text.replace(/\s+/g, ' ').trim().slice(0, MAX_GOAL_LENGTH) : ''
+    if (typeof id !== 'string' || !GOAL_ID.test(id) || !clean || out.some((g) => g.id === id)) continue
+    out.push({ id, text: clean })
+    if (out.length === MAX_GOALS) break
+  }
+  return out.length ? out : undefined
+}
+
+/** Ratings as stored or restored: whole numbers from 0 to 10, by a valid id. */
+export function cleanGoalRatings(raw: unknown): Record<string, number> | undefined {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined
+  const out = Object.fromEntries(Object.entries(raw as Record<string, unknown>).filter(([id, v]) => GOAL_ID.test(id) && isRating(v))) as Record<string, number>
+  return Object.keys(out).length ? out : undefined
+}
+
+/** A new goal's id. */
+export const newGoalId = () => `g-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`
+
+export interface GoalTrack {
+  goal: PhysioGoal
+  /** The ratings of the session days, oldest first (from the series' start when there is one). */
+  points: { date: string; value: number }[]
+  /** « Et maintenant ? », given in the end-of-series result. */
+  end?: number
+  first: number | null
+  last: number | null
+}
+
+/** Each goal's ratings: those of session days up to `today` (a rating left on a day no longer marked a session is not shown), then the end-of-series one. */
+export function goalTracks(input: { goals: readonly PhysioGoal[] | undefined; allEntries: readonly Pick<DailyEntry, 'date' | 'physioGoals'>[]; sessions: readonly string[]; series: PhysioSeries | undefined; today: string }): GoalTrack[] {
+  const { series, today } = input
+  const sessions = new Set(input.sessions)
+  const from = series?.start ?? ''
+  const days = input.allEntries.filter((e) => e.physioGoals && e.date >= from && e.date <= today && sessions.has(e.date)).sort((a, b) => a.date.localeCompare(b.date))
+  return (input.goals ?? []).map((goal) => {
+    const points = days.flatMap((e) => (isRating(e.physioGoals![goal.id]) ? [{ date: e.date, value: e.physioGoals![goal.id]! }] : []))
+    const end = series?.goalsEnd?.[goal.id]
+    return { goal, points, ...(isRating(end) ? { end } : {}), first: points[0]?.value ?? (isRating(end) ? end : null), last: isRating(end) ? end : (points.at(-1)?.value ?? null) }
+  })
+}
+
+/** The goals' tracks over the series under way, from the journal and the appointments. */
+export const seriesGoals = (input: { goals: readonly PhysioGoal[] | undefined; allEntries: readonly DailyEntry[]; past: readonly PastConsultation[] | undefined; series: PhysioSeries | undefined; today: string }): GoalTrack[] =>
+  goalTracks({ ...input, sessions: sessionDates(input.allEntries, input.past, input.today) })
