@@ -224,6 +224,8 @@ export interface DailyEntry {
   /** « Suivi kiné »: the answer to « Tes exercices du kiné » that evening. « Done » and « part » also put the exercises among the day's
    * actions; « part » counts as half a day in what is done against what was planned (see lib/physio.ts). */
   physioExercises?: PhysioExercisesAnswer
+  /** « Suivi kiné »: why the exercises were not done, when the person says so after « Pas aujourd'hui » (never asked twice, never required). */
+  physioSkipReason?: PhysioSkipReason
   painLocations?: BodyZone[]
   periodDay?: boolean
   notes?: string
@@ -644,6 +646,9 @@ export interface OwnIndicator {
 /** The evening answer on the physio's exercises. */
 export const PHYSIO_EXERCISES_ANSWERS = ['done', 'part', 'no'] as const
 export type PhysioExercisesAnswer = (typeof PHYSIO_EXERCISES_ANSWERS)[number]
+/** Why not today, for the physio: too much pain, too tired, no time, forgot, the physio said to ease off. */
+export const PHYSIO_SKIP_REASONS = ['pain', 'tired', 'time', 'forgot', 'advised'] as const
+export type PhysioSkipReason = (typeof PHYSIO_SKIP_REASONS)[number]
 
 /** A series of physio sessions: how many were prescribed (or planned without a prescription), from which day. */
 export interface PhysioSeries {

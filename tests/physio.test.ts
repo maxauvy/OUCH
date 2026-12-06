@@ -8,7 +8,7 @@ import { cleanDecisions } from '../src/lib/decisions.ts'
 import { currentActionKey, currentLabels } from '../src/lib/renamedSuggestions.ts'
 import { sanitizeBackup } from '../src/lib/backupSanitize.ts'
 import {
-  aroundSessions, countExercises, medianPain, painWithExercises, physioActive, physioReport, runningExercises, seriesProgress, sessionDates, sinceLastSession, withSeriesTotal,
+  appointmentOn, aroundSessions, countExercises, physioBanner, skipReasons, medianPain, painWithExercises, physioActive, physioReport, runningExercises, seriesProgress, sessionDates, sinceLastSession, withSeriesTotal,
 } from '../src/lib/physio.ts'
 
 const D = '2026-11-03' // a Tuesday
@@ -135,4 +135,50 @@ test('a figure written with a decimal comma takes the plural of its value', asyn
   assert.equal(format('{{n}} {{n:jour|jours}}', { n: '0,5' }, 'fr'), '0,5 jour')
   assert.equal(format('{{n}} {{n:jour|jours}}', { n: '8,5' }, 'fr'), '8,5 jours')
   assert.equal(format('{{n}} {{n:day|days}}', { n: '1.5' }, 'en'), '1.5 days')
+})
+
+test('the reasons for a day without exercises are counted in a fixed order, only on days answered « Pas aujourd’hui »', () => {
+  const list = [
+    { date: day(1), physioExercises: 'no' as const, physioSkipReason: 'time' as const },
+    { date: day(2), physioExercises: 'no' as const, physioSkipReason: 'pain' as const },
+    { date: day(3), physioExercises: 'no' as const, physioSkipReason: 'time' as const },
+    { date: day(4), physioExercises: 'no' as const },
+    { date: day(5), physioExercises: 'done' as const, physioSkipReason: 'forgot' as const },
+    { date: day(9), physioExercises: 'no' as const, physioSkipReason: 'tired' as const },
+  ]
+  assert.deepEqual(skipReasons(list, day(1), day(6)), [{ reason: 'pain', n: 1 }, { reason: 'time', n: 2 }])
+})
+
+test('a physio appointment is today only when the next appointment is with the physio on that day', () => {
+  assert.equal(appointmentOn({ date: day(2), kind: 'kine' }, day(2)), true)
+  assert.equal(appointmentOn({ date: day(2), kind: 'gp' }, day(2)), false)
+  assert.equal(appointmentOn({ date: day(3), kind: 'kine' }, day(2)), false)
+  assert.equal(appointmentOn(undefined, day(2)), false)
+})
+
+test('the line under the title: a session today, then the exercises, then a gentle word on a hard day; nothing without a follow-up', () => {
+  const base = { allEntries: [entry(1, 4, session), entry(3, 4, session)], past: [exercisesGiven], series: { total: 10, start: day(0) }, quiet: false }
+  // An appointment today, not noted yet (the appointment of day 0 and two days marked count already): the next notch waits.
+  const morning = physioBanner({ ...base, today: day(6), entry: undefined, consultation: { date: day(6), kind: 'kine' } })
+  assert.equal(morning?.line, 'session')
+  assert.deepEqual(morning?.series, { done: 3, total: 10, pending: true })
+  assert.equal(morning?.sessionToday, true)
+  assert.equal(morning?.therapist, 'Mme Durand')
+  // Noted: the ring moves on.
+  const after = physioBanner({ ...base, today: day(6), entry: { positiveActions: ['Séance de kiné'] }, consultation: { date: day(6), kind: 'kine' } })
+  assert.equal(after?.line, 'sessionNoted')
+  assert.deepEqual(after?.series, { done: 4, total: 10, pending: false })
+  // An ordinary day: the exercises.
+  assert.equal(physioBanner({ ...base, today: day(5), entry: undefined, consultation: undefined })?.line, 'waiting')
+  assert.equal(physioBanner({ ...base, today: day(5), entry: { physioExercises: 'no' }, consultation: undefined })?.line, 'skipped')
+  assert.equal(physioBanner({ ...base, today: day(5), entry: { positiveActions: ['Exercices du kiné'], physioExercises: 'part' }, consultation: undefined })?.line, 'noted')
+  // A hard day.
+  assert.equal(physioBanner({ ...base, quiet: true, today: day(5), entry: undefined, consultation: undefined })?.line, 'hard')
+  assert.equal(physioBanner({ ...base, quiet: true, today: day(5), entry: { physioExercises: 'no' }, consultation: undefined })?.line, 'hardNoted')
+  // No exercises, a series under way: the series alone.
+  assert.equal(physioBanner({ ...base, past: [], today: day(5), entry: undefined, consultation: undefined })?.line, 'series')
+  // A finished series and no exercises: nothing.
+  assert.equal(physioBanner({ ...base, past: [], series: { total: 2, start: day(0) }, today: day(5), entry: undefined, consultation: undefined }), null)
+  // The exercises given today start tomorrow.
+  assert.equal(physioBanner({ ...base, allEntries: [], series: undefined, past: [{ ...exercisesGiven, date: day(5) }], today: day(5), entry: undefined, consultation: undefined }), null)
 })

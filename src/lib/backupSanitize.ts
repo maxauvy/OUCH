@@ -26,6 +26,7 @@ import {
   MEDICATION_REGIMENS,
   MEDICATION_STOP_REASONS,
   PHYSIO_EXERCISES_ANSWERS,
+  PHYSIO_SKIP_REASONS,
 } from '../db/types.ts'
 import type { PhysioSeries } from '../db/types.ts'
 import type {
@@ -264,6 +265,7 @@ export function sanitizeEntry(raw: unknown, now = Date.now()): LegacyDailyEntry 
       return list && currentLabels(list)
     })(),
     physioExercises: oneOf(raw.physioExercises, PHYSIO_EXERCISES_ANSWERS),
+    physioSkipReason: oneOf(raw.physioSkipReason, PHYSIO_SKIP_REASONS),
     // Zones of every version are valid; an unknown one (or a repeat) is dropped.
     painLocations: (() => {
       const zones = strings(raw.painLocations)

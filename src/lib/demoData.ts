@@ -396,7 +396,7 @@ export function buildDemoHistory(options: DemoOptions): DemoHistory {
   // (a set-aside lead comes back when it gets stronger). English tags make
   // English keys.
   // « Suivi kiné »: the series started on the fifth Tuesday back; the exercises, given at the second session, are done on most days after it
-  // (not on a session day), a few in part, none on the hardest days. Drawn from the day, not from the random draw, so the story is unchanged.
+  // (not on a session day), a few in part; the days without, the hardest ones among them, answered « Pas aujourd'hui » with a reason. Drawn from the day, not from the random draw, so the story is unchanged.
   let physioSettings: Partial<Settings> = {}
   if (physio) {
     const weekday = (iso: string) => new Date(iso + 'T12:00:00Z').getUTCDay()
@@ -404,9 +404,14 @@ export function buildDemoHistory(options: DemoOptions): DemoHistory {
     while (weekday(first) !== 2) first = shiftISO(first, 1)
     const given = shiftISO(first, 7)
     for (const e of entries) {
-      if (e.date <= given || e.date > endDate || e.painLevel === undefined || weekday(e.date) === 2 || e.painLevel >= 7) continue
+      if (e.date <= given || e.date > endDate || e.painLevel === undefined || weekday(e.date) === 2) continue
       const n = Number(e.date.slice(8, 10))
-      if (n % 5 === 3) continue
+      // The days without say why, as the person would: the pain on the hardest days, otherwise time, tiredness, or forgetting.
+      if (e.painLevel >= 7 || n % 5 === 3) {
+        e.physioExercises = 'no'
+        e.physioSkipReason = e.painLevel >= 7 ? 'pain' : (['time', 'tired', 'forgot'] as const)[n % 3]
+        continue
+      }
       e.positiveActions = [...(e.positiveActions ?? []), 'Exercices du kiné']
       if (n % 6 === 1) e.physioExercises = 'part'
       else e.physioExercises = 'done'

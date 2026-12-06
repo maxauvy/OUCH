@@ -3055,6 +3055,38 @@ export interface Translations {
     /** `{{n}}` */
     cardWeekPart: string
     cardNote: string
+    /** After « Pas aujourd’hui »: the invitation to say why (optional). */
+    cardWhy: string
+    reasons: { pain: string; tired: string; time: string; forgot: string; advised: string }
+    /** `{{reason}}`: the reason, as in `reasons`, first letter lowered */
+    cardWhyNoted: string
+    /** On the lighter form of a hard day, under the three answers. */
+    cardHard: string
+    sessionRow: string
+    sessionAsk: string
+    sessionDone: string
+    bannerEyebrow: string
+    /** `{{name}}` */
+    bannerEyebrowWith: string
+    /** Each line: the start, then the words in the dawn colours. `{{done}}`, `{{total}}` where the series is said. */
+    bannerLines: {
+      session: [string, string]
+      sessionNoted: [string, string]
+      sessionNotedSeries: [string, string]
+      hard: [string, string]
+      hardNoted: [string, string]
+      waiting: [string, string]
+      noted: [string, string]
+      skipped: [string, string]
+      series: [string, string]
+    }
+    bannerOpen: string
+    /** `{{done}}`, `{{total}}`: for screen readers */
+    bannerSeries: string
+    /** `{{list}}`: the reasons given, on the screen for the physio */
+    exercisesReasons: string
+    /** `{{reason}}`, `{{n}}` */
+    exercisesReason: string
     reportTitle: string
     /** `{{n}}` */
     reportSessions: string

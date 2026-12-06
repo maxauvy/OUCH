@@ -203,8 +203,11 @@ function AppShell() {
   const [journalDetail, setJournalDetail] = useState<Detail | null>(null)
   // « Mes traitements » asked for from elsewhere (the settings, the journal); `key` makes each ask a fresh start.
   const [treatmentsRequest, setTreatmentsRequest] = useState<number | null>(null)
+  // « Pour ton kiné » asked for from the day's page (its line on a session day); `key` makes each ask a fresh start.
+  const [physioRequest, setPhysioRequest] = useState<number | null>(null)
   const treatmentsNav: TreatmentsNav = {
     openList: () => {
+      setPhysioRequest(null)
       setTreatmentsRequest(Date.now())
       setTab('consultation')
     },
@@ -295,6 +298,11 @@ function AppShell() {
             }}
             news={{ unread: quiet ? 0 : unread.length, onOpen: () => setNewsOpen(true) }}
             messages={messages}
+            onOpenPhysio={() => {
+              setPhysioRequest(Date.now())
+              setTab('consultation')
+              window.scrollTo(0, 0)
+            }}
             onOpenKids={settings.kidsTabEnabled ? () => setScreen('kids') : undefined}
             onGoToTab={(next, date, detail) => {
               setBackupRequested(false)
@@ -315,7 +323,7 @@ function AppShell() {
             }}
           />
         )}
-        {screen === null && tab === 'consultation' && <ConsultationPage key={treatmentsRequest ?? 'tab'} openTreatments={treatmentsRequest !== null} />}
+        {screen === null && tab === 'consultation' && <ConsultationPage key={`${treatmentsRequest ?? 'tab'}|${physioRequest ?? ''}`} openTreatments={treatmentsRequest !== null} openPhysio={physioRequest !== null} />}
         </Suspense>
         </TreatmentsNavContext.Provider>
         </BackupContext.Provider>
@@ -332,6 +340,7 @@ function AppShell() {
             setJournalDetail(null)
             setSoulagerRequest(null)
             setTreatmentsRequest(null)
+            setPhysioRequest(null)
             setTab(next)
           })
         }
