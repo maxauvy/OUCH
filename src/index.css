@@ -1358,16 +1358,26 @@ html[data-look='meteo'][data-lock-start] body {
   --trial-bg: radial-gradient(120% 140% at 0% 0%, #ffd6bf 0%, transparent 60%), radial-gradient(120% 140% at 100% 100%, #e3d8ff 0%, transparent 65%), var(--color-surface);
   --trial-back: radial-gradient(90% 80% at 85% 0%, #ffb58a, transparent 70%), radial-gradient(90% 90% at 0% 100%, #b59cf0, transparent 70%), #f6d6e6;
   --trial-back-ink: #2c2860;
+  --trial-turn-bg: rgba(255, 255, 255, 0.72);
+  --trial-turn-ink: #2c2860;
 }
 @media (prefers-color-scheme: dark) {
   :root[data-look='meteo']:not([data-theme='light']) {
     --trial-accent: #ff8a6b;
     --trial-bg: radial-gradient(120% 140% at 0% 0%, #4a2c33 0%, transparent 60%), radial-gradient(120% 140% at 100% 100%, #2f2850 0%, transparent 65%), var(--color-surface);
+    --trial-back: radial-gradient(90% 80% at 85% 0%, #7a3f36, transparent 70%), radial-gradient(90% 90% at 0% 100%, #4a3a80, transparent 70%), #3a2a48;
+    --trial-back-ink: #f3e9ff;
+    --trial-turn-bg: rgba(255, 255, 255, 0.14);
+    --trial-turn-ink: #f3e9ff;
   }
 }
 :root[data-look='meteo'][data-theme='dark'] {
   --trial-accent: #ff8a6b;
   --trial-bg: radial-gradient(120% 140% at 0% 0%, #4a2c33 0%, transparent 60%), radial-gradient(120% 140% at 100% 100%, #2f2850 0%, transparent 65%), var(--color-surface);
+  --trial-back: radial-gradient(90% 80% at 85% 0%, #7a3f36, transparent 70%), radial-gradient(90% 90% at 0% 100%, #4a3a80, transparent 70%), #3a2a48;
+  --trial-back-ink: #f3e9ff;
+  --trial-turn-bg: rgba(255, 255, 255, 0.14);
+  --trial-turn-ink: #f3e9ff;
 }
 .trial-bg {
   background: var(--trial-bg);
@@ -1438,8 +1448,8 @@ html[data-look='meteo'][data-lock-start] body {
   font-weight: 700;
   border-radius: 999px;
   padding: 3px 9px;
-  background: rgba(255, 255, 255, 0.72);
-  color: #2c2860;
+  background: var(--trial-turn-bg, color-mix(in srgb, var(--color-surface) 80%, transparent));
+  color: var(--trial-turn-ink, var(--trial-back-ink));
 }
 /* Tomorrow's card turned over: its sun or moon comes last. */
 .trial-flip.just-turned .trial-front .trial-sun {
