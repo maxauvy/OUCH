@@ -80,6 +80,10 @@ export interface ExercisesCount {
   done: number
   /** Of them, the days in part. */
   part: number
+  /** Of the days in part, those of the gentle version the physio planned. */
+  gentle: number
+  /** Of the days fully done, those where « ça a tiré ». */
+  strain: number
   /** Times planned over the stretch, from the times a week (whole weeks only); null when unknown or under a week. */
   planned: number | null
 }
@@ -88,8 +92,10 @@ export interface ExercisesCount {
 export function countExercises(entries: readonly DailyEntry[], from: string, to: string, perWeek: number | undefined): ExercisesCount {
   const days = entries.filter((e) => e.date >= from && e.date <= to && exercisesDone(e))
   const part = days.filter(exercisesPart).length
+  const gentle = days.filter((e) => exercisesPart(e) && e.physioGentle).length
+  const strain = days.filter((e) => !exercisesPart(e) && e.physioStrain).length
   const weeks = Math.floor((daysBetween(from, to) + 1) / 7)
-  return { done: days.length - part / 2, part, planned: perWeek && weeks > 0 ? perWeek * weeks : null }
+  return { done: days.length - part / 2, part, gentle, strain, planned: perWeek && weeks > 0 ? perWeek * weeks : null }
 }
 
 /** The pain on the days with the exercises (done or in part) and without, over a stretch: null on a side with too few days. */
@@ -162,7 +168,8 @@ export function appointmentOn(consultation: Pick<Consultation, 'date' | 'kind'> 
   return !!consultation && consultation.kind === 'kine' && consultation.date === date
 }
 
-/** Why the exercises were not done, over a stretch, as the person said it: each reason given, with its days, in a fixed order. */
+/** Why the exercises were not done, over a stretch, as the person said it: each reason given, with its days, in a fixed order. A day of the
+ * gentle version keeps its reason but is stored as « part », so it is not among the days without. */
 export function skipReasons(entries: readonly Pick<DailyEntry, 'date' | 'physioExercises' | 'physioSkipReason'>[], from: string, to: string): { reason: PhysioSkipReason; n: number }[] {
   const n = new Map<PhysioSkipReason, number>()
   for (const e of entries) if (e.date >= from && e.date <= to && e.physioExercises === 'no' && e.physioSkipReason) n.set(e.physioSkipReason, (n.get(e.physioSkipReason) ?? 0) + 1)
@@ -299,7 +306,7 @@ export interface PhysioSheet {
   nextDay?: number
   median: number | null
   /** The exercises since the last session: done (in part as half), in part, planned over those days (rounded), the reasons for the days without. */
-  exercises: { text: string; perWeek?: number; given: string; done: number; part: number; planned: number | null; reasons: { reason: PhysioSkipReason; n: number }[] } | null
+  exercises: { text: string; perWeek?: number; given: string; done: number; part: number; gentle: number; strain: number; planned: number | null; reasons: { reason: PhysioSkipReason; n: number }[] } | null
   around: { date: string; pain: (number | undefined)[] }[]
   /** The series: sessions done before today, the total, its start; `today` when a physio appointment or a session is today. */
   series: { done: number; total: number; start: string; today: boolean } | null
@@ -330,6 +337,8 @@ export function physioSheet(input: { allEntries: readonly DailyEntry[]; past: re
       given: running.date,
       done: count.done,
       part: count.part,
+      gentle: count.gentle,
+      strain: count.strain,
       planned: running.decision.perWeek ? Math.round((running.decision.perWeek * span) / 7) : null,
       reasons: skipReasons(allEntries, exFrom, today),
     }

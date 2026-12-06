@@ -2041,7 +2041,9 @@ function PhysioBlock({ d }: { d: ReportData }) {
         <p>
           {f.format(t.reportExercises, { text: ex.text, done: Number.isInteger(ex.count.done) ? ex.count.done : f.nf(ex.count.done), date: f.fullDate(ex.since) })}
           {ex.count.planned ? f.format(t.reportPlanned, { planned: ex.count.planned }) : ''}
-          {ex.count.part ? getTranslations(lang).decisions.habitPartial.replace('{{n}}', String(ex.count.part)) : ''}.
+          {ex.count.part ? getTranslations(lang).decisions.habitPartial.replace('{{n}}', String(ex.count.part)) : ''}
+          {ex.count.gentle ? f.format(t.exercisesGentle, { n: ex.count.gentle }) : ''}.
+          {ex.count.strain ? ` ${f.format(t.docStrain, { n: ex.count.strain, m: ex.count.done - ex.count.part / 2 })}` : ''}
           {ex.pain.with !== null && ex.pain.without !== null ? ` ${f.format(t.reportPain, { with: f.nf(ex.pain.with), without: f.nf(ex.pain.without) })}` : ''}
         </p>
       )}

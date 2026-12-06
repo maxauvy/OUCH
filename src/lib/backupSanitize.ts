@@ -266,6 +266,9 @@ export function sanitizeEntry(raw: unknown, now = Date.now()): LegacyDailyEntry 
     })(),
     physioExercises: oneOf(raw.physioExercises, PHYSIO_EXERCISES_ANSWERS),
     physioSkipReason: oneOf(raw.physioSkipReason, PHYSIO_SKIP_REASONS),
+    // « Ça a tiré » with « done » only; the gentle version is a day in part.
+    physioStrain: raw.physioStrain === true && raw.physioExercises === 'done' ? (true as const) : undefined,
+    physioGentle: raw.physioGentle === true && raw.physioExercises === 'part' ? (true as const) : undefined,
     // Zones of every version are valid; an unknown one (or a repeat) is dropped.
     painLocations: (() => {
       const zones = strings(raw.painLocations)

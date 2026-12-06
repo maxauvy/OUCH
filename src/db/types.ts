@@ -226,6 +226,11 @@ export interface DailyEntry {
   physioExercises?: PhysioExercisesAnswer
   /** « Suivi kiné »: why the exercises were not done, when the person says so after « Pas aujourd'hui » (never asked twice, never required). */
   physioSkipReason?: PhysioSkipReason
+  /** « Suivi kiné »: « Faits, ça a tiré », with « done » only. Felt, not judged: the physio reads it. */
+  physioStrain?: true
+  /** « Suivi kiné »: the gentle version the physio planned (`Decision.gentle`), done on a day of « Pas aujourd'hui » for pain or tiredness.
+   * Stored as « part » (half a day, the exercises among the day's actions) with the reason kept; the card still shows « Pas aujourd'hui ». */
+  physioGentle?: true
   painLocations?: BodyZone[]
   periodDay?: boolean
   notes?: string

@@ -1,7 +1,7 @@
 import { format as formatDate } from 'date-fns'
 import { IconStretching } from '@tabler/icons-react'
-import type { DailyEntry, PhysioExercisesAnswer, PhysioSkipReason, Settings } from '../../db/types'
-import { PHYSIO_EXERCISES_ANSWERS, PHYSIO_SKIP_REASONS } from '../../db/types'
+import type { DailyEntry, PhysioSkipReason, Settings } from '../../db/types'
+import { PHYSIO_SKIP_REASONS } from '../../db/types'
 import { format, useLanguage, useLocale, useTranslation } from '../../i18n'
 import { shiftISO } from '../../lib/dates'
 import { appointmentOn, exercisesDone, exercisesPart, hasSession, isExercisesLabel, isSessionLabel, runningExercises, SESSION_LABELS } from '../../lib/physio'
@@ -11,6 +11,11 @@ import { Chip } from '../ui/Chip'
 const EMPTY = 'var(--chip-bg, var(--color-surface-raised))'
 /** Where the card is, for the line under the title to bring it into view. */
 export const PHYSIO_CARD_ID = 'physio-card'
+/** The four answers: « Faits » carries the feeling (both stored as done, with `physioStrain` for « ça a tiré »). */
+const CHOICES = ['ok', 'strain', 'part', 'no'] as const
+type Choice = (typeof CHOICES)[number]
+/** The reasons after which the gentle version the physio planned is offered. */
+const GENTLE_REASONS: readonly PhysioSkipReason[] = ['pain', 'tired']
 
 /**
  * « Tes exercices du kiné », in the day's form while exercises given by the physio run: done, in part, or not today. Done and in part also put
@@ -18,7 +23,7 @@ export const PHYSIO_CARD_ID = 'physio-card'
  * never required, for the physio. The week is shown in soft cells, with no streak and no colour for a day without.
  *
  * On the day of a physio appointment, a row on top notes the session (« Séance de kiné » among the day's actions, what the series counts).
- * On the lighter form of a hard day, the card stays, shorter: the three answers and the reason, without the week.
+ * On the lighter form of a hard day, the card stays, shorter: the answers and the reason, without the week. « Faits » carries the feeling (« ça allait », « ça a tiré »); after « Pas aujourd'hui » for pain or tiredness, the gentle version the physio planned is offered.
  */
 export function PhysioExercisesCard({ date, local, setField, settings, allEntries, light = false }: { date: string; local: Partial<DailyEntry>; setField: <K extends keyof DailyEntry>(key: K, value: DailyEntry[K]) => void; settings: Settings; allEntries: readonly DailyEntry[]; light?: boolean }) {
   const t = useTranslation().physio
@@ -30,17 +35,34 @@ export function PhysioExercisesCard({ date, local, setField, settings, allEntrie
   const session = hasSession(local)
   const sessionDay = session || appointmentOn(settings.consultation, date)
   if (!running && !sessionDay) return null
-  const answer: PhysioExercisesAnswer | undefined = local.physioExercises ?? (exercisesDone(local) ? 'done' : undefined)
+  // A day of the gentle version is stored « in part », but it was « Pas aujourd'hui » for the person: the card shows it so.
+  const raw = local.physioExercises ?? (exercisesDone(local) ? 'done' : undefined)
+  const answer: Choice | undefined = local.physioGentle ? 'no' : raw === 'done' ? (local.physioStrain ? 'strain' : 'ok') : raw
   const reason = answer === 'no' ? local.physioSkipReason : undefined
+  const gentleText = running?.decision.gentle
+  const gentleOffer = !!gentleText && !!reason && GENTLE_REASONS.includes(reason)
+  const gentle = !!local.physioGentle
+  const without = actions.filter((a) => !isExercisesLabel(a))
 
-  const choose = (v: PhysioExercisesAnswer) => {
+  const choose = (v: Choice) => {
     const next = answer === v ? undefined : v
-    const without = actions.filter((a) => !isExercisesLabel(a))
-    setField('physioExercises', next)
+    setField('physioExercises', next === 'ok' || next === 'strain' ? 'done' : next)
+    setField('physioStrain', next === 'strain' ? true : undefined)
+    setField('physioGentle', undefined)
     if (next !== 'no') setField('physioSkipReason', undefined)
-    setField('positiveActions', next === 'done' || next === 'part' ? [...without, running!.decision.action!] : without)
+    setField('positiveActions', next && next !== 'no' ? [...without, running!.decision.action!] : without)
   }
-  const chooseReason = (r: PhysioSkipReason) => setField('physioSkipReason', reason === r ? undefined : r)
+  // The gentle version done, or taken back: half a day with the exercises among the day's actions, or « Pas aujourd'hui » again.
+  const setGentle = (on: boolean) => {
+    setField('physioExercises', on ? 'part' : 'no')
+    setField('physioGentle', on ? true : undefined)
+    setField('positiveActions', on ? [...without, running!.decision.action!] : without)
+  }
+  const chooseReason = (r: PhysioSkipReason) => {
+    const next = reason === r ? undefined : r
+    setField('physioSkipReason', next)
+    if (gentle && !(next && GENTLE_REASONS.includes(next))) setGentle(false)
+  }
   const toggleSession = () => setField('positiveActions', session ? actions.filter((a) => !isSessionLabel(a)) : [...actions, SESSION_LABELS[language]])
 
   // The week of the day, Monday to Sunday.
@@ -88,7 +110,7 @@ export function PhysioExercisesCard({ date, local, setField, settings, allEntrie
               </div>
             </div>
             <div role="group" aria-label={t.cardTitle} className="flex flex-wrap gap-2">
-              {PHYSIO_EXERCISES_ANSWERS.map((v) => (
+              {CHOICES.map((v) => (
                 <Chip key={v} label={t.answers[v]} selected={answer === v} onClick={() => choose(v)} />
               ))}
             </div>
@@ -100,6 +122,21 @@ export function PhysioExercisesCard({ date, local, setField, settings, allEntrie
                     <Chip key={r} label={t.reasons[r]} selected={reason === r} onClick={() => chooseReason(r)} />
                   ))}
                 </div>
+                {gentleOffer && (
+                  <div className="flex flex-col gap-2 rounded-[16px] px-3 py-3 mt-1" style={{ background: 'var(--physio-soft)' }}>
+                    <p className="text-control">
+                      {t.gentleTitle} <b>{gentleText}</b>
+                    </p>
+                    <div className="flex items-center gap-3 flex-wrap">
+                      <Chip label={t.gentleDo} selected={gentle} onClick={() => setGentle(!gentle)} />
+                      {gentle && (
+                        <span className="text-caption" style={{ color: 'var(--color-ink-muted)' }} role="status">
+                          {t.gentleNoted}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                )}
               </div>
             )}
             {!light && (

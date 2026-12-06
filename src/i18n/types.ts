@@ -1677,6 +1677,12 @@ export interface Translations {
     medNone: string
     actionLabel: string
     perWeekLabel: string
+    /** The physio's exercises: the gentle version for a bad day. */
+    gentleLabel: string
+    gentlePlaceholder: string
+    gentleHint: string
+    /** `{{text}}`: the gentle version, under the decision */
+    gentleShown: string
     /** `{{n}}` times a week */
     perWeek: string
     everyDay: string
@@ -3054,7 +3060,16 @@ export interface Translations {
     cardTitle: string
     /** `{{text}}`, `{{n}}` */
     cardPlan: string
-    answers: { done: string; part: string; no: string }
+    /** « Faits » carries the feeling: « ça allait » or « ça a tiré » (both stored as done). */
+    answers: { ok: string; strain: string; part: string; no: string }
+    /** After « Pas aujourd'hui » for pain or tiredness, when the physio planned a gentle version. */
+    gentleTitle: string
+    gentleDo: string
+    gentleNoted: string
+    /** `{{n}}`: days of the gentle version, among those in part */
+    exercisesGentle: string
+    /** `{{n}}`: days where « ça a tiré », `{{m}}`: days fully done — on the screen for the physio */
+    exercisesStrain: string
     /** `{{done}}` */
     cardWeek: string
     /** `{{n}}` */
@@ -3161,6 +3176,8 @@ export interface Translations {
     docExGiven: string
     /** `{{list}}` */
     docWithout: string
+    /** `{{n}}`, `{{m}}`: as exercisesStrain, on the sheet (about the patient) */
+    docStrain: string
     docNotes: string
     docSeries: string
     /** `{{done}}`, `{{total}}`, `{{date}}` */
