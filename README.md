@@ -66,6 +66,10 @@ Le rapport décrit les données sans les interpréter, et ses seuils citent leur
 
 Le rapport reprend la préparation : les questions et la priorité du patient en tête de page, sa note après la dernière consultation (qu'on peut laisser de côté), les périodes difficiles qu'il a notées (à part des poussées repérées) et une comparaison de deux périodes, par défaut la période du rapport et celle d'avant, ou deux périodes au choix.
 
+### Suivre sa kiné
+
+Un réglage « Suivi kiné » (Réglages › Ce que je note) accompagne une série de séances. Dans le rendez-vous chez le kiné, on note combien de séances sont prévues et, si on veut, jusqu'à trois choses qu'on aimerait pouvoir refaire. Les exercices donnés se notent dans « Ce qu'on a décidé », avec une version douce pour les jours durs. Sur Aujourd'hui, une ligne compte les séances ; le soir, une carte demande si les exercices sont faits (« ça allait », « ça a tiré », en partie, pas aujourd'hui, avec une raison si on veut) et, les jours de séance, où l'on en est de son objectif, de « Impossible » à « Comme avant ». En fin de série, un bilan compare la douleur du début et de la fin ; on peut le garder pour le médecin avec une question. L'écran « Pour ton kiné » montre la douleur depuis la dernière séance et autour des séances, et en fait une fiche A4 avec une page « Comment lire » pour le kiné. Le rapport en parle en quelques lignes pour le médecin traitant, en détail pour un centre douleur. OUCH ne propose ni ne dose aucun exercice.
+
 ### Expliquer à son enfant
 
 L'onglet Enfants est fait pour être montré à un enfant. Il raconte la météo du jour avec des mots simples (« aujourd'hui, le ciel de maman est un peu voilé »), propose des idées pour aider, et explique la maladie (fibromyalgie, polyarthrite rhumatoïde, spondyloarthrite, rhumatisme psoriasique, endométriose, migraine, lombalgie, sclérose en plaques, douleur myofasciale) pour trois âges : 4–7, 8–12 et 13–17 ans. On choisit maman ou papa.
@@ -146,7 +150,7 @@ La version détaillée, avec ce que chaque service extérieur reçoit, est dans 
 
 OUCH n'est pas un dispositif médical : il décrit ce que la personne note, sans poser de diagnostic ni recommander de traitement, et ne remplace pas un avis médical.
 
-Une plaquette de deux pages ([PDF](https://github.com/maxauvy/OUCH/releases/download/v0.23.0/OUCH-plaquette-soignants-v0.23.0.pdf)), une note méthodologique qui détaille chaque calcul, seuil et source ([PDF](https://github.com/maxauvy/OUCH/releases/download/v0.23.0/OUCH-note-methodologique-v0.23.0.pdf)), et un formulaire de retour clinique sont rassemblés dans [`docs/soignants/`](docs/soignants/README.md).
+Une plaquette de deux pages ([PDF](https://github.com/maxauvy/OUCH/releases/download/v0.24.0/OUCH-plaquette-soignants-v0.24.0.pdf)), une note méthodologique qui détaille chaque calcul, seuil et source ([PDF](https://github.com/maxauvy/OUCH/releases/download/v0.24.0/OUCH-note-methodologique-v0.24.0.pdf)), et un formulaire de retour clinique sont rassemblés dans [`docs/soignants/`](docs/soignants/README.md).
 
 ## Contribuer
 

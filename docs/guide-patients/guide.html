@@ -73,7 +73,7 @@ td:first-child{font-weight:700}tr{break-inside:avoid}
  <figure class="shot"><div class="scr"><img src="../presentation-soignants/img/consultation.png"></div></figure>
 </div>
 <div style="position:absolute;left:15mm;right:15mm;bottom:14mm;display:flex;gap:8mm;align-items:flex-end;justify-content:space-between">
- <div class="small" style="max-width:112mm">Décrit d’après la version 0.23.0 · 4 décembre 2026. Les captures d’écran viennent du mode démonstration : <b>données fictives</b>. OUCH est un carnet : il ne remplace pas l’avis de ton médecin, ne pose pas de diagnostic et ne recommande aucun traitement. Logiciel libre, licence CeCILL v2.1.</div>
+ <div class="small" style="max-width:112mm">Décrit d’après la version 0.24.0 · 6 décembre 2026. Les captures d’écran viennent du mode démonstration : <b>données fictives</b>. OUCH est un carnet : il ne remplace pas l’avis de ton médecin, ne pose pas de diagnostic et ne recommande aucun traitement. Logiciel libre, licence CeCILL v2.1.</div>
  <div style="text-align:center;font-size:7.6pt;line-height:1.3"><img src="../presentation-soignants/qr.svg" style="width:22mm;display:block;margin:0 auto 1mm"><b>maxauvy.github.io/OUCH</b></div>
 </div></div>
 
@@ -218,7 +218,7 @@ td:first-child{font-weight:700}tr{break-inside:avoid}
 <p>Au fil des semaines, l’app peut relever un rapprochement dans tes notes : le sommeil, le stress, l’activité de la veille, ce qui a aidé. Elle te montre les deux moyennes et le nombre de jours, et tu choisis :</p>
 <ul class="ic">
 <li><b>Garder pour ta consultation</b> : la piste apparaîtra dans ton rapport.</li>
-<li><b>Essayer dix jours</b> : l’app tire au sort cinq jours avec et cinq jours sans, et t’annonce chaque soir le lendemain. Un jour sans trop dur, tu peux la faire quand même. À la fin, l’app met côte à côte les jours avec et sans.</li>
+<li><b>Essayer dix jours</b> : l’app tire au sort cinq jours avec et cinq jours sans. Une ligne sous le titre d’Aujourd’hui suit l’essai ; le soir, tu retournes la carte de demain. Un jour sans trop dur, tu peux la faire quand même. À la fin, l’anneau se referme sur la réponse : les jours avec et sans, côte à côte.</li>
 <li><b>« Pas vraiment »</b> : elle est mise de côté, et ne revient que si elle se précise.</li>
 </ul>
 <div class="q"><b>Une piste reste une piste.</b> Les jours où tu marches, tu as peut-être moins mal ; ou bien tu marches parce que tu as moins mal. L’app te le rappelle à chaque fois. C’est une idée à regarder, et à discuter avec ton médecin si elle te parle.</div>
@@ -290,9 +290,38 @@ td:first-child{font-weight:700}tr{break-inside:avoid}
 </div></div>
 <div class="foot"><span>OUCH · guide pour les utilisateurs</span><span>8</span></div></div>
 
+<!-- 8 bis. Kiné -->
+<div class="page"><div class="bar"></div>
+<p class="eyebrow">8 · Ton kiné</p><h2>Tes séances et tes exercices, d’un rendez-vous à l’autre</h2>
+<div style="display:grid;grid-template-columns:50mm 50mm 1fr;gap:5mm;align-items:start">
+<figure class="shot"><div class="scr"><img src="../presentation-soignants/img/kine-card.png" style="object-position:center 82%"></div><figcaption><b>Le soir</b>Tes exercices, en une touche.</figcaption></figure>
+<figure class="shot"><div class="scr"><img src="../presentation-soignants/img/kine.png"></div><figcaption><b>« Pour ton kiné »</b>L’écran à lui montrer.</figcaption></figure>
+<div>
+<h3 style="margin-top:0">Pour commencer</h3>
+<p>Active « Suivi kiné » dans Réglages › Ce que je note. Puis, dans Consultations, note un rendez-vous « Kiné » : combien de séances sont prévues, et si tu veux, jusqu’à trois choses que tu aimerais pouvoir refaire (« Monter un étage sans m’arrêter »).</p>
+<p>Après une séance, note les exercices donnés dans « Ce qu’on a décidé » : choisis « Habitude », puis le geste « Exercices du kiné », et combien de fois par semaine. Un champ « Si ça va mal » garde la version douce que ton kiné a prévue.</p>
+</div></div>
+<div class="two" style="margin-top:4mm">
+<div>
+<h3 style="margin-top:0">Chaque jour</h3>
+<div class="step"><div class="n">1</div><div><b>Tes séances</b>Sur Aujourd’hui, une ligne avec un anneau compte les séances de ta série. Une séance compte quand tu coches « Séance de kiné » dans « Ce qui a aidé », quel que soit le jour.</div></div>
+<div class="step"><div class="n">2</div><div><b>Tes exercices</b>Le soir, la carte te demande : « Faits, ça allait », « Faits, ça a tiré », « En partie » ou « Pas aujourd’hui », avec une raison si tu veux. Un jour trop dur, elle te propose la version douce.</div></div>
+<div class="step"><div class="n">3</div><div><b>Ton objectif</b>Les jours de séance, elle te demande où tu en es, de « Impossible » à « Comme avant ». Elle ne te rappelle pas ta note d’avant.</div></div>
+</div>
+<div>
+<h3 style="margin-top:0">À la fin de la série</h3>
+<p>Un bilan compare ta douleur du début et de la fin de la série, et où tu en es de ton objectif. Tu peux le garder pour ton médecin, avec une question à lui poser : elle rejoint aussi tes questions pour ton prochain rendez-vous.</p>
+<h3>Pour ton kiné</h3>
+<p>Dans Consultations, « Pour ton kiné » montre ta douleur depuis la dernière séance, autour des séances, et tes exercices faits sur prévus. Il en fait une fiche A4 à imprimer ou à envoyer, avec une page qui lui explique comment la lire.</p>
+<h3>Pour ton médecin</h3>
+<p>Le rapport en parle : quelques lignes pour ton médecin traitant, le détail pour un centre douleur.</p>
+</div></div>
+<div class="box g" style="margin-top:3mm"><p style="margin:0"><b>Ce qu’OUCH ne fait pas :</b> il ne propose ni ne dose aucun exercice. C’est ton kiné qui décide ; l’app garde la trace de ce que tu notes, sans juger les jours sans.</p></div>
+<div class="foot"><span>OUCH · guide pour les utilisateurs</span><span>9</span></div></div>
+
 <!-- 9. Proches -->
 <div class="page"><div class="bar"></div>
-<p class="eyebrow">8 · Tes proches</p><h2>Dire comment tu vas, sans tout expliquer</h2>
+<p class="eyebrow">9 · Tes proches</p><h2>Dire comment tu vas, sans tout expliquer</h2>
 <div style="display:grid;grid-template-columns:50mm 50mm 1fr;gap:5mm;align-items:start">
 <figure class="shot"><div class="scr"><img src="../presentation-soignants/img/weather.png"></div><figcaption><b>Ta météo du jour</b>Une image, un petit mot, et tu l’envoies toi-même.</figcaption></figure>
 <figure class="shot"><div class="scr"><img src="../presentation-soignants/img/kids.png"></div><figcaption><b>Expliquer à ton enfant</b>Des mots simples, pour trois âges.</figcaption></figure>
@@ -313,11 +342,11 @@ td:first-child{font-weight:700}tr{break-inside:avoid}
 </table>
 <div class="box l" style="margin-top:4mm"><h3>Ta météo, chaque jour, toute seule</h3><p style="margin:0">Si tu as activé la sauvegarde vers Dropbox, ta météo du jour peut partir d’elle-même, chiffrée, dès que ta journée est remplie. Ton proche scanne une fois un code que tu lui montres, et la regarde quand il veut dans <b>OUCH Duo</b>, une petite app faite pour lui, qui lui explique l’image, peint le ciel de ta journée et la lit à voix haute. Il peut t’y appeler « Maman », suivre plusieurs personnes et se mettre un rappel. Il n’est pas prévenu, et tu coupes tout d’un geste : le lien ne mène alors plus nulle part. Toute personne qui a ce code voit ton image du jour : ne le donne qu’à des gens de confiance. Pour l’activer : la sauvegarde automatique (Réglages › Confidentialité et données), puis « Partager ma météo » › « Chaque jour, toute seule ».</p></div>
 <div class="box g"><p style="margin:0"><b>Une idée :</b> la météo du jour est souvent plus facile à envoyer qu’un long message. Elle dit « aujourd’hui, c’est dur » sans que tu aies à te justifier, et tes proches savent comment ajuster.</p></div>
-<div class="foot"><span>OUCH · guide pour les utilisateurs</span><span>9</span></div></div>
+<div class="foot"><span>OUCH · guide pour les utilisateurs</span><span>10</span></div></div>
 
 <!-- 10. Données -->
 <div class="page"><div class="bar"></div>
-<p class="eyebrow">9 · Tes données</p><h2>Ton journal est chez toi : garde-le à l’abri</h2>
+<p class="eyebrow">10 · Tes données</p><h2>Ton journal est chez toi : garde-le à l’abri</h2>
 <div class="three" style="margin-bottom:4mm">
 <div class="card b"><b class="t">Où il est</b><p>Dans le navigateur de ton téléphone, et nulle part ailleurs : pas de compte, pas de serveur. Personne d’autre que toi n’y a accès à distance, ni le développeur d’OUCH.</p></div>
 <div class="card"><b class="t">Ce qui peut le faire disparaître</b><p>Perdre ou changer de téléphone, vider les données du navigateur, ou un navigateur qui fait de la place. Safari efface même les sites non installés après une semaine sans visite : <b>installe OUCH</b> sur l’écran d’accueil.</p></div>
@@ -349,11 +378,11 @@ td:first-child{font-weight:700}tr{break-inside:avoid}
 <div class="box" style="margin:0"><h3>Si tu perds ton téléphone</h3><p style="margin:0">Ton journal part avec lui : c’est pour cela que la sauvegarde compte. Avec ta dernière sauvegarde et son mot de passe, tu retrouves tout sur un nouveau téléphone, jusqu’au jour de cette sauvegarde.</p></div>
 <div class="box l" style="margin:0"><h3>Si tu veux arrêter</h3><p style="margin:0">Réglages › Confidentialité et données › « Supprimer mes données » efface tout de cet appareil, définitivement. Les sauvegardes que tu as exportées restent là où tu les as rangées : supprime-les toi-même si tu n’en veux plus.</p></div>
 </div>
-<div class="foot"><span>OUCH · guide pour les utilisateurs</span><span>10</span></div></div>
+<div class="foot"><span>OUCH · guide pour les utilisateurs</span><span>11</span></div></div>
 
 <!-- 11. FAQ -->
 <div class="page"><div class="bar"></div>
-<p class="eyebrow">10 · Questions fréquentes</p><h2>Ce qu’on se demande souvent</h2>
+<p class="eyebrow">11 · Questions fréquentes</p><h2>Ce qu’on se demande souvent</h2>
 <div class="two faq" style="gap:8mm">
 <div>
 <b>Je n’ai pas noté depuis une semaine. Est-ce que c’est fichu ?</b>
@@ -380,7 +409,7 @@ td:first-child{font-weight:700}tr{break-inside:avoid}
 <p>Ton journal vit sur un seul appareil : les deux ne se synchronisent pas. Une sauvegarde permet de le déplacer de l’un à l’autre, mais le plus simple est d’en choisir un.</p>
 </div></div>
 <div class="box l" style="margin-top:2mm"><h3>Ce qu’OUCH ne remplace pas</h3><p style="margin:0">OUCH est un carnet. Il ne pose pas de diagnostic, ne recommande aucun traitement et ne surveille pas ta santé : personne ne regarde ce que tu notes. Si ta douleur change de nature, si un symptôme nouveau t’inquiète, ou si tu ne vas pas bien moralement, parles-en à ton médecin sans attendre ton prochain rendez-vous. <b>En cas d’urgence, appelle le 15 ou le 112.</b> Si tu as des idées suicidaires, le <b>3114</b> répond jour et nuit, gratuitement.</p></div>
-<div class="foot"><span>OUCH · guide pour les utilisateurs</span><span>11</span></div></div>
+<div class="foot"><span>OUCH · guide pour les utilisateurs</span><span>12</span></div></div>
 
 <!-- 12. Annexe -->
 <div class="page"><div class="bar" style="background:var(--ind)"></div>
@@ -420,6 +449,6 @@ td:first-child{font-weight:700}tr{break-inside:avoid}
 <h3>Les phrases à garder</h3>
 <p class="m" style="font-size:8.8pt">« Un chiffre suffit. » · « Un jour oublié n’est pas grave. » · « Une piste n’est pas une preuve. » · « C’est moi qui décide de ce que je partage. »</p>
 </div></div>
-<div class="foot"><span>OUCH · guide pour les utilisateurs · maxauvy.github.io/OUCH</span><span>12</span></div></div>
+<div class="foot"><span>OUCH · guide pour les utilisateurs · maxauvy.github.io/OUCH</span><span>13</span></div></div>
 
 </body></html>

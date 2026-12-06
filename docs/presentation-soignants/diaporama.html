@@ -76,7 +76,7 @@ body.print .hud,body.print .panel{display:none}
 <div style="display:flex;gap:30px;align-items:center;margin-top:36px"><img src="logo.svg" style="width:130px;height:130px"><div><div style="font-size:112px;font-weight:800;line-height:1;letter-spacing:.02em">OUCH</div><div class="m" style="font-size:24px;margin-top:6px"><i>Ouch, Understand, Chart, Heal</i></div></div></div>
 <h1 style="font-size:54px;margin-top:64px;max-width:900px">Le carnet de douleur de vos patients, et un rapport que vous lisez en deux <span class="aube-word"><span style="color:#ff5f3d">m</span><span style="color:#f76153">i</span><span style="color:#ee6269">n</span><span style="color:#e6647f">u</span><span style="color:#dd6694">t</span><span style="color:#d568aa">e</span><span style="color:#cc69c0">s</span><span style="color:#c46bd6">.</span></span></h1>
 <p class="big m">Présentation pour les professionnels de santé</p>
-<div style="position:absolute;left:76px;bottom:34px;font-size:17px;color:var(--muted);max-width:820px">Version 0.23.0 · décembre 2026 · Captures du mode démonstration : <b>données fictives</b> · Logiciel libre (CeCILL v2.1)</div>
+<div style="position:absolute;left:76px;bottom:34px;font-size:17px;color:var(--muted);max-width:820px">Version 0.24.0 · décembre 2026 · Captures du mode démonstration : <b>données fictives</b> · Logiciel libre (CeCILL v2.1)</div>
 <div style="position:absolute;right:76px;bottom:30px;text-align:center;font-size:16px;font-weight:700"><img src="qr.svg" style="width:130px;display:block;margin:0 auto 4px">maxauvy.github.io/OUCH</div>
 <aside class="notes">Accueil. Dire d’emblée trois choses : tout ce que vous allez voir vient d’un mode démonstration, donc des données fictives ; OUCH n’est ni un dispositif médical ni un avis médical ; et la séance sert autant à écouter vos retours qu’à présenter. Le logiciel est libre et gratuit. Le QR code mène à l’application : vous pouvez l’ouvrir sur votre téléphone pendant que je parle.</aside></section>
 
@@ -285,6 +285,20 @@ body.print .hud,body.print .panel{display:none}
 
 <!-- 19 -->
 <section class="slide"><div class="bar"></div>
+<p class="eyebrow">4 · Transmettre</p><h2>Le suivi kiné : séances, exercices, et une fiche pour le kiné</h2>
+<div class="row"><div class="phones">
+<figure class="ph" style="--w:225px"><div class="scr"><img src="img/kine-card.png" style="object-position:center 82%"></div><figcaption><b>Le soir</b></figcaption></figure>
+<figure class="ph" style="--w:225px"><div class="scr"><img src="img/kine.png"></div><figcaption><b>« Pour ton kiné »</b></figcaption></figure></div>
+<div class="col"><ul class="ic" style="font-size:22px">
+<li><b>Les séances</b> d’une série prévue, comptées d’après ce que la personne coche.</li>
+<li><b>Les exercices donnés</b>, chaque soir : faits (ça allait, ça a tiré), en partie, pas aujourd’hui et pourquoi ; la version douce prévue les jours durs.</li>
+<li><b>Son objectif</b>, noté de 0 (impossible) à 10 (comme avant) les jours de séance, inspiré de la PSFS, non validé.</li>
+<li><b>En fin de série</b>, un bilan qu’elle peut garder pour son médecin ; pour le kiné, une fiche A4 avec une page « Comment lire ».</li></ul></div></div>
+<div class="foot"><span><img src="logo.svg">OUCH · présentation pour les professionnels de santé</span><span>19</span></div>
+<aside class="notes">Un réglage facultatif. OUCH ne propose ni ne dose aucun exercice : c’est le kiné qui décide. Dans le rapport, le médecin traitant a quelques lignes (séances, bilan gardé, objectif, exercices, question) ; le centre douleur a le détail, dont la douleur autour des séances. La note méthodologique décrit chaque calcul.</aside></section>
+
+<!-- 20 -->
+<section class="slide"><div class="bar"></div>
 <p class="eyebrow">Le rapport</p><h2>Médecin traitant : une page 1 à lire en une minute</h2>
 <div style="display:grid;grid-template-columns:560px 1fr;gap:36px;align-items:start;margin-top:-6px">
 <div class="rp" style="height:470px"><img src="img/report-gp-1.png" style="object-position:top"></div>
@@ -296,10 +310,10 @@ body.print .hud,body.print .panel{display:none}
 <div class="co"><i>5</i><span><b>Ce que le patient veut aborder</b> : ses questions, sa note.</span></div>
 <div class="co"><i>6</i><span><b>Page 2</b> : courbe, poussées ombrées, répartition des jours.</span></div>
 <div class="co"><i>7</i><span><b>Ce que le patient a remarqué</b> : pistes et essais, y compris ceux que vous proposez.</span></div></div></div>
-<div class="foot"><span><img src="logo.svg">OUCH · présentation pour les professionnels de santé</span><span>19</span></div>
+<div class="foot"><span><img src="logo.svg">OUCH · présentation pour les professionnels de santé</span><span>20</span></div>
 <aside class="notes">C’est le moment important. Laisser deux minutes à la salle pour lire cette page sans commentaire, puis demander : qu’est-ce qui manque ? qu’est-ce qui gêne ? Les jours non renseignés ne sont jamais comblés. Le rapport est fabriqué sur le téléphone ; le nom saisi n’est pas enregistré. Il se lit en français ou en anglais. Une page « Lire un rapport OUCH » aide qui en reçoit un pour la première fois.</aside></section>
 
-<!-- 20 -->
+<!-- 21 -->
 <section class="slide"><div class="bar"></div>
 <p class="eyebrow">Le rapport</p><h2>Centre douleur : 6 à 10 pages, six parties</h2>
 <div style="display:flex;gap:24px;align-items:flex-start">
@@ -308,32 +322,32 @@ body.print .hud,body.print .panel{display:none}
 <div class="rp" style="width:230px"><img src="img/report-cetd-5.png"></div>
 <div style="flex:1"><ol style="margin:0;padding-left:26px;font-size:20px;line-height:1.3"><li style="margin-bottom:8px"><b>Douleur</b>, jours plus difficiles et leurs 3 jours précédents</li><li style="margin-bottom:8px"><b>Traitements</b>, antalgiques semaine par semaine</li><li style="margin-bottom:8px"><b>Symptômes et sommeil</b></li><li style="margin-bottom:8px"><b>Habitudes et contexte</b>, jours de la semaine</li><li style="margin-bottom:8px"><b>Questions et notes</b> du patient</li><li><b>Méthode et références</b></li></ol></div></div>
 <div class="box" style="margin-top:22px"><p class="sm" style="margin:0"><b>Dans les deux versions :</b> maladies déclarées · comparaison à la période d’avant · jours de la semaine avec bande de hasard · avant et après un changement de traitement, sans conclure · pistes et essais du patient · ses questions · méthode. <b>Le rapport décrit, il n’interprète pas.</b></p></div>
-<div class="foot"><span><img src="logo.svg">OUCH · présentation pour les professionnels de santé</span><span>20</span></div>
+<div class="foot"><span><img src="logo.svg">OUCH · présentation pour les professionnels de santé</span><span>21</span></div>
 <aside class="notes">La version détaillée est pensée pour un centre douleur : consommation d’antalgiques, facteurs associés, statistiques détaillées. Chaque seuil cite sa source (IMMPACT, HAS et d’autres travaux), résumée dans Réglages, À propos, Sources scientifiques. Question : la différence entre les deux versions est-elle la bonne ? Faut-il autre chose ?</aside></section>
 
-<!-- 21 -->
+<!-- 22 -->
 <section class="slide"><div class="bar"></div>
 <p class="eyebrow">À quoi cela peut servir</p><h2>Ce que cela peut changer, pour qui</h2>
 <div class="grid2 tight" style="margin-top:0;gap:16px">
 <div class="card b"><span class="t">Pour la personne</span><ul style="padding-left:24px;margin:0"><li>Des données plutôt qu’un récit de mémoire.</li><li>Un plan écrit à l’avance pour les jours durs.</li><li>Arriver avec ses questions.</li><li>Garder la main sur ce qu’elle partage.</li></ul></div>
 <div class="card"><span class="t">Pour le médecin traitant</span><ul style="padding-left:24px;margin:0"><li>Comparaison avec la période précédente, d’un coup d’œil.</li><li>Jours plus difficiles que d’habitude, et leur contexte.</li><li>Traitements, soulagement, effets déclarés.</li></ul></div>
 <div class="card i"><span class="t">Pour le centre douleur</span><ul style="padding-left:24px;margin:0"><li>Statistiques détaillées, avec méthode et références.</li><li>Antalgiques semaine par semaine, symptômes, sommeil.</li><li>Localisations sur 25 zones.</li></ul></div>
-<div class="card l"><span class="t">Pour les autres soignants</span><ul style="padding-left:24px;margin:0"><li>Kiné : activité et douleur du lendemain.</li><li>Psychologue, infirmier·e : sommeil, humeur, périodes difficiles.</li><li>Pharmacien : prises, effets, fin d’ordonnance.</li><li>Urgences : la fiche d’une page.</li></ul></div></div>
+<div class="card l"><span class="t">Pour les autres soignants</span><ul style="padding-left:24px;margin:0"><li>Kiné : séances, exercices, fiche A4 (« Suivi kiné »).</li><li>Psychologue, infirmier·e : sommeil, humeur, périodes difficiles.</li><li>Pharmacien : prises, effets, fin d’ordonnance.</li><li>Urgences : la fiche d’une page.</li></ul></div></div>
 <p class="sm m" style="margin-top:14px"><b>Hypothèses de conception.</b> Son utilité en consultation n’a pas encore été évaluée : nous proposons de l’examiner avec vous.</p>
-<div class="foot"><span><img src="logo.svg">OUCH · présentation pour les professionnels de santé</span><span>21</span></div>
+<div class="foot"><span><img src="logo.svg">OUCH · présentation pour les professionnels de santé</span><span>22</span></div>
 <aside class="notes">Demander à la salle de compléter, de corriger, de barrer. Un appui pour l’anamnèse, qui n’est pas une aide à la décision. Pour qui ne proposeriez-vous pas un carnet quotidien ? Un patient en crise aiguë, ou pour qui un suivi quotidien serait source d’anxiété : à l’appréciation du soignant.</aside></section>
 
-<!-- 22 -->
+<!-- 23 -->
 <section class="slide"><div class="bar"></div>
 <p class="eyebrow">Confiance</p><h2>Vie privée : ce qui reste, ce qui sort</h2>
 <div class="grid2" style="margin-top:6px;gap:24px">
 <div class="card b"><span class="t">Ce qui reste sur le téléphone</span><ul class="sm" style="padding-left:24px;margin:0"><li>Le journal, dans le navigateur : pas de compte, pas de serveur.</li><li>Il est <b>en clair</b> : un verrou par code facultatif cache l’écran, il ne chiffre rien.</li><li>Les sauvegardes exportées sont chiffrées (AES-256-GCM, mot de passe de la personne : sans lui, elles sont perdues).</li></ul></div>
 <div class="card"><span class="t">Ce qui peut sortir de l’appareil</span><ul class="sm" style="padding-left:24px;margin:0"><li>Un export ou le partage de sa météo, uniquement sur un geste de la personne.</li><li>La météo automatique (facultative) : la position à Open-Meteo.</li><li>Un signal anonyme « actif cette semaine », sans donnée de santé, que la personne coupe.</li><li>En option, éteinte par défaut : une sauvegarde chiffrée vers un Dropbox.</li></ul></div></div>
 <p class="sm m" style="margin-top:16px">Logiciel libre (CeCILL v2.1), code public. Plus de 600 tests automatiques. Pas d’audit de sécurité externe à ce jour.</p>
-<div class="foot"><span><img src="logo.svg">OUCH · présentation pour les professionnels de santé</span><span>22</span></div>
+<div class="foot"><span><img src="logo.svg">OUCH · présentation pour les professionnels de santé</span><span>23</span></div>
 <aside class="notes">Ne pas dire « sécurisé » sans nuance : le journal est en clair dans le navigateur, quiconque a accès à l’appareil déverrouillé peut le lire. Le verrou est un verrou d’affichage. C’est écrit dans la documentation, dans PRIVACY.md. Aucune donnée de patient ne devrait nous être envoyée, y compris dans un retour : l’historique de démonstration suffit.</aside></section>
 
-<!-- 23 -->
+<!-- 24 -->
 <section class="slide"><div class="bar"></div>
 <p class="eyebrow">Confiance</p><h2>Ce qui est validé, et ce qui ne l’est pas</h2>
 <table style="margin-top:6px">
@@ -344,10 +358,10 @@ body.print .hud,body.print .panel{display:none}
 <tr><td>Calculs</td><td>Vérifiés par plus de 600 tests automatiques ; jours manquants jamais imputés.</td></tr>
 <tr><td>Utilité en consultation</td><td><b>Aucun test mené à ce jour</b> auprès de soignants.</td></tr></table>
 <div class="box l" style="margin-top:22px"><p class="sm" style="margin:0"><b>Cadre :</b> OUCH n’est pas un dispositif médical : il décrit ce que la personne note. Deux fonctions s’en approchent, la carte « Bouger » (qui propose une marche courte) et le mot sur les prises oubliées : elles sont parmi celles qu’un expert regarderait d’abord.</p></div>
-<div class="foot"><span><img src="logo.svg">OUCH · présentation pour les professionnels de santé</span><span>23</span></div>
+<div class="foot"><span><img src="logo.svg">OUCH · présentation pour les professionnels de santé</span><span>24</span></div>
 <aside class="notes">La franchise sur les limites fait la crédibilité de l’outil. Le mot « validé » n’est employé que pour un instrument reconnu par la littérature, utilisé tel quel. Pour le reste : conçu, testé, non évalué. Détail dans le statut de validation et le cadre réglementaire.</aside></section>
 
-<!-- 24 -->
+<!-- 25 -->
 <section class="slide"><div class="bar"></div>
 <p class="eyebrow">Confiance</p><h2>Limites à garder en tête</h2>
 <ul class="ic no" style="font-size:24px;margin-top:10px">
@@ -356,10 +370,10 @@ body.print .hud,body.print .panel{display:none}
 <li>Les rapprochements ne corrigent pas les comparaisons multiples : une fausse piste reste possible.</li>
 <li>L’effet du carnet sur la personne (chercher des causes, s’y fixer, s’angoisser) n’a <b>pas été étudié</b>. C’est pourquoi il n’y a ni série ni score, et un seul réglage pour tout couper.</li>
 <li>Les textes des fonctions les plus récentes (rythme, « Bouger », gestes de la nuque) sont <b>à relire par un professionnel</b>.</li></ul>
-<div class="foot"><span><img src="logo.svg">OUCH · présentation pour les professionnels de santé</span><span>24</span></div>
+<div class="foot"><span><img src="logo.svg">OUCH · présentation pour les professionnels de santé</span><span>25</span></div>
 <aside class="notes">Aucune de ces limites n’est cachée : elles sont dans la note méthodologique et le statut de validation. Les relire à voix haute, sans les minimiser.</aside></section>
 
-<!-- 25 -->
+<!-- 26 -->
 <section class="slide dark"><div class="bar"></div>
 <p class="eyebrow">Pour la suite</p><h2>Essayer en deux minutes, et nous aider</h2>
 <div class="row" style="margin-top:10px"><div class="col">
@@ -368,10 +382,10 @@ body.print .hud,body.print .panel{display:none}
 <div class="step"><div class="n" style="background:#fff;color:var(--navy)">3</div><div><b>Dire ce qui gêne</b>Formulaire « Retour clinique », sans compte à créer.</div></div>
 <p class="sm m" style="margin-top:10px">Rien de ce qui est saisi ne quitte l’appareil. Aucune donnée de patient identifiable dans un retour.</p></div>
 <div style="text-align:center;background:#fff;border-radius:20px;padding:18px 18px 10px;color:var(--ink)"><img src="qr.svg" style="width:220px;display:block;margin:0 auto 6px"><b style="font-size:19px">maxauvy.github.io/OUCH</b></div></div>
-<div class="foot" style="color:#cfe3f1"><span><img src="logo.svg">OUCH · présentation pour les professionnels de santé</span><span>25</span></div>
+<div class="foot" style="color:#cfe3f1"><span><img src="logo.svg">OUCH · présentation pour les professionnels de santé</span><span>26</span></div>
 <aside class="notes">Quatre façons d’aider, dans l’ordre où cela coûte le moins de temps : lire la note méthodologique et répondre à ses dix questions ; donner un retour précis ; essayer avec quelques patients volontaires (un protocole de pilote existe, 4 à 6 semaines) ; relire les références. Contact : maxime@open-freax.fr, sans donnée de patient.</aside></section>
 
-<!-- 26 -->
+<!-- 27 -->
 <section class="slide"><div class="bar"></div>
 <p class="eyebrow">Discussion</p><h2>Vos questions, vos retours</h2>
 <ul style="font-size:28px;margin-top:10px;line-height:1.3">
@@ -380,10 +394,10 @@ body.print .hud,body.print .panel{display:none}
 <li style="margin-bottom:18px">Les <b>pistes</b> et essais tirés au sort : une aide, ou un risque d’orienter vers une cause ?</li>
 <li style="margin-bottom:18px">Pour quels patients <b>ne proposeriez-vous pas</b> un carnet quotidien ?</li>
 <li>Quelle version de rapport utiliseriez-vous : 3 à 5 pages, 6 à 10 pages, ni l’une ni l’autre ?</li></ul>
-<div class="foot"><span><img src="logo.svg">OUCH · présentation pour les professionnels de santé</span><span>26</span></div>
+<div class="foot"><span><img src="logo.svg">OUCH · présentation pour les professionnels de santé</span><span>27</span></div>
 <aside class="notes">Dix minutes. Noter les réponses ; proposer de les saisir tout de suite dans le formulaire « Retour clinique » (un retour = un libellé, une donnée, un seuil). Ne jamais saisir de donnée de patient identifiable.</aside></section>
 
-<!-- 27 -->
+<!-- 28 -->
 <section class="slide cover"><div class="bar"></div>
 <div style="display:flex;gap:30px;align-items:center;margin-top:100px"><img src="logo.svg" style="width:110px;height:110px"><div><div class="quote" style="font-size:60px">Merci.</div><p class="big m" style="margin:6px 0 0">Libre, gratuit, et clair sur ses limites.</p></div></div>
 <div class="grid3" style="margin-top:70px;font-size:20px">
