@@ -7,6 +7,7 @@ import { shiftISO } from '../../lib/dates'
 import { appointmentOn, exercisesDone, exercisesPart, hasSession, isExercisesLabel, isSessionLabel, runningExercises, SESSION_LABELS } from '../../lib/physio'
 import { SectionTitle } from '../ui/Card'
 import { Chip } from '../ui/Chip'
+import { Slider } from '../ui/Slider'
 
 const EMPTY = 'var(--chip-bg, var(--color-surface-raised))'
 /** Where the card is, for the line under the title to bring it into view. */
@@ -22,7 +23,9 @@ const GENTLE_REASONS: readonly PhysioSkipReason[] = ['pain', 'tired']
  * the exercises among the day's actions (what the follow-up counts); taking the answer back takes them off. « Pas aujourd'hui » offers a reason,
  * never required, for the physio. The week is shown in soft cells, with no streak and no colour for a day without.
  *
- * On the day of a physio appointment, a row on top notes the session (« Séance de kiné » among the day's actions, what the series counts).
+ * On the day of a physio appointment, until the session is noted, a row on top offers to note it (« Séance de kiné » among the day's actions,
+ * what the series counts; taken back in « Ce qui a aidé », like any action). Once a session is noted, here or there, the card asks where the
+ * person is with each of their goals (« Ton objectif », 0 impossible to 10 as before), without recalling the last rating.
  * On the lighter form of a hard day, the card stays, shorter: the answers and the reason, without the week. « Faits » carries the feeling (« ça allait », « ça a tiré »); after « Pas aujourd'hui » for pain or tiredness, the gentle version the physio planned is offered.
  */
 export function PhysioExercisesCard({ date, local, setField, settings, allEntries, light = false }: { date: string; local: Partial<DailyEntry>; setField: <K extends keyof DailyEntry>(key: K, value: DailyEntry[K]) => void; settings: Settings; allEntries: readonly DailyEntry[]; light?: boolean }) {
@@ -33,8 +36,11 @@ export function PhysioExercisesCard({ date, local, setField, settings, allEntrie
   const running = found && found.date < date ? found : null
   const actions = local.positiveActions ?? []
   const session = hasSession(local)
-  const sessionDay = session || appointmentOn(settings.consultation, date)
-  if (!running && !sessionDay) return null
+  const sessionRow = !session && appointmentOn(settings.consultation, date)
+  const goals = session ? (settings.physioGoals ?? []) : []
+  if (!running && !sessionRow && !goals.length) return null
+  const ratings = local.physioGoals ?? {}
+  const rate = (id: string, v: number) => setField('physioGoals', { ...ratings, [id]: v })
   // A day of the gentle version is stored « in part », but it was « Pas aujourd'hui » for the person: the card shows it so.
   const raw = local.physioExercises ?? (exercisesDone(local) ? 'done' : undefined)
   const answer: Choice | undefined = local.physioGentle ? 'no' : raw === 'done' ? (local.physioStrain ? 'strain' : 'ok') : raw
@@ -63,7 +69,7 @@ export function PhysioExercisesCard({ date, local, setField, settings, allEntrie
     setField('physioSkipReason', next)
     if (gentle && !(next && GENTLE_REASONS.includes(next))) setGentle(false)
   }
-  const toggleSession = () => setField('positiveActions', session ? actions.filter((a) => !isSessionLabel(a)) : [...actions, SESSION_LABELS[language]])
+  const noteSession = () => setField('positiveActions', [...actions.filter((a) => !isSessionLabel(a)), SESSION_LABELS[language]])
 
   // The week of the day, Monday to Sunday.
   const dow = (new Date(date + 'T00:00:00').getDay() + 6) % 7
@@ -87,11 +93,31 @@ export function PhysioExercisesCard({ date, local, setField, settings, allEntrie
         className={`rounded-[var(--radius-card)] p-4 flex flex-col gap-3${light ? '' : ' physio-bg'}`}
         style={{ border: 'var(--card-border, 1px solid var(--color-hairline))', ...(light ? { background: 'var(--color-surface)', boxShadow: 'var(--card-shadow)' } : {}) }}
       >
-        {sessionDay && (
+        {sessionRow && (
           <div className="flex items-center gap-3 rounded-[16px] px-3 py-2" style={{ background: 'var(--physio-soft)' }}>
             <IconStretching size={22} aria-hidden style={{ color: 'var(--physio-accent)', flex: 'none' }} />
             <span className="flex-1 text-control font-semibold">{t.sessionRow}</span>
-            <Chip label={session ? t.sessionDone : t.sessionAsk} selected={session} onClick={toggleSession} />
+            <Chip label={t.sessionAsk} selected={false} onClick={noteSession} />
+          </div>
+        )}
+        {goals.length > 0 && (
+          <div role="group" aria-label={format(t.goalEyebrow, { n: goals.length }, language)} className="flex flex-col gap-3 pb-1" style={running ? { borderBottom: '1px solid var(--color-hairline)', paddingBottom: 14 } : undefined}>
+            <div>
+              <p className="text-caption font-bold" style={{ color: 'var(--physio-accent)' }}>
+                {format(t.goalEyebrow, { n: goals.length }, language)}
+              </p>
+              <p className="text-control" style={{ color: 'var(--color-ink-muted)' }}>
+                {t.goalQuestion}
+              </p>
+            </div>
+            {goals.map((g) => (
+              <Slider key={g.id} label={g.text} value={ratings[g.id]} onChange={(v) => rate(g.id, v)} endLabels={t.goalEnds} accent="var(--physio-accent)" />
+            ))}
+            {goals.some((g) => ratings[g.id] !== undefined) && (
+              <p className="text-caption" role="status" style={{ color: 'var(--color-ink-muted)' }}>
+                {t.goalNoted}
+              </p>
+            )}
           </div>
         )}
         {running && (

@@ -111,6 +111,46 @@
   print-color-adjust: exact;
 }
 
+.report .ps-goal + .ps-goal {
+  margin-top: 8px;
+}
+.report .ps-spark {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 46px;
+  margin: 4px 0 2px;
+}
+.report .ps-spark span {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  width: 20px;
+  height: 100%;
+  font-size: 9.5px;
+  font-weight: 700;
+  color: var(--r-muted);
+}
+.report .ps-spark i {
+  display: block;
+  width: 14px;
+  max-height: calc(100% - 13px);
+  border-radius: 4px 4px 2px 2px;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+/* The ratings in words, for a screen reader and for text extracted from the PDF. */
+.report .ps-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
 /* The sheet the PDF is made from: out of sight, but laid out. */
 .ps-capture {
   position: fixed;

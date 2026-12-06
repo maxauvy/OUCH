@@ -4,7 +4,7 @@
 // that change with the treatments: one row per day, one row per intake.
 // Unlike the encrypted backup it cannot restore OUCH, and it is not encrypted.
 
-import type { DailyEntry, Medication, OwnIndicator } from '../db/types.ts'
+import type { DailyEntry, Medication, OwnIndicator, PhysioGoal } from '../db/types.ts'
 import { periodOn } from './medications.ts'
 import { ownValueFits } from './ownIndicators.ts'
 import { ownToShow } from './ownSummary.ts'
@@ -14,6 +14,8 @@ interface CsvOptions {
   includeNotes: boolean
   /** The indicators the person named (Settings): one column each, `own:` and its name, for those with a day noted, before the notes */
   ownIndicators?: OwnIndicator[]
+  /** « Suivi kiné »: the person's goals, one column each (`goal:` and its words) for those rated at least once, after their own indicators */
+  physioGoals?: PhysioGoal[]
 }
 
 const JOURNAL_COLUMNS = [
@@ -115,7 +117,8 @@ export function journalCsv(entries: DailyEntry[], options: CsvOptions): string {
     seen.set(o.name, n)
     return n > 1 ? `own:${o.name} (${n})` : `own:${o.name}`
   })
-  const rows: Cell[][] = [[...columns, ...ownHeaders, ...(options.includeNotes ? ['notes'] : [])]]
+  const goals = (options.physioGoals ?? []).filter((g) => entries.some((e) => e.physioGoals?.[g.id] !== undefined))
+  const rows: Cell[][] = [[...columns, ...ownHeaders, ...goals.map((g) => `goal:${g.text}`), ...(options.includeNotes ? ['notes'] : [])]]
   for (const e of [...entries].sort(byDate)) {
     const cells: Record<(typeof JOURNAL_COLUMNS)[number], Cell> = {
       date: e.date,
@@ -170,7 +173,7 @@ export function journalCsv(entries: DailyEntry[], options: CsvOptions): string {
       const v = e.own?.[o.id]
       return ownValueFits(o.form, v) ? v : undefined
     })
-    rows.push([...columns.map((c) => cells[c]), ...ownCells, ...(options.includeNotes ? [cells.notes] : [])])
+    rows.push([...columns.map((c) => cells[c]), ...ownCells, ...goals.map((g) => e.physioGoals?.[g.id]), ...(options.includeNotes ? [cells.notes] : [])])
   }
   return lines(rows)
 }

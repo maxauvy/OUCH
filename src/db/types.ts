@@ -231,6 +231,8 @@ export interface DailyEntry {
   /** « Suivi kiné »: the gentle version the physio planned (`Decision.gentle`), done on a day of « Pas aujourd'hui » for pain or tiredness.
    * Stored as « part » (half a day, the exercises among the day's actions) with the reason kept; the card still shows « Pas aujourd'hui ». */
   physioGentle?: true
+  /** « Suivi kiné »: where the person is with each of their goals (`Settings.physioGoals`, by id), 0 impossible to 10 as before. Asked on session days only. */
+  physioGoals?: Record<string, number>
   painLocations?: BodyZone[]
   periodDay?: boolean
   notes?: string
@@ -625,6 +627,9 @@ export interface Settings {
   /** « Suivi kiné »: the series of sessions under way, how many were planned and the day it started; the sessions are counted from the days
    * marked « Séance de kiné » and the physio appointments noted. Restored from a backup. */
   physioSeries?: PhysioSeries
+  /** « Suivi kiné »: what the person would like to be able to do again (« Ton objectif »), up to three, in their words. Rated on session days
+   * from 0 (impossible) to 10 (as before), as in the physios' Patient-Specific Functional Scale. Kept from one series to the next; restored from a backup. */
+  physioGoals?: PhysioGoal[]
   /** The person's own indicators, named with their words (see lib/ownIndicators.ts). A retired one stays listed, so its days still read. Restored from a backup. */
   ownIndicators?: OwnIndicator[]
 }
@@ -661,6 +666,15 @@ export interface PhysioSeries {
   start: string
   /** The end-of-series result was kept for the doctor (« Garder pour mon médecin »): it goes in the report's physio block. */
   kept?: true
+  /** « Et maintenant, où en es-tu ? », asked once in the end-of-series result: each goal's last rating, by id (0–10). */
+  goalsEnd?: Record<string, number>
+}
+
+/** « Ton objectif »: something the person would like to be able to do again, in their words. */
+export interface PhysioGoal {
+  /** Stable key of its ratings in `DailyEntry.physioGoals` and `PhysioSeries.goalsEnd`. */
+  id: string
+  text: string
 }
 
 /** Settings saved before schema v6. Before v4 they held a single illness

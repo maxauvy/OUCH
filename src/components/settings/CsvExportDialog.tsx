@@ -31,7 +31,7 @@ export function CsvExportDialog({ onClose }: { onClose: () => void }) {
       const day = todayISO()
       const type = 'text/csv;charset=utf-8'
       const files = [
-        new File([journalCsv(entries, { includeNotes, ownIndicators: settings?.ownIndicators })], `ouch-journal-${day}.csv`, { type }),
+        new File([journalCsv(entries, { includeNotes, ownIndicators: settings?.ownIndicators, physioGoals: settings?.physioGoals })], `ouch-journal-${day}.csv`, { type }),
         new File([intakesCsv(entries, medications)], `ouch-prises-${day}.csv`, { type }),
       ]
       // On a phone the share sheet is the way to keep files (Files, mail…);

@@ -66,6 +66,7 @@ import { cleanDecisions } from './decisions.ts'
 import { yearWishFromBackup } from './yearReview.ts'
 import { isISODate } from './dates.ts'
 import { sanitizeOwnIndicators, sanitizeOwnValues } from './ownIndicators.ts'
+import { cleanGoalRatings, cleanGoals } from './physio.ts'
 import { noteFromBackup } from './goodDayNote.ts'
 import { FLARE_NOTE_MAX } from './sharedFlare.ts'
 import { cleanFactors, cleanNote, MAX_MARKED } from './markedFlares.ts'
@@ -268,6 +269,7 @@ export function sanitizeEntry(raw: unknown, now = Date.now()): LegacyDailyEntry 
     physioSkipReason: oneOf(raw.physioSkipReason, PHYSIO_SKIP_REASONS),
     // « Ça a tiré » with « done » only; the gentle version is a day in part.
     physioStrain: raw.physioStrain === true && raw.physioExercises === 'done' ? (true as const) : undefined,
+    physioGoals: cleanGoalRatings(raw.physioGoals),
     physioGentle: raw.physioGentle === true && raw.physioExercises === 'part' ? (true as const) : undefined,
     // Zones of every version are valid; an unknown one (or a repeat) is dropped.
     painLocations: (() => {
@@ -329,7 +331,8 @@ const MAX_LEAD_CHOICES = 100
 /** « Suivi kiné »: a series of a sensible size, from a real day. */
 function physioSeries(v: unknown): PhysioSeries | undefined {
   if (!isRecord(v) || !isISODate(v.start) || typeof v.total !== 'number' || !Number.isInteger(v.total) || v.total < 1 || v.total > 60) return undefined
-  return { total: v.total, start: v.start, ...(v.kept === true ? { kept: true as const } : {}) }
+  const goalsEnd = cleanGoalRatings(v.goalsEnd)
+  return { total: v.total, start: v.start, ...(v.kept === true ? { kept: true as const } : {}), ...(goalsEnd ? { goalsEnd } : {}) }
 }
 
 function leadChoices(v: unknown): LeadChoices | undefined {
@@ -549,6 +552,7 @@ export function sanitizeSettings(raw: unknown): LegacySettings | undefined {
     flareOnImage: bool(raw.flareOnImage),
     flareImageNote: str(raw.flareImageNote, FLARE_NOTE_MAX),
     physioSeries: physioSeries(raw.physioSeries),
+    physioGoals: cleanGoals(raw.physioGoals),
     // Restored since 0.20: what was already seen or closed (so it does not all come back), the breathing screen's choices, the
     // calendar event already offered, the last backup, and the image for relatives.
     agendaReminder: agendaReminder(raw.agendaReminder),
