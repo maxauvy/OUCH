@@ -149,7 +149,11 @@ export function PhysioPage({ onBack }: { onBack: () => void }) {
             <p className="text-body -mt-1">
               <b>{planned ? format(t.exercisesDone, { done: nf.format(count.done), planned }, language) : format(t.exercisesDoneNoPlan, { done: nf.format(count.done) }, language)}</b>
               {count.part ? format(t.exercisesPart, { n: count.part }, language) : ''}
+              {count.gentle ? format(t.exercisesGentle, { n: count.gentle }, language) : ''}
             </p>
+            {count.strain > 0 && (
+              <p className="text-control mt-1">{format(t.exercisesStrain, { n: count.strain, m: count.done - count.part / 2 }, language)}</p>
+            )}
             <p className="text-caption mt-1" style={{ color: 'var(--color-ink-muted)' }}>
               {format(t.exercisesGiven, { text: running.decision.text, date: day(running.date, 'd MMMM') }, language)}
             </p>

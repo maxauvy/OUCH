@@ -60,7 +60,7 @@ test('the exercises under way are the latest decision counted by « Exercices du
 
 test('a day in part counts as half a day; taking the action off by hand makes it a day without', () => {
   const entries: DailyEntry[] = [entry(1, 4, done), entry(2, 5, part), entry(3, 5, part), entry(4, 6), entry(5, 5, { physioExercises: 'part' })]
-  assert.deepEqual(countExercises(entries, day(1), day(7), 5), { done: 2, part: 2, planned: 5 })
+  assert.deepEqual(countExercises(entries, day(1), day(7), 5), { done: 2, part: 2, gentle: 0, strain: 0, planned: 5 })
   assert.equal(countExercises(entries, day(1), day(5), 5).planned, null)
 })
 
@@ -109,7 +109,7 @@ test('the report: the sessions of the period, the series, the exercises from the
   assert.deepEqual(r.series, { done: 2, total: 8, start: day(0) })
   assert.equal(r.therapist, 'Mme Durand')
   assert.equal(r.exercises?.since, day(1))
-  assert.deepEqual(r.exercises?.count, { done: 2.5, part: 1, planned: 5 })
+  assert.deepEqual(r.exercises?.count, { done: 2.5, part: 1, gentle: 0, strain: 0, planned: 5 })
   // Nothing to say: no block.
   assert.equal(physioReport({ entries: [entry(1, 4)], allEntries: [entry(1, 4)], past: [], series: undefined, from: day(0), to: day(7) }), null)
 })
@@ -221,7 +221,7 @@ test('a short series compares its two halves; the exercises count from the day a
   const r = seriesResult({ allEntries: entries, past: [{ ...exercisesGiven, date: day(0) }], series: { total: 4, start: day(0) }, today: day(12) })!
   assert.equal(r.window, 5)
   assert.equal(r.way, 'same')
-  assert.deepEqual(r.exercises?.count, { done: 5, part: 0, planned: 5 })
+  assert.deepEqual(r.exercises?.count, { done: 5, part: 0, gentle: 0, strain: 0, planned: 5 })
   assert.deepEqual(r.reasons, [{ reason: 'time', n: 1 }])
 })
 
@@ -257,4 +257,32 @@ test('the page for the physio starts from the last session, counts the exercises
   assert.deepEqual(s.series, { done: 3, total: 10, start: day(0), today: true })
   assert.equal(s.seriesExercises?.planned, 7)
   assert.equal(s.result, null)
+})
+
+test('« Faits, ça a tiré » and the gentle version are counted apart; a gentle day is half a day and not a day without', () => {
+  const gentleDay = { positiveActions: ['Exercices du kiné'], physioExercises: 'part' as const, physioGentle: true as const, physioSkipReason: 'pain' as const }
+  const entries = [entry(1, 3, { ...done, physioStrain: true }), entry(2, 3, done), entry(3, 7, gentleDay), entry(4, 4, part), entry(5, 4, { physioExercises: 'no', physioSkipReason: 'time' })]
+  assert.deepEqual(countExercises(entries, day(1), day(7), 5), { done: 3, part: 2, gentle: 1, strain: 1, planned: 5 })
+  assert.deepEqual(skipReasons(entries, day(1), day(7)), [{ reason: 'time', n: 1 }])
+})
+
+test('the gentle version is kept with the physio exercises only, and a backup keeps the feeling only with its answer', () => {
+  const list = cleanDecisions([
+    { kind: 'habit', text: 'Gainage', action: 'Exercices du kiné', perWeek: 5, gentle: '  Respiration,   5 min ' },
+    { kind: 'habit', text: 'Marcher', action: 'Marche courte', gentle: 'Marcher moins' },
+  ])
+  assert.equal(list?.[0]?.gentle, 'Respiration, 5 min')
+  assert.equal(list?.[1]?.gentle, undefined)
+  const r = sanitizeBackup({
+    entries: [
+      { date: day(1), painLevel: 4, physioExercises: 'done', physioStrain: true },
+      { date: day(2), painLevel: 4, physioExercises: 'part', physioGentle: true, physioSkipReason: 'tired' },
+      { date: day(3), painLevel: 4, physioExercises: 'no', physioStrain: true, physioGentle: true },
+    ],
+  })
+  assert.equal(r?.entries[0]?.physioStrain, true)
+  assert.equal(r?.entries[1]?.physioGentle, true)
+  assert.equal(r?.entries[1]?.physioSkipReason, 'tired')
+  assert.equal(r?.entries[2]?.physioStrain, undefined)
+  assert.equal(r?.entries[2]?.physioGentle, undefined)
 })

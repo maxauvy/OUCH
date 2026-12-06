@@ -15,7 +15,7 @@ import type { LoggedEntry, Medication, PastConsultation } from '../db/types.ts'
 import { daysBetween, shiftISO } from './dates.ts'
 import { mean } from './stats.ts'
 import { trialStatus, type LeadTrial, type TrialStatus } from './leadTrial.ts'
-import { exercisesPart } from './physio.ts'
+import { exercisesPart, isExercisesLabel } from './physio.ts'
 import { currentLabel } from './renamedSuggestions.ts'
 
 export const DECISION_KINDS = ['treatment', 'habit', 'trial', 'exam', 'other'] as const
@@ -31,6 +31,8 @@ export interface Decision {
   perWeek?: number
   /** A treatment: the registry entry it is about. */
   medicationId?: string
+  /** The physio's exercises (a habit on « Exercices du kiné »): the gentle version for a bad day, « Si ça va mal », in the person's words. */
+  gentle?: string
 }
 
 export const MAX_DECISIONS = 4
@@ -60,7 +62,8 @@ export function cleanDecisions(raw: unknown): Decision[] | undefined {
     if ((!text && !action) || (kind === 'trial' && !action)) continue
     const perWeek = kind === 'habit' && (PER_WEEK as readonly unknown[]).includes(d.perWeek) ? (d.perWeek as number) : undefined
     const medicationId = kind === 'treatment' && typeof d.medicationId === 'string' && d.medicationId ? d.medicationId : undefined
-    out.push({ kind, text: text || action, ...(action ? { action } : {}), ...(perWeek ? { perWeek } : {}), ...(medicationId ? { medicationId } : {}) })
+    const gentle = kind === 'habit' && action && isExercisesLabel(action) ? line(d.gentle, MAX_DECISION_LENGTH) : ''
+    out.push({ kind, text: text || action, ...(action ? { action } : {}), ...(perWeek ? { perWeek } : {}), ...(medicationId ? { medicationId } : {}), ...(gentle ? { gentle } : {}) })
     if (out.length === MAX_DECISIONS) break
   }
   return out.length ? out : undefined

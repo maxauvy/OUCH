@@ -410,17 +410,26 @@ export function buildDemoHistory(options: DemoOptions): DemoHistory {
       if (e.painLevel >= 7 || n % 5 === 3) {
         e.physioExercises = 'no'
         e.physioSkipReason = e.painLevel >= 7 ? 'pain' : (['time', 'tired', 'forgot'] as const)[n % 3]
+        // On some of the hardest days, the gentle version the physio planned: half a day, the reason kept.
+        if (e.painLevel >= 7 && n % 2 === 0) {
+          e.physioExercises = 'part'
+          e.physioGentle = true
+          e.positiveActions = [...(e.positiveActions ?? []), 'Exercices du kiné']
+        }
         continue
       }
       e.positiveActions = [...(e.positiveActions ?? []), 'Exercices du kiné']
       if (n % 6 === 1) e.physioExercises = 'part'
-      else e.physioExercises = 'done'
+      else {
+        e.physioExercises = 'done'
+        if (n % 7 === 2) e.physioStrain = true
+      }
     }
     physioSettings = {
       physioTracking: true,
       physioSeries: { total: 10, start: first },
       pastConsultations: [
-        { date: given, kind: 'kine', doctor: 'Mme Durand', notes: 'Gainage et étirements les jours sans séance. On refait le point dans trois semaines.', decisions: [{ kind: 'habit', text: 'Gainage et étirements, 15 min', action: 'Exercices du kiné', perWeek: 5 }] },
+        { date: given, kind: 'kine', doctor: 'Mme Durand', notes: 'Gainage et étirements les jours sans séance. On refait le point dans trois semaines.', decisions: [{ kind: 'habit', text: 'Gainage et étirements, 15 min', action: 'Exercices du kiné', perWeek: 5, gentle: 'Respiration et deux étirements doux, 5 min' }] },
       ],
     }
   }
@@ -509,6 +518,7 @@ export function buildDemoHistory(options: DemoOptions): DemoHistory {
 const EN_STRINGS: Record<string, string> = {
   'Méditation / respiration': 'Meditation / breathing', 'Marche courte': 'Short walk', 'Séance de kiné': 'Physio session', 'Exercices du kiné': 'Physio exercises',
   'Gainage et étirements, 15 min': 'Core work and stretching, 15 min',
+  'Respiration et deux étirements doux, 5 min': 'Breathing and two gentle stretches, 5 min',
   'Gainage et étirements les jours sans séance. On refait le point dans trois semaines.': 'Core work and stretching on the days without a session. We will review it in three weeks.',
   'Étirements doux': 'Gentle stretching', 'Bain / douche chaude': 'Warm bath / shower', 'Moment social agréable': 'Pleasant social time', 'Repos / sieste': 'Rest / nap',
   'Bonne journée, balade au parc avec les enfants.': 'Good day, walk in the park with the kids.',

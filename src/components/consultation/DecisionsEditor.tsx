@@ -40,6 +40,8 @@ export function DecisionsEditor({ decisions, onChange, entries, medications, tri
   const [action, setAction] = useState<string | null>(physio ? exercises : null)
   const [perWeek, setPerWeek] = useState<number | null>(physio ? 5 : 3)
   const [medicationId, setMedicationId] = useState('')
+  const [gentle, setGentle] = useState('')
+  const physioHabit = kind === 'habit' && !!action && isExercisesLabel(action)
   const actions = useMemo(() => {
     const list = actionChoices(entries, i18n.entryForm.positiveActionsSuggestions)
     return physio ? [exercises, ...list.filter((a) => !isExercisesLabel(a))].slice(0, 8) : list
@@ -57,9 +59,11 @@ export function DecisionsEditor({ decisions, onChange, entries, medications, tri
       ...((kind === 'habit' || kind === 'trial') && action ? { action } : {}),
       ...(kind === 'habit' && perWeek ? { perWeek } : {}),
       ...(kind === 'treatment' && medicationId ? { medicationId } : {}),
+      ...(physioHabit && gentle.trim() ? { gentle: gentle.trim().slice(0, MAX_DECISION_LENGTH) } : {}),
     }
     onChange([...decisions, d])
     setText('')
+    setGentle('')
     setAction(null)
     setMedicationId('')
   }
@@ -80,6 +84,7 @@ export function DecisionsEditor({ decisions, onChange, entries, medications, tri
               <span className="text-body flex-1 min-w-0">
                 {d.text}
                 {d.kind === 'habit' && d.perWeek ? <span style={{ color: 'var(--color-ink-muted)' }}> · {d.perWeek === 7 ? t.everyDay : format(t.perWeek, { n: d.perWeek }, language)}</span> : null}
+                {d.gentle ? <span className="block text-control" style={{ color: 'var(--color-ink-muted)' }}>{format(t.gentleShown, { text: d.gentle }, language)}</span> : null}
               </span>
               <button type="button" onClick={() => onChange(decisions.filter((_, j) => j !== k))} aria-label={`${t.remove} : ${d.text}`} className="w-11 h-11 flex items-center justify-center shrink-0" style={{ color: 'var(--color-ink-muted)' }}>
                 <IconX size={18} aria-hidden />
@@ -160,6 +165,17 @@ export function DecisionsEditor({ decisions, onChange, entries, medications, tri
               }
             }}
           />
+          {physioHabit && (
+            <>
+              <label htmlFor={`${ids}-gentle`} className="text-control font-semibold">
+                {t.gentleLabel}
+              </label>
+              <input id={`${ids}-gentle`} value={gentle} onChange={(e) => setGentle(e.target.value)} maxLength={MAX_DECISION_LENGTH} placeholder={t.gentlePlaceholder} aria-describedby={`${ids}-gentle-hint`} className={fieldClass} style={field} />
+              <p id={`${ids}-gentle-hint`} className="text-control" style={{ color: 'var(--color-ink-muted)' }}>
+                {t.gentleHint}
+              </p>
+            </>
+          )}
           <button type="button" onClick={add} disabled={!canAdd} className="btn-secondary self-start">
             {t.add}
           </button>

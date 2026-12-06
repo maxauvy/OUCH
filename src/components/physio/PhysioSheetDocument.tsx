@@ -163,7 +163,9 @@ export function PhysioSheetDocument({ input }: { input: PhysioSheetInput }) {
                 <p className="ps-big">
                   <b>{ex.planned ? format(t.exercisesDone, { done: nf(ex.done), planned: ex.planned }, language) : format(t.docExDoneNoPlan, { done: nf(ex.done) }, language)}</b>
                   {ex.part ? format(t.exercisesPart, { n: ex.part }, language) : ''}
+                  {ex.gentle ? format(t.exercisesGentle, { n: ex.gentle }, language) : ''}
                 </p>
+                {ex.strain > 0 && <p>{format(t.docStrain, { n: ex.strain, m: ex.done - ex.part / 2 }, language)}</p>}
                 <p className="ps-small">{ex.perWeek ? format(t.docExPlan, { text: ex.text, n: ex.perWeek, date: day(ex.given, 'd MMMM') }, language) : format(t.docExGiven, { text: ex.text, date: day(ex.given, 'd MMMM') }, language)}</p>
                 {ex.reasons.length > 0 && <p>{format(t.docWithout, { list: reasons(ex.reasons) }, language)}</p>}
               </>

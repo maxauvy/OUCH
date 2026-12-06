@@ -99,7 +99,8 @@ export function PhysioResultCard({ result, series, curve = false, onShow }: { re
   const ex = result.exercises
   const exText = ex
     ? (ex.count.planned ? format(t.exercisesDone, { done: nf(ex.count.done).replace(/[,.]0$/, ''), planned: ex.count.planned }, language) : format(t.exercisesDoneNoPlan, { done: nf(ex.count.done).replace(/[,.]0$/, '') }, language)) +
-      (ex.count.part ? format(t.exercisesPart, { n: ex.count.part }, language) : '')
+      (ex.count.part ? format(t.exercisesPart, { n: ex.count.part }, language) : '') +
+      (ex.count.gentle ? format(t.exercisesGentle, { n: ex.count.gentle }, language) : '')
     : null
   const reasons = result.reasons.map((r) => format(t.exercisesReason, { reason: t.reasons[r.reason].toLocaleLowerCase(), n: r.n }, language)).join(', ')
   const kept = !!series.kept
