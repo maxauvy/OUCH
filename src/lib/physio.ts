@@ -53,15 +53,46 @@ export function sessionDates(entries: readonly Pick<DailyEntry, 'date' | 'positi
   return [...days].sort()
 }
 
+/** Days without a session after which the next one starts a new series, and after which OUCH asks whether the sessions are over. */
+export const SERIES_GAP_DAYS = 21
+/** After « Pas encore », the days before « Tes séances de kiné sont finies ? » is asked again (once). */
+export const END_ASK_AGAIN_DAYS = 14
+/** Past this many days since the last session, the question is not asked any more: too far back for a result to mean much. */
+export const END_ASK_MAX_DAYS = 60
+
+/**
+ * The sessions of a series the person said was over: those up to the day they said so (`total`), then each one noted within three weeks of
+ * the one before, which carries the same series on. A longer gap ends it: the next session belongs to a new series.
+ */
+function closedRun(series: PhysioSeries, sessions: readonly string[]): string[] {
+  const list = sessions.filter((d) => d >= series.start)
+  const run = list.slice(0, series.total)
+  for (const d of list.slice(series.total)) {
+    if (!run.length || daysBetween(run[run.length - 1], d) > SERIES_GAP_DAYS) break
+    run.push(d)
+  }
+  return run
+}
+
+/** The sessions the series counts: all of them from its start, or for one said to be over, its sessions as above. */
+const seriesSessions = (series: PhysioSeries, sessions: readonly string[]) => (series.closed ? closedRun(series, sessions) : sessions.filter((d) => d >= series.start))
+
+/** How many sessions the series has: those planned, or for one said to be over, those it counted. */
+export const seriesTotal = (series: PhysioSeries, sessions: readonly string[]) => (series.closed ? closedRun(series, sessions).length || series.total : series.total)
+
 /** Where the series stands: the sessions since it started (up to today), against those planned. */
 export function seriesProgress(series: PhysioSeries | undefined, sessions: readonly string[], today: string): { done: number; total: number; start: string } | null {
   if (!series) return null
-  return { done: sessions.filter((d) => d >= series.start && d <= today).length, total: series.total, start: series.start }
+  return { done: seriesSessions(series, sessions).filter((d) => d <= today).length, total: seriesTotal(series, sessions), start: series.start }
 }
 
-/** The series kept from a choice of how many sessions: the same start when one runs, otherwise from the earliest of today and the appointment. */
+/** The series kept from a choice of how many sessions: the same start when one runs, otherwise from the earliest of today and the appointment. A
+ * number chosen by hand opens a series that was said to be over again. */
 export function withSeriesTotal(current: PhysioSeries | undefined, total: number, today: string, appointment?: string): PhysioSeries {
-  if (current) return { ...current, total }
+  if (current) {
+    const { closed: _closed, closedOn: _closedOn, ...rest } = current
+    return { ...rest, total }
+  }
   return { total, start: appointment && appointment < today ? appointment : today }
 }
 
@@ -234,7 +265,7 @@ export function physioBanner(input: {
   const seriesOn = !!progress && (progress.done < progress.total || pending || sessions.includes(today))
   // The series ended on an earlier day, not long ago: its result is ready, the ring is full.
   const end = seriesEnd(input.series, sessions)
-  const finished = !sessionToday && !!end && end < today && daysBetween(end, today) <= RESULT_DAYS
+  const finished = !sessionToday && !!end && !!input.series && resultFresh(input.series, end, today)
   const running = runningExercises(input.past, today)
   const exercises = !!running && running.date < today
   if (!sessionToday && !exercises && !seriesOn && !finished) return null
@@ -266,7 +297,60 @@ export const RESULT_GAP = 0.5
 /** The day of the series' last planned session, once they are all done; null while it runs or without a series. */
 export function seriesEnd(series: PhysioSeries | undefined, sessions: readonly string[]): string | null {
   if (!series) return null
+  if (series.closed) return closedRun(series, sessions).at(-1) ?? null
   return sessions.filter((d) => d >= series.start)[series.total - 1] ?? null
+}
+
+/** The day from which the result is shown for a week: the series' last session, or the day the person said it was over when that came later. */
+export const resultFrom = (series: Pick<PhysioSeries, 'closedOn'>, end: string) => (series.closedOn && series.closedOn > end ? series.closedOn : end)
+
+/** The result is ready and recent: the series ended before today, and its week on the day's page is not over. */
+export const resultFresh = (series: PhysioSeries, end: string, today: string) => end < today && daysBetween(resultFrom(series, end), today) <= RESULT_DAYS
+
+/**
+ * The sessions under way that no ended series counts, up to `to`: those of a series still running (fewer done than planned), or else the
+ * last sessions after the end of the last series, each within three weeks of the one before. Null when there are none: nothing to end.
+ */
+export function openSessions(series: PhysioSeries | undefined, sessions: readonly string[], to: string): { start: string; list: string[] } | null {
+  const upTo = sessions.filter((d) => d <= to)
+  const end = seriesEnd(series, upTo)
+  if (series && !end) {
+    const list = upTo.filter((d) => d >= series.start)
+    return list.length ? { start: series.start, list } : null
+  }
+  const after = upTo.filter((d) => !end || d > end)
+  if (!after.length) return null
+  let i = after.length - 1
+  while (i > 0 && daysBetween(after[i - 1], after[i]) <= SERIES_GAP_DAYS) i--
+  const list = after.slice(i)
+  return { start: list[0], list }
+}
+
+/**
+ * The series said to be over on `last`, one of its sessions: it counts the sessions under way up to that day. When they belong to the series
+ * kept (one still running), its start and what was kept with it stay; otherwise it is a new series from the first of them.
+ */
+export function closeSeries(series: PhysioSeries | undefined, sessions: readonly string[], last: string, today: string): PhysioSeries | null {
+  const open = openSessions(series, sessions, last)
+  if (!open) return null
+  const same = !!series && series.start === open.start
+  const base: PhysioSeries = same ? { ...series! } : { total: 1, start: open.start }
+  return { ...base, total: open.list.length, closed: true, closedOn: today }
+}
+
+/**
+ * « Tes séances de kiné sont finies ? »: the last session of those under way, when it is time to ask. Asked once at least two sessions are
+ * noted and three weeks have gone by without one (not past two months), then once more two weeks after « Pas encore »; never by itself.
+ */
+export function endQuestion(input: { series: PhysioSeries | undefined; sessions: readonly string[]; today: string; asked: { last: string; on: string; again?: true } | undefined }): { last: string; count: number } | null {
+  const { today, asked } = input
+  const open = openSessions(input.series, input.sessions, today)
+  if (!open || open.list.length < 2) return null
+  const last = open.list[open.list.length - 1]
+  const gap = daysBetween(last, today)
+  if (gap < SERIES_GAP_DAYS || gap > END_ASK_MAX_DAYS) return null
+  if (asked && asked.last === last && (asked.again || daysBetween(asked.on, today) < END_ASK_AGAIN_DAYS)) return null
+  return { last, count: open.list.length }
 }
 
 export type SeriesWay = 'lower' | 'same' | 'higher' | 'few'
@@ -316,7 +400,7 @@ export function seriesResult(input: { allEntries: readonly DailyEntry[]; past: r
   const running = runningExercises(input.past, end)
   const since = running ? (running.date >= series.start ? shiftISO(running.date, 1) : series.start) : null
   const exercises = running && since && since <= end ? { count: countExercises(input.allEntries, since, end, running.decision.perWeek), perWeek: running.decision.perWeek } : null
-  return { start: series.start, end, total: series.total, window, first, last, way, days, exercises, reasons: since && since <= end ? skipReasons(input.allEntries, since, end) : [] }
+  return { start: series.start, end, total: seriesTotal(series, sessions), window, first, last, way, days, exercises, reasons: since && since <= end ? skipReasons(input.allEntries, since, end) : [] }
 }
 
 /** What the page to give the physio holds: what « Pour ton kiné » shows, as of `today`. Everything is as noted, nothing read into it. */
@@ -369,7 +453,8 @@ export function physioSheet(input: { allEntries: readonly DailyEntry[]; past: re
   }
   const before = sessions.filter((d) => d < today)
   const sessionToday = sessions.includes(today) || appointmentOn(input.consultation, today)
-  const series_ = series ? { done: before.filter((d) => d >= series.start).length, total: series.total, start: series.start, today: sessionToday } : null
+  const progress = seriesProgress(series, before, today)
+  const series_ = progress ? { ...progress, today: sessionToday } : null
   let seriesExercises: PhysioSheet['seriesExercises'] = null
   if (series && running) {
     const since = running.date >= series.start ? shiftISO(running.date, 1) : series.start

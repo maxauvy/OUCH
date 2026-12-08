@@ -310,11 +310,17 @@ export function PhysioResultCard({ result, series, curve = false, onShow, goals 
               {t.resultShow}
             </button>
           )}
-          <button type="button" aria-pressed={kept} onClick={() => void updateSettings({ physioSeries: kept ? { total: series.total, start: series.start, ...(series.goalsEnd ? { goalsEnd: series.goalsEnd } : {}) } : { ...series, kept: true } })} className="btn-secondary">
+          <button type="button" aria-pressed={kept} onClick={() => void updateSettings({ physioSeries: kept ? unkept(series) : { ...series, kept: true } })} className="btn-secondary">
             {kept ? `✓ ${t.resultKept}` : t.resultKeep}
           </button>
         </div>
       )}
     </section>
   )
+}
+
+/** The series without what was kept for the doctor (the result and its question): the rest, such as the goals' last ratings, stays. */
+function unkept(series: PhysioSeries): PhysioSeries {
+  const { kept: _kept, question: _question, ...rest } = series
+  return rest
 }

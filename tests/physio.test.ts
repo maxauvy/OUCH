@@ -8,7 +8,7 @@ import { cleanDecisions } from '../src/lib/decisions.ts'
 import { currentActionKey, currentLabels } from '../src/lib/renamedSuggestions.ts'
 import { sanitizeBackup } from '../src/lib/backupSanitize.ts'
 import {
-  appointmentOn, cleanGoals, goalTracks, seriesQuestions, physioSheet, seriesEnd, seriesResult, aroundSessions, countExercises, physioBanner, skipReasons, medianPain, painWithExercises, physioActive, physioReport, runningExercises, seriesProgress, sessionDates, sinceLastSession, withSeriesTotal,
+  appointmentOn, cleanGoals, closeSeries, endQuestion, openSessions, resultFresh, seriesTotal, goalTracks, seriesQuestions, physioSheet, seriesEnd, seriesResult, aroundSessions, countExercises, physioBanner, skipReasons, medianPain, painWithExercises, physioActive, physioReport, runningExercises, seriesProgress, sessionDates, sinceLastSession, withSeriesTotal,
 } from '../src/lib/physio.ts'
 
 const D = '2026-11-03' // a Tuesday
@@ -353,4 +353,79 @@ test('the report gives the pain around the sessions of the period from 3 session
   const given: PastConsultation = { ...exercisesGiven, date: day(-1) }
   const withNo = entries.map((e, i) => (i === 2 ? { ...e, physioExercises: 'no' as const, physioSkipReason: 'pain' as const } : e))
   assert.deepEqual(physioReport({ ...base, entries: withNo, allEntries: withNo, past: [given], from: day(0) })?.exercises?.reasons, [{ reason: 'pain', n: 1 }])
+})
+
+test('« C\'était ma dernière séance » without a number planned: a new series from the first session of the run, closed on that day', () => {
+  // An old run, then a gap of more than three weeks, then the sessions under way.
+  const sessions = [day(-60), day(-50), day(0), day(7), day(14)]
+  assert.deepEqual(openSessions(undefined, sessions, day(14)), { start: day(0), list: [day(0), day(7), day(14)] })
+  const closed = closeSeries(undefined, sessions, day(14), day(14))
+  assert.deepEqual(closed, { total: 3, start: day(0), closed: true, closedOn: day(14) })
+  assert.equal(seriesEnd(closed!, sessions), day(14))
+  assert.deepEqual(seriesProgress(closed!, sessions, day(20)), { done: 3, total: 3, start: day(0) })
+  // Nothing under way any more: no link the next time.
+  assert.equal(openSessions(closed!, sessions, day(20)), null)
+})
+
+test('a series with a number planned, stopped early: the number becomes the sessions done, the start and what was kept stay', () => {
+  const sessions = [day(0), day(7), day(14), day(21)]
+  const series = { total: 10, start: day(0), goalsEnd: { g: 4 } }
+  assert.deepEqual(openSessions(series, sessions, day(21))?.list, sessions)
+  assert.deepEqual(closeSeries(series, sessions, day(21), day(22)), { total: 4, start: day(0), goalsEnd: { g: 4 }, closed: true, closedOn: day(22) })
+  // All planned sessions done: nothing to end by hand.
+  assert.equal(openSessions({ total: 4, start: day(0) }, sessions, day(21)), null)
+  // A number chosen by hand opens it again.
+  assert.deepEqual(withSeriesTotal({ total: 4, start: day(0), closed: true, closedOn: day(22) }, 6, day(23)), { total: 6, start: day(0) })
+})
+
+test('after the last session, one within three weeks carries the same series on and moves its end; a later one starts a new series', () => {
+  const closed = { total: 3, start: day(0), closed: true as const, closedOn: day(14) }
+  const within = [day(0), day(7), day(14), day(30)]
+  assert.equal(seriesTotal(closed, within), 4)
+  assert.equal(seriesEnd(closed, within), day(30))
+  assert.equal(openSessions(closed, within, day(30)), null)
+  const later = [day(0), day(7), day(14), day(40)]
+  assert.equal(seriesTotal(closed, later), 3)
+  assert.equal(seriesEnd(closed, later), day(14))
+  assert.deepEqual(openSessions(closed, later, day(40)), { start: day(40), list: [day(40)] })
+  assert.deepEqual(seriesProgress(closed, later, day(40)), { done: 3, total: 3, start: day(0) })
+})
+
+test('the result shows for a week from the last session, or from the day the series was said to be over when that came later', () => {
+  const series = { total: 3, start: day(0), closed: true as const, closedOn: day(35) }
+  assert.equal(resultFresh(series, day(14), day(35)), true)
+  assert.equal(resultFresh(series, day(14), day(42)), true)
+  assert.equal(resultFresh(series, day(14), day(43)), false)
+  assert.equal(resultFresh({ total: 3, start: day(0) }, day(14), day(14)), false)
+  assert.equal(resultFresh({ total: 3, start: day(0) }, day(14), day(21)), true)
+  assert.equal(resultFresh({ total: 3, start: day(0) }, day(14), day(22)), false)
+})
+
+test('« Tes séances de kiné sont finies ? »: after two sessions and three weeks without one, again two weeks after « Pas encore », then no more', () => {
+  const sessions = [day(0), day(7)]
+  const ask = (today: number, asked?: { last: string; on: string; again?: true }, series?: { total: number; start: string }) => endQuestion({ series, sessions, today: day(today), asked })
+  assert.equal(ask(27), null)
+  assert.deepEqual(ask(28), { last: day(7), count: 2 })
+  assert.equal(endQuestion({ series: undefined, sessions: [day(7)], today: day(28), asked: undefined }), null)
+  assert.equal(ask(68), null)
+  assert.equal(ask(35, { last: day(7), on: day(28) }), null)
+  assert.deepEqual(ask(42, { last: day(7), on: day(28) }), { last: day(7), count: 2 })
+  assert.equal(ask(60, { last: day(7), on: day(42), again: true }), null)
+  // A « Pas encore » for older sessions does not hold back the question about new ones.
+  assert.deepEqual(ask(28, { last: day(-30), on: day(-5), again: true }), { last: day(7), count: 2 })
+  // A series with a number planned, all done: its result says it, no question.
+  assert.equal(ask(28, undefined, { total: 2, start: day(0) }), null)
+  // A series with a number planned that stalled: asked too.
+  assert.deepEqual(ask(28, undefined, { total: 8, start: day(0) }), { last: day(7), count: 2 })
+  // Yes: the series ends on the last session, its result shows from today.
+  const closed = closeSeries(undefined, sessions, day(7), day(28))!
+  assert.deepEqual(closed, { total: 2, start: day(0), closed: true, closedOn: day(28) })
+  assert.equal(resultFresh(closed, seriesEnd(closed, sessions)!, day(28)), true)
+  assert.equal(endQuestion({ series: closed, sessions, today: day(28), asked: undefined }), null)
+})
+
+test('a series said to be over is restored from a backup, and so is « Pas encore »', () => {
+  const out = sanitizeBackup({ entries: [], settings: { physioSeries: { total: 3, start: day(0), closed: true, closedOn: day(14) }, physioEndAsk: { last: day(7), on: day(28), again: true } } } as never)
+  assert.deepEqual(out?.settings?.physioSeries, { total: 3, start: day(0), closed: true, closedOn: day(14) })
+  assert.deepEqual(out?.settings?.physioEndAsk, { last: day(7), on: day(28), again: true })
 })

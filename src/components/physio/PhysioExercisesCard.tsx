@@ -1,13 +1,15 @@
+import { useState } from 'react'
 import { format as formatDate } from 'date-fns'
 import { IconStretching } from '@tabler/icons-react'
 import type { DailyEntry, PhysioSkipReason, Settings } from '../../db/types'
 import { PHYSIO_SKIP_REASONS } from '../../db/types'
 import { format, useLanguage, useLocale, useTranslation } from '../../i18n'
 import { shiftISO } from '../../lib/dates'
-import { appointmentOn, exercisesDone, exercisesPart, hasSession, isExercisesLabel, isSessionLabel, runningExercises, SESSION_LABELS } from '../../lib/physio'
+import { appointmentOn, exercisesDone, exercisesPart, hasSession, isExercisesLabel, isSessionLabel, openSessions, runningExercises, SESSION_LABELS, sessionDates } from '../../lib/physio'
 import { SectionTitle } from '../ui/Card'
 import { Chip } from '../ui/Chip'
 import { Slider } from '../ui/Slider'
+import { PhysioLastSession, type LastBefore } from './PhysioLastSession'
 
 const EMPTY = 'var(--chip-bg, var(--color-surface-raised))'
 /** Where the card is, for the line under the title to bring it into view. */
@@ -32,13 +34,17 @@ export function PhysioExercisesCard({ date, local, setField, settings, allEntrie
   const t = useTranslation().physio
   const language = useLanguage()
   const { dateFnsLocale } = useLocale()
+  const [lastBefore, setLastBefore] = useState<LastBefore>(null)
   const found = runningExercises(settings.pastConsultations, date)
   const running = found && found.date < date ? found : null
   const actions = local.positiveActions ?? []
   const session = hasSession(local)
   const sessionRow = !session && appointmentOn(settings.consultation, date)
   const goals = session ? (settings.physioGoals ?? []) : []
-  if (!running && !sessionRow && !goals.length) return null
+  // The sessions with this day's own answer (fresher than the list): « C'était ma dernière séance » under a session noted while some are under way.
+  const sessions = sessionDates([...allEntries.filter((e) => e.date !== date), { date, positiveActions: actions }], settings.pastConsultations, date)
+  const lastOffer = session && !!openSessions(settings.physioSeries, sessions, date)?.list.includes(date)
+  if (!running && !sessionRow && !goals.length && !lastOffer && !lastBefore) return null
   const ratings = local.physioGoals ?? {}
   const rate = (id: string, v: number) => setField('physioGoals', { ...ratings, [id]: v })
   // A day of the gentle version is stored « in part », but it was « Pas aujourd'hui » for the person: the card shows it so.
@@ -120,6 +126,7 @@ export function PhysioExercisesCard({ date, local, setField, settings, allEntrie
             )}
           </div>
         )}
+        {(lastOffer || lastBefore) && <PhysioLastSession date={date} sessions={sessions} series={settings.physioSeries} before={lastBefore} setBefore={setLastBefore} />}
         {running && (
           <>
             <div className="flex items-start gap-3">
