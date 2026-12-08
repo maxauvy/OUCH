@@ -1,5 +1,5 @@
 import { summarizePainWords, type PainWordsSummary } from '../../lib/painWords'
-import type { DailyEntry, FlareFactor, LoggedEntry, Illness, IllnessDetails, MarkedFlare, Medication, OwnIndicator, PastConsultation, PhysioGoal, PhysioSeries } from '../../db/types'
+import type { DailyEntry, FlareFactor, LoggedEntry, Illness, IllnessDetails, MarkedFlare, Medication, OwnIndicator, PastConsultation, PhysioGoal, PhysioHome, PhysioSeries } from '../../db/types'
 import type { Language } from '../../i18n'
 import { canDetectFlares, detectFlares, flareDayCount, flareDaySet, flaresApply, type FlareEpisode } from '../../lib/flares'
 import { flareContext, type FlareContext } from '../../lib/flareContext'
@@ -52,7 +52,7 @@ interface ReportOptions {
   /** The appointments that took place (family doctor or pain clinic), for the list of what happened in the period */
   appointments?: PastConsultation[]
   /** « Suivi kiné » is on: the physio sessions and exercises of the period go on the report, with the series under way */
-  physio?: { series?: PhysioSeries; goals?: PhysioGoal[] }
+  physio?: { series?: PhysioSeries; goals?: PhysioGoal[]; home?: PhysioHome }
   /** The one-week trials: the weeks closed, and the one under way (kept if it is over) */
   leadTrials?: { history?: LeadTrial[]; current?: LeadTrial }
   /** The patient follows the morning stiffness (and it is offered): its description goes on the report */
@@ -185,7 +185,7 @@ export function buildReportData(allEntries: DailyEntry[], medications: Medicatio
       const a = lastDecided(options.appointments?.filter((x) => x.kind !== 'kine'), p.end)
       return a && a.date >= p.prevStart ? { date: a.date, follows: followDecisions(a.decisions!, a.date, p.end, entries, medications, [...(options.leadTrials?.history ?? []), ...(options.leadTrials?.current ? [options.leadTrials.current] : [])]) } : null
     })(),
-    physio: options.physio ? physioReport({ entries, allEntries, past: options.appointments, series: options.physio.series, goals: options.physio.goals, from: p.start, to: p.end }) : null,
+    physio: options.physio ? physioReport({ entries, allEntries, past: options.appointments, series: options.physio.series, goals: options.physio.goals, home: options.physio.home, from: p.start, to: p.end }) : null,
     goodDays: (() => {
       const reading = beforeGoodDays(
         entries.filter((e) => e.date <= options.end),

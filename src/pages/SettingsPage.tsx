@@ -1,4 +1,5 @@
 import { Fragment, useId, useState, type ReactNode } from 'react'
+import { PhysioHomeField } from '../components/physio/PhysioHomeField'
 import {
   IconBrush,
   IconCalendarHeart,
@@ -280,7 +281,11 @@ export function SettingsPage({ openBackup = false, onReplayTour }: { openBackup?
       id: 'physio',
       group: 'tracking',
       title: t.physio.settingTitle,
-      node: <SettingToggle icon={IconStretching} title={t.physio.settingTitle} helper={t.physio.settingHelper} checked={!!settings.physioTracking} onChange={(v) => updateSettings({ physioTracking: v })} />,
+      node: (
+        <SettingToggle icon={IconStretching} title={t.physio.settingTitle} helper={t.physio.settingHelper} checked={!!settings.physioTracking} onChange={(v) => updateSettings({ physioTracking: v })}>
+          {settings.physioTracking && <PhysioHomeField settings={settings} />}
+        </SettingToggle>
+      ),
     },
 
     // Ce que l'app fait pour moi

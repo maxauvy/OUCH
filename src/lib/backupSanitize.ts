@@ -66,7 +66,7 @@ import { cleanDecisions } from './decisions.ts'
 import { yearWishFromBackup } from './yearReview.ts'
 import { isISODate } from './dates.ts'
 import { sanitizeOwnIndicators, sanitizeOwnValues } from './ownIndicators.ts'
-import { cleanGoalRatings, cleanGoals, MAX_SERIES_QUESTION } from './physio.ts'
+import { cleanGoalRatings, cleanGoals, cleanHome, MAX_SERIES_QUESTION } from './physio.ts'
 import { noteFromBackup } from './goodDayNote.ts'
 import { FLARE_NOTE_MAX } from './sharedFlare.ts'
 import { cleanFactors, cleanNote, MAX_MARKED } from './markedFlares.ts'
@@ -561,6 +561,8 @@ export function sanitizeSettings(raw: unknown): LegacySettings | undefined {
     physioSeries: physioSeries(raw.physioSeries),
     physioGoals: cleanGoals(raw.physioGoals),
     physioEndAsk: physioEndAsk(raw.physioEndAsk),
+    physioHome: cleanHome(raw.physioHome),
+    physioHomeDeclined: isISODate(raw.physioHomeDeclined) ? raw.physioHomeDeclined : undefined,
     // Restored since 0.20: what was already seen or closed (so it does not all come back), the breathing screen's choices, the
     // calendar event already offered, the last backup, and the image for relatives.
     agendaReminder: agendaReminder(raw.agendaReminder),
