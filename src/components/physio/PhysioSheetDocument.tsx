@@ -29,10 +29,10 @@ export interface PhysioSheetInput {
 }
 
 /** A day's pain in a square of its weather colour, the figure inside (readable in greys too); the session day is ringed. */
-function Cell({ v, ring = false }: { v?: number; ring?: boolean }) {
+function Cell({ v, ring = false, label }: { v?: number; ring?: boolean; label?: string }) {
   return (
     <span className={`ps-cell${ring ? ' ps-ring' : ''}`} style={{ background: v === undefined ? '#f3eef9' : colorForPainValue(v), color: v === undefined ? '#6b7480' : v >= 6 ? '#ffffff' : '#1f1d44' }}>
-      {v ?? '–'}
+      {v === undefined ? '–' : (label ?? v)}
     </span>
   )
 }
@@ -65,6 +65,9 @@ export function PhysioSheetDocument({ input }: { input: PhysioSheetInput }) {
   const reasons = (list: { reason: keyof typeof t.reasons; n: number }[]) => list.map((r) => format(t.exercisesReason, { reason: t.reasons[r.reason].toLocaleLowerCase(), n: r.n }, language)).join(', ')
   const ex = sheet.exercises
   const r = sheet.result
+  const h = sheet.home
+  // The last 5 weeks: the column of the sheet holds no more next to the end of the series.
+  const homeWeeks = h?.weeks.slice(-5) ?? []
 
   return (
     <section className="report-page ps">
@@ -153,6 +156,61 @@ export function PhysioSheetDocument({ input }: { input: PhysioSheetInput }) {
               <p className="ps-small">{t.aroundNone}</p>
             )}
           </section>
+          {h && (
+            <section className="r-card">
+              <h2 className="r-h2">
+                {t.reportHomeTitle} <span className="ps-hint">{format(t.docHomeSince, { date: day(h.start, 'd MMMM') }, language)}</span>
+              </h2>
+              {(h.pain !== null || h.perWeekDone !== null) && (
+                <p>
+                  {[
+                    h.pain === null ? '' : h.way && h.reference ? format(t.reportHomePainRef, { v: nf(h.pain), ref: nf(h.reference.mean), way: t.reportHomeWays[h.way] }, language) : format(t.reportHomePain, { v: nf(h.pain) }, language),
+                    h.perWeekDone === null ? '' : format(h.perWeek ? t.reportHomeExercises : t.reportHomeExercisesNoPlan, { v: nf(h.perWeekDone), n: h.perWeek ?? 0 }, language),
+                  ]
+                    .filter(Boolean)
+                    .join(' ')}
+                </p>
+              )}
+              <table className="ps-cells ps-home">
+                <thead>
+                  <tr>
+                    <td />
+                    {h.reference && <th scope="col">{t.reportHomeRef}</th>}
+                    {homeWeeks.map((w) => (
+                      <th key={w.start} scope="col">
+                        {w.current ? t.reportHomeCurrent : day(w.start, 'd MMM').replace('.', '')}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">{t.reportHomeRowExercises}</th>
+                    {h.reference && <td>–</td>}
+                    {homeWeeks.map((w) => (
+                      <td key={w.start} className="num">
+                        <b>{nf(w.done)}</b>
+                        {h.perWeek ? ` / ${h.perWeek}` : ''}
+                      </td>
+                    ))}
+                  </tr>
+                  <tr>
+                    <th scope="row">{t.reportHomeRowPain}</th>
+                    {h.reference && (
+                      <td>
+                        <Cell v={h.reference.mean} label={nf(h.reference.mean)} />
+                      </td>
+                    )}
+                    {homeWeeks.map((w) => (
+                      <td key={w.start}>
+                        <Cell v={w.pain ?? undefined} label={w.pain === null ? undefined : nf(w.pain)} />
+                      </td>
+                    ))}
+                  </tr>
+                </tbody>
+              </table>
+            </section>
+          )}
         </div>
 
         <div className="ps-col">

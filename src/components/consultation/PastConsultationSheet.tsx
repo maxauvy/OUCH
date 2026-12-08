@@ -6,7 +6,9 @@ import { updateSettings } from '../../db'
 import type { PastConsultation, Settings } from '../../db/types'
 import { MAX_NOTES_LENGTH, withoutPast, withPastDecisions } from '../../lib/consultation'
 import type { Decision } from '../../lib/decisions'
-import { useLoggedEntries } from '../../hooks/useEntries'
+import { useAllEntries, useLoggedEntries } from '../../hooks/useEntries'
+import { PhysioLastSession, type LastBefore } from '../physio/PhysioLastSession'
+import { openSessions, sessionDates } from '../../lib/physio'
 import { useMedications } from '../../hooks/useMedications'
 import { DecisionsEditor } from './DecisionsEditor'
 import { archiveTrial, newTrial } from '../../lib/leadTrial'
@@ -25,6 +27,12 @@ export function PastConsultationSheet({ settings, past, onClose }: { settings: S
   const [notes, setNotes] = useState(past.notes ?? '')
   const [decisions, setDecisions] = useState<Decision[]>(past.decisions ?? [])
   const entries = useLoggedEntries()
+  const allEntries = useAllEntries()
+  // A physio session under way: « C'était ma dernière séance » here too, the series ending on this appointment.
+  const [lastBefore, setLastBefore] = useState<LastBefore>(null)
+  const sessions = physio && past.kind === 'kine' && allEntries ? sessionDates(allEntries, settings.pastConsultations, todayISO()) : []
+  // Only on the latest session under way: a series ends on its last session.
+  const lastOffer = openSessions(settings.physioSeries, sessions, todayISO())?.list.at(-1) === past.date
   const medications = useMedications()
   const day = formatDate(new Date(past.date + 'T00:00:00'), 'd MMMM yyyy', { locale: dateFnsLocale })
   const who = [kindLabel(past.kind, t), past.doctor].filter(Boolean).join(' · ')
@@ -58,6 +66,7 @@ export function PastConsultationSheet({ settings, past, onClose }: { settings: S
           {who}
         </p>
       </div>
+      {(lastOffer || lastBefore) && <PhysioLastSession date={past.date} sessions={sessions} series={settings.physioSeries} before={lastBefore} setBefore={setLastBefore} />}
       {past.questions && past.questions.length > 0 && (
         <div>
           <h3 className="text-caption font-semibold mb-1">{t.pastQuestions}</h3>

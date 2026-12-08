@@ -158,3 +158,23 @@
   top: 0;
   pointer-events: none;
 }
+.report .ps-hint {
+  font-weight: 400;
+  font-size: 11px;
+  color: var(--r-muted);
+  text-transform: none;
+  letter-spacing: 0;
+}
+/* « Programme à la maison »: one column per week, the end of the series first as a landmark. */
+.report .ps-home {
+  margin-top: 4px;
+}
+.report .ps-home th[scope='col'] {
+  white-space: normal;
+  line-height: 1.15;
+  vertical-align: bottom;
+}
+.report .ps-home td {
+  font-size: 11px;
+  white-space: nowrap;
+}

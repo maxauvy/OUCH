@@ -150,7 +150,7 @@ export function cleanHome(raw: unknown): PhysioHome | undefined {
   if (!exercises.length || !iso(r.start)) return undefined
   const perWeek = typeof r.perWeek === 'number' && Number.isInteger(r.perWeek) && r.perWeek >= 1 && r.perWeek <= 7 ? r.perWeek : undefined
   const gentle = line(r.gentle)
-  return { exercises, start: r.start as string, ...(perWeek ? { perWeek } : {}), ...(gentle ? { gentle } : {}), ...(iso(r.stopped) ? { stopped: r.stopped as string } : {}) }
+  return { exercises, start: r.start as string, ...(perWeek ? { perWeek } : {}), ...(gentle ? { gentle } : {}), ...(iso(r.stopped) ? { stopped: r.stopped as string } : {}), ...(r.kept === true ? { kept: true as const } : {}) }
 }
 
 export interface ExercisesCount {
@@ -230,6 +230,8 @@ export interface PhysioReport {
   goals?: GoalTrack[]
   /** The patient's question for the doctor, kept with the result. */
   question?: string
+  /** « Ton programme à la maison » read week by week, when the patient kept it for the doctor and it ran in the period. */
+  home?: HomeReading
 }
 
 export function physioReport(input: { entries: readonly LoggedEntry[]; allEntries: readonly DailyEntry[]; past: readonly PastConsultation[] | undefined; series: PhysioSeries | undefined; from: string; to: string; goals?: readonly PhysioGoal[]; home?: PhysioHome }): PhysioReport | null {
@@ -257,10 +259,14 @@ export function physioReport(input: { entries: readonly LoggedEntry[]; allEntrie
   const kept = input.series?.kept ? seriesResult({ allEntries: input.allEntries, past: input.past, series: input.series, today: to }) : null
   const result = kept && kept.end >= from ? kept : null
   const goals = goalTracks({ goals: input.goals, allEntries: input.allEntries, sessions, series: input.series, today: to }).filter((g) => g.points.length + (g.end !== undefined ? 1 : 0) >= 2 && (g.points.at(-1)?.date ?? to) >= from)
-  if (!inPeriod && !exercises && !result && !goals.length) return null
+  // A programme stopped in the period is read up to the day before it stopped.
+  const homeTo = input.home?.stopped && input.home.stopped <= to ? shiftISO(input.home.stopped, -1) : to
+  const homeRead = input.home?.kept && input.home.start <= homeTo ? homeReading({ allEntries: input.allEntries, past: input.past, series: input.series, home: { ...input.home, stopped: undefined }, today: homeTo }) : null
+  const home = homeRead && homeRead.weeks.some((w) => shiftISO(w.start, 6) >= from) ? homeRead : null
+  if (!inPeriod && !exercises && !result && !goals.length && !home) return null
   const therapist = [...(input.past ?? [])].filter((p) => p.kind === 'kine' && p.doctor).sort((a, b) => b.date.localeCompare(a.date))[0]?.doctor
   const question = result && input.series?.question?.trim()
-  return { sessions: inPeriod, series: seriesProgress(input.series, sessions, to), ...(therapist ? { therapist } : {}), exercises, ...(around ? { around } : {}), ...(result ? { result } : {}), ...(goals.length ? { goals } : {}), ...(question ? { question } : {}) }
+  return { sessions: inPeriod, series: seriesProgress(input.series, sessions, to), ...(therapist ? { therapist } : {}), exercises, ...(around ? { around } : {}), ...(result ? { result } : {}), ...(goals.length ? { goals } : {}), ...(question ? { question } : {}), ...(home ? { home } : {}) }
 }
 
 /** A physio appointment is noted for that day (the next appointment, in Consultation). */
@@ -469,6 +475,8 @@ export interface PhysioSheet {
   result: SeriesResult | null
   /** The person's goals with at least one rating. */
   goals: GoalTrack[]
+  /** « Ton programme à la maison » under way, read week by week (as on the screen, kept for the doctor or not). */
+  home: HomeReading | null
 }
 
 export function physioSheet(input: { allEntries: readonly DailyEntry[]; past: readonly PastConsultation[] | undefined; consultation: Pick<Consultation, 'date' | 'kind'> | undefined; series: PhysioSeries | undefined; today: string; goals?: readonly PhysioGoal[]; home?: PhysioHome }): PhysioSheet {
@@ -523,6 +531,7 @@ export function physioSheet(input: { allEntries: readonly DailyEntry[]; past: re
     seriesExercises,
     result: seriesResult({ allEntries, past, series, today }),
     goals: goalTracks({ goals: input.goals, allEntries, sessions, series, today }).filter((g) => g.points.length || g.end !== undefined),
+    home: homeReading({ allEntries, past, series, home: input.home, today }),
   }
 }
 

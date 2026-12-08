@@ -1,4 +1,6 @@
 import { format as formatDate } from 'date-fns'
+import { updateSettings } from '../../db'
+import type { PhysioHome } from '../../db/types'
 import { format, useLanguage, useLocale, useTranslation } from '../../i18n'
 import type { HomeReading } from '../../lib/physio'
 import { PainCell } from './PainCell'
@@ -26,9 +28,9 @@ function Dots({ done, slots }: { done: number; slots: number }) {
 /**
  * On « Pour ton kiné », while « Ton programme à la maison » runs: a sentence on the pain since the end of the series (when there was one), the
  * exercises a week on average, then one line per week (the exercises as dots against those planned, the week's mean pain), the end of the
- * series first as a landmark. Everything as noted; the physio judges.
+ * series first as a landmark. Everything as noted; the physio judges. « Garder pour mon médecin » puts the same reading in the doctor's report.
  */
-export function PhysioHomeWeeks({ reading }: { reading: HomeReading }) {
+export function PhysioHomeWeeks({ reading, home }: { reading: HomeReading; home: PhysioHome }) {
   const t = useTranslation().physio
   const language = useLanguage()
   const { dateFnsLocale, intlLocale } = useLocale()
@@ -96,6 +98,16 @@ export function PhysioHomeWeeks({ reading }: { reading: HomeReading }) {
       <p className="text-caption" style={{ color: 'var(--color-ink-muted)' }}>
         {t.homeReadHint}
       </p>
+      <div>
+        <button type="button" aria-pressed={!!home.kept} onClick={() => void updateSettings({ physioHome: home.kept ? unkept(home) : { ...home, kept: true } })} className="btn-secondary">
+          {home.kept ? `✓ ${t.resultKept}` : t.resultKeep}
+        </button>
+      </div>
     </section>
   )
+}
+
+function unkept(home: PhysioHome): PhysioHome {
+  const { kept: _kept, ...rest } = home
+  return rest
 }
