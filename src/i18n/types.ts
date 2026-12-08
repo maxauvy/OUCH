@@ -3166,6 +3166,32 @@ export interface Translations {
     homeAskNo: string
     homeAskNote: string
     homeAskDone: string
+    /** « Ton programme à la maison » on « Pour ton kiné ». `{{date}}` */
+    homeReadSince: string
+    /** The pain since, against the end of the series. */
+    homeReadWay: { lower: string; same: string; higher: string }
+    /** `{{v}}` */
+    homeReadPain: string
+    homeReadFirst: string
+    /** `{{v}}` times a week on average, `{{n}}` planned */
+    homeReadExercises: string
+    /** `{{v}}` */
+    homeReadExercisesNoPlan: string
+    /** `{{n}}` */
+    homeReadColPlanned: string
+    homeReadCol: string
+    homeReadColPain: string
+    homeReadRef: string
+    /** `{{date}}`, `{{pain}}` */
+    homeReadRefLabel: string
+    /** `{{date}}` */
+    homeReadWeek: string
+    homeReadCurrent: string
+    /** `{{week}}`, `{{done}}`, `{{n}}`, `{{pain}}` */
+    homeReadRowLabel: string
+    /** `{{week}}`, `{{done}}`, `{{pain}}` */
+    homeReadRowLabelNoPlan: string
+    homeReadHint: string
     bannerEyebrow: string
     /** `{{name}}` */
     bannerEyebrowWith: string
