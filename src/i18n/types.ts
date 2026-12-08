@@ -3343,6 +3343,8 @@ export interface Translations {
     reportHomeWeek: string
     reportHomeRowExercises: string
     reportHomeRowPain: string
+    /** `{{date}}`: the programme's first day, on the A4 sheet for the physio */
+    docHomeSince: string
     /** Under « Approches non médicamenteuses » when the physio actions moved to their block */
     reportNonDrugMoved: string
     reportTile: string

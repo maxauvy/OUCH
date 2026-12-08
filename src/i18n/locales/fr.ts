@@ -3515,6 +3515,7 @@ const fr: Translations = {
     reportHomeWeek: 'sem. du {{date}}',
     reportHomeRowExercises: 'exercices',
     reportHomeRowPain: 'douleur',
+    docHomeSince: 'depuis le {{date}}, par semaine',
     reportNonDrugMoved: 'Les séances et les exercices du kiné sont dans « Kinésithérapie », plus bas.',
     reportCaveat: 'Noté par le patient ; un jour d’exercices « en partie » compte pour moitié. Un écart entre jours avec et sans exercices peut venir d’autre chose : les jours où l’on va mieux, on en fait souvent plus.',
     reportTile: 'Rapport pour ton médecin',

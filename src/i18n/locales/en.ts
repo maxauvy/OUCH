@@ -3510,6 +3510,7 @@ const en: Translations = {
     reportHomeWeek: 'week of {{date}}',
     reportHomeRowExercises: 'exercises',
     reportHomeRowPain: 'pain',
+    docHomeSince: 'since {{date}}, by week',
     reportNonDrugMoved: 'The physio sessions and exercises are under “Physiotherapy”, below.',
     reportCaveat: 'Noted by the patient; a day of exercises done “in part” counts as half. A gap between days with and without exercises can come from something else: on better days, people often do more.',
     reportTile: 'Report for your doctor',

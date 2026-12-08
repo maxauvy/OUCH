@@ -504,3 +504,15 @@ test('the doctor report reads the home programme week by week only when the pati
   // Kept for the doctor survives a backup.
   assert.deepEqual(cleanHome({ ...home, kept: true }), { ...home, kept: true })
 })
+
+test('the A4 sheet for the physio carries the home programme week by week while it runs, kept for the doctor or not', () => {
+  const entries: DailyEntry[] = []
+  for (let n = 0; n <= 14; n++) entries.push(entry(n, 5, n % 7 === 0 ? session : {}))
+  for (let n = 15; n <= 31; n++) entries.push(entry(n, 3, [15, 17, 19, 22, 24, 26].includes(n) ? done : {}))
+  const base = { allEntries: entries, past: undefined, consultation: undefined, series: { total: 3, start: day(0) }, today: day(31) }
+  const home = { exercises: ['Gainage'], perWeek: 3, start: day(15) }
+  assert.equal(physioSheet({ ...base, home })?.home?.weeks.length, 3)
+  assert.equal(physioSheet({ ...base, home })?.home?.way, 'lower')
+  assert.equal(physioSheet(base).home, null)
+  assert.equal(physioSheet({ ...base, home: { ...home, stopped: day(30) } }).home, null)
+})

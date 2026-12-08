@@ -475,6 +475,8 @@ export interface PhysioSheet {
   result: SeriesResult | null
   /** The person's goals with at least one rating. */
   goals: GoalTrack[]
+  /** « Ton programme à la maison » under way, read week by week (as on the screen, kept for the doctor or not). */
+  home: HomeReading | null
 }
 
 export function physioSheet(input: { allEntries: readonly DailyEntry[]; past: readonly PastConsultation[] | undefined; consultation: Pick<Consultation, 'date' | 'kind'> | undefined; series: PhysioSeries | undefined; today: string; goals?: readonly PhysioGoal[]; home?: PhysioHome }): PhysioSheet {
@@ -529,6 +531,7 @@ export function physioSheet(input: { allEntries: readonly DailyEntry[]; past: re
     seriesExercises,
     result: seriesResult({ allEntries, past, series, today }),
     goals: goalTracks({ goals: input.goals, allEntries, sessions, series, today }).filter((g) => g.points.length || g.end !== undefined),
+    home: homeReading({ allEntries, past, series, home: input.home, today }),
   }
 }
 
