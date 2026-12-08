@@ -630,6 +630,9 @@ export interface Settings {
   /** « Suivi kiné »: what the person would like to be able to do again (« Ton objectif »), up to three, in their words. Rated on session days
    * from 0 (impossible) to 10 (as before), as in the physios' Patient-Specific Functional Scale. Kept from one series to the next; restored from a backup. */
   physioGoals?: PhysioGoal[]
+  /** « Suivi kiné »: « Pas encore » answered to « Tes séances de kiné sont finies ? », for the sessions ending on `last`: asked again two weeks
+   * after `on`, once (`again` then set), and no more for those sessions. Restored from a backup. */
+  physioEndAsk?: { last: string; on: string; again?: true }
   /** The person's own indicators, named with their words (see lib/ownIndicators.ts). A retired one stays listed, so its days still read. Restored from a backup. */
   ownIndicators?: OwnIndicator[]
 }
@@ -670,6 +673,11 @@ export interface PhysioSeries {
   goalsEnd?: Record<string, number>
   /** A question for the doctor, picked or written under the end-of-series result: it goes with the result kept for the doctor. */
   question?: string
+  /** The person said the series was over (« C'était ma dernière séance », or yes to « Tes séances de kiné sont finies ? »): `total` is then the
+   * sessions done by that day, and a session noted within three weeks of the one before still counts in this series (see lib/physio.ts). */
+  closed?: true
+  /** The day the person said so: the result is shown for a week from that day when it came after the last session. */
+  closedOn?: string
 }
 
 /** « Ton objectif »: something the person would like to be able to do again, in their words. */

@@ -333,7 +333,13 @@ function physioSeries(v: unknown): PhysioSeries | undefined {
   if (!isRecord(v) || !isISODate(v.start) || typeof v.total !== 'number' || !Number.isInteger(v.total) || v.total < 1 || v.total > 60) return undefined
   const goalsEnd = cleanGoalRatings(v.goalsEnd)
   const question = typeof v.question === 'string' ? v.question.replace(/\s+/g, ' ').trim().slice(0, MAX_SERIES_QUESTION) : ''
-  return { total: v.total, start: v.start, ...(v.kept === true ? { kept: true as const } : {}), ...(goalsEnd ? { goalsEnd } : {}), ...(question ? { question } : {}) }
+  return { total: v.total, start: v.start, ...(v.kept === true ? { kept: true as const } : {}), ...(goalsEnd ? { goalsEnd } : {}), ...(question ? { question } : {}), ...(v.closed === true ? { closed: true as const } : {}), ...(isISODate(v.closedOn) ? { closedOn: v.closedOn } : {}) }
+}
+
+/** « Tes séances de kiné sont finies ? » answered « Pas encore »: for which last session, on which day, and whether it was the second time. */
+function physioEndAsk(v: unknown): Settings['physioEndAsk'] {
+  if (!isRecord(v) || !isISODate(v.last) || !isISODate(v.on)) return undefined
+  return { last: v.last, on: v.on, ...(v.again === true ? { again: true as const } : {}) }
 }
 
 function leadChoices(v: unknown): LeadChoices | undefined {
@@ -554,6 +560,7 @@ export function sanitizeSettings(raw: unknown): LegacySettings | undefined {
     flareImageNote: str(raw.flareImageNote, FLARE_NOTE_MAX),
     physioSeries: physioSeries(raw.physioSeries),
     physioGoals: cleanGoals(raw.physioGoals),
+    physioEndAsk: physioEndAsk(raw.physioEndAsk),
     // Restored since 0.20: what was already seen or closed (so it does not all come back), the breathing screen's choices, the
     // calendar event already offered, the last backup, and the image for relatives.
     agendaReminder: agendaReminder(raw.agendaReminder),

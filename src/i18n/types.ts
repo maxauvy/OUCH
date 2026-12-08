@@ -3119,6 +3119,25 @@ export interface Translations {
     cardHard: string
     sessionRow: string
     sessionAsk: string
+    /** Under a session noted today, while sessions are under way: the person says the series is over. */
+    lastSession: string
+    lastTitle: string
+    /** `{{n}}` sessions, `{{from}}` and `{{to}}` short dates */
+    lastCount: string
+    /** `{{to}}` short date: a single session */
+    lastCountOne: string
+    lastNext: string
+    lastYes: string
+    lastNo: string
+    lastDone: string
+    lastUndo: string
+    /** On the day's page, three weeks after the last session under way. */
+    endAskTitle: string
+    /** `{{date}}` long date of the last session */
+    endAskText: string
+    endAskYes: string
+    endAskNo: string
+    endAskHint: string
     bannerEyebrow: string
     /** `{{name}}` */
     bannerEyebrowWith: string

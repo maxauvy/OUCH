@@ -6,6 +6,10 @@ Chaque version est aussi une [release GitHub](https://github.com/maxauvy/OUCH/re
 
 ## [Non publié]
 
+### Ajouté
+- **Suivi kiné : finir une série, même sans connaître le nombre de séances.** Le jour d'une séance, la carte du kiné propose un lien discret, « C'était ma dernière séance ». Une courte confirmation dit ce qui vient ensuite, et « Annuler » reste possible. La série se ferme sur cette séance : sans nombre prévu, elle commence à la première séance notée ; avec un nombre, il est ramené aux séances faites. Le bilan de fin de série arrive le lendemain. Une séance notée dans les trois semaines qui suivent compte encore dans la même série, et le bilan se recalcule ; au-delà, c'est une nouvelle série.
+- **« Tes séances de kiné sont finies ? »** Après au moins deux séances et trois semaines sans séance, une carte pose la question sur Aujourd'hui (pas un jour difficile). « Oui, c'est fini » ferme la série et montre le bilan. « Pas encore » ne change rien : la question revient une seule fois, deux semaines plus tard. OUCH ne ferme jamais une série tout seul.
+
 ## [0.24.0] - 2026-12-06
 
 Le suivi kiné sort de l'accès anticipé, et un essai en cours se voit enfin sur Aujourd'hui.
