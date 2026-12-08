@@ -38,7 +38,7 @@ import { DEFAULT_REVIEW_OPTIONS, type TreatmentReview } from '../../lib/treatmen
 import { CONTEXT_KEYS, type ContextKey, type TreatmentEvent } from '../../lib/flareContext'
 import { PainCalendar, PainChart, PainHistogram, SmallMultiple, TreatmentTimeline } from './ReportCharts'
 import { MIX_COLORS, R, RELIEF_COLORS, rampColor } from './reportColors'
-import { isExercisesLabel, isSessionLabel } from '../../lib/physio'
+import { isExercisesLabel, isSessionLabel, type HomeReading } from '../../lib/physio'
 import { SYMPTOMS, type ReportData } from './reportData'
 import type { ReportFormat } from './reportFormat'
 import { REFERENCES } from '../../lib/references'
@@ -2058,6 +2058,14 @@ function PhysioBlock({ d }: { d: ReportData }) {
   const goalLines = physio.goals?.map((g) => <p key={g.goal.id}>{f.format(t.reportGoal, { text: g.goal.text, first: g.first ?? '–', last: g.last ?? '–', when: t.reportGoalWhen[g.end !== undefined ? 'end' : 'last'] })}</p>)
   // Shown once: not when it is already among the questions for the appointment.
   const question = physio.question && !agendaItems(d).includes(physio.question) && <p className="r-quote">{f.format(t.reportQuestion, { q: physio.question })}</p>
+  const h = physio.home
+  const homeSince = h && f.format(t.reportHomeSince, { date: f.fullDate(h.start) })
+  const homeFigures = h && [
+    h.pain === null ? '' : h.way && h.reference ? f.format(t.reportHomePainRef, { v: f.nf(h.pain), ref: f.nf(h.reference.mean), way: t.reportHomeWays[h.way] }) : f.format(t.reportHomePain, { v: f.nf(h.pain) }),
+    h.perWeekDone === null ? '' : f.format(h.perWeek ? t.reportHomeExercises : t.reportHomeExercisesNoPlan, { v: f.nf(h.perWeekDone), n: h.perWeek ?? 0 }),
+  ]
+    .filter(Boolean)
+    .join(' ')
   const caveat = (
     <p className="r-small">
       {gp ? t.reportCaveatShort : t.reportCaveat}
@@ -2073,6 +2081,11 @@ function PhysioBlock({ d }: { d: ReportData }) {
         {resultLine}
         {goalLines}
         {ex && <p>{exercisesLine}</p>}
+        {h && (
+          <p>
+            <b>{t.reportHomeTitle}</b> ({homeSince}). {homeFigures}
+          </p>
+        )}
         {question}
         {caveat}
       </div>
@@ -2144,9 +2157,67 @@ function PhysioBlock({ d }: { d: ReportData }) {
           </table>
         </>
       )}
+      {h && (
+        <>
+          <H level={3}>
+            {t.reportHomeTitle} <span className="r-hint">{homeSince}</span>
+          </H>
+          {homeFigures && <p>{homeFigures}</p>}
+          <HomeWeeksTable h={h} d={d} />
+        </>
+      )}
       {question}
       {caveat}
     </div>
+  )
+}
+
+/** The home programme week by week, for the CETD report: the end of the series first as a landmark, then each week's exercises and mean pain. */
+function HomeWeeksTable({ h, d }: { h: HomeReading; d: ReportData }) {
+  const { f } = d
+  const t = getTranslations(d.options.language).physio
+  const swatch = (v: number | null) =>
+    v === null ? (
+      <span className="r-faint">–</span>
+    ) : (
+      <span className="r-cell num">
+        <i aria-hidden style={{ background: rampColor(v) }} />
+        {f.nf(v)}
+      </span>
+    )
+  return (
+    <table className="r-around r-home">
+      <thead>
+        <tr>
+          <td />
+          {h.reference && <th scope="col">{t.reportHomeRef}</th>}
+          {h.weeks.map((w) => (
+            <th key={w.start} scope="col">
+              {w.current ? t.reportHomeCurrent : f.format(t.reportHomeWeek, { date: f.dayMonth(w.start) })}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">{t.reportHomeRowExercises}</th>
+          {h.reference && <td className="r-faint">–</td>}
+          {h.weeks.map((w) => (
+            <td key={w.start} className="num">
+              {f.nfx(w.done)}
+              {h.perWeek ? <span className="r-faint"> / {h.perWeek}</span> : null}
+            </td>
+          ))}
+        </tr>
+        <tr>
+          <th scope="row">{t.reportHomeRowPain}</th>
+          {h.reference && <td>{swatch(h.reference.mean)}</td>}
+          {h.weeks.map((w) => (
+            <td key={w.start}>{swatch(w.pain)}</td>
+          ))}
+        </tr>
+      </tbody>
+    </table>
   )
 }
 

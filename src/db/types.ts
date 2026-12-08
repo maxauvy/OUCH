@@ -699,6 +699,8 @@ export interface PhysioHome {
   start: string
   /** The day the person stopped it: from that day no exercises are asked, those given at an earlier appointment included. */
   stopped?: string
+  /** Kept for the doctor (« Garder pour mon médecin » under its weeks): the report then reads it week by week. */
+  kept?: true
 }
 
 /** « Ton objectif »: something the person would like to be able to do again, in their words. */

@@ -27,7 +27,7 @@ export function PhysioLastSession({ date, sessions, series, before, setBefore }:
   if (before)
     return (
       <p className="text-caption flex flex-wrap items-center gap-x-2" role="status" style={{ color: 'var(--color-ink-muted)' }}>
-        {t.lastDone}
+        {date < todayISO() ? t.lastDoneNow : t.lastDone}
         <button
           type="button"
           className="text-caption font-semibold underline underline-offset-2 min-h-11"
@@ -71,7 +71,7 @@ export function PhysioLastSession({ date, sessions, series, before, setBefore }:
       <p className="text-body font-semibold">{t.lastTitle}</p>
       <p className="text-control">{count}</p>
       <p className="text-caption" style={{ color: 'var(--color-ink-muted)' }}>
-        {t.lastNext}
+        {date < todayISO() ? t.lastNextNow : t.lastNext}
       </p>
       <div className="flex flex-wrap gap-2">
         <button type="button" className="btn-primary" onClick={close}>

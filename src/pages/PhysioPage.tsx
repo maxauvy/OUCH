@@ -107,7 +107,7 @@ export function PhysioPage({ onBack }: { onBack: () => void }) {
       </p>
 
       {result && settings.physioSeries && <PhysioResultCard result={result} series={settings.physioSeries} curve goals={goals} />}
-      {home && <PhysioHomeWeeks reading={home} />}
+      {home && settings.physioHome && <PhysioHomeWeeks reading={home} home={settings.physioHome} />}
 
       <Card className="!p-4">
         <SectionTitle>{t.painTitle}</SectionTitle>

@@ -486,3 +486,21 @@ test('the home programme read week by week: exercises and mean pain per week, th
   assert.equal(first.perWeekDone, null)
   assert.equal(first.weeks[0]!.current, true)
 })
+
+test('the doctor report reads the home programme week by week only when the patient kept it for the doctor', () => {
+  const entries: DailyEntry[] = []
+  for (let n = 0; n <= 14; n++) entries.push(entry(n, 5, n % 7 === 0 ? session : {}))
+  for (let n = 15; n <= 31; n++) entries.push(entry(n, 3, [15, 17, 19, 22, 24, 26].includes(n) ? done : {}))
+  const logged = entries as LoggedEntry[]
+  const home = { exercises: ['Gainage'], perWeek: 3, start: day(15) }
+  const base = { entries: logged, allEntries: entries, past: undefined, series: { total: 3, start: day(0) }, from: day(20), to: day(31) }
+  assert.equal(physioReport({ ...base, home })?.home, undefined)
+  const r = physioReport({ ...base, home: { ...home, kept: true } })?.home
+  assert.equal(r?.way, 'lower')
+  assert.equal(r?.weeks.length, 3)
+  // A programme that ended before the period says nothing; one stopped in the period is read up to its last day.
+  assert.equal(physioReport({ ...base, from: day(40), to: day(50), home: { ...home, kept: true, stopped: day(30) } })?.home, undefined)
+  assert.equal(physioReport({ ...base, home: { ...home, kept: true, stopped: day(29) } })?.home?.weeks.at(-1)?.start, day(22))
+  // Kept for the doctor survives a backup.
+  assert.deepEqual(cleanHome({ ...home, kept: true }), { ...home, kept: true })
+})

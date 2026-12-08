@@ -1035,3 +1035,20 @@
   color: var(--r-faint);
   margin-top: 2px;
 }
+
+/* The home programme week by week: a row label, then one column per week. */
+.report .r-home th[scope='row'] {
+  text-align: left;
+  padding-left: 0;
+  font-weight: 600;
+  color: var(--r-muted);
+  font-size: 10.5px;
+}
+.report .r-home td.num {
+  font-weight: 700;
+  font-size: 12px;
+}
+.report .r-home tbody td,
+.report .r-home tbody th {
+  padding-top: 3px;
+}

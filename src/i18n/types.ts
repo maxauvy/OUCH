@@ -3127,9 +3127,12 @@ export interface Translations {
     /** `{{to}}` short date: a single session */
     lastCountOne: string
     lastNext: string
+    /** For a session before today (from the appointment sheet): the result is ready now. */
+    lastNextNow: string
     lastYes: string
     lastNo: string
     lastDone: string
+    lastDoneNow: string
     lastUndo: string
     /** On the day's page, three weeks after the last session under way. */
     endAskTitle: string
@@ -3322,6 +3325,24 @@ export interface Translations {
     reportAroundCols: [string, string, string, string]
     /** `{{n}}`: days noted */
     reportAroundN: string
+    reportHomeTitle: string
+    /** `{{date}}`: the programme's first day */
+    reportHomeSince: string
+    /** `{{v}}`: mean pain since; `{{ref}}`: mean pain at the end of the series; `{{way}}` */
+    reportHomePainRef: string
+    reportHomeWays: { lower: string; same: string; higher: string }
+    /** `{{v}}` */
+    reportHomePain: string
+    /** `{{v}}`: times a week on average; `{{n}}`: planned */
+    reportHomeExercises: string
+    /** `{{v}}` */
+    reportHomeExercisesNoPlan: string
+    reportHomeRef: string
+    reportHomeCurrent: string
+    /** `{{date}}`: a week's first day */
+    reportHomeWeek: string
+    reportHomeRowExercises: string
+    reportHomeRowPain: string
     /** Under « Approches non médicamenteuses » when the physio actions moved to their block */
     reportNonDrugMoved: string
     reportTile: string
