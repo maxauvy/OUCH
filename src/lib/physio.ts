@@ -597,3 +597,65 @@ export function seriesQuestions(way: SeriesWay, goals: readonly PhysioGoal[] | u
   const first = goals?.[0]?.text
   return [...(way === 'few' ? [] : [{ key: way }]), ...(first ? [{ key: 'goal' as const, goal: first }] : []), { key: 'newSeries' as const }]
 }
+
+/** The weeks of the programme kept at home shown at most, the latest. */
+export const MAX_HOME_WEEKS = 6
+
+export interface HomeWeek {
+  start: string
+  /** The week still under way (today is in it): its figures are not complete. */
+  current: boolean
+  /** Days with the exercises, a day in part counted as half. */
+  done: number
+  /** The mean pain of the days noted, from 3 of them; null otherwise. */
+  pain: number | null
+}
+
+export interface HomeReading {
+  start: string
+  perWeek?: number
+  /** The latest weeks, oldest first, in blocks of seven days from the programme's first day. */
+  weeks: HomeWeek[]
+  /** Times a week on average over the whole weeks; null before the first one ends. */
+  perWeekDone: number | null
+  /** The mean pain since the programme started, from 5 days noted. */
+  pain: number | null
+  /** The mean pain of the last days of the series the programme followed, when there was one and its end had enough days. */
+  reference: { end: string; mean: number } | null
+  /** The pain since against the end of the series (same gap as a trial's answer); null without both. */
+  way: 'lower' | 'same' | 'higher' | null
+}
+
+/**
+ * « Ton programme à la maison », read week by week from its first day: the exercises done and the mean pain of each week, and against the end
+ * of the series it followed, the pain since. Described as noted, nothing read into it: the pain moves for other reasons too.
+ */
+export function homeReading(input: { allEntries: readonly DailyEntry[]; past: readonly PastConsultation[] | undefined; series: PhysioSeries | undefined; home: PhysioHome | undefined; today: string }): HomeReading | null {
+  const { home, today, allEntries } = input
+  if (!home || home.start > today || (home.stopped && home.stopped <= today)) return null
+  const pain = new Map(allEntries.filter((e) => e.painLevel !== undefined).map((e) => [e.date, e.painLevel!]))
+  const painOver = (from: string, to: string, min: number) => {
+    const v = [...pain].filter(([d]) => d >= from && d <= to).map(([, p]) => p)
+    return v.length >= min ? mean(v) : null
+  }
+  const n = Math.floor(daysBetween(home.start, today) / 7) + 1
+  const all: HomeWeek[] = Array.from({ length: n }, (_, i) => {
+    const start = shiftISO(home.start, i * 7)
+    const end = shiftISO(start, 6)
+    return { start, current: end >= today, done: countExercises(allEntries, start, end < today ? end : today, undefined).done, pain: painOver(start, end, 3) }
+  })
+  const full = all.filter((w) => !w.current)
+  const result = seriesResult({ allEntries, past: input.past, series: input.series, today })
+  const reference = result && result.end <= home.start && result.last.mean !== null ? { end: result.end, mean: result.last.mean } : null
+  const since = painOver(home.start, today, RESULT_MIN_DAYS)
+  const gap = reference && since !== null ? since - reference.mean : null
+  return {
+    start: home.start,
+    ...(home.perWeek ? { perWeek: home.perWeek } : {}),
+    weeks: all.slice(-MAX_HOME_WEEKS),
+    perWeekDone: full.length ? full.reduce((a, w) => a + w.done, 0) / full.length : null,
+    pain: since,
+    reference,
+    way: gap === null ? null : gap <= -RESULT_GAP ? 'lower' : gap >= RESULT_GAP ? 'higher' : 'same',
+  }
+}

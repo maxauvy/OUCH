@@ -8,7 +8,7 @@ import { cleanDecisions } from '../src/lib/decisions.ts'
 import { currentActionKey, currentLabels } from '../src/lib/renamedSuggestions.ts'
 import { sanitizeBackup } from '../src/lib/backupSanitize.ts'
 import {
-  appointmentOn, cleanGoals, cleanHome, closeSeries, homeFrom, endQuestion, openSessions, resultFresh, seriesTotal, goalTracks, seriesQuestions, physioSheet, seriesEnd, seriesResult, aroundSessions, countExercises, physioBanner, skipReasons, medianPain, painWithExercises, physioActive, physioReport, runningExercises, seriesProgress, sessionDates, sinceLastSession, withSeriesTotal,
+  appointmentOn, cleanGoals, cleanHome, homeReading, closeSeries, homeFrom, endQuestion, openSessions, resultFresh, seriesTotal, goalTracks, seriesQuestions, physioSheet, seriesEnd, seriesResult, aroundSessions, countExercises, physioBanner, skipReasons, medianPain, painWithExercises, physioActive, physioReport, runningExercises, seriesProgress, sessionDates, sinceLastSession, withSeriesTotal,
 } from '../src/lib/physio.ts'
 
 const D = '2026-11-03' // a Tuesday
@@ -458,4 +458,31 @@ test('« Continuer à la maison » keeps the exercises under way, and the progra
   const out = sanitizeBackup({ entries: [], settings: { physioHome: { exercises: ['Marche'], perWeek: 5, start: day(1), stopped: day(9) }, physioHomeDeclined: day(0) } } as never)
   assert.deepEqual(out?.settings?.physioHome, { exercises: ['Marche'], perWeek: 5, start: day(1), stopped: day(9) })
   assert.equal(out?.settings?.physioHomeDeclined, day(0))
+})
+
+test('the home programme read week by week: exercises and mean pain per week, the pain since against the end of the series', () => {
+  // A series of 3 sessions (day 0, 7, 14), pain 5 at the end; the programme from day 15, pain 3 since, exercises 3 days a week.
+  const entries: DailyEntry[] = []
+  for (let n = 0; n <= 14; n++) entries.push(entry(n, 5, n % 7 === 0 ? session : {}))
+  for (let n = 15; n <= 31; n++) entries.push(entry(n, 3, [15, 17, 19, 22, 24, 26].includes(n) ? done : n === 29 ? part : {}))
+  const series = { total: 3, start: day(0) }
+  const home = { exercises: ['Gainage'], perWeek: 3, start: day(15) }
+  const r = homeReading({ allEntries: entries, past: undefined, series, home, today: day(31) })!
+  assert.equal(r.weeks.length, 3)
+  assert.deepEqual(r.weeks.map((w) => [w.start, w.done, w.current, w.pain]), [[day(15), 3, false, 3], [day(22), 3, false, 3], [day(29), 0.5, true, 3]])
+  assert.equal(r.perWeekDone, 3)
+  assert.deepEqual(r.reference, { end: day(14), mean: 5 })
+  assert.equal(r.way, 'lower')
+  // Without a series before it: no landmark, the pain alone.
+  const alone = homeReading({ allEntries: entries, past: undefined, series: undefined, home, today: day(31) })!
+  assert.equal(alone.reference, null)
+  assert.equal(alone.way, null)
+  assert.equal(alone.pain, 3)
+  // Not yet started, or stopped: nothing.
+  assert.equal(homeReading({ allEntries: entries, past: undefined, series, home: { ...home, start: day(40) }, today: day(31) }), null)
+  assert.equal(homeReading({ allEntries: entries, past: undefined, series, home: { ...home, stopped: day(30) }, today: day(31) }), null)
+  // The first days: one week under way, no average yet.
+  const first = homeReading({ allEntries: entries, past: undefined, series, home, today: day(17) })!
+  assert.equal(first.perWeekDone, null)
+  assert.equal(first.weeks[0]!.current, true)
 })

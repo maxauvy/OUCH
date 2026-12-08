@@ -1,0 +1,101 @@
+import { format as formatDate } from 'date-fns'
+import { format, useLanguage, useLocale, useTranslation } from '../../i18n'
+import type { HomeReading } from '../../lib/physio'
+import { PainCell } from './PainCell'
+
+const EMPTY = 'var(--chip-bg, var(--color-surface-raised))'
+
+/** One dot per time planned, or done when more: full, half for a day in part, empty. */
+function Dots({ done, slots }: { done: number; slots: number }) {
+  return (
+    <span className="flex flex-wrap gap-1.5" aria-hidden>
+      {Array.from({ length: slots }, (_, i) => {
+        const fill = Math.max(0, Math.min(1, done - i))
+        return (
+          <span
+            key={i}
+            className="w-3.5 h-3.5 rounded-full"
+            style={{ background: fill >= 1 ? 'var(--physio-accent)' : fill > 0 ? `linear-gradient(90deg, var(--physio-accent) 50%, ${EMPTY} 50%)` : EMPTY }}
+          />
+        )
+      })}
+    </span>
+  )
+}
+
+/**
+ * On « Pour ton kiné », while « Ton programme à la maison » runs: a sentence on the pain since the end of the series (when there was one), the
+ * exercises a week on average, then one line per week (the exercises as dots against those planned, the week's mean pain), the end of the
+ * series first as a landmark. Everything as noted; the physio judges.
+ */
+export function PhysioHomeWeeks({ reading }: { reading: HomeReading }) {
+  const t = useTranslation().physio
+  const language = useLanguage()
+  const { dateFnsLocale, intlLocale } = useLocale()
+  const nf = new Intl.NumberFormat(intlLocale, { maximumFractionDigits: 1 })
+  const day = (d: string) => formatDate(new Date(d + 'T00:00:00'), 'd MMM', { locale: dateFnsLocale })
+  const { perWeek, reference, way } = reading
+  const headline = way ? t.homeReadWay[way] : reading.pain !== null ? format(t.homeReadPain, { v: nf.format(reading.pain) }, language) : t.homeReadFirst
+  const exercises =
+    reading.perWeekDone === null ? '' : perWeek ? format(t.homeReadExercises, { v: nf.format(reading.perWeekDone), n: perWeek }, language) : format(t.homeReadExercisesNoPlan, { v: nf.format(reading.perWeekDone) }, language)
+  // As many dots as planned, more when more were done.
+  const slots = (done: number) => Math.max(perWeek ?? 1, Math.ceil(done))
+  const grid = 'grid grid-cols-[minmax(0,7.5rem)_minmax(0,1fr)_auto] items-center gap-x-3'
+
+  return (
+    <section aria-labelledby="physio-home-weeks" className="physio-bg rounded-[var(--radius-card)] p-4 flex flex-col gap-3" style={{ border: 'var(--card-border, 1px solid var(--color-hairline))' }}>
+      <div>
+        <p className="text-caption font-bold" style={{ color: 'var(--physio-accent)' }}>
+          {format(t.homeReadSince, { date: day(reading.start) }, language)}
+        </p>
+        <h2 id="physio-home-weeks" className="text-heading font-bold">
+          {headline}
+        </h2>
+        {exercises && <p className="text-control mt-1">{exercises}</p>}
+      </div>
+      <ul className="flex flex-col">
+        <li className={`${grid} pb-1`} aria-hidden>
+          <span />
+          <span className="text-caption" style={{ color: 'var(--color-ink-muted)' }}>
+            {perWeek ? format(t.homeReadColPlanned, { n: perWeek }, language) : t.homeReadCol}
+          </span>
+          <span className="text-caption min-w-8 text-center whitespace-nowrap" style={{ color: 'var(--color-ink-muted)' }}>
+            {t.homeReadColPain}
+          </span>
+        </li>
+        {reference && (
+          <li className={`${grid} min-h-11`} aria-label={format(t.homeReadRefLabel, { date: day(reference.end), pain: nf.format(reference.mean) }, language)}>
+            <span className="text-control font-semibold">{t.homeReadRef}</span>
+            <span className="text-caption" style={{ color: 'var(--color-ink-muted)' }}>
+              {day(reference.end)}
+            </span>
+            <span className="min-w-8 flex justify-center">
+              <PainCell v={reference.mean} label={nf.format(reference.mean)} />
+            </span>
+          </li>
+        )}
+        {reading.weeks.map((w) => {
+          const label = w.current ? t.homeReadCurrent : format(t.homeReadWeek, { date: day(w.start) }, language)
+          const pain = w.pain === null ? undefined : Math.round(w.pain * 10) / 10
+          return (
+            <li
+              key={w.start}
+              className={`${grid} min-h-11`}
+              style={{ borderTop: '1px solid var(--color-hairline)' }}
+              aria-label={format(perWeek ? t.homeReadRowLabel : t.homeReadRowLabelNoPlan, { week: label, done: nf.format(w.done), n: perWeek ?? 0, pain: pain === undefined ? '–' : nf.format(pain) }, language)}
+            >
+              <span className="text-control">{label}</span>
+              <Dots done={w.done} slots={slots(w.done)} />
+              <span className="min-w-8 flex justify-center">
+                <PainCell v={pain} label={pain === undefined ? undefined : nf.format(pain)} />
+              </span>
+            </li>
+          )
+        })}
+      </ul>
+      <p className="text-caption" style={{ color: 'var(--color-ink-muted)' }}>
+        {t.homeReadHint}
+      </p>
+    </section>
+  )
+}

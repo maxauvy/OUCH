@@ -1,4 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
+import { PhysioHomeWeeks } from '../components/physio/PhysioHomeWeeks'
+import { PainCell as Cell } from '../components/physio/PainCell'
 import { createPortal } from 'react-dom'
 import { format as formatDate } from 'date-fns'
 import { IconArrowLeft, IconChevronRight, IconPrinter } from '@tabler/icons-react'
@@ -6,8 +8,7 @@ import { useAllEntries, useLoggedEntries } from '../hooks/useEntries'
 import { useSettings } from '../hooks/useSettings'
 import { format, useLanguage, useLocale, useTranslation } from '../i18n'
 import { shiftISO, todayISO } from '../lib/dates'
-import { colorForPainValue } from '../lib/painWeather'
-import { aroundSessions, countExercises, medianPain, physioSheet, runningExercises, seriesGoals, seriesResult, sessionDates, sinceLastSession, skipReasons } from '../lib/physio'
+import { aroundSessions, countExercises, homeReading, medianPain, physioSheet, runningExercises, seriesGoals, seriesResult, sessionDates, sinceLastSession, skipReasons } from '../lib/physio'
 import { PhysioResultCard } from '../components/physio/PhysioResultCard'
 import { PhysioSheetDocument, type PhysioSheetInput } from '../components/physio/PhysioSheetDocument'
 import { ScaledPreview } from '../components/report/ScaledPreview'
@@ -19,29 +20,10 @@ import '../components/report/report.css'
 import { Card, SectionTitle } from '../components/ui/Card'
 import { kindOf } from '../lib/consultation'
 
-const EMPTY = 'var(--chip-bg, var(--color-surface-raised))'
 
 // An app installed from Safari on iPhone has no print dialog: window.print() does nothing there, so only the PDF is offered.
 const canPrint = !(navigator as Navigator & { standalone?: boolean }).standalone
 
-/** A day's pain in a square of its weather colour, the figure inside; the session day is ringed. */
-function Cell({ v, size = 32, ring = false }: { v?: number; size?: number; ring?: boolean }) {
-  return (
-    <span
-      className="rounded-[9px] flex items-center justify-center text-caption font-bold tabular-nums shrink-0"
-      style={{
-        width: size,
-        height: size,
-        background: v === undefined ? EMPTY : colorForPainValue(v),
-        // The light weathers take dark figures, the dark ones light figures, in both themes (the squares keep their colours).
-        color: v !== undefined && v >= 6 ? '#ffffff' : v === undefined ? 'var(--color-ink-muted)' : '#1f1d44',
-        boxShadow: ring ? '0 0 0 2px var(--color-surface), 0 0 0 3.5px var(--color-ink)' : undefined,
-      }}
-    >
-      {v ?? '–'}
-    </span>
-  )
-}
 
 /**
  * « Pour ton kiné »: a screen to show at the start of a session. Since the session before: the pain day by day, the exercises done against
@@ -76,6 +58,8 @@ export function PhysioPage({ onBack }: { onBack: () => void }) {
   const around = aroundSessions(all, sessions, today)
   // A finished series: its result at the top, with the curve, until a new series starts.
   const result = settings.physioSeries ? seriesResult({ allEntries: all, past: settings.pastConsultations, series: settings.physioSeries, today }) : null
+  // « Ton programme à la maison » under way: its weeks, after the series' result.
+  const home = homeReading({ allEntries: all, past: settings.pastConsultations, series: settings.physioSeries, home: settings.physioHome, today })
   const goals = seriesGoals({ goals: settings.physioGoals, allEntries: all, past: settings.pastConsultations, series: settings.physioSeries, today })
   const c = settings.consultation
   const questions = c && kindOf(c) === 'kine' ? c.questions : []
@@ -123,6 +107,7 @@ export function PhysioPage({ onBack }: { onBack: () => void }) {
       </p>
 
       {result && settings.physioSeries && <PhysioResultCard result={result} series={settings.physioSeries} curve goals={goals} />}
+      {home && <PhysioHomeWeeks reading={home} />}
 
       <Card className="!p-4">
         <SectionTitle>{t.painTitle}</SectionTitle>
