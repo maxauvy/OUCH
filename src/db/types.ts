@@ -633,6 +633,10 @@ export interface Settings {
   /** « Suivi kiné »: « Pas encore » answered to « Tes séances de kiné sont finies ? », for the sessions ending on `last`: asked again two weeks
    * after `on`, once (`again` then set), and no more for those sessions. Restored from a backup. */
   physioEndAsk?: { last: string; on: string; again?: true }
+  /** « Suivi kiné »: the exercises kept at home after (or without) the sessions, see `PhysioHome`. Restored from a backup. */
+  physioHome?: PhysioHome
+  /** « Suivi kiné »: « Pas pour l'instant » answered to « Et maintenant, chez toi ? » under the result of the series that started on this day. */
+  physioHomeDeclined?: string
   /** The person's own indicators, named with their words (see lib/ownIndicators.ts). A retired one stays listed, so its days still read. Restored from a backup. */
   ownIndicators?: OwnIndicator[]
 }
@@ -678,6 +682,23 @@ export interface PhysioSeries {
   closed?: true
   /** The day the person said so: the result is shown for a week from that day when it came after the last session. */
   closedOn?: string
+}
+
+/**
+ * « Ton programme à la maison »: the exercises the physio left to keep doing at home, set from the end-of-series result or in Réglages, with or
+ * without a series. Asked each evening like the exercises of a session, with one answer for the whole programme, until the person stops it.
+ */
+export interface PhysioHome {
+  /** One to three exercises, in the person's words. */
+  exercises: string[]
+  /** The times a week planned for the programme. */
+  perWeek?: number
+  /** The gentle version for a bad day, « Si ça va mal », in the person's words. */
+  gentle?: string
+  /** The day it was set: it is asked from that day, and takes over from the exercises given at an appointment before it. */
+  start: string
+  /** The day the person stopped it: from that day no exercises are asked, those given at an earlier appointment included. */
+  stopped?: string
 }
 
 /** « Ton objectif »: something the person would like to be able to do again, in their words. */

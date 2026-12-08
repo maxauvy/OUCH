@@ -66,7 +66,7 @@ export function PhysioPage({ onBack }: { onBack: () => void }) {
   const days = Array.from({ length: Math.round((Date.parse(today) - Date.parse(from)) / 86_400_000) + 1 }, (_, i) => shiftISO(from, i)).slice(-8)
   const pain = new Map(logged.map((e) => [e.date, e.painLevel]))
   const median = medianPain(logged, from, today)
-  const running = runningExercises(settings.pastConsultations, today)
+  const running = runningExercises(settings.pastConsultations, today, settings.physioHome)
   const exFrom = running ? (running.date >= from ? shiftISO(running.date, 1) : from) : from
   const count = running && exFrom <= today ? countExercises(all, exFrom, today, undefined) : null
   // Planned over the days covered, from the times a week (rounded to the day).
@@ -96,7 +96,7 @@ export function PhysioPage({ onBack }: { onBack: () => void }) {
   const sheetInput: PhysioSheetInput = {
     language,
     today,
-    sheet: physioSheet({ allEntries: all, past: settings.pastConsultations, consultation: c, series: settings.physioSeries, today, goals: settings.physioGoals }),
+    sheet: physioSheet({ allEntries: all, past: settings.pastConsultations, consultation: c, series: settings.physioSeries, today, goals: settings.physioGoals, home: settings.physioHome }),
     ...(withName && name ? { name } : {}),
     birthDate: settings.birthDate,
     illnesses: settings.illnesses,

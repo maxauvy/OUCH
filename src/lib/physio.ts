@@ -9,7 +9,7 @@
 //
 // Imports carry a `.ts` extension so this file can be tested with plain Node.
 
-import type { Consultation, DailyEntry, LoggedEntry, PastConsultation, PhysioGoal, PhysioSeries, PhysioSkipReason, Settings } from '../db/types.ts'
+import type { Consultation, DailyEntry, LoggedEntry, PastConsultation, PhysioGoal, PhysioHome, PhysioSeries, PhysioSkipReason, Settings } from '../db/types.ts'
 import { PHYSIO_SKIP_REASONS } from '../db/types.ts'
 import { daysBetween, shiftISO } from './dates.ts'
 import { mean } from './stats.ts'
@@ -96,14 +96,61 @@ export function withSeriesTotal(current: PhysioSeries | undefined, total: number
   return { total, start: appointment && appointment < today ? appointment : today }
 }
 
-/** The exercises under way: the latest decision, among the appointments up to `to`, counted by the action « Exercices du kiné ». */
-export function runningExercises(past: readonly PastConsultation[] | undefined, to: string): { decision: Decision; date: string } | null {
+/** The exercises given at an appointment: the latest decision up to `to` counted by the action « Exercices du kiné ». */
+function givenExercises(past: readonly PastConsultation[] | undefined, to: string): { decision: Decision; date: string } | null {
   const list = [...(past ?? [])].filter((p) => p.date <= to).sort((a, b) => b.date.localeCompare(a.date))
   for (const p of list) {
     const decision = p.decisions?.find((d) => d.kind === 'habit' && d.action && isExercisesLabel(d.action))
     if (decision) return { decision, date: p.date }
   }
   return null
+}
+
+/**
+ * The exercises under way on `to`: the latest of the exercises given at an appointment and the programme kept at home. The programme takes
+ * over from exercises given before it; exercises given at a later appointment (a new series) take over from it. Stopped, it ends them all,
+ * except exercises given at an appointment after the stop. `date` is the day after which they are asked: for the programme, the day before it
+ * was set, since it is asked from that day (`home` then says so: its action is the person's own label for « Exercices du kiné »).
+ */
+export function runningExercises(past: readonly PastConsultation[] | undefined, to: string, home?: PhysioHome): { decision: Decision; date: string; home?: true } | null {
+  const given = givenExercises(past, to)
+  if (!home || home.start > to) return given
+  if (home.stopped && home.stopped <= to) return given && given.date >= home.stopped ? given : null
+  if (given && given.date >= home.start) return given
+  return { decision: homeDecision(home), date: shiftISO(home.start, -1), home: true }
+}
+
+/** The programme as a decision of « Ce qu'on a décidé »: a habit on « Exercices du kiné », its exercises in one line. */
+export const homeDecision = (home: PhysioHome): Decision => ({
+  kind: 'habit',
+  text: home.exercises.join(', '),
+  action: EXERCISES_LABELS.fr,
+  ...(home.perWeek ? { perWeek: home.perWeek } : {}),
+  ...(home.gentle ? { gentle: home.gentle } : {}),
+})
+
+export const MAX_HOME_EXERCISES = 3
+export const MAX_HOME_LENGTH = 80
+
+/** The programme kept at home from the exercises under way (« Continuer à la maison »), from `today`. */
+export const homeFrom = (decision: Decision, today: string): PhysioHome => ({
+  exercises: [decision.text.slice(0, MAX_HOME_LENGTH)],
+  ...(decision.perWeek ? { perWeek: decision.perWeek } : {}),
+  ...(decision.gentle ? { gentle: decision.gentle } : {}),
+  start: today,
+})
+
+/** The programme as stored or restored: one to three exercises, a real start, the rest only when sensible. */
+export function cleanHome(raw: unknown): PhysioHome | undefined {
+  if (!raw || typeof raw !== 'object') return undefined
+  const r = raw as Record<string, unknown>
+  const line = (v: unknown) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, MAX_HOME_LENGTH) : '')
+  const exercises = Array.isArray(r.exercises) ? r.exercises.map(line).filter(Boolean).slice(0, MAX_HOME_EXERCISES) : []
+  const iso = (v: unknown) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)
+  if (!exercises.length || !iso(r.start)) return undefined
+  const perWeek = typeof r.perWeek === 'number' && Number.isInteger(r.perWeek) && r.perWeek >= 1 && r.perWeek <= 7 ? r.perWeek : undefined
+  const gentle = line(r.gentle)
+  return { exercises, start: r.start as string, ...(perWeek ? { perWeek } : {}), ...(gentle ? { gentle } : {}), ...(iso(r.stopped) ? { stopped: r.stopped as string } : {}) }
 }
 
 export interface ExercisesCount {
@@ -185,11 +232,11 @@ export interface PhysioReport {
   question?: string
 }
 
-export function physioReport(input: { entries: readonly LoggedEntry[]; allEntries: readonly DailyEntry[]; past: readonly PastConsultation[] | undefined; series: PhysioSeries | undefined; from: string; to: string; goals?: readonly PhysioGoal[] }): PhysioReport | null {
+export function physioReport(input: { entries: readonly LoggedEntry[]; allEntries: readonly DailyEntry[]; past: readonly PastConsultation[] | undefined; series: PhysioSeries | undefined; from: string; to: string; goals?: readonly PhysioGoal[]; home?: PhysioHome }): PhysioReport | null {
   const { from, to } = input
   const sessions = sessionDates(input.allEntries, input.past, to)
   const inPeriod = sessions.filter((d) => d >= from).length
-  const running = runningExercises(input.past, to)
+  const running = runningExercises(input.past, to, input.home)
   // Counted from the day after the exercises were given, or from the start of the period when they were given before it.
   const since = running ? (running.date >= from ? shiftISO(running.date, 1) : from) : from
   const exercises =
@@ -253,6 +300,7 @@ export function physioBanner(input: {
   consultation: Pick<Consultation, 'date' | 'kind' | 'doctor'> | undefined
   series: PhysioSeries | undefined
   quiet: boolean
+  home?: PhysioHome
 }): PhysioBanner | null {
   const { today, entry, quiet } = input
   // Today's own entry may be fresher than the list (the form saves as it goes).
@@ -266,7 +314,7 @@ export function physioBanner(input: {
   // The series ended on an earlier day, not long ago: its result is ready, the ring is full.
   const end = seriesEnd(input.series, sessions)
   const finished = !sessionToday && !!end && !!input.series && resultFresh(input.series, end, today)
-  const running = runningExercises(input.past, today)
+  const running = runningExercises(input.past, today, input.home)
   const exercises = !!running && running.date < today
   if (!sessionToday && !exercises && !seriesOn && !finished) return null
   const answer = entry && exercisesDone(entry) ? (entry.physioExercises === 'part' ? 'part' : 'done') : entry?.physioExercises
@@ -423,7 +471,7 @@ export interface PhysioSheet {
   goals: GoalTrack[]
 }
 
-export function physioSheet(input: { allEntries: readonly DailyEntry[]; past: readonly PastConsultation[] | undefined; consultation: Pick<Consultation, 'date' | 'kind'> | undefined; series: PhysioSeries | undefined; today: string; goals?: readonly PhysioGoal[] }): PhysioSheet {
+export function physioSheet(input: { allEntries: readonly DailyEntry[]; past: readonly PastConsultation[] | undefined; consultation: Pick<Consultation, 'date' | 'kind'> | undefined; series: PhysioSeries | undefined; today: string; goals?: readonly PhysioGoal[]; home?: PhysioHome }): PhysioSheet {
   const { allEntries, past, series, today } = input
   const sessions = sessionDates(allEntries, past, today)
   const { from, session } = sinceLastSession(sessions, today)
@@ -433,7 +481,7 @@ export function physioSheet(input: { allEntries: readonly DailyEntry[]; past: re
     .slice(-8)
     .map((date) => ({ date, pain: pain.get(date) }))
   const logged = allEntries.filter((e): e is LoggedEntry => e.painLevel !== undefined)
-  const running = runningExercises(past, today)
+  const running = runningExercises(past, today, input.home)
   const exFrom = running ? (running.date >= from ? shiftISO(running.date, 1) : from) : from
   let exercises: PhysioSheet['exercises'] = null
   if (running && exFrom <= today) {

@@ -45,7 +45,7 @@ function SeriesRing({ done, total, pending, size = 52 }: { done: number; total: 
 export function PhysioBanner({ settings, entry, allEntries, today, quiet, compact, onOpenScreen }: { settings: Settings; entry: DailyEntry | undefined; allEntries: readonly DailyEntry[]; today: string; quiet: boolean; /** A trial's banner is shown above: this one is slimmer. */ compact: boolean; onOpenScreen: () => void }) {
   const t = useTranslation().physio
   const language = useLanguage()
-  const b = physioBanner({ today, entry, allEntries, past: settings.pastConsultations, consultation: settings.consultation, series: settings.physioSeries, quiet })
+  const b = physioBanner({ today, entry, allEntries, past: settings.pastConsultations, consultation: settings.consultation, series: settings.physioSeries, quiet, home: settings.physioHome })
   if (!b) return null
   const s = b.series
   const shown = s ? { done: s.done + (s.pending ? 1 : 0), total: s.total } : null

@@ -24,6 +24,7 @@ import { DemoExitLine } from '../components/demo/DemoExitLine'
 import { TrialBanner, TrialTodayCard } from '../components/trial/TrialToday'
 import { PhysioBanner } from '../components/physio/PhysioBanner'
 import { PhysioEndQuestion } from '../components/physio/PhysioEndQuestion'
+import { PhysioHomeAsk } from '../components/physio/PhysioHomeAsk'
 import { PhysioResultCard } from '../components/physio/PhysioResultCard'
 import { resultFresh, seriesGoals, seriesResult } from '../lib/physio'
 import { usePhysio } from '../hooks/usePhysio'
@@ -131,6 +132,7 @@ export function TodayPage({
         beforeHelped={
           <>
             {showResult && settings.physioSeries && <PhysioResultCard result={result} series={settings.physioSeries} onShow={onOpenPhysio} goals={seriesGoals({ goals: settings.physioGoals, allEntries: allEntries ?? [], past: settings.pastConsultations, series: settings.physioSeries, today })} />}
+            {showResult && settings.physioSeries && <PhysioHomeAsk settings={settings} series={settings.physioSeries} today={today} />}
             {trial && logged && <TrialTodayCard trial={trial} settings={settings} entries={logged} today={today} still={!!messages?.quiet} />}
           </>
         }

@@ -5,7 +5,7 @@ import type { DailyEntry, PhysioSkipReason, Settings } from '../../db/types'
 import { PHYSIO_SKIP_REASONS } from '../../db/types'
 import { format, useLanguage, useLocale, useTranslation } from '../../i18n'
 import { shiftISO } from '../../lib/dates'
-import { appointmentOn, exercisesDone, exercisesPart, hasSession, isExercisesLabel, isSessionLabel, openSessions, runningExercises, SESSION_LABELS, sessionDates } from '../../lib/physio'
+import { appointmentOn, EXERCISES_LABELS, exercisesDone, exercisesPart, hasSession, isExercisesLabel, isSessionLabel, openSessions, runningExercises, SESSION_LABELS, sessionDates } from '../../lib/physio'
 import { SectionTitle } from '../ui/Card'
 import { Chip } from '../ui/Chip'
 import { Slider } from '../ui/Slider'
@@ -35,7 +35,7 @@ export function PhysioExercisesCard({ date, local, setField, settings, allEntrie
   const language = useLanguage()
   const { dateFnsLocale } = useLocale()
   const [lastBefore, setLastBefore] = useState<LastBefore>(null)
-  const found = runningExercises(settings.pastConsultations, date)
+  const found = runningExercises(settings.pastConsultations, date, settings.physioHome)
   const running = found && found.date < date ? found : null
   const actions = local.positiveActions ?? []
   const session = hasSession(local)
@@ -55,6 +55,8 @@ export function PhysioExercisesCard({ date, local, setField, settings, allEntrie
   const gentleOffer = !!gentleText && !!reason && GENTLE_REASONS.includes(reason)
   const gentle = !!local.physioGentle
   const without = actions.filter((a) => !isExercisesLabel(a))
+  // The programme kept at home is noted with the person's own label; exercises given at an appointment with the decision's.
+  const exercisesAction = running?.home ? EXERCISES_LABELS[language] : running?.decision.action ?? EXERCISES_LABELS[language]
 
   const choose = (v: Choice) => {
     const next = answer === v ? undefined : v
@@ -62,13 +64,13 @@ export function PhysioExercisesCard({ date, local, setField, settings, allEntrie
     setField('physioStrain', next === 'strain' ? true : undefined)
     setField('physioGentle', undefined)
     if (next !== 'no') setField('physioSkipReason', undefined)
-    setField('positiveActions', next && next !== 'no' ? [...without, running!.decision.action!] : without)
+    setField('positiveActions', next && next !== 'no' ? [...without, exercisesAction] : without)
   }
   // The gentle version done, or taken back: half a day with the exercises among the day's actions, or « Pas aujourd'hui » again.
   const setGentle = (on: boolean) => {
     setField('physioExercises', on ? 'part' : 'no')
     setField('physioGentle', on ? true : undefined)
-    setField('positiveActions', on ? [...without, running!.decision.action!] : without)
+    setField('positiveActions', on ? [...without, exercisesAction] : without)
   }
   const chooseReason = (r: PhysioSkipReason) => {
     const next = reason === r ? undefined : r
@@ -136,6 +138,11 @@ export function PhysioExercisesCard({ date, local, setField, settings, allEntrie
                 </span>
               )}
               <div className="flex-1 min-w-0">
+              {running.home && (
+                <p className="text-caption font-bold" style={{ color: 'var(--physio-accent)' }}>
+                  {t.homeEyebrow}
+                </p>
+              )}
               <SectionTitle>{t.cardTitle}</SectionTitle>
               <p className="text-caption -mt-2" style={{ color: 'var(--color-ink-muted)' }}>
                 {running.decision.perWeek ? format(t.cardPlan, { text: running.decision.text, n: running.decision.perWeek }, language) : running.decision.text}

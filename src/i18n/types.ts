@@ -3138,6 +3138,34 @@ export interface Translations {
     endAskYes: string
     endAskNo: string
     endAskHint: string
+    /** « Ton programme à la maison » (Réglages, the evening card, the end-of-series result). */
+    homeEyebrow: string
+    homeTitle: string
+    homeHint: string
+    homeExercises: string
+    homePlaceholder: string
+    homeMore: string
+    homeGentle: string
+    homeGentlePlaceholder: string
+    /** `{{date}}` */
+    homeSince: string
+    homeStop: string
+    /** `{{date}}` the appointment where they were given */
+    homeGiven: string
+    homeKeep: string
+    homeStopGiven: string
+    /** `{{date}}` */
+    homeStopped: string
+    homeResume: string
+    homeAskTitle: string
+    homeAskText: string
+    homeAskGentle: string
+    /** `{{n}}` */
+    homePerWeek: string
+    homeAskYes: string
+    homeAskNo: string
+    homeAskNote: string
+    homeAskDone: string
     bannerEyebrow: string
     /** `{{name}}` */
     bannerEyebrowWith: string

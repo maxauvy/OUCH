@@ -8,7 +8,7 @@ import { cleanDecisions } from '../src/lib/decisions.ts'
 import { currentActionKey, currentLabels } from '../src/lib/renamedSuggestions.ts'
 import { sanitizeBackup } from '../src/lib/backupSanitize.ts'
 import {
-  appointmentOn, cleanGoals, closeSeries, endQuestion, openSessions, resultFresh, seriesTotal, goalTracks, seriesQuestions, physioSheet, seriesEnd, seriesResult, aroundSessions, countExercises, physioBanner, skipReasons, medianPain, painWithExercises, physioActive, physioReport, runningExercises, seriesProgress, sessionDates, sinceLastSession, withSeriesTotal,
+  appointmentOn, cleanGoals, cleanHome, closeSeries, homeFrom, endQuestion, openSessions, resultFresh, seriesTotal, goalTracks, seriesQuestions, physioSheet, seriesEnd, seriesResult, aroundSessions, countExercises, physioBanner, skipReasons, medianPain, painWithExercises, physioActive, physioReport, runningExercises, seriesProgress, sessionDates, sinceLastSession, withSeriesTotal,
 } from '../src/lib/physio.ts'
 
 const D = '2026-11-03' // a Tuesday
@@ -428,4 +428,34 @@ test('a series said to be over is restored from a backup, and so is « Pas encor
   const out = sanitizeBackup({ entries: [], settings: { physioSeries: { total: 3, start: day(0), closed: true, closedOn: day(14) }, physioEndAsk: { last: day(7), on: day(28), again: true } } } as never)
   assert.deepEqual(out?.settings?.physioSeries, { total: 3, start: day(0), closed: true, closedOn: day(14) })
   assert.deepEqual(out?.settings?.physioEndAsk, { last: day(7), on: day(28), again: true })
+})
+
+test('the programme kept at home takes over from exercises given before it, is asked from its first day, and a stop ends them all', () => {
+  const home = { exercises: ['Étirements du dos', 'Gainage'], perWeek: 3, gentle: 'Juste les étirements', start: day(20) }
+  // Before it: the exercises given at the appointment.
+  assert.equal(runningExercises([exercisesGiven], day(19), home)?.date, day(0))
+  const on = runningExercises([exercisesGiven], day(20), home)
+  assert.equal(on?.home, true)
+  assert.equal(on?.date, day(19))
+  assert.deepEqual(on?.decision, { kind: 'habit', text: 'Étirements du dos, Gainage', action: 'Exercices du kiné', perWeek: 3, gentle: 'Juste les étirements' })
+  // Without any appointment, the same.
+  assert.equal(runningExercises(undefined, day(25), home)?.home, true)
+  // Exercises given at a later appointment (a new series) take over.
+  const later: PastConsultation = { ...exercisesGiven, date: day(30) }
+  assert.equal(runningExercises([exercisesGiven, later], day(31), home)?.home, undefined)
+  // Stopped: nothing from that day, the earlier appointment's exercises included; a later appointment's still count.
+  const stopped = { ...home, stopped: day(25) }
+  assert.equal(runningExercises([exercisesGiven], day(24), stopped)?.home, true)
+  assert.equal(runningExercises([exercisesGiven], day(25), stopped), null)
+  assert.equal(runningExercises([exercisesGiven, later], day(31), stopped)?.date, day(30))
+})
+
+test('« Continuer à la maison » keeps the exercises under way, and the programme is tidied when stored or restored', () => {
+  assert.deepEqual(homeFrom(exercisesGiven.decisions![0]!, day(14)), { exercises: ['Gainage, 15 min'], perWeek: 5, start: day(14) })
+  assert.deepEqual(cleanHome({ exercises: ['  Marche  ', '', 'a', 'b', 'c'], perWeek: 9, gentle: ' ', start: day(1), stopped: 'hier' }), { exercises: ['Marche', 'a', 'b'], start: day(1) })
+  assert.equal(cleanHome({ exercises: [], start: day(1) }), undefined)
+  assert.equal(cleanHome({ exercises: ['Marche'], start: 'demain' }), undefined)
+  const out = sanitizeBackup({ entries: [], settings: { physioHome: { exercises: ['Marche'], perWeek: 5, start: day(1), stopped: day(9) }, physioHomeDeclined: day(0) } } as never)
+  assert.deepEqual(out?.settings?.physioHome, { exercises: ['Marche'], perWeek: 5, start: day(1), stopped: day(9) })
+  assert.equal(out?.settings?.physioHomeDeclined, day(0))
 })
