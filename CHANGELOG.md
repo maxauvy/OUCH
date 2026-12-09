@@ -26,6 +26,7 @@ Chaque version est aussi une [release GitHub](https://github.com/maxauvy/OUCH/re
   - Mots plus simples : une période difficile « se termine » au lieu de « se clôt », « Ce qui a pu jouer » au lieu de « Ce qui a pu y contribuer », « des tendances » au lieu des « premiers motifs », « Cette année, tu as pris soin de toi » au lieu de « Bravo ».
   - Plus de tirets au milieu des phrases, des apostrophes typographiques partout, et « Réglages › … » comme ailleurs dans l'appli.
   - Anglais dans le même sens.
+- **Textes relus : Consultations et rapport pour le médecin.** Des tournures plus directes : « Quel geste de « Ce qui a aidé » correspond à cette habitude ? », « On t'a donné une ordonnance ? », un essai qui dit chaque soir « si le lendemain est un jour avec ou sans ». Dans la méthode du rapport, « la mesure recommandée de l'intensité douloureuse ». Anglais dans le même sens.
 
 ## [0.24.0] - 2026-12-06
 
