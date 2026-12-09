@@ -8,7 +8,7 @@ import { cleanDecisions } from '../src/lib/decisions.ts'
 import { currentActionKey, currentLabels } from '../src/lib/renamedSuggestions.ts'
 import { sanitizeBackup } from '../src/lib/backupSanitize.ts'
 import {
-  appointmentOn, cleanGoals, cleanHome, homeReading, closeSeries, homeFrom, endQuestion, openSessions, resultFresh, seriesTotal, goalTracks, seriesQuestions, physioSheet, seriesEnd, seriesResult, aroundSessions, countExercises, physioBanner, skipReasons, medianPain, painWithExercises, physioActive, physioReport, runningExercises, seriesProgress, sessionDates, sinceLastSession, withSeriesTotal,
+  appointmentOn, cleanGoals, cleanHome, homeReading, homeGoalAsk, lastGoalRating, closeSeries, homeFrom, endQuestion, openSessions, resultFresh, seriesTotal, goalTracks, seriesQuestions, physioSheet, seriesEnd, seriesResult, aroundSessions, countExercises, physioBanner, skipReasons, medianPain, painWithExercises, physioActive, physioReport, runningExercises, seriesProgress, sessionDates, sinceLastSession, withSeriesTotal,
 } from '../src/lib/physio.ts'
 
 const D = '2026-11-03' // a Tuesday
@@ -515,4 +515,47 @@ test('the A4 sheet for the physio carries the home programme week by week while 
   assert.equal(physioSheet({ ...base, home })?.home?.way, 'lower')
   assert.equal(physioSheet(base).home, null)
   assert.equal(physioSheet({ ...base, home: { ...home, stopped: day(30) } }).home, null)
+})
+
+test('during the programme at home, a goal is asked on the 14th and 15th evening after its last rating, one an evening', () => {
+  const goals = [{ id: 'etage', text: 'Monter un étage' }, { id: 'courses', text: 'Porter mes courses' }]
+  const home = { exercises: ['Gainage'], start: day(0) }
+  const base = { goals, allEntries: [] as DailyEntry[], home, quiet: false, session: false }
+  // Counted from the day before the programme starts: the 14th day after it is day 13.
+  assert.equal(homeGoalAsk({ ...base, today: day(12) }), null)
+  assert.equal(homeGoalAsk({ ...base, today: day(13) })?.id, 'etage')
+  assert.equal(homeGoalAsk({ ...base, today: day(14) })?.id, 'etage')
+  assert.equal(homeGoalAsk({ ...base, today: day(15) }), null)
+  assert.equal(homeGoalAsk({ ...base, today: day(27) })?.id, 'etage')
+  // The first rated on day 13: the second comes the next evening; the first again 14 days later.
+  const rated = [{ ...entry(13, 4), physioGoals: { etage: 5 } }]
+  assert.equal(homeGoalAsk({ ...base, allEntries: rated, today: day(14) })?.id, 'courses')
+  assert.equal(homeGoalAsk({ ...base, allEntries: rated, today: day(27) })?.id, 'courses')
+  assert.equal(homeGoalAsk({ ...base, allEntries: rated, today: day(28) })?.id, 'courses')
+  // A goal rated today stays shown; a hard day, a session day, « Pas ce soir », a stopped programme: nothing.
+  assert.equal(homeGoalAsk({ ...base, today: day(13), todayRatings: { courses: 3 } })?.id, 'courses')
+  assert.equal(homeGoalAsk({ ...base, today: day(13), quiet: true }), null)
+  assert.equal(homeGoalAsk({ ...base, today: day(13), session: true }), null)
+  assert.equal(homeGoalAsk({ ...base, today: day(13), skipped: day(13) }), null)
+  assert.equal(homeGoalAsk({ ...base, today: day(14), skipped: day(13) })?.id, 'etage')
+  assert.equal(homeGoalAsk({ ...base, today: day(13), home: { ...home, stopped: day(10) } }), null)
+  assert.equal(homeGoalAsk({ ...base, today: day(13), goals: [] }), null)
+  // The mark under the question: since the programme, else the end of the series, else the last session.
+  const series = { total: 3, start: day(-30), goalsEnd: { etage: 4 } }
+  const sessionRating = [{ ...entry(-10, 5), physioGoals: { etage: 3, courses: 2 } }]
+  assert.equal(lastGoalRating(goals[0]!, sessionRating, day(13), series, day(0)), 4)
+  assert.equal(lastGoalRating(goals[1]!, sessionRating, day(13), series, day(0)), 2)
+  assert.equal(lastGoalRating(goals[0]!, [...sessionRating, ...rated], day(20), series, day(0)), 5)
+})
+
+test('the home reading carries the goals rated during the programme, after the series landmark', () => {
+  const goals = [{ id: 'etage', text: 'Monter un étage' }, { id: 'courses', text: 'Porter mes courses' }]
+  const entries: DailyEntry[] = []
+  for (let n = 0; n <= 14; n++) entries.push(entry(n, 5, n % 7 === 0 ? { ...session, physioGoals: { etage: n / 7 + 2 } } : {}))
+  for (let n = 15; n <= 31; n++) entries.push(entry(n, 3, n === 28 ? { physioGoals: { etage: 6 } } : {}))
+  const r = homeReading({ allEntries: entries, past: undefined, series: { total: 3, start: day(0) }, home: { exercises: ['Gainage'], start: day(15) }, today: day(31), goals })!
+  assert.deepEqual(r.goals, [{ goal: goals[0], end: 4, endAt: 'session', points: [{ date: day(28), value: 6 }] }])
+  const ended = homeReading({ allEntries: entries, past: undefined, series: { total: 3, start: day(0), goalsEnd: { etage: 5 } }, home: { exercises: ['Gainage'], start: day(15) }, today: day(31), goals })!
+  assert.deepEqual(ended.goals[0], { goal: goals[0], end: 5, endAt: 'end', points: [{ date: day(28), value: 6 }] })
+  assert.deepEqual(homeReading({ allEntries: entries, past: undefined, series: undefined, home: { exercises: ['Gainage'], start: day(15) }, today: day(31) })!.goals, [])
 })

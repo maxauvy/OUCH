@@ -261,7 +261,7 @@ export function physioReport(input: { entries: readonly LoggedEntry[]; allEntrie
   const goals = goalTracks({ goals: input.goals, allEntries: input.allEntries, sessions, series: input.series, today: to }).filter((g) => g.points.length + (g.end !== undefined ? 1 : 0) >= 2 && (g.points.at(-1)?.date ?? to) >= from)
   // A programme stopped in the period is read up to the day before it stopped.
   const homeTo = input.home?.stopped && input.home.stopped <= to ? shiftISO(input.home.stopped, -1) : to
-  const homeRead = input.home?.kept && input.home.start <= homeTo ? homeReading({ allEntries: input.allEntries, past: input.past, series: input.series, home: { ...input.home, stopped: undefined }, today: homeTo }) : null
+  const homeRead = input.home?.kept && input.home.start <= homeTo ? homeReading({ allEntries: input.allEntries, past: input.past, series: input.series, home: { ...input.home, stopped: undefined }, today: homeTo, goals: input.goals }) : null
   const home = homeRead && homeRead.weeks.some((w) => shiftISO(w.start, 6) >= from) ? homeRead : null
   if (!inPeriod && !exercises && !result && !goals.length && !home) return null
   const therapist = [...(input.past ?? [])].filter((p) => p.kind === 'kine' && p.doctor).sort((a, b) => b.date.localeCompare(a.date))[0]?.doctor
@@ -531,7 +531,7 @@ export function physioSheet(input: { allEntries: readonly DailyEntry[]; past: re
     seriesExercises,
     result: seriesResult({ allEntries, past, series, today }),
     goals: goalTracks({ goals: input.goals, allEntries, sessions, series, today }).filter((g) => g.points.length || g.end !== undefined),
-    home: homeReading({ allEntries, past, series, home: input.home, today }),
+    home: homeReading({ allEntries, past, series, home: input.home, today, goals: input.goals }),
   }
 }
 
@@ -633,13 +633,25 @@ export interface HomeReading {
   reference: { end: string; mean: number } | null
   /** The pain since against the end of the series (same gap as a trial's answer); null without both. */
   way: 'lower' | 'same' | 'higher' | null
+  /** The goals rated during the programme (on days without a session): the last rating of the series as a landmark, then those since. */
+  goals: HomeGoal[]
+}
+
+export interface HomeGoal {
+  goal: PhysioGoal
+  /** The last rating of the series the programme followed, when there was one: « Et maintenant ? » at its end, else the last session's. */
+  end: number | null
+  /** Where `end` comes from. */
+  endAt: 'end' | 'session'
+  /** The ratings since the programme started, oldest first. */
+  points: { date: string; value: number }[]
 }
 
 /**
  * « Ton programme à la maison », read week by week from its first day: the exercises done and the mean pain of each week, and against the end
  * of the series it followed, the pain since. Described as noted, nothing read into it: the pain moves for other reasons too.
  */
-export function homeReading(input: { allEntries: readonly DailyEntry[]; past: readonly PastConsultation[] | undefined; series: PhysioSeries | undefined; home: PhysioHome | undefined; today: string }): HomeReading | null {
+export function homeReading(input: { allEntries: readonly DailyEntry[]; past: readonly PastConsultation[] | undefined; series: PhysioSeries | undefined; home: PhysioHome | undefined; today: string; goals?: readonly PhysioGoal[] }): HomeReading | null {
   const { home, today, allEntries } = input
   if (!home || home.start > today || (home.stopped && home.stopped <= today)) return null
   const pain = new Map(allEntries.filter((e) => e.painLevel !== undefined).map((e) => [e.date, e.painLevel!]))
@@ -666,5 +678,63 @@ export function homeReading(input: { allEntries: readonly DailyEntry[]; past: re
     pain: since,
     reference,
     way: gap === null ? null : gap <= -RESULT_GAP ? 'lower' : gap >= RESULT_GAP ? 'higher' : 'same',
+    goals: homeGoals({ goals: input.goals, allEntries, past: input.past, series: input.series, home, today }),
   }
+}
+
+/** The goals rated since the programme started, on days without a session, with the series' last rating before them. */
+function homeGoals(input: { goals: readonly PhysioGoal[] | undefined; allEntries: readonly DailyEntry[]; past: readonly PastConsultation[] | undefined; series: PhysioSeries | undefined; home: PhysioHome; today: string }): HomeGoal[] {
+  if (!input.goals?.length) return []
+  const sessions = sessionDates(input.allEntries, input.past, input.today)
+  const tracks = goalTracks({ goals: input.goals, allEntries: input.allEntries, sessions, series: input.series, today: input.today })
+  const off = new Set(sessions)
+  const days = input.allEntries.filter((e) => e.physioGoals && e.date >= input.home.start && e.date <= input.today && !off.has(e.date)).sort((a, b) => a.date.localeCompare(b.date))
+  return tracks.flatMap((t) => {
+    const points = days.flatMap((e) => (isRating(e.physioGoals![t.goal.id]) ? [{ date: e.date, value: e.physioGoals![t.goal.id]! }] : []))
+    const session = t.points.filter((p) => p.date < input.home.start).at(-1)?.value ?? null
+    return points.length ? [{ goal: t.goal, ...(t.end !== undefined ? { end: t.end, endAt: 'end' as const } : { end: session, endAt: 'session' as const }), points }] : []
+  })
+}
+
+/** The ratings a goal's line shows: the series' last one, then the latest three since the programme started. */
+export function homeGoalParts(g: HomeGoal): { end: number | null; endAt: HomeGoal['endAt']; points: { date: string; value: number }[] } {
+  return { end: g.end, endAt: g.endAt, points: g.points.slice(-3) }
+}
+
+/** During the programme at home, a goal is asked again this many days after it was last rated (or after the programme started). */
+export const HOME_GOAL_EVERY_DAYS = 14
+
+/**
+ * The goal asked in the evening card during « Ton programme à la maison »: one an evening, the one rated longest ago, on the 14th and 15th
+ * day after its last rating (or after the programme's first day), then 14 days later if both evenings went by. Not on a hard day, not on a
+ * session day (the session asks all the goals), not after « Pas ce soir » that evening. A goal already rated today stays shown.
+ */
+export function homeGoalAsk(input: { goals: readonly PhysioGoal[] | undefined; allEntries: readonly Pick<DailyEntry, 'date' | 'physioGoals'>[]; home: PhysioHome | undefined; today: string; todayRatings?: Record<string, number>; quiet: boolean; skipped?: string; session: boolean }): PhysioGoal | null {
+  const { home, today } = input
+  if (!input.goals?.length || !home || home.start > today || (home.stopped && home.stopped <= today) || input.session) return null
+  const rated = input.goals.find((g) => isRating(input.todayRatings?.[g.id]))
+  if (rated) return rated
+  if (input.quiet || input.skipped === today) return null
+  const last = (g: PhysioGoal) => {
+    let d = shiftISO(home.start, -1)
+    for (const e of input.allEntries) if (e.date < today && e.date > d && isRating(e.physioGoals?.[g.id])) d = e.date
+    return d
+  }
+  const due = input.goals
+    .map((g) => ({ g, last: last(g) }))
+    .filter(({ last }) => {
+      const n = daysBetween(last, today)
+      return n >= HOME_GOAL_EVERY_DAYS && n % HOME_GOAL_EVERY_DAYS <= 1
+    })
+    .sort((a, b) => a.last.localeCompare(b.last))
+  return due[0]?.g ?? null
+}
+
+/** The latest rating of a goal before a day: one noted since the programme started, else the end of the series (« Et maintenant ? »), else
+ * the last session's. The mark under tonight's question. */
+export function lastGoalRating(goal: PhysioGoal, allEntries: readonly Pick<DailyEntry, 'date' | 'physioGoals'>[], today: string, series: PhysioSeries | undefined, since: string): number | null {
+  const before = allEntries.filter((e) => e.date < today && isRating(e.physioGoals?.[goal.id])).sort((a, b) => b.date.localeCompare(a.date))[0]
+  const end = series?.goalsEnd?.[goal.id]
+  if (before && (before.date >= since || !isRating(end))) return before.physioGoals![goal.id]!
+  return isRating(end) ? end : null
 }

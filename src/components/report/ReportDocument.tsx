@@ -38,7 +38,7 @@ import { DEFAULT_REVIEW_OPTIONS, type TreatmentReview } from '../../lib/treatmen
 import { CONTEXT_KEYS, type ContextKey, type TreatmentEvent } from '../../lib/flareContext'
 import { PainCalendar, PainChart, PainHistogram, SmallMultiple, TreatmentTimeline } from './ReportCharts'
 import { MIX_COLORS, R, RELIEF_COLORS, rampColor } from './reportColors'
-import { isExercisesLabel, isSessionLabel, type HomeReading } from '../../lib/physio'
+import { homeGoalParts, isExercisesLabel, isSessionLabel, type HomeReading } from '../../lib/physio'
 import { SYMPTOMS, type ReportData } from './reportData'
 import type { ReportFormat } from './reportFormat'
 import { REFERENCES } from '../../lib/references'
@@ -2062,10 +2062,19 @@ function PhysioBlock({ d }: { d: ReportData }) {
   const homeSince = h && f.format(t.reportHomeSince, { date: f.fullDate(h.start) })
   const homeFigures = h && [
     h.pain === null ? '' : h.way && h.reference ? f.format(t.reportHomePainRef, { v: f.nf(h.pain), ref: f.nf(h.reference.mean), way: t.reportHomeWays[h.way] }) : f.format(t.reportHomePain, { v: f.nf(h.pain) }),
-    h.perWeekDone === null ? '' : f.format(h.perWeek ? t.reportHomeExercises : t.reportHomeExercisesNoPlan, { v: f.nf(h.perWeekDone), n: h.perWeek ?? 0 }),
+    h.perWeekDone === null ? '' : f.format(h.perWeek ? t.reportHomeExercises : t.reportHomeExercisesNoPlan, { v: f.nfx(Math.round(h.perWeekDone * 10) / 10), n: h.perWeek ?? 0 }),
   ]
     .filter(Boolean)
     .join(' ')
+  const homeGoalLines = h?.goals.map((g) => {
+    const { end, endAt, points } = homeGoalParts(g)
+    const list = [end === null ? '' : f.format(endAt === 'end' ? t.homeGoalEnd : t.homeGoalSession, { v: end }), ...points.map((p) => f.format(t.homeGoalPoint, { v: p.value, date: f.fullDate(p.date) }))].filter(Boolean).join(', ')
+    return (
+      <p key={g.goal.id}>
+        {f.format(t.homeGoalLine, { text: g.goal.text, list }).replace(/\.$/, '')} <span className="r-faint">({t.homeGoalScale.replace(/\.$/, '')})</span>.
+      </p>
+    )
+  })
   const caveat = (
     <p className="r-small">
       {gp ? t.reportCaveatShort : t.reportCaveat}
@@ -2086,6 +2095,7 @@ function PhysioBlock({ d }: { d: ReportData }) {
             <b>{t.reportHomeTitle}</b> ({homeSince}). {homeFigures}
           </p>
         )}
+        {homeGoalLines}
         {question}
         {caveat}
       </div>
@@ -2164,6 +2174,7 @@ function PhysioBlock({ d }: { d: ReportData }) {
           </H>
           {homeFigures && <p>{homeFigures}</p>}
           <HomeWeeksTable h={h} d={d} />
+          {homeGoalLines}
         </>
       )}
       {question}

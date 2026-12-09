@@ -637,6 +637,8 @@ export interface Settings {
   physioHome?: PhysioHome
   /** « Suivi kiné »: « Pas pour l'instant » answered to « Et maintenant, chez toi ? » under the result of the series that started on this day. */
   physioHomeDeclined?: string
+  /** « Suivi kiné »: « Pas ce soir » answered to a goal asked during the programme at home, on this day (hides it that evening only). */
+  physioGoalSkipped?: string
   /** The person's own indicators, named with their words (see lib/ownIndicators.ts). A retired one stays listed, so its days still read. Restored from a backup. */
   ownIndicators?: OwnIndicator[]
 }
