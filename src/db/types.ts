@@ -642,6 +642,8 @@ export interface Settings {
   physioHomeDeclined?: string
   /** « Suivi kiné »: « Pas ce soir » answered to a goal asked during the programme at home, on this day (hides it that evening only). */
   physioGoalSkipped?: string
+  /** « Suivi kiné »: the answer to « Ton programme te sert toujours ? », six weeks into the programme that started on `start` (asked once). */
+  physioHomeCheck?: { start: string; answer: PhysioHomeCheckAnswer }
   /** The person's own indicators, named with their words (see lib/ownIndicators.ts). A retired one stays listed, so its days still read. Restored from a backup. */
   ownIndicators?: OwnIndicator[]
 }
@@ -707,6 +709,9 @@ export interface PhysioHome {
   /** Kept for the doctor (« Garder pour mon médecin » under its weeks): the report then reads it week by week. */
   kept?: true
 }
+
+export const PHYSIO_HOME_CHECK_ANSWERS = ['keep', 'lighter', 'stop'] as const
+export type PhysioHomeCheckAnswer = (typeof PHYSIO_HOME_CHECK_ANSWERS)[number]
 
 /** « Ton objectif »: something the person would like to be able to do again, in their words. */
 export interface PhysioGoal {
