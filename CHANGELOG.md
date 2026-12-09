@@ -42,6 +42,11 @@ Chaque version est aussi une [release GitHub](https://github.com/maxauvy/OUCH/re
   - Plus de « Bien joué » à la fin d'un exercice.
   - « Ouvre doucement les mains, sans tendre les doigts ».
   - « Encourager l'activité physique fait partie des soins courants ».
+- **Textes relus : dossier MDPH.**
+  - La page pour le médecin dit « le patient », comme le rapport.
+  - « À remplir si ta demande concerne le travail » au lieu de « Le formulaire la demande pour une demande liée au travail ».
+  - Si le certificat ou le formulaire n'a pas pu être créé, le message dit ce qui se télécharge la première fois : le document vierge.
+  - « Ce qu'OUCH écrit », « {{total}} jours en tout ».
   - Anglais dans le même sens.
 
 ## [0.24.0] - 2026-12-06
