@@ -56,7 +56,7 @@ const fr: Translations = {
     doneTitle: 'Te revoilà',
     doneTitleNamed: 'Te revoilà, {{name}}',
     doneIntro: 'Tout est revenu.',
-    doneIntroSteps: 'Tout est revenu. {{n}} {{n:chose se fait|choses se font}} sur ce téléphone, quand tu veux.',
+    doneIntroSteps: 'Tout est revenu. Il reste {{n}} {{n:chose|choses}} à faire sur ce téléphone, quand tu veux.',
     journalTitle: 'Ton journal et tes réglages',
     journalDays: '{{n}} {{n:jour|jours}}, tes médicaments et tes réglages',
     lockTitle: 'Remettre ton code',
@@ -81,7 +81,7 @@ const fr: Translations = {
     byDoctorTitle: 'Ton médecin t’a conseillé ce carnet',
     byDoctorBody: 'Une minute par jour suffit. Au prochain rendez-vous, tu lui montreras ton rapport : ce qui a changé, ce que vous aviez décidé, tes questions.',
     byDoctorDate: 'Ton prochain rendez-vous, si tu le connais',
-    byDoctorHint: 'Quinze jours avant, une carte douce te rappellera de préparer ton rapport. Rien n’est envoyé à ton médecin : c’est toi qui le lui montres.',
+    byDoctorHint: 'Quinze jours avant, une carte te rappellera de préparer ton rapport. Rien n’est envoyé à ton médecin : c’est toi qui le lui montres.',
     progress: 'Étape {{n}} sur {{total}}',
     skipAll: 'Passer',
     begin: 'Préparer mon suivi',
@@ -112,16 +112,16 @@ const fr: Translations = {
       recommendedTitle: 'Recommandé pour toi',
       recommendedHelper: 'D’après les maladies que tu as indiquées, voici un point de départ. Tu peux tout modifier maintenant ou plus tard dans Réglages.',
       baseHelper: 'Un point de départ simple. Indique tes maladies à l’étape précédente pour une proposition plus adaptée.',
-      optional: 'Rien n’est obligatoire : chaque indicateur se décoche d’un tap. Les plus récents (raideur, réveils, gêne…) ne sont pas des questionnaires validés : ils décrivent ce que tu ressens, sans score.',
+      optional: 'Rien n’est obligatoire : chaque indicateur se décoche d’une touche. Les plus récents (raideur, réveils, gêne…) ne sont pas des questionnaires validés : ils décrivent ce que tu ressens, sans score.',
       suggestedTitle: 'Peut aussi t’être utile',
-      addedNote: 'Ajouté suite à ton changement de maladie.',
+      addedNote: 'Ajouté parce que tu as changé de maladie.',
       othersSummary: 'Voir tous les indicateurs',
       rerunHelper: 'Voici ce que tu suis aujourd’hui, rangé selon tes maladies. Rien ne change tant que tu ne touches à rien.',
     },
     medicationsTitle: 'Tes traitements',
     medicationsIntro:
       'Ton médecin voudra savoir ce que tu prends, à quelle dose, et ce qui a changé depuis la dernière fois. Le rapport le montre si tes traitements sont décrits ici.',
-    medicationsLater: 'Tu peux aussi le faire plus tard, dans Réglages → Médicaments.',
+    medicationsLater: 'Tu peux aussi le faire plus tard, dans Réglages › Médicaments.',
     reminderTime: 'Heure du rappel',
     reminderDenied:
       'Les notifications sont bloquées pour ce site. Tu peux les autoriser dans les réglages du navigateur, puis réactiver le rappel dans Réglages.',
@@ -136,7 +136,7 @@ const fr: Translations = {
     checkNotInstalled: 'OUCH n’est pas encore installée',
     sourcesTitle: 'Pour les curieux et les curieuses',
     sourcesBody:
-      'Les repères du rapport s’appuient sur des études publiées. Tu les retrouves, avec un résumé de leurs conclusions, dans Réglages → Sources scientifiques.',
+      'Les repères du rapport s’appuient sur des études publiées. Tu les retrouves, avec un résumé de leurs conclusions, dans Réglages › Sources scientifiques.',
     reportTitle: 'Le rapport pour ton médecin',
     reportBody:
       'Au fil des jours, tu pourras le créer depuis l’onglet Consultations : il résume la période depuis ta dernière consultation. Il vaut mieux quelques semaines de saisies pour qu’il ait du sens.',
@@ -149,9 +149,9 @@ const fr: Translations = {
   },
 
   about: {
-    title: "À propos d'OUCH",
+    title: "À propos d’OUCH",
     intro:
-      "OUCH est un petit carnet pour vivre au mieux avec la douleur chronique. Il t'aide à y voir plus clair, et à en parler plus facilement, à toi comme à ceux qui t'entourent.",
+      "OUCH est un petit carnet pour vivre au mieux avec la douleur chronique. Il t’aide à y voir plus clair, et à en parler plus facilement, à toi comme à ceux qui t’entourent.",
     points: {
       track: {
         title: 'Mieux comprendre',
@@ -163,15 +163,15 @@ const fr: Translations = {
       },
       kids: {
         title: 'Expliquer aux enfants',
-        body: "Une page pensée pour eux, avec des mots doux : comment tu vas aujourd'hui, ce qu'est ta maladie, et comment ils peuvent aider.",
+        body: "Une page pensée pour eux, avec des mots doux : comment tu vas aujourd’hui, ce qu’est ta maladie, et comment ils peuvent aider.",
       },
       relief: {
         title: 'Un coup de pouce dans les moments durs',
-        body: "Un onglet Soulager : une respiration guidée, un moment de détente, les gestes qui t'aident d'habitude, avec un minuteur. Tout est là, sous la main.",
+        body: "Un onglet Soulager : une respiration guidée, un moment de détente, les gestes qui t’aident d’habitude, avec un minuteur. Tout est là, sous la main.",
       },
       private: {
         title: '100 % privé',
-        body: "Ton journal reste sur ton appareil. Rien n'est envoyé sans que tu le décides, à part un signal anonyme par semaine (« actif cette semaine ») que tu peux couper dans Réglages.",
+        body: "Ton journal reste sur ton appareil. Rien n’est envoyé sans que tu le décides, à part un signal anonyme par semaine (« actif cette semaine ») que tu peux couper dans Réglages.",
       },
     },
     note: "Pas de pression : les jours difficiles, une seule info suffit (ta douleur). OUCH n’est pas un dispositif médical et ne remplace pas un avis médical ; les tendances donnent des idées à explorer, elles ne prouvent rien.",
@@ -416,7 +416,7 @@ const fr: Translations = {
 
   indicatorInvite: {
     region: 'Nouveaux indicateurs possibles',
-    banner: 'Nouveaux indicateurs possibles, d’après ce que tu as indiqué ({{list}}).',
+    banner: 'D’autres indicateurs pourraient t’intéresser, d’après ce que tu as dit ({{list}}).',
     see: 'Voir',
     later: 'Plus tard',
     sheetTitle: 'Compléter ton suivi ?',
@@ -429,9 +429,9 @@ const fr: Translations = {
 
   journal: {
     title: 'Journal',
-    empty: "Aucune entrée pour l'instant. Ta première météo du jour apparaîtra ici, et les premiers motifs après environ 2 semaines de suivi.",
+    empty: "Aucune entrée pour l’instant. Ta première météo du jour apparaîtra ici. Vers 2 semaines, tu commenceras à voir des tendances.",
     share: 'Partager ce jour',
-    deleteConfirm: "Supprimer l'entrée de ce jour ?",
+    deleteConfirm: "Supprimer l’entrée de ce jour ?",
     delete: 'Supprimer',
   },
 
@@ -453,7 +453,7 @@ const fr: Translations = {
     range90: '90 j',
     rangeAll: 'Tout',
     noData: 'Pas encore de données sur cette période.',
-    emptyEarly: 'Les premiers motifs apparaissent après environ 2 semaines de suivi. Tu en es à {{n}} {{n:jour|jours}} : continue à ton rythme, sans te forcer.',
+    emptyEarly: 'Les premières tendances se voient vers 2 semaines de suivi. Tu en es à {{n}} {{n:jour|jours}} : continue à ton rythme, sans te forcer.',
     notEnoughData: 'Encore quelques jours de suivi et ta courbe apparaîtra ici.',
     painEvolution: 'Évolution de la douleur',
     indicatorsTitle: 'Ce que tu as noté en plus',
@@ -677,9 +677,9 @@ const fr: Translations = {
     leftShoulder: 'Épaule gauche',
     rightShoulder: 'Épaule droite',
     leftUpperArm: 'Haut du bras gauche',
-    rightUpperArm: 'Haut du bras droite',
+    rightUpperArm: 'Haut du bras droit',
     leftLowerArm: 'Avant-bras gauche',
-    rightLowerArm: 'Avant-bras droite',
+    rightLowerArm: 'Avant-bras droit',
     leftHand: 'Main gauche',
     rightHand: 'Main droite',
     leftHip: 'Hanche / fesse gauche',
@@ -689,7 +689,7 @@ const fr: Translations = {
     leftLowerLeg: 'Jambe (tibia, mollet) gauche',
     rightLowerLeg: 'Jambe (tibia, mollet) droite',
     leftFoot: 'Pied gauche',
-    rightFoot: 'Pied droite',
+    rightFoot: 'Pied droit',
     shoulders: 'Épaules (ancien)',
     arms: 'Bras (ancien)',
     hands: 'Mains (ancien)',
@@ -865,7 +865,7 @@ const fr: Translations = {
     spread: 'Ta douleur est allée de {{min}} à {{max}}.',
     same: 'Ta douleur est restée à {{min}}.',
     softest: 'Le jour le plus doux était {{day}}.',
-    next: 'Les premiers motifs apparaîtront vers 2 semaines. Rien de plus à faire que noter, à ton rythme.',
+    next: 'Vers 2 semaines, tu commenceras à voir des tendances. Tu n’as rien d’autre à faire que noter, à ton rythme.',
     see: 'Voir le Journal',
     dayWeather: '{{day}} : {{weather}}',
     dayPain: '{{day}} : {{n}} sur 10',
@@ -972,7 +972,7 @@ const fr: Translations = {
       'Moment social agréable',
       'Activité plaisir',
     ],
-    periodToday: "Règles aujourd'hui",
+    periodToday: "Règles aujourd’hui",
     periodHelper: 'Pour croiser douleur et cycle',
     notes: 'Notes',
     notesPlaceholder: 'Un événement particulier, une observation…',
@@ -1582,7 +1582,7 @@ const fr: Translations = {
     exportError: 'Une erreur est survenue pendant l’export.',
     importTitle: 'Importer une sauvegarde',
     importHelper:
-      "Les jours importés s'ajoutent à ceux déjà présents (en cas de doublon, la sauvegarde l'emporte).",
+      "Les jours importés s’ajoutent à ceux déjà présents (en cas de doublon, la sauvegarde l’emporte).",
     chooseFile: 'Choisir un fichier',
     removeFile: 'Retirer le fichier',
     importButton: 'Importer',
@@ -2028,7 +2028,7 @@ const fr: Translations = {
     trialTimes: '{{action}} ({{n}} fois)',
     didNote: 'Tu as écrit un mot pour les jours plus durs.',
     didAppointments: 'Tu as noté {{n}} {{n:rendez-vous|rendez-vous}} chez un soignant.',
-    endTitle: 'Bravo d’avoir pris soin de toi.',
+    endTitle: 'Cette année, tu as pris soin de toi.',
     endBody: 'Noter, se reposer, essayer, en parler : tout cela compte. Ton journal sera là en {{next}} aussi.',
     keep: 'Garder mon année en image',
     cardKicker: 'Mon année {{year}}',
@@ -2399,7 +2399,7 @@ const fr: Translations = {
     restTitle: 'Je lève le pied aujourd’hui',
     restBody: 'Une journée tranquille : le formulaire est allégé, rien ne te sera suggéré. Pour aujourd’hui seulement.',
     markedTitle: 'Une période plus difficile commence',
-    markedBody: 'Tu dis depuis quand, et ce qui a pu y contribuer si tu veux. Tu la clos quand ça va mieux ; sinon elle se clôt toute seule au bout de 14 jours.',
+    markedBody: 'Tu dis depuis quand et, si tu veux, ce qui a pu jouer. Quand ça va mieux, tu la termines ; sinon, elle se termine toute seule au bout de 14 jours.',
   },
   restDay: {
     link: 'Je lève le pied aujourd’hui',
@@ -2422,16 +2422,16 @@ const fr: Translations = {
     today: 'Aujourd’hui',
     yesterday: 'Hier',
     otherDay: 'Autre jour',
-    factorsTitle: 'Ce qui a pu y contribuer',
+    factorsTitle: 'Ce qui a pu jouer',
     factors: { sleep: 'Sommeil', stress: 'Stress', effort: 'Effort', weather: 'Météo', period: 'Règles', infection: 'Infection', treatment: 'Traitement' },
     notePlaceholder: 'Un petit mot, si tu veux',
     save: 'Noter',
-    hint: 'Tu pourras la clore quand ça ira mieux ; sinon elle se clôt toute seule au bout de 14 jours.',
+    hint: 'Tu pourras la terminer quand ça ira mieux ; sinon, elle se termine toute seule au bout de 14 jours.',
     dayLabel: 'période difficile notée par toi',
     legend: 'Période notée par toi',
     timeline: 'Période difficile notée par toi : {{n}} {{n:jour|jours}}',
-    timelineFactors: 'Ce qui a pu y contribuer : {{list}}',
-    helper: 'Les périodes que tu notes toi-même sont à part de celles repérées par OUCH.',
+    timelineFactors: 'Ce qui a pu jouer : {{list}}',
+    helper: 'OUCH repère aussi des périodes difficiles de son côté ; celles que tu notes toi-même restent à part.',
   },
   compare: {
     title: 'Comparer deux périodes',
@@ -2584,7 +2584,7 @@ const fr: Translations = {
     placeholder: 'Ce n’est pas de la paresse, c’est la douleur…',
     startersLabel: 'Pour t’aider à commencer',
     starters: ['Ce que je m’autorise : ', 'Ce qui m’aide : ', 'Souviens-toi que '],
-    emptyHint: 'Pour retirer ton mot, efface tout puis garde.',
+    emptyHint: 'Pour retirer ton mot, efface tout, puis touche « Garder ce mot ».',
     save: 'Garder ce mot',
     cancel: 'Annuler',
     close: 'Fermer',
@@ -2735,7 +2735,7 @@ const fr: Translations = {
     soulagerDo: 'Découvrir Soulager',
     soulagerNext: 'Ensuite : ta première courbe dans le Journal, vers 2 semaines. Rien à faire de plus que noter, à ton rythme.',
     curveLabel: 'Ta première courbe',
-    curveText: 'Tes jours notés commencent à se lire, côte à côte, dans le Journal.',
+    curveText: 'Dans le Journal, tes jours notés commencent à former une courbe.',
     curveDo: 'Voir le Journal',
     curveNext: 'C’est le dernier des premiers pas. Les autres suggestions arriveront ici, de temps en temps.',
     later: 'Plus tard',
@@ -2913,7 +2913,7 @@ const fr: Translations = {
 
   crash: {
     title: 'Un problème est survenu',
-    body: "L'application n'a pas pu afficher cet écran. Tes données sont toujours sur cet appareil : recharger règle souvent le problème. Si l'erreur revient à chaque ouverture, une donnée est peut-être abîmée ; tu peux alors tout effacer de cet appareil (les sauvegardes déjà exportées ne sont pas touchées).",
+    body: "L’application n’a pas pu afficher cet écran. Tes données sont toujours sur cet appareil : recharger règle souvent le problème. Si l’erreur revient à chaque ouverture, une donnée est peut-être abîmée ; tu peux alors tout effacer de cet appareil (les sauvegardes déjà exportées ne sont pas touchées).",
     reload: 'Recharger',
     erase: 'Effacer les données de cet appareil',
     eraseConfirm: 'Effacer toutes les données de cet appareil ? Cette action est définitive, sauf si tu as une sauvegarde.',
@@ -2926,13 +2926,13 @@ const fr: Translations = {
   shareSheet: {
     title: 'Partager ma météo',
     close: 'Fermer',
-    previewLabel: "Aperçu de l'image : {{weather}}, douleur {{pain}} sur 10",
+    previewLabel: "Aperçu de l’image : {{weather}}, douleur {{pain}} sur 10",
     messageLabel: 'Un mot pour tes proches (optionnel)',
-    messagePlaceholder: "Ex : journée calme, merci d'être là",
+    messagePlaceholder: "Ex : journée calme, merci d’être là",
     download: 'Télécharger',
     send: 'Envoyer',
     sending: '…',
-    footer: "Rien n'est envoyé automatiquement : tu choisis toi-même à qui et quand l'envoyer.",
+    footer: "Rien n’est envoyé automatiquement : tu choisis toi-même à qui et quand l’envoyer.",
     nativeShareTitle: 'Météo du jour',
     cardNotFound: 'Carte introuvable',
     auto: {
@@ -3010,7 +3010,7 @@ const fr: Translations = {
     firstNameHelper: 'Utilisé sur la carte météo que tu partages ("Météo santé de {{name}}")',
     firstNamePlaceholder: 'Ton prénom',
     factorsTitle: 'Facteurs suivis',
-    factorsHelper: "Choisis ce qui apparaît dans ta saisie quotidienne. Tu peux changer d'avis à tout moment. Les indicateurs les plus récents ne sont pas des questionnaires validés : ils décrivent ce que tu ressens, sans score.",
+    factorsHelper: "Choisis ce qui apparaît dans ta saisie quotidienne. Tu peux changer d’avis à tout moment. Les indicateurs les plus récents ne sont pas des questionnaires validés : ils décrivent ce que tu ressens, sans score.",
     indicators: {
       recommendedTitle: 'Souvent suivi avec ce que tu as indiqué',
       recommendedHelper: 'Un repère d’après tes maladies. Rien n’est coché ni décoché à ta place.',
@@ -3027,13 +3027,13 @@ const fr: Translations = {
     weatherLocationTitle: 'Localisation météo',
     weatherLocationSet: 'Position enregistrée : {{label}}. Utilisée pour remplir la météo automatiquement.',
     weatherLocationUnset:
-      "Pas encore de position enregistrée — tu peux toujours la définir depuis le bouton dans la saisie du jour.",
+      "Pas encore de position enregistrée. Tu peux la choisir avec le bouton de la saisie du jour.",
     weatherLocationCredit:
       'Le nom du lieu vient de Nominatim (© les contributeurs d’OpenStreetMap), qui ne reçoit que ta position arrondie à environ 1 km, au moment où tu la mets à jour.',
     locating: 'Localisation…',
     updateLocation: 'Mettre à jour ma position',
     reminderTitle: 'Rappel quotidien',
-    reminderHelper: "Une notification si tu n'as pas encore rempli ta météo",
+    reminderHelper: "Une notification si tu n’as pas encore rempli ta météo",
     reminderCardHelper: 'Pour penser à noter ta météo du jour',
     reminderInAppTitle: 'Notification dans l’appli',
     agendaTitle: 'Dans ton agenda',
@@ -3049,7 +3049,7 @@ const fr: Translations = {
     agendaIcsTitle: 'OUCH · 2 minutes pour toi',
     agendaIcsDescription: 'Ta météo du jour t’attend dans OUCH. Si tu l’as déjà notée, tu peux ignorer ce rappel.',
     reminderNote:
-      "Ce rappel fonctionne quand l'app est ouverte ou récemment utilisée. Sans serveur (par choix, pour rester 100% local), il ne peut pas se déclencher app totalement fermée : pour cela, utilise l’agenda ci-dessus.",
+      "Ce rappel fonctionne quand l’app est ouverte ou récemment utilisée. Sans serveur (par choix, pour que tout reste sur ton téléphone), il ne peut pas sonner quand l’app est complètement fermée : pour cela, utilise l’agenda ci-dessus.",
     kidsTabTitle: 'Tuile « Mes enfants »',
     kidsTabHelper: 'Une page, ouverte depuis Aujourd’hui, pour expliquer ta maladie à un enfant avec des mots simples. Tu peux la masquer si elle ne te concerne pas : rien n’est perdu, tu peux la réafficher ici.',
     hardDaysTitle: 'Un mot les jours difficiles',
@@ -3096,7 +3096,7 @@ const fr: Translations = {
     lookMeteoHelper: 'La météo de ta douleur au centre : ses couleurs, des icônes en couleur, des titres arrondis.',
     lookLegerHelper: 'Plus sobre : un fond uni, une seule couleur, rien de superflu.',
     languageTitle: 'Langue',
-    languageHelper: "Choisis la langue de l'application.",
+    languageHelper: "Choisis la langue de l’application.",
     parentGenderTitle: 'Comment te désigner auprès de ton enfant',
     parentGenderHelper: 'Utilisé dans les phrases de la page « Expliquer à mon enfant » (tuile « Mes enfants »).',
     parentGenderMaman: 'Maman',
@@ -3221,21 +3221,21 @@ const fr: Translations = {
     },
     privacyTitle: 'Vie privée et limites',
     privacyNote:
-      "OUCH garde toutes tes données sur cet appareil, dans son stockage local : aucune donnée de santé n'en sort. Seules la météo automatique, avec ta position et jamais ton journal, et la mesure d'audience anonyme (un signal par semaine, que tu peux couper dans Réglages) contactent des services extérieurs. Le partage de ta météo et les sauvegardes sont toujours une action volontaire de ta part.",
+      "OUCH garde toutes tes données sur cet appareil, dans son stockage local : aucune donnée de santé n’en sort. Seules la météo automatique, avec ta position et jamais ton journal, et la mesure d’audience anonyme (un signal par semaine, que tu peux couper dans Réglages) contactent des services extérieurs. Le partage de ta météo et les sauvegardes sont toujours une action volontaire de ta part.",
     notMedicalDevice:
       'OUCH n’est pas un dispositif médical : il ne pose aucun diagnostic, ne recommande aucun traitement et ne remplace pas un avis médical. Les tendances donnent des idées à explorer, elles ne prouvent rien.',
   },
 
   childView: {
     pageTitle: 'Expliquer à mon enfant',
-    ageToggleLabel: "Âge de l'enfant",
+    ageToggleLabel: "Âge de l’enfant",
     scaleLevel: '{{level}}, niveau {{n}} sur 5',
     scaleLow: 'Peu de douleur',
     scaleHigh: 'Beaucoup de douleur',
     ages: { young: '4–7 ans', older: '8–12 ans', teen: '13–17 ans' },
     howToHelp: 'Comment tu peux aider',
     aboutIllness: '{{illness}}, c’est quoi ?',
-    noEntry: "Pas encore de journée enregistrée — reviens ici une fois qu'une météo du jour aura été notée.",
+    noEntry: "Pas encore de journée notée. Reviens ici quand ta première météo du jour sera notée.",
   },
 
   reminder: {
@@ -3244,7 +3244,7 @@ const fr: Translations = {
   },
 
   errors: {
-    geolocationUnavailable: "La géolocalisation n'est pas disponible sur cet appareil.",
+    geolocationUnavailable: "La géolocalisation n’est pas disponible sur cet appareil.",
     weatherFetchFailed: 'Impossible de récupérer la météo pour le moment.',
   },
 

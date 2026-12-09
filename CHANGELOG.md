@@ -18,6 +18,13 @@ Chaque version est aussi une [release GitHub](https://github.com/maxauvy/OUCH/re
 - **« Ton programme te sert toujours ? »** Six semaines après le début du programme à la maison, une carte sur Aujourd'hui (pas un jour difficile) reprend les exercices par semaine et la douleur, et propose : « Oui, je continue », « Je l'allège » (une fois de moins par semaine, ou la version douce comme programme) ou « J'arrête ». « En parler d'abord avec mon kiné » ouvre « Pour ton kiné » et sa fiche. Une seule fois : sans réponse, rien ne change et la carte part au bout d'une semaine.
 - **« C'était ma dernière séance » dans la fiche du rendez-vous kiné.** Dans Consultation, la fiche d'un rendez-vous kiné passé propose aussi de fermer la série, sur la dernière séance en cours seulement, avec « Annuler » comme sur Aujourd'hui.
 
+### Modifié
+- **Textes relus : Aujourd'hui, l'accueil et l'assistant.**
+  - Accords des zones du corps : « Haut du bras droit », « Avant-bras droit », « Pied droit ».
+  - Mots plus simples : une période difficile « se termine » au lieu de « se clôt », « Ce qui a pu jouer » au lieu de « Ce qui a pu y contribuer », « des tendances » au lieu des « premiers motifs », « Cette année, tu as pris soin de toi » au lieu de « Bravo ».
+  - Plus de tirets au milieu des phrases, des apostrophes typographiques partout, et « Réglages › … » comme ailleurs dans l'appli.
+  - Anglais dans le même sens.
+
 ## [0.24.0] - 2026-12-06
 
 Le suivi kiné sort de l'accès anticipé, et un essai en cours se voit enfin sur Aujourd'hui.
