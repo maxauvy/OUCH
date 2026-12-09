@@ -27,6 +27,12 @@ Chaque version est aussi une [release GitHub](https://github.com/maxauvy/OUCH/re
   - Plus de tirets au milieu des phrases, des apostrophes typographiques partout, et « Réglages › … » comme ailleurs dans l'appli.
   - Anglais dans le même sens.
 - **Textes relus : Consultations et rapport pour le médecin.** Des tournures plus directes : « Quel geste de « Ce qui a aidé » correspond à cette habitude ? », « On t'a donné une ordonnance ? », un essai qui dit chaque soir « si le lendemain est un jour avec ou sans ». Dans la méthode du rapport, « la mesure recommandée de l'intensité douloureuse ». Anglais dans le même sens.
+- **Textes relus : Réglages, verrou et sauvegardes.**
+  - « Sauvegarde et export » au lieu de « Sauvegarde & synchro » (OUCH ne synchronise rien), « Thème et style ».
+  - « Un petit mot » au lieu de « Un message bienveillant ».
+  - Des messages d'erreur qui disent quoi faire (« L'export n'a pas marché. Réessaie dans un instant. »).
+  - Guillemets français à la place des guillemets droits.
+  - Anglais dans le même sens.
 
 ## [0.24.0] - 2026-12-06
 
