@@ -231,6 +231,9 @@ export interface DailyEntry {
   /** « Suivi kiné »: the gentle version the physio planned (`Decision.gentle`), done on a day of « Pas aujourd'hui » for pain or tiredness.
    * Stored as « part » (half a day, the exercises among the day's actions) with the reason kept; the card still shows « Pas aujourd'hui ». */
   physioGentle?: true
+  /** « Suivi kiné »: on a day « En partie » of the programme kept at home (2 or 3 exercises), the ones done, by their text (« Lesquels ? »,
+   * never required). The others were left aside that day. */
+  physioPartDone?: string[]
   /** « Suivi kiné »: where the person is with each of their goals (`Settings.physioGoals`, by id), 0 impossible to 10 as before. Asked on session days only. */
   physioGoals?: Record<string, number>
   painLocations?: BodyZone[]

@@ -57,6 +57,13 @@ export function PhysioExercisesCard({ date, local, setField, settings, allEntrie
   const raw = local.physioExercises ?? (exercisesDone(local) ? 'done' : undefined)
   const answer: Choice | undefined = local.physioGentle ? 'no' : raw === 'done' ? (local.physioStrain ? 'strain' : 'ok') : raw
   const reason = answer === 'no' ? local.physioSkipReason : undefined
+  // « Lesquels ? » after « En partie », for the programme at home with 2 or 3 exercises: the ones done, by their text.
+  const partList = answer === 'part' && running?.home && settings.physioHome && settings.physioHome.exercises.length > 1 ? settings.physioHome.exercises : []
+  const partDone = local.physioPartDone ?? []
+  const togglePart = (x: string) => {
+    const next = partDone.includes(x) ? partDone.filter((y) => y !== x) : [...partDone, x]
+    setField('physioPartDone', next.length ? next : undefined)
+  }
   const gentleText = running?.decision.gentle
   const gentleOffer = !!gentleText && !!reason && GENTLE_REASONS.includes(reason)
   const gentle = !!local.physioGentle
@@ -69,6 +76,7 @@ export function PhysioExercisesCard({ date, local, setField, settings, allEntrie
     setField('physioExercises', next === 'ok' || next === 'strain' ? 'done' : next)
     setField('physioStrain', next === 'strain' ? true : undefined)
     setField('physioGentle', undefined)
+    setField('physioPartDone', undefined)
     if (next !== 'no') setField('physioSkipReason', undefined)
     setField('positiveActions', next && next !== 'no' ? [...without, exercisesAction] : without)
   }
@@ -76,6 +84,7 @@ export function PhysioExercisesCard({ date, local, setField, settings, allEntrie
   const setGentle = (on: boolean) => {
     setField('physioExercises', on ? 'part' : 'no')
     setField('physioGentle', on ? true : undefined)
+    setField('physioPartDone', undefined)
     setField('positiveActions', on ? [...without, exercisesAction] : without)
   }
   const chooseReason = (r: PhysioSkipReason) => {
@@ -160,6 +169,17 @@ export function PhysioExercisesCard({ date, local, setField, settings, allEntrie
                 <Chip key={v} label={t.answers[v]} selected={answer === v} onClick={() => choose(v)} />
               ))}
             </div>
+            {partList.length > 0 && (
+              <fieldset className="flex flex-col pt-2" style={{ borderTop: '1px solid var(--color-hairline)' }}>
+                <legend className="text-caption pt-2">{t.partWhich}</legend>
+                {partList.map((x) => (
+                  <label key={x} className="flex items-center gap-3 min-h-11 text-control">
+                    <input type="checkbox" checked={partDone.includes(x)} onChange={() => togglePart(x)} className="w-5 h-5 shrink-0 accent-[var(--physio-accent)]" />
+                    {x}
+                  </label>
+                ))}
+              </fieldset>
+            )}
             {answer === 'no' && (
               <div className="flex flex-col gap-2 pt-3" style={{ borderTop: '1px solid var(--color-hairline)' }}>
                 <p className="text-caption">{t.cardWhy}</p>

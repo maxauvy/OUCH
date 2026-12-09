@@ -3314,6 +3314,9 @@ const en: Translations = {
     homeGoalSession: '{{v}} at the last session',
     homeGoalPoint: '{{v}} on {{date}}',
     homeGoalScale: '0 = impossible, 10 = as before.',
+    partWhich: 'Which ones did you do? (optional)',
+    partRead: 'On the days “in part” ({{days}} with details): {{list}}.',
+    partReadItem: '“{{text}}” left aside {{n}} {{n:time|times}}',
     goalEndQuestion: 'And now, where are you?',
     questionTitle: 'A question for your doctor?',
     questionOptions: {

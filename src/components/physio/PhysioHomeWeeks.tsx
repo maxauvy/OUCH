@@ -54,6 +54,11 @@ export function PhysioHomeWeeks({ reading, home }: { reading: HomeReading; home:
           {headline}
         </h2>
         {exercises && <p className="text-control mt-1">{exercises}</p>}
+        {reading.part && (
+          <p className="text-control mt-1">
+            {format(t.partRead, { days: reading.part.days, list: reading.part.skipped.map((x) => format(t.partReadItem, { text: x.text, n: x.n }, language)).join(', ') }, language)}
+          </p>
+        )}
       </div>
       <ul className="flex flex-col">
         <li className={`${grid} pb-1`} aria-hidden>

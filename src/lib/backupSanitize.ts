@@ -66,7 +66,7 @@ import { cleanDecisions } from './decisions.ts'
 import { yearWishFromBackup } from './yearReview.ts'
 import { isISODate } from './dates.ts'
 import { sanitizeOwnIndicators, sanitizeOwnValues } from './ownIndicators.ts'
-import { cleanGoalRatings, cleanGoals, cleanHome, MAX_SERIES_QUESTION } from './physio.ts'
+import { cleanGoalRatings, cleanGoals, cleanHome, cleanPartDone, MAX_SERIES_QUESTION } from './physio.ts'
 import { noteFromBackup } from './goodDayNote.ts'
 import { FLARE_NOTE_MAX } from './sharedFlare.ts'
 import { cleanFactors, cleanNote, MAX_MARKED } from './markedFlares.ts'
@@ -271,6 +271,8 @@ export function sanitizeEntry(raw: unknown, now = Date.now()): LegacyDailyEntry 
     physioStrain: raw.physioStrain === true && raw.physioExercises === 'done' ? (true as const) : undefined,
     physioGoals: cleanGoalRatings(raw.physioGoals),
     physioGentle: raw.physioGentle === true && raw.physioExercises === 'part' ? (true as const) : undefined,
+    // « Lesquels ? » on a day in part only (not the gentle version).
+    physioPartDone: raw.physioExercises === 'part' && raw.physioGentle !== true ? cleanPartDone(raw.physioPartDone) : undefined,
     // Zones of every version are valid; an unknown one (or a repeat) is dropped.
     painLocations: (() => {
       const zones = strings(raw.painLocations)

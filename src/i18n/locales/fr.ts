@@ -3319,6 +3319,9 @@ const fr: Translations = {
     homeGoalSession: '{{v}} à la dernière séance',
     homeGoalPoint: '{{v}} le {{date}}',
     homeGoalScale: '0 = impossible, 10 = comme avant.',
+    partWhich: 'Lesquels as-tu faits ? (facultatif)',
+    partRead: 'Les jours « en partie » ({{days}} {{days:détaillé|détaillés}}) : {{list}}.',
+    partReadItem: '« {{text}} » laissé de côté {{n}} fois',
     goalEndQuestion: 'Et maintenant, où en es-tu ?',
     questionTitle: 'Une question pour ton médecin ?',
     questionOptions: {

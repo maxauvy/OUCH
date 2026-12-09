@@ -171,6 +171,7 @@ export function PhysioSheetDocument({ input }: { input: PhysioSheetInput }) {
                     .join(' ')}
                 </p>
               )}
+              {h.part && <p>{format(t.partRead, { days: h.part.days, list: h.part.skipped.map((x) => format(t.partReadItem, { text: x.text, n: x.n }, language)).join(', ') }, language)}</p>}
               <table className="ps-cells ps-home">
                 <thead>
                   <tr>

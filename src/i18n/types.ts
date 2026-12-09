@@ -3089,6 +3089,12 @@ export interface Translations {
     /** `{{v}}`, `{{date}}` */
     homeGoalPoint: string
     homeGoalScale: string
+    /** After « En partie », for the programme at home with several exercises */
+    partWhich: string
+    /** `{{days}}`: days « en partie » detailed; `{{list}}`: the exercises left aside */
+    partRead: string
+    /** `{{text}}`, `{{n}}` */
+    partReadItem: string
     /** In the end-of-series result */
     goalEndQuestion: string
     /** Under the end-of-series result: a question for the doctor */
