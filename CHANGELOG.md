@@ -18,6 +18,10 @@ Chaque version est aussi une [release GitHub](https://github.com/maxauvy/OUCH/re
 - **« Ton programme te sert toujours ? »** Six semaines après le début du programme à la maison, une carte sur Aujourd'hui (pas un jour difficile) reprend les exercices par semaine et la douleur, et propose : « Oui, je continue », « Je l'allège » (une fois de moins par semaine, ou la version douce comme programme) ou « J'arrête ». « En parler d'abord avec mon kiné » ouvre « Pour ton kiné » et sa fiche. Une seule fois : sans réponse, rien ne change et la carte part au bout d'une semaine.
 - **« C'était ma dernière séance » dans la fiche du rendez-vous kiné.** Dans Consultation, la fiche d'un rendez-vous kiné passé propose aussi de fermer la série, sur la dernière séance en cours seulement, avec « Annuler » comme sur Aujourd'hui.
 
+### Modifié
+- **Le guide patient parle du programme à la maison.** La page « Ton kiné » (FR et EN) explique la suite des séances : la carte du soir continue, « Lesquels as-tu faits ? », l'objectif toutes les deux semaines et le point à six semaines. Dans le guide français, les guillemets et les deux-points ne restent plus seuls en début de ligne.
+- **Des textes du suivi kiné plus simples.** Par exemple « Laissé de côté les jours « en partie » » au lieu de « (3 détaillés) », « Ta douleur depuis le début du programme » au lieu de « Ta douleur depuis : », « Comment l'alléger ? ». Les accords suivent le nombre : « sur 1 prévu », et non plus « sur 1 prévus ».
+
 ## [0.24.0] - 2026-12-06
 
 Le suivi kiné sort de l'accès anticipé, et un essai en cours se voit enfin sur Aujourd'hui.
