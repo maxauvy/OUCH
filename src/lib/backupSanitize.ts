@@ -27,6 +27,7 @@ import {
   MEDICATION_STOP_REASONS,
   PHYSIO_EXERCISES_ANSWERS,
   PHYSIO_SKIP_REASONS,
+  PHYSIO_HOME_CHECK_ANSWERS,
 } from '../db/types.ts'
 import type { PhysioSeries } from '../db/types.ts'
 import type {
@@ -566,6 +567,11 @@ export function sanitizeSettings(raw: unknown): LegacySettings | undefined {
     physioHome: cleanHome(raw.physioHome),
     physioHomeDeclined: isISODate(raw.physioHomeDeclined) ? raw.physioHomeDeclined : undefined,
     physioGoalSkipped: isISODate(raw.physioGoalSkipped) ? raw.physioGoalSkipped : undefined,
+    physioHomeCheck: (() => {
+      const c = raw.physioHomeCheck as { start?: unknown; answer?: unknown } | undefined
+      const answer = oneOf(c?.answer, PHYSIO_HOME_CHECK_ANSWERS)
+      return c && isISODate(c.start) && answer ? { start: c.start, answer } : undefined
+    })(),
     // Restored since 0.20: what was already seen or closed (so it does not all come back), the breathing screen's choices, the
     // calendar event already offered, the last backup, and the image for relatives.
     agendaReminder: agendaReminder(raw.agendaReminder),

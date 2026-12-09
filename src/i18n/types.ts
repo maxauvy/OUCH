@@ -3095,6 +3095,18 @@ export interface Translations {
     partRead: string
     /** `{{text}}`, `{{n}}` */
     partReadItem: string
+    checkWeeks: string
+    checkTitle: string
+    checkKeep: string
+    checkLighter: string
+    checkStop: string
+    checkHow: string
+    checkGentle: string
+    /** `{{text}}`: the gentle version */
+    checkGentleText: string
+    checkPhysio: string
+    /** `{{n}}`: the new rhythm, for `perWeek` */
+    checkDone: { keep: string; perWeek: string; gentle: string; stop: string }
     /** In the end-of-series result */
     goalEndQuestion: string
     /** Under the end-of-series result: a question for the doctor */

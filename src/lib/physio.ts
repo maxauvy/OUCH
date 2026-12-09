@@ -723,6 +723,36 @@ export function homeGoalParts(g: HomeGoal): { end: number | null; endAt: HomeGoa
   return { end: g.end, endAt: g.endAt, points: g.points.slice(-3) }
 }
 
+/** « Ton programme te sert toujours ? » comes this many days into the programme at home, and stays this many days at most. */
+export const HOME_CHECK_DAYS = 42
+export const HOME_CHECK_SHOWN_DAYS = 7
+
+/** The six-week check is due: the programme runs, has reached six weeks, was not answered yet, and the week to answer has not gone by. */
+export function homeCheckDue(input: { home: PhysioHome | undefined; today: string; check: Settings['physioHomeCheck'] }): boolean {
+  const { home, today } = input
+  if (!home || (home.stopped && home.stopped <= today) || input.check?.start === home.start) return false
+  const n = daysBetween(home.start, today)
+  return n >= HOME_CHECK_DAYS && n < HOME_CHECK_DAYS + HOME_CHECK_SHOWN_DAYS
+}
+
+/** The rhythm one step lighter, among those offered (7, 5, 3, 2, 1 a week). */
+const LIGHTER: Record<number, number> = { 7: 5, 5: 3, 3: 2, 2: 1 }
+
+/** « Je l'allège »: once a week less (when a rhythm above once is set), or the gentle version as the programme (when there is one). */
+export function lighterOptions(home: PhysioHome): { perWeek?: number; gentle?: string } {
+  const perWeek = home.perWeek ? LIGHTER[home.perWeek] : undefined
+  return { ...(perWeek ? { perWeek } : {}), ...(home.gentle ? { gentle: home.gentle } : {}) }
+}
+
+/** The programme once lighter: the new rhythm, or the gentle version in place of the exercises (no gentle version left then). */
+export function lighterHome(home: PhysioHome, how: 'perWeek' | 'gentle'): PhysioHome {
+  const o = lighterOptions(home)
+  if (how === 'perWeek') return o.perWeek ? { ...home, perWeek: o.perWeek } : home
+  if (!o.gentle) return home
+  const { gentle: _gentle, ...rest } = home
+  return { ...rest, exercises: [o.gentle] }
+}
+
 /** During the programme at home, a goal is asked again this many days after it was last rated (or after the programme started). */
 export const HOME_GOAL_EVERY_DAYS = 14
 

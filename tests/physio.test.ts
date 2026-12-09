@@ -8,7 +8,7 @@ import { cleanDecisions } from '../src/lib/decisions.ts'
 import { currentActionKey, currentLabels } from '../src/lib/renamedSuggestions.ts'
 import { sanitizeBackup } from '../src/lib/backupSanitize.ts'
 import {
-  appointmentOn, cleanGoals, cleanHome, cleanPartDone, partSkipped, homeReading, homeGoalAsk, lastGoalRating, closeSeries, homeFrom, endQuestion, openSessions, resultFresh, seriesTotal, goalTracks, seriesQuestions, physioSheet, seriesEnd, seriesResult, aroundSessions, countExercises, physioBanner, skipReasons, medianPain, painWithExercises, physioActive, physioReport, runningExercises, seriesProgress, sessionDates, sinceLastSession, withSeriesTotal,
+  appointmentOn, cleanGoals, cleanHome, cleanPartDone, homeCheckDue, lighterOptions, lighterHome, partSkipped, homeReading, homeGoalAsk, lastGoalRating, closeSeries, homeFrom, endQuestion, openSessions, resultFresh, seriesTotal, goalTracks, seriesQuestions, physioSheet, seriesEnd, seriesResult, aroundSessions, countExercises, physioBanner, skipReasons, medianPain, painWithExercises, physioActive, physioReport, runningExercises, seriesProgress, sessionDates, sinceLastSession, withSeriesTotal,
 } from '../src/lib/physio.ts'
 
 const D = '2026-11-03' // a Tuesday
@@ -573,4 +573,26 @@ test('« Lesquels ? » after « En partie »: each exercise of the programme lef
   assert.equal(cleanPartDone('Gainage'), undefined)
   const out = sanitizeBackup({ entries: [{ date: day(1), painLevel: 4, physioExercises: 'part', physioPartDone: ['Gainage'] }, { date: day(2), painLevel: 4, physioExercises: 'done', physioPartDone: ['Gainage'] }, { date: day(3), painLevel: 4, physioExercises: 'part', physioGentle: true, physioPartDone: ['Gainage'] }], settings: {} } as never)
   assert.deepEqual(out?.entries.map((e) => e.physioPartDone), [['Gainage'], undefined, undefined])
+})
+
+test('« Ton programme te sert toujours ? » comes once, six weeks into the programme, for a week at most', () => {
+  const home = { exercises: ['Gainage'], perWeek: 3, gentle: 'Respiration, 5 min', start: day(0) }
+  assert.equal(homeCheckDue({ home, today: day(41), check: undefined }), false)
+  assert.equal(homeCheckDue({ home, today: day(42), check: undefined }), true)
+  assert.equal(homeCheckDue({ home, today: day(48), check: undefined }), true)
+  assert.equal(homeCheckDue({ home, today: day(49), check: undefined }), false)
+  // Answered for this programme, or stopped: no more. A programme started again gets its own check.
+  assert.equal(homeCheckDue({ home, today: day(43), check: { start: day(0), answer: 'keep' } }), false)
+  assert.equal(homeCheckDue({ home: { ...home, stopped: day(40) }, today: day(43), check: undefined }), false)
+  assert.equal(homeCheckDue({ home: { ...home, start: day(60) }, today: day(103), check: { start: day(0), answer: 'keep' } }), true)
+  // « Je l'allège »: a step lighter, or the gentle version as the programme.
+  assert.deepEqual(lighterOptions(home), { perWeek: 2, gentle: 'Respiration, 5 min' })
+  assert.deepEqual(lighterOptions({ ...home, perWeek: 7, gentle: undefined }), { perWeek: 5 })
+  assert.deepEqual(lighterOptions({ ...home, perWeek: 1, gentle: undefined }), {})
+  assert.deepEqual(lighterHome(home, 'perWeek'), { ...home, perWeek: 2 })
+  assert.deepEqual(lighterHome(home, 'gentle'), { exercises: ['Respiration, 5 min'], perWeek: 3, start: day(0) })
+  // Kept by a backup when well formed.
+  const out = sanitizeBackup({ entries: [], settings: { physioHomeCheck: { start: day(0), answer: 'lighter' } } } as never)
+  assert.deepEqual(out?.settings?.physioHomeCheck, { start: day(0), answer: 'lighter' })
+  assert.equal(sanitizeBackup({ entries: [], settings: { physioHomeCheck: { start: day(0), answer: 'maybe' } } } as never)?.settings?.physioHomeCheck, undefined)
 })

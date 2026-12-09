@@ -25,6 +25,7 @@ import { TrialBanner, TrialTodayCard } from '../components/trial/TrialToday'
 import { PhysioBanner } from '../components/physio/PhysioBanner'
 import { PhysioEndQuestion } from '../components/physio/PhysioEndQuestion'
 import { PhysioHomeAsk } from '../components/physio/PhysioHomeAsk'
+import { PhysioHomeCheck } from '../components/physio/PhysioHomeCheck'
 import { PhysioResultCard } from '../components/physio/PhysioResultCard'
 import { resultFresh, seriesGoals, seriesResult } from '../lib/physio'
 import { usePhysio } from '../hooks/usePhysio'
@@ -126,6 +127,7 @@ export function TodayPage({
             {trial && logged && <TrialBanner trial={trial} entries={logged} today={today} still={!!messages?.quiet} />}
             {physio && allEntries && <PhysioBanner settings={settings} entry={entry} allEntries={allEntries} today={today} quiet={!!messages?.quiet} compact={!!(trial && logged)} onOpenScreen={onOpenPhysio} />}
             {physio && allEntries && !messages?.quiet && <PhysioEndQuestion settings={settings} allEntries={allEntries} today={today} />}
+            {physio && allEntries && !messages?.quiet && <PhysioHomeCheck settings={settings} allEntries={allEntries} today={today} onOpenPhysio={onOpenPhysio} />}
             {messages && logged && <TodayList messages={messages} settings={settings} entries={logged} today={today} earlyAccess={earlyAccess} onGoToTab={goToTab} />}
           </>
         }
