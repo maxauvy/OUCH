@@ -1072,7 +1072,7 @@ const fr: Translations = {
     back: 'Retour',
     recipientTitle: 'Pour qui ?',
     recipients: {
-      gp: { label: 'Médecin traitant', helper: 'De 3 à 5 pages : l’essentiel, selon la richesse de ton journal.' },
+      gp: { label: 'Médecin traitant', helper: 'De 3 à 5 pages : l’essentiel, selon ce que contient ton journal.' },
       painClinic: {
         label: 'Centre douleur (CETD)',
         helper: 'De 6 à 10 pages : données détaillées, consommation d’antalgiques, facteurs associés.',
@@ -1083,7 +1083,7 @@ const fr: Translations = {
     compareTitle: 'Périodes comparées',
     compareDefault: 'La période du rapport et celle d’avant, de même durée : de part et d’autre de ta dernière consultation.',
     compareCustom: 'Choisir deux périodes',
-    compareInvalid: 'Les deux périodes ne doivent pas se chevaucher, la première vient avant la seconde, et la seconde ne dépasse pas aujourd’hui. Sinon le rapport garde le choix par défaut.',
+    compareInvalid: 'Les deux périodes ne doivent pas se chevaucher : la première avant la seconde, et la seconde pas au-delà d’aujourd’hui. Sinon, le rapport garde le choix par défaut.',
     periodSummary: 'Du {{start}} au {{end}} : {{n}} {{n:jour renseigné|jours renseignés}} sur {{days}}.',
     fewDaysWarning: 'Peu de jours renseignés sur cette période : les chiffres seront peu représentatifs.',
     noData: 'Aucune journée renseignée sur cette période.',
@@ -1150,7 +1150,7 @@ const fr: Translations = {
     flaresNotAssessable: 'Poussées : trop peu de jours renseignés pour établir le niveau habituel et les repérer.',
     markedTitle: 'Périodes difficiles indiquées par le patient',
     markedNote:
-      'Notées par le patient lui-même, à part des poussées repérées par l’application d’après les niveaux de douleur. Les facteurs sont ceux que le patient évoque : rien n’est mesuré.',
+      'Notées par le patient lui-même, distinctes des poussées que l’application repère d’après les niveaux de douleur. Les facteurs sont ceux que le patient évoque : rien n’est mesuré.',
     colMarkedDates: 'Dates',
     colMarkedLength: 'Durée',
     colMarkedFactors: 'Facteurs évoqués',
@@ -1451,7 +1451,7 @@ const fr: Translations = {
     notesHintAll: 'toutes, sur la période analysée',
     method: 'Méthode',
     methodGp:
-      'Douleur, fatigue, sommeil et humeur sont notés chaque jour sur une échelle numérique de 0 à 10. L’échelle numérique est la mesure de l’intensité douloureuse recommandée¹. Une variation d’environ 2 points ou de 30 % est habituellement considérée comme cliniquement pertinente¹˒². Ces seuils sont étayés aussi par des travaux sur la douleur chronique musculosquelettique et lombaire⁸˒⁹. Les autres échelles (fatigue, sommeil, humeur…) ne sont pas des instruments validés. Poussée : au moins 3 jours consécutifs où la douleur dépasse d’au moins 2 points ou 30 % son niveau habituel² (définition retenue ici, non consensuelle).',
+      'Douleur, fatigue, sommeil et humeur sont notés chaque jour sur une échelle numérique de 0 à 10. L’échelle numérique est la mesure recommandée de l’intensité douloureuse¹. Une variation d’environ 2 points ou de 30 % est habituellement considérée comme cliniquement pertinente¹˒². Ces seuils sont aussi étayés par des travaux sur la douleur chronique musculosquelettique et lombaire⁸˒⁹. Les autres échelles (fatigue, sommeil, humeur…) ne sont pas des instruments validés. Poussée : au moins 3 jours consécutifs où la douleur dépasse d’au moins 2 points ou 30 % son niveau habituel² (définition retenue ici, non consensuelle).',
     methodCollect:
       'Recueil. Journal quotidien (rappel sur 24 h, qui limite le biais de mémoire des rappels plus longs⁶ ; une note du soir pour toute la journée rend bien le niveau moyen du jour²⁰). La douleur est notée sur une échelle numérique de 0 à 10, mesure recommandée par IMMPACT¹ et la HAS³, et largement validée¹⁰. Les échelles de fatigue, sommeil, brouillard mental, humeur, stress et activité sont des échelles numériques simples, non validées.',
     methodCalc:
@@ -1866,8 +1866,8 @@ const fr: Translations = {
     kinds: { treatment: 'Traitement', habit: 'Habitude', trial: 'Essai', exam: 'Examen', other: 'Autre' },
     placeholders: { treatment: 'Ex. : duloxétine 60 mg le matin', habit: 'Ex. : marcher 20 minutes', trial: 'Ex. : la chaleur le soir', exam: 'Ex. : prise de sang', other: 'Ex. : revoir le kiné' },
     trialActionLabel: 'Quelle action essayer ?',
-    trialHint: 'Pendant 10 jours à partir de demain, OUCH tire au sort 5 jours avec et 5 jours sans, et te dit chaque soir ce qu’il en est pour le lendemain. Seulement pour ce que tu fais toi-même, jamais un médicament.',
-    trialBusy: 'Un essai est déjà en cours : cette décision est notée, et tu pourras lancer l’essai depuis Soulager quand l’autre sera fini.',
+    trialHint: 'Pendant 10 jours à partir de demain, OUCH tire au sort 5 jours avec et 5 jours sans, et te dit chaque soir si le lendemain est un jour avec ou sans. Seulement pour ce que tu fais toi-même, jamais un médicament.',
+    trialBusy: 'Un essai est déjà en cours. Cette décision est notée : tu pourras lancer l’essai depuis Soulager quand l’autre sera fini.',
     trialNotStarted: 'Essai pas encore commencé.',
     trialRunning: 'Essai en cours : jour {{day}} sur {{length}}.',
     trialResult: 'Douleur moyenne {{with}} les {{nWith}} jours avec, {{without}} les {{nWithout}} jours sans, tirés au sort.',
@@ -1876,7 +1876,7 @@ const fr: Translations = {
     byDoctor: 'Proposé par ton médecin',
     medLabel: 'Quel traitement de ton registre ?',
     medNone: 'Aucun, je l’écris seulement',
-    actionLabel: 'Quel geste de « ce qui a aidé » la compte ?',
+    actionLabel: 'Quel geste de « Ce qui a aidé » correspond à cette habitude ?',
     perWeekLabel: 'Combien de fois par semaine ?',
     gentleLabel: 'Si ça va mal (facultatif)',
     gentlePlaceholder: 'Ex. : respiration et deux étirements doux',
@@ -1904,7 +1904,7 @@ const fr: Translations = {
     rowCount: '{{n}} en cours',
     rowNone: 'Aucun traitement décrit',
     rowPrescription: 'ordonnance jusqu’au {{date}}',
-    notTracked: 'Tu ne notes pas tes médicaments pour l’instant. Les décrire ici permet de les cocher en un geste chaque jour, et ton médecin les retrouve dans le rapport.',
+    notTracked: 'Tu ne notes pas tes médicaments pour l’instant. Décris-les ici : tu pourras les cocher d’un geste chaque jour, et ton médecin les retrouvera dans le rapport.',
     startTracking: 'Noter mes médicaments',
     effectsRow: 'Ce que tes traitements ont donné',
     effectsHint: 'Prises, soulagement, avant et après un changement · dans le Journal',
@@ -2388,7 +2388,7 @@ const fr: Translations = {
     prepCurrent: 'Ordonnance en cours : jusqu’au {{end}}.',
     prepAsk: 'Demander une nouvelle ordonnance',
     prepAskQuestion: 'Pourriez-vous renouveler mon ordonnance ?',
-    afterTitle: 'Une ordonnance a été remise ?',
+    afterTitle: 'On t’a donné une ordonnance ?',
     afterHint: 'Choisis sa durée et je te préviendrai avant la fin.',
   },
   dayApart: {
