@@ -59,7 +59,7 @@ export function PhysioPage({ onBack }: { onBack: () => void }) {
   // A finished series: its result at the top, with the curve, until a new series starts.
   const result = settings.physioSeries ? seriesResult({ allEntries: all, past: settings.pastConsultations, series: settings.physioSeries, today }) : null
   // « Ton programme à la maison » under way: its weeks, after the series' result.
-  const home = homeReading({ allEntries: all, past: settings.pastConsultations, series: settings.physioSeries, home: settings.physioHome, today })
+  const home = homeReading({ allEntries: all, past: settings.pastConsultations, series: settings.physioSeries, home: settings.physioHome, today, goals: settings.physioGoals })
   const goals = seriesGoals({ goals: settings.physioGoals, allEntries: all, past: settings.pastConsultations, series: settings.physioSeries, today })
   const c = settings.consultation
   const questions = c && kindOf(c) === 'kine' ? c.questions : []

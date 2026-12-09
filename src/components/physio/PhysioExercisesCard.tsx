@@ -5,7 +5,8 @@ import type { DailyEntry, PhysioSkipReason, Settings } from '../../db/types'
 import { PHYSIO_SKIP_REASONS } from '../../db/types'
 import { format, useLanguage, useLocale, useTranslation } from '../../i18n'
 import { shiftISO } from '../../lib/dates'
-import { appointmentOn, EXERCISES_LABELS, exercisesDone, exercisesPart, hasSession, isExercisesLabel, isSessionLabel, openSessions, runningExercises, SESSION_LABELS, sessionDates } from '../../lib/physio'
+import { updateSettings } from '../../db'
+import { appointmentOn, EXERCISES_LABELS, exercisesDone, exercisesPart, hasSession, homeGoalAsk, isExercisesLabel, isSessionLabel, lastGoalRating, openSessions, runningExercises, SESSION_LABELS, sessionDates } from '../../lib/physio'
 import { SectionTitle } from '../ui/Card'
 import { Chip } from '../ui/Chip'
 import { Slider } from '../ui/Slider'
@@ -47,6 +48,11 @@ export function PhysioExercisesCard({ date, local, setField, settings, allEntrie
   if (!running && !sessionRow && !goals.length && !lastOffer && !lastBefore) return null
   const ratings = local.physioGoals ?? {}
   const rate = (id: string, v: number) => setField('physioGoals', { ...ratings, [id]: v })
+  // During the programme at home: one goal now and then, under the answer (see `homeGoalAsk`).
+  const homeGoal = running?.home && settings.physioHome
+    ? homeGoalAsk({ goals: settings.physioGoals, allEntries, home: settings.physioHome, today: date, todayRatings: ratings, quiet: light, skipped: settings.physioGoalSkipped, session })
+    : null
+  const homeGoalLast = homeGoal && settings.physioHome ? lastGoalRating(homeGoal, allEntries, date, settings.physioSeries, settings.physioHome.start) : null
   // A day of the gentle version is stored « in part », but it was « Pas aujourd'hui » for the person: the card shows it so.
   const raw = local.physioExercises ?? (exercisesDone(local) ? 'done' : undefined)
   const answer: Choice | undefined = local.physioGentle ? 'no' : raw === 'done' ? (local.physioStrain ? 'strain' : 'ok') : raw
@@ -175,6 +181,39 @@ export function PhysioExercisesCard({ date, local, setField, settings, allEntrie
                         </span>
                       )}
                     </div>
+                  </div>
+                )}
+              </div>
+            )}
+            {homeGoal && (
+              <div role="group" aria-labelledby="physio-home-goal" className="flex flex-col gap-2 pt-3" style={{ borderTop: '1px solid var(--color-hairline)' }}>
+                <p className="text-caption font-bold" style={{ color: 'var(--physio-accent)' }}>
+                  {format(t.goalEyebrow, { n: 1 }, language)} · {t.homeGoalEyebrow}
+                </p>
+                <p id="physio-home-goal" className="text-control -mt-2" style={{ color: 'var(--color-ink-muted)' }}>
+                  {t.goalQuestion}
+                </p>
+                <Slider
+                  label={homeGoal.text}
+                  value={ratings[homeGoal.id]}
+                  onChange={(v) => rate(homeGoal.id, v)}
+                  endLabels={t.goalEnds}
+                  accent="var(--physio-accent)"
+                />
+                {ratings[homeGoal.id] !== undefined ? (
+                  <p className="text-caption" role="status" style={{ color: 'var(--color-ink-muted)' }}>
+                    {t.goalNoted}
+                  </p>
+                ) : (
+                  <div className="flex flex-wrap items-center gap-x-4">
+                    {homeGoalLast !== null && (
+                      <p className="text-caption" style={{ color: 'var(--color-ink-muted)' }}>
+                        {format(t.homeGoalLast, { v: homeGoalLast }, language)}
+                      </p>
+                    )}
+                    <button type="button" className="text-caption font-semibold underline underline-offset-2 min-h-11" style={{ color: 'var(--color-ink-muted)' }} onClick={() => void updateSettings({ physioGoalSkipped: date })}>
+                      {t.homeGoalSkip}
+                    </button>
                   </div>
                 )}
               </div>

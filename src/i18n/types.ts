@@ -3075,6 +3075,20 @@ export interface Translations {
     goalQuestion: string
     goalEnds: [string, string]
     goalNoted: string
+    /** After « Ton objectif » during the programme at home */
+    homeGoalEyebrow: string
+    /** `{{v}}`: the last rating */
+    homeGoalLast: string
+    homeGoalSkip: string
+    /** `{{text}}`: the goal; `{{list}}`: its ratings, joined */
+    homeGoalLine: string
+    /** `{{v}}` */
+    homeGoalEnd: string
+    /** `{{v}}`: the last session's rating, when the series had no end rating */
+    homeGoalSession: string
+    /** `{{v}}`, `{{date}}` */
+    homeGoalPoint: string
+    homeGoalScale: string
     /** In the end-of-series result */
     goalEndQuestion: string
     /** Under the end-of-series result: a question for the doctor */

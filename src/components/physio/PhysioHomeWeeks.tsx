@@ -2,7 +2,7 @@ import { format as formatDate } from 'date-fns'
 import { updateSettings } from '../../db'
 import type { PhysioHome } from '../../db/types'
 import { format, useLanguage, useLocale, useTranslation } from '../../i18n'
-import type { HomeReading } from '../../lib/physio'
+import { homeGoalParts, type HomeReading } from '../../lib/physio'
 import { PainCell } from './PainCell'
 
 const EMPTY = 'var(--chip-bg, var(--color-surface-raised))'
@@ -95,6 +95,25 @@ export function PhysioHomeWeeks({ reading, home }: { reading: HomeReading; home:
           )
         })}
       </ul>
+      {reading.goals.length > 0 && (
+        <div className="flex flex-col gap-1 pt-3" style={{ borderTop: '1px solid var(--color-hairline)' }}>
+          <p className="text-caption font-bold" style={{ color: 'var(--physio-accent)' }}>
+            {format(t.goalEyebrow, { n: reading.goals.length }, language)}
+          </p>
+          {reading.goals.map((g) => {
+            const { end, endAt, points } = homeGoalParts(g)
+            const list = [end === null ? '' : format(endAt === 'end' ? t.homeGoalEnd : t.homeGoalSession, { v: end }, language), ...points.map((p) => format(t.homeGoalPoint, { v: p.value, date: day(p.date) }, language))].filter(Boolean).join(', ').replace(/\.$/, '')
+            return (
+              <p key={g.goal.id} className="text-control">
+                {format(t.homeGoalLine, { text: g.goal.text, list }, language)}
+              </p>
+            )
+          })}
+          <p className="text-caption" style={{ color: 'var(--color-ink-muted)' }}>
+            {t.homeGoalScale}
+          </p>
+        </div>
+      )}
       <p className="text-caption" style={{ color: 'var(--color-ink-muted)' }}>
         {t.homeReadHint}
       </p>

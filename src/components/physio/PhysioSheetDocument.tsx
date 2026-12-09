@@ -7,7 +7,7 @@ import { IS_DEMO } from '../../lib/demoMode'
 import { AppLogo } from '../ui/AppLogo'
 import { getIllnessLabel } from '../../lib/illnessNames'
 import { colorForPainValue } from '../../lib/painWeather'
-import type { PhysioSheet } from '../../lib/physio'
+import { homeGoalParts, type PhysioSheet } from '../../lib/physio'
 import { format, getTranslations, type Language } from '../../i18n'
 import './physioSheet.css'
 
@@ -209,6 +209,12 @@ export function PhysioSheetDocument({ input }: { input: PhysioSheetInput }) {
                   </tr>
                 </tbody>
               </table>
+              {h.goals.map((g) => {
+                const { end, endAt, points } = homeGoalParts(g)
+                const list = [end === null ? '' : format(endAt === 'end' ? t.homeGoalEnd : t.homeGoalSession, { v: end }, language), ...points.map((p) => format(t.homeGoalPoint, { v: p.value, date: day(p.date, 'd MMM').replace('.', '') }, language))].filter(Boolean).join(', ')
+                return <p key={g.goal.id}>{format(t.homeGoalLine, { text: g.goal.text, list }, language)}</p>
+              })}
+              {h.goals.length > 0 && <p className="ps-small">{t.homeGoalScale}</p>}
             </section>
           )}
         </div>

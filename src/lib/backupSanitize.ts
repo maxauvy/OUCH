@@ -563,6 +563,7 @@ export function sanitizeSettings(raw: unknown): LegacySettings | undefined {
     physioEndAsk: physioEndAsk(raw.physioEndAsk),
     physioHome: cleanHome(raw.physioHome),
     physioHomeDeclined: isISODate(raw.physioHomeDeclined) ? raw.physioHomeDeclined : undefined,
+    physioGoalSkipped: isISODate(raw.physioGoalSkipped) ? raw.physioGoalSkipped : undefined,
     // Restored since 0.20: what was already seen or closed (so it does not all come back), the breathing screen's choices, the
     // calendar event already offered, the last backup, and the image for relatives.
     agendaReminder: agendaReminder(raw.agendaReminder),
