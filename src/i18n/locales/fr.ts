@@ -326,7 +326,7 @@ const fr: Translations = {
         summary:
           "Sur 194 patients avec une lombalgie chronique suivis 29 jours : la note donnée le soir pour la journée correspond bien à la douleur moyenne relevée dans la journée. En revanche, la douleur rappelée 24 ou 48 heures après n’est pas une mesure fiable, et celle rappelée sur 7 ou 28 jours dépend surtout de la douleur du jour où l’on répond.",
         usage:
-          "OUCH invite à noter la journée le soir, et propose de noter hier le lendemain matin plutôt que de laisser passer des jours. Il garde la mention d’une saisie après coup, et le rapport compte les jours saisis deux jours ou plus après. Cette étude est plus réservée que celle du Pain 2008 sur le rappel de la veille.",
+          "OUCH invite à noter la journée le soir, et propose de noter hier le lendemain matin plutôt que de laisser passer des jours. Il garde la mention d’une saisie après coup, et le rapport compte les jours saisis deux jours ou plus après. Sur le rappel de la veille, cette étude est plus réservée que celle de 2008 sur 83 patients.",
       },
       {
         summary:
@@ -509,7 +509,7 @@ const fr: Translations = {
     zonesWeeksAll: 'Tous les jours',
     zonesWeeksUnlogged: 'Rien de noté',
     zonesWeeksCell: 'semaine du {{date}} : {{k}} sur {{n}} j',
-    zonesWeeksNote: 'On voit ce qui est toujours là, ce qui va et vient, ce qui apparaît ou s’éteint. Rien n’est conclu : le dessin se lit seul. Les six zones les plus signalées de ces semaines.',
+    zonesWeeksNote: 'Les six zones les plus signalées de ces semaines. On y voit ce qui reste, ce qui va et vient, ce qui apparaît ou disparaît ; OUCH n’en tire aucune conclusion.',
     notLogged: 'Non renseigné',
     weekdayTitle: 'Tes jours de la semaine',
     weekdayBest: 'Ton jour le plus doux',
@@ -571,7 +571,7 @@ const fr: Translations = {
     trialsRange: '{{start}} – {{end}}',
     trialsWith: 'Avec {{action}} : {{mean}} en moyenne ({{n}} {{n:jour|jours}})',
     trialsWithout: 'Sans : {{mean}} en moyenne ({{n}} {{n:jour|jours}})',
-    trialsHarder: 'Les jours avec l’action étaient les plus difficiles : sans doute celle qu’on utilise quand on a mal.',
+    trialsHarder: 'Les jours avec l’action étaient les plus difficiles : tu y as sans doute recours quand tu as mal.',
     trialsFew: 'Trop peu de jours de chaque sorte pour comparer.',
     trialsAgain: 'Refaire 10 jours',
     trialsDrawn: 'Jours tirés au sort.',
@@ -638,13 +638,13 @@ const fr: Translations = {
   factors: {
     fatigue: { label: 'Fatigue', helper: 'Niveau de fatigue générale' },
     sleep: { label: 'Sommeil', helper: 'Qualité et durée de la nuit précédente' },
-    stress: { label: 'Stress', helper: 'Charge mentale / tension ressentie' },
+    stress: { label: 'Stress', helper: 'La tension ou la pression que tu ressens' },
     brainFog: { label: 'Brouillard mental', helper: 'Concentration, mémoire, clarté d’esprit' },
-    mood: { label: 'Humeur', helper: 'Ressenti émotionnel global' },
+    mood: { label: 'Humeur', helper: 'Comment tu te sens dans la journée' },
     activity: { label: 'Activité physique', helper: 'Niveau d’effort du jour' },
     weather: { label: 'Météo extérieure', helper: 'Conditions et pression atmosphérique' },
     medications: { label: 'Médicaments', helper: 'Traitements pris dans la journée' },
-    positiveActions: { label: 'Ce qui a aidé', helper: 'Actions ou stratégies mises en place dans la journée' },
+    positiveActions: { label: 'Ce qui a aidé', helper: 'Ce que tu as fait pour te soulager dans la journée' },
     painLocations: { label: 'Localisation de la douleur', helper: 'Zones du corps touchées' },
     notes: { label: 'Notes libres', helper: 'Tout ce qui ne rentre pas dans les cases' },
     morningStiffness: { label: 'Raideur au réveil', helper: 'Combien de temps il faut pour se « dérouiller »' },
@@ -1781,7 +1781,7 @@ const fr: Translations = {
     trialDoneLabel: 'Ton essai est terminé',
     trialHarder: 'Tu y as sans doute recours justement les jours où tu as plus mal : ça ne dit pas si ça aide ou non.',
     trialSmall: 'Sur 7 jours, c’est peu pour conclure.',
-    trialFew: 'Il y a trop peu de jours de chaque sorte pour comparer, ce n’est pas grave : tu peux continuer une semaine.',
+    trialFew: 'Il y a trop peu de jours de chaque sorte pour comparer. Ce n’est pas grave : tu peux continuer une semaine.',
     trialSame: 'Ça va dans le même sens que tes jours d’avant.',
     trialOther: 'Ça ne va pas dans le même sens que tes jours d’avant : à suivre.',
     trialKept: 'Cette piste est déjà gardée pour ta consultation.',

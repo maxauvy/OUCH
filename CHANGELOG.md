@@ -32,6 +32,10 @@ Chaque version est aussi une [release GitHub](https://github.com/maxauvy/OUCH/re
   - « Un petit mot » au lieu de « Un message bienveillant ».
   - Des messages d'erreur qui disent quoi faire (« L'export n'a pas marché. Réessaie dans un instant. »).
   - Guillemets français à la place des guillemets droits.
+- **Textes relus : Tendances, pistes et sources.**
+  - Les descriptions des facteurs à suivre parlent comme toi, et non plus comme un questionnaire : « Comment tu te sens dans la journée » au lieu de « Ressenti émotionnel global », « Ce que tu as fait pour te soulager dans la journée ».
+  - La note des zones semaine par semaine est plus claire.
+  - Les sources ne citent plus « le Pain 2008 », nom de revue inconnu des patients.
   - Anglais dans le même sens.
 
 ## [0.24.0] - 2026-12-06
