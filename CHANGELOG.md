@@ -36,6 +36,12 @@ Chaque version est aussi une [release GitHub](https://github.com/maxauvy/OUCH/re
   - Les descriptions des facteurs à suivre parlent comme toi, et non plus comme un questionnaire : « Comment tu te sens dans la journée » au lieu de « Ressenti émotionnel global », « Ce que tu as fait pour te soulager dans la journée ».
   - La note des zones semaine par semaine est plus claire.
   - Les sources ne citent plus « le Pain 2008 », nom de revue inconnu des patients.
+- **Textes relus : Soulager.**
+  - « Si un repère pouvait t'aider » au lieu de « Si un repère t'aiderait », avec « 1 prise oubliée » au singulier.
+  - Le plan revient dans « le petit mot des jours plus durs » : « le mot doux », en français, c'est un billet d'amour.
+  - Plus de « Bien joué » à la fin d'un exercice.
+  - « Ouvre doucement les mains, sans tendre les doigts ».
+  - « Encourager l'activité physique fait partie des soins courants ».
   - Anglais dans le même sens.
 
 ## [0.24.0] - 2026-12-06

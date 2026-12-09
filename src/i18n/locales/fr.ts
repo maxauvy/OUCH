@@ -2475,8 +2475,8 @@ const fr: Translations = {
     hideMore: 'Masquer le détail',
     items: {
       fibromyalgie: { short: 'Fibromyalgie : l’exercice est la piste la mieux soutenue (EULAR, 2016).', more: 'Fibromyalgie : dans les recommandations européennes (EULAR, 2016), l’exercice est la seule recommandation « forte » fondée sur des méta-analyses. Une revue Cochrane (2017) trouve que l’aérobie améliore probablement la qualité de vie et peut diminuer un peu la douleur.' },
-      arthrite: { short: 'Polyarthrite : l’activité physique fait partie des soins courants (EULAR, 2025).', more: 'Polyarthrite rhumatoïde : les recommandations européennes (EULAR, mise à jour 2025) font de la promotion de l’activité physique une partie des soins courants.' },
-      spondylarthrite: { short: 'Spondylarthrite : l’activité physique fait partie des soins courants (EULAR, 2025) et l’exercice est efficace (revue ASAS-EULAR, 2022).', more: 'Spondylarthrite : les recommandations européennes (EULAR, mise à jour 2025) font de la promotion de l’activité physique une partie des soins courants, et une revue systématique de la mise à jour 2022 des recommandations ASAS-EULAR confirme l’efficacité de l’exercice.' },
+      arthrite: { short: 'Polyarthrite : l’activité physique fait partie des soins courants (EULAR, 2025).', more: 'Polyarthrite rhumatoïde : pour les recommandations européennes (EULAR, mise à jour 2025), encourager l’activité physique fait partie des soins courants.' },
+      spondylarthrite: { short: 'Spondylarthrite : l’activité physique fait partie des soins courants (EULAR, 2025) et l’exercice est efficace (revue ASAS-EULAR, 2022).', more: 'Spondylarthrite : pour les recommandations européennes (EULAR, mise à jour 2025), encourager l’activité physique fait partie des soins courants, et une revue systématique de la mise à jour 2022 des recommandations ASAS-EULAR confirme l’efficacité de l’exercice.' },
       lombalgie: { short: 'Lombalgie chronique : l’exercice soulage probablement la douleur (Cochrane, 2021).', more: 'Lombalgie chronique : une revue Cochrane (2021) trouve que l’exercice est probablement efficace contre la douleur, comparé à l’absence de traitement, aux soins habituels ou au placebo.' },
       migraine: { short: 'Migraine : l’aérobie réduit un peu les jours de migraine (méta-analyse, 2019).', more: 'Migraine : une méta-analyse (2019, 6 études) trouve, avec une preuve de qualité moyenne, environ 0,6 jour de migraine en moins par mois avec l’exercice aérobie.' },
       myofasciale: { short: 'Douleur myofasciale : l’exercice aide un peu à court terme (revue, 2017).', more: 'Douleur myofasciale : une petite revue (2017, 8 études) trouve un effet petit à moyen sur la douleur, à court terme, surtout en combinant étirements et renforcement ; elle ne montre pas d’effet sur la gêne au quotidien.' },
@@ -2486,7 +2486,7 @@ const fr: Translations = {
   },
   regularity: {
     label: 'Tes prises',
-    text: 'Ces deux dernières semaines, tu as noté {{missed}} prises oubliées pour {{name}}. Ça arrive à beaucoup de monde. Si un repère t’aiderait (un rappel, un pilulier), ton médecin ou ton pharmacien peut en parler avec toi.',
+    text: 'Ces deux dernières semaines, tu as noté {{missed}} {{missed:prise oubliée|prises oubliées}} pour {{name}}. Ça arrive à beaucoup de monde. Si un repère pouvait t’aider (un rappel, un pilulier), ton médecin ou ton pharmacien peut en parler avec toi.',
     thanks: 'Compris',
   },
   soulager: {
@@ -2497,7 +2497,7 @@ const fr: Translations = {
   },
   gestures: {
     title: 'Mes gestes',
-    none: 'Garde ici ce qui t’aide, à portée d’un seul toucher.',
+    none: 'Garde ici ce qui t’aide, à portée de main.',
     choose: 'Voir et choisir mes gestes',
     chooseFirst: 'Choisir mes gestes',
     minutes: '{{n}} min',
@@ -2553,7 +2553,7 @@ const fr: Translations = {
     open: 'Ouvrir mon plan',
     write: 'Écrire mon plan',
     edit: 'Modifier mon plan',
-    intro: 'Écrit par toi, pour toi. Il revient dans le mot doux les jours plus durs. Il reste sur ton téléphone.',
+    intro: 'Écrit par toi, pour toi. Il revient dans le petit mot des jours plus durs. Il reste sur ton téléphone.',
     empty: 'Tu n’as pas encore écrit de plan. Quelques mots suffisent.',
     formTitle: 'Écrire mon plan',
     formIntro: 'Quelques mots suffisent. Tu peux laisser une rubrique vide.',
@@ -2631,7 +2631,7 @@ const fr: Translations = {
     end: {
       variants: [
         { title: 'C’est fini. Tu t’es accordé ce moment.', note: '' },
-        { title: 'Bien joué.', note: 'Tu as pris du temps pour toi.' },
+        { title: 'Tu as pris du temps pour toi.', note: 'Garde ce calme un moment, si tu veux.' },
         { title: 'Voilà. Reste un instant si tu veux.', note: 'Rien à faire de plus.' },
         { title: 'Tout doux.', note: 'Reviens à ton rythme.' },
       ],
@@ -2647,7 +2647,7 @@ const fr: Translations = {
         { title: 'Installe-toi', text: 'Installe-toi comme tu peux, assis ou allongé. Rien à réussir : il s’agit de remarquer.', cue: 'Respire comme d’habitude.' },
         { title: 'La mâchoire', text: 'Laisse la mâchoire se desserrer, les dents légèrement écartées, la langue au repos.', cue: 'Souffle en relâchant.' },
         { title: 'Les épaules', text: 'Laisse les épaules descendre, comme si elles se posaient sur le dossier.', cue: 'Souffle en les laissant tomber.' },
-        { title: 'Les mains', text: 'Ouvre les mains, les doigts à peine ouverts. Laisse le poids des bras se poser.', cue: 'Souffle, les doigts s’ouvrent.' },
+        { title: 'Les mains', text: 'Ouvre doucement les mains, sans tendre les doigts. Laisse le poids des bras se poser.', cue: 'Souffle, les doigts s’ouvrent.' },
         { title: 'Le ventre', text: 'Respire dans le ventre, sans forcer. Si une pensée passe, laisse-la passer et reviens à la respiration.', cue: 'Le ventre se gonfle, puis se vide.' },
       ],
     },
