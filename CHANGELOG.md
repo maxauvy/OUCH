@@ -18,6 +18,14 @@ Chaque version est aussi une [release GitHub](https://github.com/maxauvy/OUCH/re
 - **« Ton programme te sert toujours ? »** Six semaines après le début du programme à la maison, une carte sur Aujourd'hui (pas un jour difficile) reprend les exercices par semaine et la douleur, et propose : « Oui, je continue », « Je l'allège » (une fois de moins par semaine, ou la version douce comme programme) ou « J'arrête ». « En parler d'abord avec mon kiné » ouvre « Pour ton kiné » et sa fiche. Une seule fois : sans réponse, rien ne change et la carte part au bout d'une semaine.
 - **« C'était ma dernière séance » dans la fiche du rendez-vous kiné.** Dans Consultation, la fiche d'un rendez-vous kiné passé propose aussi de fermer la série, sur la dernière séance en cours seulement, avec « Annuler » comme sur Aujourd'hui.
 
+### Modifié
+- **Textes relus : Réglages, verrou et sauvegardes.**
+  - « Sauvegarde et export » au lieu de « Sauvegarde & synchro » (OUCH ne synchronise rien), « Thème et style ».
+  - « Un petit mot » au lieu de « Un message bienveillant ».
+  - Des messages d'erreur qui disent quoi faire (« L'export n'a pas marché. Réessaie dans un instant. »).
+  - Guillemets français à la place des guillemets droits.
+  - Anglais dans le même sens.
+
 ## [0.24.0] - 2026-12-06
 
 Le suivi kiné sort de l'accès anticipé, et un essai en cours se voit enfin sur Aujourd'hui.
