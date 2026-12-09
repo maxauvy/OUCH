@@ -8,7 +8,7 @@ import { cleanDecisions } from '../src/lib/decisions.ts'
 import { currentActionKey, currentLabels } from '../src/lib/renamedSuggestions.ts'
 import { sanitizeBackup } from '../src/lib/backupSanitize.ts'
 import {
-  appointmentOn, cleanGoals, cleanHome, homeReading, homeGoalAsk, lastGoalRating, closeSeries, homeFrom, endQuestion, openSessions, resultFresh, seriesTotal, goalTracks, seriesQuestions, physioSheet, seriesEnd, seriesResult, aroundSessions, countExercises, physioBanner, skipReasons, medianPain, painWithExercises, physioActive, physioReport, runningExercises, seriesProgress, sessionDates, sinceLastSession, withSeriesTotal,
+  appointmentOn, cleanGoals, cleanHome, cleanPartDone, partSkipped, homeReading, homeGoalAsk, lastGoalRating, closeSeries, homeFrom, endQuestion, openSessions, resultFresh, seriesTotal, goalTracks, seriesQuestions, physioSheet, seriesEnd, seriesResult, aroundSessions, countExercises, physioBanner, skipReasons, medianPain, painWithExercises, physioActive, physioReport, runningExercises, seriesProgress, sessionDates, sinceLastSession, withSeriesTotal,
 } from '../src/lib/physio.ts'
 
 const D = '2026-11-03' // a Tuesday
@@ -558,4 +558,19 @@ test('the home reading carries the goals rated during the programme, after the s
   const ended = homeReading({ allEntries: entries, past: undefined, series: { total: 3, start: day(0), goalsEnd: { etage: 5 } }, home: { exercises: ['Gainage'], start: day(15) }, today: day(31), goals })!
   assert.deepEqual(ended.goals[0], { goal: goals[0], end: 5, endAt: 'end', points: [{ date: day(28), value: 6 }] })
   assert.deepEqual(homeReading({ allEntries: entries, past: undefined, series: undefined, home: { exercises: ['Gainage'], start: day(15) }, today: day(31) })!.goals, [])
+})
+
+test('« Lesquels ? » after « En partie »: each exercise of the programme left aside on the detailed days, kept by a backup', () => {
+  const home = { exercises: ['Gainage', 'Étirements', 'Marche'], start: day(0) }
+  const part = (n: number, done: string[] | undefined, extra: Partial<DailyEntry> = {}) => entry(n, 4, { physioExercises: 'part', physioPartDone: done, ...extra })
+  const entries = [part(1, ['Étirements', 'Marche']), part(2, ['Étirements']), part(3, undefined), part(4, ['Marche'], { physioGentle: true }), part(-2, ['Marche']), entry(5, 4, { physioExercises: 'done' })]
+  assert.deepEqual(partSkipped(entries, home, day(10)), { days: 2, skipped: [{ text: 'Gainage', n: 2 }, { text: 'Marche', n: 1 }] })
+  // One exercise only, or no detailed day: nothing to say.
+  assert.equal(partSkipped(entries, { ...home, exercises: ['Gainage'] }, day(10)), null)
+  assert.equal(partSkipped([part(3, undefined)], home, day(10)), null)
+  // From a backup: on a day in part only, not the gentle version; trimmed, no repeats, at most three.
+  assert.deepEqual(cleanPartDone([' Gainage ', 'Gainage', 3, '', 'a', 'b', 'c']), ['Gainage', 'a', 'b'])
+  assert.equal(cleanPartDone('Gainage'), undefined)
+  const out = sanitizeBackup({ entries: [{ date: day(1), painLevel: 4, physioExercises: 'part', physioPartDone: ['Gainage'] }, { date: day(2), painLevel: 4, physioExercises: 'done', physioPartDone: ['Gainage'] }, { date: day(3), painLevel: 4, physioExercises: 'part', physioGentle: true, physioPartDone: ['Gainage'] }], settings: {} } as never)
+  assert.deepEqual(out?.entries.map((e) => e.physioPartDone), [['Gainage'], undefined, undefined])
 })

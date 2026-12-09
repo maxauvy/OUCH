@@ -132,6 +132,13 @@ export const homeDecision = (home: PhysioHome): Decision => ({
 export const MAX_HOME_EXERCISES = 3
 export const MAX_HOME_LENGTH = 80
 
+/** « Lesquels ? » from a backup: up to three exercise texts, trimmed and cut like the programme's, without repeats. */
+export function cleanPartDone(raw: unknown): string[] | undefined {
+  if (!Array.isArray(raw)) return undefined
+  const list = [...new Set(raw.filter((x): x is string => typeof x === 'string').map((x) => x.replace(/\s+/g, ' ').trim().slice(0, MAX_HOME_LENGTH)).filter(Boolean))].slice(0, MAX_HOME_EXERCISES)
+  return list.length ? list : undefined
+}
+
 /** The programme kept at home from the exercises under way (« Continuer à la maison »), from `today`. */
 export const homeFrom = (decision: Decision, today: string): PhysioHome => ({
   exercises: [decision.text.slice(0, MAX_HOME_LENGTH)],
@@ -635,6 +642,8 @@ export interface HomeReading {
   way: 'lower' | 'same' | 'higher' | null
   /** The goals rated during the programme (on days without a session): the last rating of the series as a landmark, then those since. */
   goals: HomeGoal[]
+  /** « Lesquels ? »: the days « en partie » with the exercises done ticked, and how many times each exercise of the programme was left aside. */
+  part: { days: number; skipped: { text: string; n: number }[] } | null
 }
 
 export interface HomeGoal {
@@ -679,7 +688,20 @@ export function homeReading(input: { allEntries: readonly DailyEntry[]; past: re
     reference,
     way: gap === null ? null : gap <= -RESULT_GAP ? 'lower' : gap >= RESULT_GAP ? 'higher' : 'same',
     goals: homeGoals({ goals: input.goals, allEntries, past: input.past, series: input.series, home, today }),
+    part: partSkipped(allEntries, home, today),
   }
+}
+
+/** Over the programme, the days « en partie » detailed with « Lesquels ? », and each exercise left aside on them (most often first). */
+export function partSkipped(allEntries: readonly Pick<DailyEntry, 'date' | 'physioExercises' | 'physioGentle' | 'physioPartDone'>[], home: PhysioHome, today: string): HomeReading['part'] {
+  if (home.exercises.length < 2) return null
+  const days = allEntries.filter((e) => e.date >= home.start && e.date <= today && e.physioExercises === 'part' && !e.physioGentle && e.physioPartDone?.length)
+  if (!days.length) return null
+  const skipped = home.exercises
+    .map((text) => ({ text, n: days.filter((e) => !e.physioPartDone!.includes(text)).length }))
+    .filter((x) => x.n > 0)
+    .sort((a, b) => b.n - a.n)
+  return skipped.length ? { days: days.length, skipped } : null
 }
 
 /** The goals rated since the programme started, on days without a session, with the series' last rating before them. */

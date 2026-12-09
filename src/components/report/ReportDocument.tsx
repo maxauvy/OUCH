@@ -2063,6 +2063,7 @@ function PhysioBlock({ d }: { d: ReportData }) {
   const homeFigures = h && [
     h.pain === null ? '' : h.way && h.reference ? f.format(t.reportHomePainRef, { v: f.nf(h.pain), ref: f.nf(h.reference.mean), way: t.reportHomeWays[h.way] }) : f.format(t.reportHomePain, { v: f.nf(h.pain) }),
     h.perWeekDone === null ? '' : f.format(h.perWeek ? t.reportHomeExercises : t.reportHomeExercisesNoPlan, { v: f.nfx(Math.round(h.perWeekDone * 10) / 10), n: h.perWeek ?? 0 }),
+    h.part ? f.format(t.partRead, { days: h.part.days, list: h.part.skipped.map((x) => f.format(t.partReadItem, { text: x.text, n: x.n })).join(', ') }) : '',
   ]
     .filter(Boolean)
     .join(' ')
