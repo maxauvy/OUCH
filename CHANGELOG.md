@@ -19,6 +19,13 @@ Chaque version est aussi une [release GitHub](https://github.com/maxauvy/OUCH/re
 - **« C'était ma dernière séance » dans la fiche du rendez-vous kiné.** Dans Consultation, la fiche d'un rendez-vous kiné passé propose aussi de fermer la série, sur la dernière séance en cours seulement, avec « Annuler » comme sur Aujourd'hui.
 
 ### Modifié
+- **Le guide patient parle du programme à la maison.** La page « Ton kiné » (FR et EN) explique la suite des séances : la carte du soir continue, « Lesquels as-tu faits ? », l'objectif toutes les deux semaines et le point à six semaines. Dans le guide français, les guillemets et les deux-points ne restent plus seuls en début de ligne.
+- **Des textes du suivi kiné plus simples.** Par exemple « Laissé de côté les jours « en partie » » au lieu de « (3 détaillés) », « Ta douleur depuis le début du programme » au lieu de « Ta douleur depuis : », « Comment l'alléger ? ». Les accords suivent le nombre : « sur 1 prévu », et non plus « sur 1 prévus ».
+- **Textes relus : Aujourd'hui, l'accueil et l'assistant.**
+  - Accords des zones du corps : « Haut du bras droit », « Avant-bras droit », « Pied droit ».
+  - Mots plus simples : une période difficile « se termine » au lieu de « se clôt », « Ce qui a pu jouer » au lieu de « Ce qui a pu y contribuer », « des tendances » au lieu des « premiers motifs », « Cette année, tu as pris soin de toi » au lieu de « Bravo ».
+  - Plus de tirets au milieu des phrases, des apostrophes typographiques partout, et « Réglages › … » comme ailleurs dans l'appli.
+  - Anglais dans le même sens.
 - **Textes relus : Consultations et rapport pour le médecin.** Des tournures plus directes : « Quel geste de « Ce qui a aidé » correspond à cette habitude ? », « On t'a donné une ordonnance ? », un essai qui dit chaque soir « si le lendemain est un jour avec ou sans ». Dans la méthode du rapport, « la mesure recommandée de l'intensité douloureuse ». Anglais dans le même sens.
 
 ## [0.24.0] - 2026-12-06
