@@ -1009,7 +1009,7 @@ function ReportTimeline({ d, items, from, to, continued }: { d: ReportData; item
       case 'trial':
         return { text: f.format(t.timelineTrial, { action: item.trial.action }), note: `${range(item.trial.start, item.trial.end)} · ${item.running ? t.timelineTrialRunning : t.timelineTrialDone}` }
       case 'appointment':
-        return { text: item.appointment.kind === 'cetd' ? t.timelineAppointmentCetd : item.appointment.kind === 'kine' ? t.timelineAppointmentKine : t.timelineAppointmentGp, note: [f.dayMonth(item.date), item.appointment.doctor].filter(Boolean).join(' · ') }
+        return { text: item.appointment.kind === 'cetd' ? t.timelineAppointmentCetd : item.appointment.kind === 'kine' ? t.timelineAppointmentKine : item.appointment.kind === 'psy' ? t.timelineAppointmentPsy : t.timelineAppointmentGp, note: [f.dayMonth(item.date), item.appointment.doctor].filter(Boolean).join(' · ') }
     }
   }
   return (

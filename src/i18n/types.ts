@@ -306,6 +306,7 @@ export interface Translations {
     timelineAppointmentGp: string
     timelineAppointmentCetd: string
     timelineAppointmentKine: string
+    timelineAppointmentPsy: string
     timelineAppointmentOpen: string
     zonesTitle: string
     zonesLess: string
@@ -1800,6 +1801,7 @@ export interface Translations {
     kindGp: string
     kindCetd: string
     kindKine: string
+    kindPsy: string
     pastNoteKine: string
     doctorLabel: string
     doctorPlaceholder: string
@@ -3416,5 +3418,47 @@ export interface Translations {
     painWith: string
     empty: string
     footer: string
+  }
+
+  /** « Pour ta séance »: the screen for the psychologist (see lib/psySession.ts). */
+  psySession: {
+    row: string
+    rowHint: string
+    title: string
+    prepareTitle: string
+    prepareIntro: string
+    sinceSession: string
+    sinceDays: string
+    withWho: string
+    showButton: string
+    changeLink: string
+    nothing: string
+    sectionDays: string
+    sectionDaysHint: string
+    sectionCompare: string
+    sectionCompareHint: string
+    sectionWords: string
+    sectionHelped: string
+    notesTitle: string
+    notesHint: string
+    talkTitle: string
+    talkPlaceholder: string
+    talkNoAppointment: string
+    chartLegendPain: string
+    chartLegendHard: string
+    chartSleepScale: string
+    compareTitle: string
+    compareMean: string
+    compareNotEnough: string
+    compareNoGap: string
+    caveat: string
+    helpedTimes: string
+    none: string
+    footer: string
+    factor: Record<'mood' | 'stress' | 'sleep', string>
+    factorInSentence: Record<'mood' | 'stress' | 'sleep', string>
+    chartTitle: Record<'mood' | 'stress' | 'sleep', string>
+    worse: Record<'mood' | 'stress' | 'sleep', string>
+    better: Record<'mood' | 'stress' | 'sleep', string>
   }
 }

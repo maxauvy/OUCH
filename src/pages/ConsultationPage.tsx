@@ -1,7 +1,7 @@
 import { Suspense, useRef, useState, useEffect } from 'react'
 import { lazyPage } from '../lib/lazyPage'
 import { format as formatDate } from 'date-fns'
-import { IconCalendarCheck, IconCalendarHeart, IconFileText, IconHeartHandshake, IconMessageQuestion, IconNotes, IconPill, IconStethoscope, IconFolder } from '@tabler/icons-react'
+import { IconCalendarCheck, IconCalendarHeart, IconFileText, IconHeartHandshake, IconMessageQuestion, IconNotes, IconPill, IconStethoscope, IconFolder, IconMessageHeart } from '@tabler/icons-react'
 import { useSettings } from '../hooks/useSettings'
 import { consultationCard, daysUntil, kindOf, pastConsultations } from '../lib/consultation'
 import { prescriptionEnd } from '../lib/prescription'
@@ -22,10 +22,12 @@ import { usePhysio } from '../hooks/usePhysio'
 import { useMedications } from '../hooks/useMedications'
 import { isStopped } from '../lib/medications'
 import { TreatmentsPage } from './TreatmentsPage'
+import { useEarlyAccess } from '../lib/earlyAccess'
 
 // Loaded on demand, and fetched once this page has been drawn: opened for the first time, they would otherwise show an empty page while their code comes.
 const { Page: CareSheetPage, load: loadCareSheet } = lazyPage(() => import('./CareSheetPage').then((m) => m.CareSheetPage))
 const { Page: PhysioPage, load: loadPhysio } = lazyPage(() => import('./PhysioPage').then((m) => m.PhysioPage))
+const { Page: PsySessionPage, load: loadPsy } = lazyPage(() => import('./PsySessionPage').then((m) => m.PsySessionPage))
 const { Page: MdphPage, load: loadMdph } = lazyPage(() => import('./MdphPage').then((m) => m.MdphPage))
 const { Page: DoctorReportPage, load: loadDoctorReport } = lazyPage(() => import('./DoctorReportPage').then((m) => m.DoctorReportPage))
 
@@ -53,12 +55,16 @@ export function ConsultationPage({ openTreatments = false, openPhysio = false }:
       void loadCareSheet()
       void loadMdph()
       void loadPhysio()
+      void loadPsy()
     })
   }, [])
   const [careSheet, setCareSheet] = useState(false)
   const [mdph, setMdph] = useState(false)
   const [physioPage, setPhysioPage] = useState(openPhysio)
   const physio = usePhysio(settings)
+  // « Pour ta séance » (early access): the screen for the psychologist.
+  const earlyAccess = useEarlyAccess()
+  const [psyPage, setPsyPage] = useState(false)
   const mdphRow = useRef<HTMLButtonElement>(null)
   const mdphFrom = useRef(false)
   const [openPast, setOpenPast] = useState<PastConsultation | null>(null)
@@ -141,8 +147,18 @@ export function ConsultationPage({ openTreatments = false, openPhysio = false }:
     )
   }
 
+  if (psyPage) {
+    return (
+      <Suspense fallback={null}>
+        <PsySessionPage onBack={() => setPsyPage(false)} />
+      </Suspense>
+    )
+  }
+
   const c = settings.consultation
   const p = settings.prescription
+  // The next appointment is with the psychologist: its big button opens « Pour ta séance », as for the physio.
+  const psyNext = earlyAccess && !!c && kindOf(c) === 'psy'
   // « Suivi kiné »: the next appointment is with the physio, so its big button opens the screen for them, and the report moves to a tile.
   const kineNext = physio && !!c && kindOf(c) === 'kine'
   const day = (iso: string) => formatDate(new Date(iso + 'T00:00:00'), 'd MMMM', { locale: dateFnsLocale })
@@ -171,11 +187,11 @@ export function ConsultationPage({ openTreatments = false, openPhysio = false }:
   )
 
   // What goes with this appointment, under it: the note after it, and the report when the next one is with the physio.
-  const hasAppointmentRows = afterKind || kineNext
+  const hasAppointmentRows = afterKind || kineNext || psyNext
   const appointmentRows = (
     <>
       {afterKind && <LinkRow icon={IconNotes} title={kineNext ? i18n.physio.afterRow : t.afterRow} hint={kineNext ? i18n.physio.afterRowHint : t.afterRowHint} onClick={() => setSheet('after')} />}
-      {kineNext && <LinkRow icon={IconFileText} title={i18n.physio.reportTile} hint={i18n.physio.reportTileHint} onClick={() => setReporting(true)} />}
+      {(kineNext || psyNext) && <LinkRow icon={IconFileText} title={i18n.physio.reportTile} hint={i18n.physio.reportTileHint} onClick={() => setReporting(true)} />}
     </>
   )
   // The papers and screens for someone else than this doctor, together under their own name.
@@ -188,6 +204,7 @@ export function ConsultationPage({ openTreatments = false, openPhysio = false }:
         <div className="flex flex-col">
           <LinkRow buttonRef={careSheetRow} icon={IconStethoscope} title={i18n.careSheet.row} hint={i18n.careSheet.rowHint} onClick={openCareSheet} />
           {physio && !kineNext && <LinkRow icon={IconHeartHandshake} title={i18n.physio.screenButton} hint={i18n.physio.screenHint} onClick={() => setPhysioPage(true)} />}
+          {earlyAccess && !psyNext && <LinkRow icon={IconMessageHeart} title={i18n.psySession.row} hint={i18n.psySession.rowHint} onClick={() => setPsyPage(true)} />}
           <LinkRow buttonRef={mdphRow} icon={IconFolder} title={i18n.mdph.row} hint={i18n.mdph.rowHint} onClick={() => setMdph(true)} />
         </div>
       </Card>
@@ -230,11 +247,11 @@ export function ConsultationPage({ openTreatments = false, openPhysio = false }:
                 ref={reportButton}
                 data-tour="report"
                 type="button"
-                onClick={() => (kineNext ? setPhysioPage(true) : setReporting(true))}
+                onClick={() => (kineNext ? setPhysioPage(true) : psyNext ? setPsyPage(true) : setReporting(true))}
                 className="btn-primary"
               >
                 <IconFileText size={18} aria-hidden />
-                {kineNext ? i18n.physio.screenButton : t.prepareReport}
+                {kineNext ? i18n.physio.screenButton : psyNext ? i18n.psySession.title : t.prepareReport}
               </button>
               <button type="button" onClick={() => setSheet('appointment')} className="btn-secondary">
                 {c ? <IconMessageQuestion size={18} aria-hidden /> : <IconCalendarHeart size={18} aria-hidden />}
@@ -280,12 +297,12 @@ export function ConsultationPage({ openTreatments = false, openPhysio = false }:
           ref={reportButton}
           data-tour="report"
           type="button"
-          onClick={() => (kineNext ? setPhysioPage(true) : setReporting(true))}
+          onClick={() => (kineNext ? setPhysioPage(true) : psyNext ? setPsyPage(true) : setReporting(true))}
           className="inline-flex items-center justify-center gap-2 min-h-12 rounded-[var(--radius-control)] text-body font-semibold"
           style={{ background: 'var(--color-surface)', color: 'var(--color-brand)' }}
         >
           <IconFileText size={18} aria-hidden />
-          {kineNext ? i18n.physio.screenButton : t.prepareReport}
+          {kineNext ? i18n.physio.screenButton : psyNext ? i18n.psySession.title : t.prepareReport}
         </button>
       </section>
 

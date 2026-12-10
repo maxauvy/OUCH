@@ -124,7 +124,8 @@ export function DoctorReportPage({ onBack }: { onBack: () => void }) {
             leadChoices: settings.leadChoices,
             leadFactors: leadFactors(settings.enabledFactors),
             leadTrials: { history: settings.leadTrialHistory, current: settings.leadTrial },
-            appointments: physioOn ? pastAppointments : pastAppointments.filter((a) => a.kind !== 'kine'),
+            // A psychologist's appointments never reach the doctor's report: they stay the person's own.
+            appointments: pastAppointments.filter((a) => a.kind !== 'psy' && (physioOn || a.kind !== 'kine')),
             physio: physioOn ? { series: settings.physioSeries, goals: settings.physioGoals, home: settings.physioHome } : undefined,
             includeStiffness: settings.enabledFactors.includes('morningStiffness') && isOffered('morningStiffness', earlyAccess),
             includeNightWakings: settings.enabledFactors.includes('nightWaking') && isOffered('nightWaking', earlyAccess),
