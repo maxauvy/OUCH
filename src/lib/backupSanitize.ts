@@ -442,9 +442,9 @@ function markedFlares(v: unknown): MarkedFlare[] | undefined {
 }
 
 /** Settings a backup deliberately does not carry: where copies go from this device (its own link to Dropbox or WebDAV, made again
- * by connecting), the day's forecast kept for a few hours, and the day the full form was asked for (today only). Every other setting
+ * by connecting), the day's forecast kept for a few hours, the day the full form was asked for and the day the psy screen was sorted (today only). Every other setting
  * goes in the file and comes back (tests/backupSettings.test.ts checks that each one is in one list or the other). */
-export const DEVICE_ONLY_SETTINGS = ['id', 'autoBackup', 'forecastCache', 'fullFormDay'] as const
+export const DEVICE_ONLY_SETTINGS = ['id', 'autoBackup', 'forecastCache', 'fullFormDay', 'psySortedOn'] as const
 
 const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/
 

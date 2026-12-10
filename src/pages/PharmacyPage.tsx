@@ -6,7 +6,7 @@ import { useMedications } from '../hooks/useMedications'
 import { useSettings } from '../hooks/useSettings'
 import { updateSettings } from '../db'
 import { format, useLanguage, useLocale, useTranslation } from '../i18n'
-import { todayISO } from '../lib/dates'
+import { shiftISO, todayISO } from '../lib/dates'
 import { currentPeriod } from '../lib/medications'
 import { formatPosology } from '../lib/medicationFormat'
 import { MAX_QUESTION_LENGTH } from '../lib/consultation'
@@ -17,13 +17,19 @@ const field = { background: 'var(--color-input)', color: 'var(--color-ink)', box
 const muted = { color: 'var(--color-ink-muted)' }
 
 /** One day of the organiser: a full pill when taken (small pills, one per intake, for a treatment taken as needed), an outlined one when marked
- * missed, a faint one when the day was noted without it, an empty slot when nothing was noted. A coral dot: an effect noted that day. */
-function Pill({ box, asNeeded }: { box: Box; asNeeded: boolean }) {
+ * missed, a tinted one when the day was noted without it, a lone dot when nothing was noted: four shapes, apart in light and dark alike.
+ * A coral dot: an effect noted that day. Today has a small mark below. */
+function Pill({ box, asNeeded, today }: { box: Box; asNeeded: boolean; today: boolean }) {
   const base = 'relative h-5 rounded-full flex items-center justify-center gap-[3px]'
-  const dot = box.effect && <span className="absolute -top-1 -right-0.5 w-2 h-2 rounded-full" style={{ background: 'var(--pharmacy-effect)', boxShadow: '0 0 0 2px var(--color-surface)' }} />
+  const dot = (
+    <>
+      {box.effect && <span className="absolute -top-1 -right-0.5 w-2 h-2 rounded-full" style={{ background: 'var(--pharmacy-effect)', boxShadow: '0 0 0 2px var(--color-surface)' }} />}
+      {today && <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-3 h-[3px] rounded-full" style={{ background: 'var(--color-ink-muted)' }} />}
+    </>
+  )
   if (box.state === 'taken' && asNeeded) {
     return (
-      <span className={base} style={{ background: 'var(--chip-bg, var(--color-surface-raised))' }}>
+      <span className={base} style={{ background: 'var(--pharmacy-none)' }}>
         {Array.from({ length: Math.min(box.doses, 4) }, (_, i) => (
           <span key={i} className="w-1.5 h-2.5 rounded-full" style={{ background: 'var(--pharmacy-pill)' }} />
         ))}
@@ -37,10 +43,11 @@ function Pill({ box, asNeeded }: { box: Box; asNeeded: boolean }) {
       : box.state === 'missed'
         ? { boxShadow: 'inset 0 0 0 2px var(--pharmacy-pill)' }
         : box.state === 'none'
-          ? { background: 'var(--chip-bg, var(--color-surface-raised))' }
-          : { boxShadow: 'inset 0 0 0 1px var(--color-hairline)' }
+          ? { background: 'var(--pharmacy-none)' }
+          : {}
   return (
     <span className={base} style={style}>
+      {box.state === 'blank' && <span className="w-1 h-1 rounded-full" style={{ background: 'var(--color-ink-muted)', opacity: 0.5 }} />}
       {dot}
     </span>
   )
@@ -73,7 +80,9 @@ export function PharmacyPage({ onBack }: { onBack: () => void }) {
   const view = pharmacyView({ entries: entries ?? [], medications: medications ?? [], today })
   const questions = settings.pharmacyQuestions ?? []
   const saveQuestions = (list: string[]) => void updateSettings({ pharmacyQuestions: cleanPharmacyQuestions(list) })
-  const weekdays = view.treatments[0]?.boxes.slice(0, 7).map((b) => day(b.date, 'EEEEE')) ?? []
+  // Rows from Monday to Sunday, like a real organiser: the first week starts with empty slots up to the first day shown.
+  const lead = (new Date(view.from + 'T00:00:00').getDay() + 6) % 7
+  const weekdays = Array.from({ length: 7 }, (_, i) => day(shiftISO(view.from, i - lead), 'EEEEE'))
 
   const card = (tr: PharmacyTreatment) => {
     const asNeeded = tr.regimen !== 'scheduled'
@@ -106,14 +115,17 @@ export function PharmacyPage({ onBack }: { onBack: () => void }) {
             <IconChevronDown size={18} aria-hidden className="mb-1 transition-transform" style={{ ...muted, transform: isOpen ? 'rotate(180deg)' : undefined }} />
           </span>
         </button>
-        <div className="grid grid-cols-7 gap-1 mt-3" aria-hidden>
+        <div className="grid grid-cols-7 gap-x-1 gap-y-2 mt-3 pb-1" aria-hidden>
           {weekdays.map((w, i) => (
             <span key={`w${i}`} className="text-[11px] text-center" style={muted}>
               {w}
             </span>
           ))}
+          {Array.from({ length: lead }, (_, i) => (
+            <span key={`l${i}`} />
+          ))}
           {tr.boxes.map((b) => (
-            <Pill key={b.date} box={b} asNeeded={asNeeded} />
+            <Pill key={b.date} box={b} asNeeded={asNeeded} today={b.date === today} />
           ))}
         </div>
         {tr.effects.length > 0 && (
@@ -216,8 +228,8 @@ export function PharmacyPage({ onBack }: { onBack: () => void }) {
           <p className="flex flex-wrap gap-x-4 gap-y-1 text-caption px-1" style={muted} aria-hidden>
             <span className="inline-flex items-center gap-1.5"><span className="w-4 h-2.5 rounded-full" style={{ background: 'var(--pharmacy-pill)' }} />{t.legendTaken}</span>
             <span className="inline-flex items-center gap-1.5"><span className="w-4 h-2.5 rounded-full" style={{ boxShadow: 'inset 0 0 0 1.5px var(--pharmacy-pill)' }} />{t.legendMissed}</span>
-            <span className="inline-flex items-center gap-1.5"><span className="w-4 h-2.5 rounded-full" style={{ background: 'var(--chip-bg, var(--color-surface-raised))' }} />{t.legendNone}</span>
-            <span className="inline-flex items-center gap-1.5"><span className="w-4 h-2.5 rounded-full" style={{ boxShadow: 'inset 0 0 0 1px var(--color-hairline)' }} />{t.legendBlank}</span>
+            <span className="inline-flex items-center gap-1.5"><span className="w-4 h-2.5 rounded-full" style={{ background: 'var(--pharmacy-none)' }} />{t.legendNone}</span>
+            <span className="inline-flex items-center gap-1.5"><span className="w-4 flex justify-center"><span className="w-1 h-1 rounded-full" style={{ background: 'var(--color-ink-muted)', opacity: 0.5 }} /></span>{t.legendBlank}</span>
             <span className="inline-flex items-center gap-1.5"><span className="w-2 h-2 rounded-full" style={{ background: 'var(--pharmacy-effect)' }} />{t.legendEffect}</span>
           </p>
         </>

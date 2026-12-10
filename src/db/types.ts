@@ -631,6 +631,8 @@ export interface Settings {
   pharmacyQuestions?: string[]
   /** « Pour ta séance » (early access): the sections ticked to show the psychologist, kept for the next time (their names only). Restored from a backup. */
   psySections?: ('days' | 'compare' | 'words' | 'helped')[]
+  /** « Pour ta séance »: the day the sections were last ticked. That day the screen opens at once, without the sorting step. Not in backups. */
+  psySortedOn?: string
   /** « Suivi kiné »: the series of sessions under way, how many were planned and the day it started; the sessions are counted from the days
    * marked « Séance de kiné » and the physio appointments noted. Restored from a backup. */
   physioSeries?: PhysioSeries

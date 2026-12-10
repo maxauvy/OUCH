@@ -47,7 +47,9 @@ export function PsySessionPage({ onBack }: { onBack: () => void }) {
   const today = todayISO()
   const ids = useId()
   const headingRef = useRef<HTMLHeadingElement>(null)
-  const [step, setStep] = useState<'prepare' | 'show'>('prepare')
+  // Sorted already today: straight to the screen; « Changer ce que je montre » goes back to the sorting.
+  const [step, setStep] = useState<'prepare' | 'show'>(settings.psySortedOn === today && settings.psySections ? 'show' : 'prepare')
+  const [picked, setPicked] = useState<string | null>(null)
   const [sections, setSections] = useState<PsySection[]>(settings.psySections ?? [...PSY_SECTIONS])
   const [notes, setNotes] = useState<Set<string>>(new Set())
   useEffect(() => {
@@ -57,6 +59,7 @@ export function PsySessionPage({ onBack }: { onBack: () => void }) {
 
   const day = (iso: string, f: string) => formatDate(new Date(iso + 'T00:00:00'), f, { locale: dateFnsLocale })
   const nf = new Intl.NumberFormat(intlLocale, { maximumFractionDigits: 1, minimumFractionDigits: 1 })
+  const plain = new Intl.NumberFormat(intlLocale, { maximumFractionDigits: 1 })
   const { from, session } = psyWindow(settings.pastConsultations, today)
   const dates = Array.from({ length: Math.round((Date.parse(today) - Date.parse(from)) / 86_400_000) + 1 }, (_, i) => shiftISO(from, i))
   const byDate = new Map(entries.map((e) => [e.date, e]))
@@ -144,7 +147,7 @@ export function PsySessionPage({ onBack }: { onBack: () => void }) {
           type="button"
           className="btn-primary"
           onClick={() => {
-            void updateSettings({ psySections: sections })
+            void updateSettings({ psySections: sections, psySortedOn: today })
             setStep('show')
           }}
         >
@@ -212,14 +215,25 @@ export function PsySessionPage({ onBack }: { onBack: () => void }) {
               const a = Math.max(0, dates.indexOf(h.start < from ? from : h.start))
               const b = dates.indexOf(h.end > today ? today : h.end)
               const bEnd = b < 0 ? dates.length - 1 : b
-              return <rect key={h.start} x={x(a) - 6} y={0} width={x(bEnd) - x(a) + 12} height={H} rx={8} fill="var(--psy-soft)" />
+              // A thin band along the bottom, not a block behind the curves: it stays readable when the harder days fill the window.
+              return <rect key={h.start} x={x(a) - 4} y={H - 5} width={x(bEnd) - x(a) + 8} height={5} rx={2.5} fill="var(--psy-accent)" opacity={0.35} />
             })}
+            {session && dates.includes(session) && (
+              <g>
+                <line x1={x(dates.indexOf(session))} x2={x(dates.indexOf(session))} y1={4} y2={H - 8} stroke="var(--psy-accent)" strokeWidth={1.2} strokeDasharray="2 3" />
+                <text x={x(dates.indexOf(session)) + 4} y={11} fontSize={10} fill="var(--psy-accent)">{t.chartSession}</text>
+              </g>
+            )}
+            {picked && dates.includes(picked) && <line x1={x(dates.indexOf(picked))} x2={x(dates.indexOf(picked))} y1={0} y2={H} stroke="var(--color-hairline)" strokeWidth={10} strokeLinecap="round" opacity={0.6} />}
             <path d={path(factorOf)} fill="none" stroke="var(--psy-accent)" strokeWidth={2.2} strokeDasharray="5 4" strokeLinecap="round" />
             <path d={path(painOf)} fill="none" stroke="var(--color-ink-muted)" strokeWidth={2.4} strokeLinejoin="round" />
             {dates.map((d, i) => {
               const v = painOf(d)
               return v === undefined ? null : <circle key={d} cx={x(i)} cy={y(v)} r={4} fill={colorForPainValue(v)} stroke="var(--color-surface)" strokeWidth={1.5} />
             })}
+            {dates.map((d, i) => (
+              <rect key={`h${d}`} x={x(i) - W / dates.length / 2} y={0} width={W / dates.length} height={H + 16} fill="transparent" onClick={() => setPicked(picked === d ? null : d)} style={{ cursor: 'pointer' }} />
+            ))}
             {dates.map((d, i) =>
               i % Math.ceil(dates.length / 7) === 0 || i === dates.length - 1 ? (
                 <text key={`t${d}`} x={x(i)} y={H + 13} textAnchor="middle" fontSize={10} fill="var(--color-ink-muted)">
@@ -231,9 +245,21 @@ export function PsySessionPage({ onBack }: { onBack: () => void }) {
           <p className="flex flex-wrap gap-x-4 gap-y-1 text-caption mt-2" style={muted} aria-hidden>
             <span className="inline-flex items-center gap-1.5"><span className="w-4 h-0.5 rounded" style={{ background: 'var(--color-ink-muted)' }} />{t.chartLegendPain}</span>
             <span className="inline-flex items-center gap-1.5"><span className="w-4 border-t-2 border-dashed" style={{ borderColor: 'var(--psy-accent)' }} />{t.factor[f].toLocaleLowerCase(language)}</span>
-            {hard.length > 0 && <span className="inline-flex items-center gap-1.5"><span className="w-3 h-3 rounded" style={{ background: 'var(--psy-soft)' }} />{t.chartLegendHard}</span>}
+            {hard.length > 0 && <span className="inline-flex items-center gap-1.5"><span className="w-4 h-[5px] rounded-full" style={{ background: 'var(--psy-accent)', opacity: 0.35 }} />{t.chartLegendHard}</span>}
           </p>
+          {picked && (() => {
+            const e = byDate.get(picked)
+            const v = e && f ? factorValue(e, f) : undefined
+            return (
+              <p className="text-control mt-2 rounded-xl px-3 py-2" style={{ background: 'var(--psy-soft)' }} aria-live="polite">
+                <span className="font-semibold">{day(picked, 'EEEE d MMMM')}</span>
+                {' · '}
+                {e ? [format(t.dayPain, { n: plain.format(e.painLevel) }, language), v !== undefined ? format(t.dayFactor[f], { n: plain.format(v) }, language) : null].filter(Boolean).join(' · ') : t.dayNothing}
+              </p>
+            )
+          })()}
           {f === 'sleep' && <p className="text-caption mt-1" style={muted}>{t.chartSleepScale}</p>}
+          <p className="text-caption mt-1" style={muted}>{t.chartTapHint}</p>
         </Card>
       )}
 

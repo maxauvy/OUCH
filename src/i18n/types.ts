@@ -3447,6 +3447,11 @@ export interface Translations {
     chartLegendPain: string
     chartLegendHard: string
     chartSleepScale: string
+    chartSession: string
+    chartTapHint: string
+    dayPain: string
+    dayNothing: string
+    dayFactor: Record<'mood' | 'stress' | 'sleep', string>
     compareTitle: string
     compareMean: string
     compareNotEnough: string
