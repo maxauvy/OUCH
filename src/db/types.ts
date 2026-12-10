@@ -627,6 +627,8 @@ export interface Settings {
   /** « Suivi kiné » (early access): the physio appointments, the evening question on the exercises, the screen for the physio and the block in
    * the reports. Shown only with the early access on this device; restored from a backup. */
   physioTracking?: boolean
+  /** « Pour ton pharmacien » (early access): the questions for the pharmacist, in the person's words, shown at the top of the screen. Restored from a backup. */
+  pharmacyQuestions?: string[]
   /** « Suivi kiné »: the series of sessions under way, how many were planned and the day it started; the sessions are counted from the days
    * marked « Séance de kiné » and the physio appointments noted. Restored from a backup. */
   physioSeries?: PhysioSeries
