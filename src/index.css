@@ -1680,6 +1680,80 @@ html[data-look='meteo'][data-lock-start] body {
 :root[data-theme='dark'] {
   --pharmacy-effect: #ff8a6b;
 }
+/* ---- « Mon tableau de bord » (early access): tiles that rise in turn, bars that grow, rings that fill; a tile opening morphs the grid. */
+:root {
+  --dash-track: color-mix(in srgb, var(--color-ink) 9%, transparent);
+}
+.dash-tile {
+  --vt: none;
+  animation: dash-rise 480ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+html.dash-morphing .dash-tile {
+  view-transition-name: var(--vt);
+}
+html.dash-morphing::view-transition-group(*) {
+  animation-duration: 380ms;
+  animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.dash-cell {
+  transform-origin: bottom;
+  animation: dash-drop 420ms ease both;
+}
+.dash-bar {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: dash-grow 560ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.dash-ring {
+  transition: stroke-dasharray 900ms cubic-bezier(0.2, 0.7, 0.2, 1) 150ms;
+}
+.dash-fill {
+  transform-origin: left;
+  animation: dash-fill-in 800ms cubic-bezier(0.2, 0.7, 0.2, 1) 200ms both;
+}
+.dash-open {
+  animation: dash-open 320ms ease both;
+}
+@keyframes dash-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+}
+@keyframes dash-drop {
+  from {
+    opacity: 0;
+    transform: scaleY(0.2);
+  }
+}
+@keyframes dash-grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes dash-fill-in {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes dash-open {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dash-tile,
+  .dash-cell,
+  .dash-bar,
+  .dash-fill,
+  .dash-open {
+    animation: none;
+  }
+  .dash-ring {
+    transition: none;
+  }
+}
 .physio-bg {
   background: var(--physio-bg);
   box-shadow: var(--card-shadow, none), var(--tint-edge, none);

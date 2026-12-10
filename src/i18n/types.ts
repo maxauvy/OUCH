@@ -3466,4 +3466,48 @@ export interface Translations {
     worse: Record<'mood' | 'stress' | 'sleep', string>
     better: Record<'mood' | 'stress' | 'sleep', string>
   }
+
+  /** « Mon tableau de bord » (early access): the journal's period in small pictures, one tile per measure. */
+  dashboard: {
+    row: string
+    rowHint: string
+    title: string
+    pain: string
+    painLabel: string
+    trend: Record<'lower' | 'same' | 'higher', string>
+    painBefore: string
+    painMean: string
+    good: string
+    goodLabel: string
+    daysUnit: string
+    goodOf: string
+    goodHint: string
+    sleep: string
+    mood: string
+    stress: string
+    hours: string
+    sleepLabel: string
+    levelLabel: string
+    measureHint: string
+    meds: string
+    medsLabel: string
+    asNeededLabel: string
+    medsEveryDay: string
+    physio: string
+    physioLabel: string
+    physioHint: string
+    trial: string
+    trialLabel: string
+    trialDay: string
+    flares: string
+    flaresOngoing: string
+    flaresPast: string
+    flareNow: string
+    flareDone: string
+    tapHint: string
+    empty: string
+    moreJournal: string
+    moreTreatments: string
+    moreHabits: string
+  }
 }
