@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { IconChartLine, IconPill } from '@tabler/icons-react'
+import { IconPills, IconChartLine, IconPill } from '@tabler/icons-react'
 import { useSettings } from '../hooks/useSettings'
 import { updateSettings } from '../db'
 import { prescriptionEnd } from '../lib/prescription'
@@ -13,6 +13,8 @@ import { Footer } from '../components/layout/Footer'
 import { MedicationsSection } from '../components/settings/MedicationsSection'
 import { PrescriptionSheet } from '../components/prescription/PrescriptionSheet'
 import { useTreatmentsNav } from '../components/treatments/treatmentsNav'
+import { useEarlyAccess } from '../lib/earlyAccess'
+import { PharmacyPage } from './PharmacyPage'
 
 /**
  * « Mes traitements », in Consultations: the one home of what the person takes (the list, a dose changed, a treatment stopped) and of
@@ -27,14 +29,19 @@ export function TreatmentsPage({ onBack }: { onBack: () => void }) {
   const nav = useTreatmentsNav()
   const today = todayISO()
   const [renewing, setRenewing] = useState(false)
+  // « Pour ton pharmacien » (early access): the last four weeks as a pill organiser, to show at the counter.
+  const earlyAccess = useEarlyAccess()
+  const [pharmacy, setPharmacy] = useState(false)
   const tracked = settings.enabledFactors.includes('medications')
   const p = settings.prescription
   const day = (iso: string) => formatDate(new Date(iso + 'T00:00:00'), 'd MMMM', { locale: dateFnsLocale })
   const prescriptionHint = p ? [format(i18n.prescription.settingsCurrent, { end: day(prescriptionEnd(p)) }, language), p.label].filter(Boolean).join(' · ') : i18n.prescription.settingsNone
 
   useEffect(() => {
-    window.scrollTo(0, 0)
-  }, [])
+    if (!pharmacy) window.scrollTo(0, 0)
+  }, [pharmacy])
+
+  if (pharmacy) return <PharmacyPage onBack={() => setPharmacy(false)} />
 
   return (
     <PageBack label={i18n.tabs.consultation} onBack={onBack}>
@@ -66,6 +73,12 @@ export function TreatmentsPage({ onBack }: { onBack: () => void }) {
         <Card>
           <LinkRow icon={IconPill} title={i18n.consultation.prescriptionRow} hint={prescriptionHint} onClick={() => setRenewing(true)} />
         </Card>
+
+        {tracked && earlyAccess && (
+          <Card>
+            <LinkRow icon={IconPills} title={i18n.pharmacy.row} hint={i18n.pharmacy.rowHint} onClick={() => setPharmacy(true)} />
+          </Card>
+        )}
 
         {tracked && nav && (
           <Card>

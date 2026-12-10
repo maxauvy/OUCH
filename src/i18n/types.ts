@@ -3384,4 +3384,37 @@ export interface Translations {
     afterRow: string
     afterRowHint: string
   }
+
+  /** « Pour ton pharmacien »: the pill organiser shown at the counter (see lib/pharmacy.ts). */
+  pharmacy: {
+    row: string
+    rowHint: string
+    since: string
+    questionsTitle: string
+    questionsNone: string
+    questionPlaceholder: string
+    addQuestion: string
+    removeQuestion: string
+    scheduled: string
+    asNeeded: string
+    takenLabel: string
+    asNeededFigure: string
+    asNeededLabel: string
+    missedOn: string
+    legendTaken: string
+    legendMissed: string
+    legendNone: string
+    legendBlank: string
+    legendEffect: string
+    effectsTitle: string
+    effectDays: string
+    stoppedTitle: string
+    stoppedLine: string
+    showDetail: string
+    reliefTitle: string
+    reliefNone: string
+    painWith: string
+    empty: string
+    footer: string
+  }
 }

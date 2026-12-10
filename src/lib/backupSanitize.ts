@@ -69,6 +69,7 @@ import { isISODate } from './dates.ts'
 import { sanitizeOwnIndicators, sanitizeOwnValues } from './ownIndicators.ts'
 import { cleanGoalRatings, cleanGoals, cleanHome, cleanPartDone, MAX_SERIES_QUESTION } from './physio.ts'
 import { noteFromBackup } from './goodDayNote.ts'
+import { cleanPharmacyQuestions } from './pharmacy.ts'
 import { FLARE_NOTE_MAX } from './sharedFlare.ts'
 import { cleanFactors, cleanNote, MAX_MARKED } from './markedFlares.ts'
 import { capPast, cleanDoctor, cleanLine, MAX_GOAL_LENGTH, MAX_NOTES_LENGTH, MAX_QUESTIONS, MAX_QUESTION_LENGTH } from './consultation.ts'
@@ -559,6 +560,7 @@ export function sanitizeSettings(raw: unknown): LegacySettings | undefined {
     mdphParcours: cleanParcours(raw.mdphParcours),
     yearWish: yearWishFromBackup(raw.yearWish),
     physioTracking: bool(raw.physioTracking),
+    pharmacyQuestions: cleanPharmacyQuestions(raw.pharmacyQuestions),
     flareOnImage: bool(raw.flareOnImage),
     flareImageNote: str(raw.flareImageNote, FLARE_NOTE_MAX),
     physioSeries: physioSeries(raw.physioSeries),

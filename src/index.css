@@ -1648,6 +1648,20 @@ html[data-look='meteo'][data-lock-start] body {
   --physio-bg: radial-gradient(120% 140% at 0% 0%, #203445 0%, transparent 60%), radial-gradient(120% 140% at 100% 100%, #3a2a33 0%, transparent 65%), var(--color-surface);
   --physio-due: #ff8a6b;
 }
+/* ---- « Pour ton pharmacien » (pages/PharmacyPage.tsx) ----
+   A pill organiser: full pills in the brand colour, an outlined pill for a dose marked missed, a small coral dot for an effect noted. */
+:root {
+  --pharmacy-pill: var(--color-brand);
+  --pharmacy-effect: #d4502f;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --pharmacy-effect: #ff8a6b;
+  }
+}
+:root[data-theme='dark'] {
+  --pharmacy-effect: #ff8a6b;
+}
 .physio-bg {
   background: var(--physio-bg);
   box-shadow: var(--card-shadow, none), var(--tint-edge, none);
