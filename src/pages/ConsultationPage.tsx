@@ -1,7 +1,7 @@
 import { Suspense, useRef, useState, useEffect } from 'react'
 import { lazyPage } from '../lib/lazyPage'
 import { format as formatDate } from 'date-fns'
-import { IconCalendarCheck, IconCalendarHeart, IconFileText, IconHeartHandshake, IconMessageQuestion, IconNotes, IconPill, IconStethoscope, IconFolder, IconMessageHeart } from '@tabler/icons-react'
+import { IconCalendarCheck, IconCalendarHeart, IconFileText, IconHeartHandshake, IconMessageQuestion, IconNotes, IconPill, IconStethoscope, IconFolder, IconMessageHeart, IconPills } from '@tabler/icons-react'
 import { useSettings } from '../hooks/useSettings'
 import { consultationCard, daysUntil, kindOf, pastConsultations } from '../lib/consultation'
 import { prescriptionEnd } from '../lib/prescription'
@@ -27,6 +27,7 @@ import { useEarlyAccess } from '../lib/earlyAccess'
 // Loaded on demand, and fetched once this page has been drawn: opened for the first time, they would otherwise show an empty page while their code comes.
 const { Page: CareSheetPage, load: loadCareSheet } = lazyPage(() => import('./CareSheetPage').then((m) => m.CareSheetPage))
 const { Page: PhysioPage, load: loadPhysio } = lazyPage(() => import('./PhysioPage').then((m) => m.PhysioPage))
+const { Page: PharmacyPage, load: loadPharmacy } = lazyPage(() => import('./PharmacyPage').then((m) => m.PharmacyPage))
 const { Page: PsySessionPage, load: loadPsy } = lazyPage(() => import('./PsySessionPage').then((m) => m.PsySessionPage))
 const { Page: MdphPage, load: loadMdph } = lazyPage(() => import('./MdphPage').then((m) => m.MdphPage))
 const { Page: DoctorReportPage, load: loadDoctorReport } = lazyPage(() => import('./DoctorReportPage').then((m) => m.DoctorReportPage))
@@ -56,6 +57,7 @@ export function ConsultationPage({ openTreatments = false, openPhysio = false }:
       void loadMdph()
       void loadPhysio()
       void loadPsy()
+      void loadPharmacy()
     })
   }, [])
   const [careSheet, setCareSheet] = useState(false)
@@ -65,6 +67,7 @@ export function ConsultationPage({ openTreatments = false, openPhysio = false }:
   // « Pour ta séance » (early access): the screen for the psychologist.
   const earlyAccess = useEarlyAccess()
   const [psyPage, setPsyPage] = useState(false)
+  const [pharmacyPage, setPharmacyPage] = useState(false)
   const mdphRow = useRef<HTMLButtonElement>(null)
   const mdphFrom = useRef(false)
   const [openPast, setOpenPast] = useState<PastConsultation | null>(null)
@@ -147,6 +150,14 @@ export function ConsultationPage({ openTreatments = false, openPhysio = false }:
     )
   }
 
+  if (pharmacyPage) {
+    return (
+      <Suspense fallback={null}>
+        <PharmacyPage onBack={() => setPharmacyPage(false)} />
+      </Suspense>
+    )
+  }
+
   if (psyPage) {
     return (
       <Suspense fallback={null}>
@@ -204,6 +215,7 @@ export function ConsultationPage({ openTreatments = false, openPhysio = false }:
         <div className="flex flex-col">
           <LinkRow buttonRef={careSheetRow} icon={IconStethoscope} title={i18n.careSheet.row} hint={i18n.careSheet.rowHint} onClick={openCareSheet} />
           {physio && !kineNext && <LinkRow icon={IconHeartHandshake} title={i18n.physio.screenButton} hint={i18n.physio.screenHint} onClick={() => setPhysioPage(true)} />}
+          {earlyAccess && settings.enabledFactors.includes('medications') && <LinkRow icon={IconPills} title={i18n.pharmacy.row} hint={i18n.pharmacy.rowHint} onClick={() => setPharmacyPage(true)} />}
           {earlyAccess && !psyNext && <LinkRow icon={IconMessageHeart} title={i18n.psySession.row} hint={i18n.psySession.rowHint} onClick={() => setPsyPage(true)} />}
           <LinkRow buttonRef={mdphRow} icon={IconFolder} title={i18n.mdph.row} hint={i18n.mdph.rowHint} onClick={() => setMdph(true)} />
         </div>

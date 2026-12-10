@@ -1669,6 +1669,8 @@ html[data-look='meteo'][data-lock-start] body {
 :root {
   --pharmacy-pill: var(--color-brand);
   --pharmacy-effect: #d4502f;
+  /* Noted without it: the pill colour, faint; apart from an empty slot (a dot) and a missed one (an outline). */
+  --pharmacy-none: color-mix(in srgb, var(--pharmacy-pill) 18%, transparent);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
