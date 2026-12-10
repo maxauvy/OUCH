@@ -405,7 +405,7 @@ export interface WeatherShareState {
 
 /** Who the appointment is with: the family doctor ("médecin traitant"), a pain clinic (CETD), or a physiotherapist ("kiné", with « Suivi kiné »,
  * see lib/physio.ts). The two first each have their own report and their own dates; a physio appointment has no report of its own. */
-export const CONSULTATION_KINDS = ['gp', 'cetd', 'kine'] as const
+export const CONSULTATION_KINDS = ['gp', 'cetd', 'kine', 'psy'] as const
 export type ConsultationKind = (typeof CONSULTATION_KINDS)[number]
 
 /** An appointment being prepared: what the person wants to ask and say. */
@@ -629,6 +629,8 @@ export interface Settings {
   physioTracking?: boolean
   /** « Pour ton pharmacien » (early access): the questions for the pharmacist, in the person's words, shown at the top of the screen. Restored from a backup. */
   pharmacyQuestions?: string[]
+  /** « Pour ta séance » (early access): the sections ticked to show the psychologist, kept for the next time (their names only). Restored from a backup. */
+  psySections?: ('days' | 'compare' | 'words' | 'helped')[]
   /** « Suivi kiné »: the series of sessions under way, how many were planned and the day it started; the sessions are counted from the days
    * marked « Séance de kiné » and the physio appointments noted. Restored from a backup. */
   physioSeries?: PhysioSeries

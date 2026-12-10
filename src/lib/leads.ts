@@ -55,11 +55,11 @@ export type LeadChoices = Record<string, LeadChoice>
  * about two weeks. Below it, the page says so rather than showing little. */
 export const PATTERN_MIN_DAYS = 14
 /** Days with a pain level and a value, at least, before a correlation is read. */
-const LEAD_MIN_DAYS = 14
+export const LEAD_MIN_DAYS = 14
 /** Days in each of the two groups compared. */
 const LEAD_MIN_GROUP = 4
 /** A full point of pain between the two groups. */
-const LEAD_MIN_GAP = 1
+export const LEAD_MIN_GAP = 1
 /** The most leads on the card at once: a few, so that none is noise piled on noise. */
 export const LEAD_MAX = 3
 /** A dismissed lead comes back with a point more of gap, or twice the days. */
@@ -96,7 +96,7 @@ function build(
 
 /** Highest and lowest third of the person's own values, by value: days equal
  * to a cut belong to the lower group, so a tie never fills both sides. */
-function thirds(pairs: { x: number; pain: number }[]) {
+export function thirds(pairs: { x: number; pain: number }[]) {
   const sorted = pairs.map((p) => p.x).sort((a, b) => a - b)
   const cut1 = sorted[Math.floor(sorted.length / 3) - 1] ?? sorted[0]
   const cut2 = sorted[Math.floor((2 * sorted.length) / 3) - 1] ?? sorted[sorted.length - 1]

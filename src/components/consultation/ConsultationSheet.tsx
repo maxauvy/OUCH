@@ -28,6 +28,7 @@ import { kindLabel } from './kindLabel'
 import { SessionsField } from '../physio/SessionsField'
 import { GoalsField } from '../physio/GoalsField'
 import { usePhysio } from '../../hooks/usePhysio'
+import { useEarlyAccess } from '../../lib/earlyAccess'
 
 const field = { background: 'var(--color-input)', color: 'var(--color-ink)', boxShadow: 'inset 0 0 0 1px var(--color-input-ring)' }
 const fieldClass = 'w-full rounded-xl px-3.5 py-2.5 text-body outline-none'
@@ -66,6 +67,8 @@ export function ConsultationSheet({
   const medications = useMedications()
   const c = settings.consultation
   const physio = usePhysio(settings)
+  // « Psy » (early access): an appointment with a psychologist, for « Pour ta séance ». Never in the doctor's report.
+  const earlyAccess = useEarlyAccess()
   const [question, setQuestion] = useState('')
   // With a family doctor or a pain clinic: chosen before the date is, so it is kept apart until the appointment exists.
   const [kindChoice, setKindChoice] = useState<ConsultationKind>(kindOf(c))
@@ -135,7 +138,7 @@ export function ConsultationSheet({
       <div role="group" aria-label={t.kindTitle}>
         <p className="text-caption font-semibold mb-1.5">{t.kindTitle}</p>
         <div className="flex flex-wrap gap-2">
-          {CONSULTATION_KINDS.filter((k) => k !== 'kine' || physio || kindChoice === 'kine').map((k) => (
+          {CONSULTATION_KINDS.filter((k) => (k !== 'kine' || physio || kindChoice === 'kine') && (k !== 'psy' || earlyAccess || kindChoice === 'psy')).map((k) => (
             <Chip
               key={k}
               label={kindLabel(k, t)}
