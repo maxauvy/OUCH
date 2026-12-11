@@ -21,17 +21,24 @@ test('a strip ends today, one cell a day up to 45 days, else days averaged, an e
   assert.deepEqual(ninety.at(-1), { from: day(1), to: TODAY, value: 5 })
 })
 
-test('the pain of the period against the period before, as long: lower, about the same, higher', () => {
+test('the pain of the period, the period before as long, and « ton habitude » from the 90 days before, outside the flares', () => {
   const now = Array.from({ length: 7 }, (_, i) => entry(i, 3))
-  const before = (p: number) => Array.from({ length: 7 }, (_, i) => entry(i + 7, p))
-  assert.equal(dashboardView({ entries: [...now, ...before(5)], today: TODAY, days: 7 }).pain?.trend, 'lower')
-  assert.equal(dashboardView({ entries: [...now, ...before(3.4)], today: TODAY, days: 7 }).pain?.trend, 'same')
-  assert.equal(dashboardView({ entries: [...now, ...before(2)], today: TODAY, days: 7 }).pain?.trend, 'higher')
-  // Nothing before: no trend; « Tout » has no period before.
-  assert.equal(dashboardView({ entries: now, today: TODAY, days: 7 }).pain?.trend, null)
-  const all = dashboardView({ entries: [...now, ...before(5)], today: TODAY, days: null })
+  const before = Array.from({ length: 7 }, (_, i) => entry(i + 7, 5))
+  const v = dashboardView({ entries: [...now, ...before], today: TODAY, days: 7 })
+  assert.equal(v.pain?.before, 5)
+  // 7 days before: too few for an habit.
+  assert.equal(v.pain?.usual, null)
+  // 20 usual days at 2, 3, 4, 5 and a flare at 9 that is left out.
+  const usualDays = Array.from({ length: 20 }, (_, i) => entry(i + 7, 2 + (i % 4)))
+  const flare = Array.from({ length: 5 }, (_, i) => entry(i + 30, 9))
+  const episodes = [{ start: day(34), end: day(30), days: 5, peak: 9, baseline: 3 }] as never
+  const u = dashboardView({ entries: [...now, ...usualDays, ...flare], today: TODAY, days: 7, episodes }).pain?.usual
+  assert.deepEqual(u, { low: 2.75, high: 4.25, median: 3.5 })
+  // « Tout » has no before, so no habit and no period before.
+  const all = dashboardView({ entries: [...now, ...before], today: TODAY, days: null })
   assert.equal(all.days, 14)
-  assert.equal(all.pain?.trend, null)
+  assert.equal(all.pain?.before, null)
+  assert.equal(all.pain?.usual, null)
 })
 
 test('a measure has its tile from three noted days', () => {
@@ -53,5 +60,7 @@ test('treatments: every-day ones taken out of noted, as-needed ones as days with
   assert.equal(dashboardView({ entries, today: TODAY, days: 7, medications: [med('a', 'scheduled')] }).meds, null)
 
   const episodes = [{ start: day(20), end: day(5), days: 16, peak: 8, baseline: 3 }] as never
-  assert.deepEqual(dashboardView({ entries, today: TODAY, days: 7, episodes }).flares, { count: 1, days: 2, ongoing: false })
+  const f = dashboardView({ entries, today: TODAY, days: 7, episodes }).flares
+  assert.deepEqual({ ...f, cells: undefined }, { count: 1, days: 2, ongoing: false, spans: [{ start: day(6), end: day(5) }], cells: undefined })
+  assert.deepEqual(f?.cells, [true, true, false, false, false, false, false])
 })

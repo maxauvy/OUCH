@@ -3474,8 +3474,6 @@ export interface Translations {
     title: string
     pain: string
     painLabel: string
-    trend: Record<'lower' | 'same' | 'higher', string>
-    painBefore: string
     painMean: string
     good: string
     goodLabel: string
@@ -3486,6 +3484,7 @@ export interface Translations {
     mood: string
     stress: string
     hours: string
+    hoursWhole: string
     sleepLabel: string
     levelLabel: string
     measureHint: string
@@ -3500,14 +3499,38 @@ export interface Translations {
     trialLabel: string
     trialDay: string
     flares: string
-    flaresOngoing: string
-    flaresPast: string
-    flareNow: string
-    flareDone: string
     tapHint: string
     empty: string
     moreJournal: string
     moreTreatments: string
     moreHabits: string
+    painBefore: string
+    today: string
+    usualShort: string
+    usualLegend: string
+    usualLegendPain: string
+    range: string
+    hoursRange: string
+    beforeShort: string
+    cellRange: string
+    flareDaysUnit: string
+    flareDaysLabel: string
+    flareCount: string
+    flareSince: string
+    flareSpan: string
+    flareLast: string
+    flareSpanLine: string
+    scrubLabel: string
+    scrubHint: string
+    dayPain: string
+    daySleep: string
+    dayMood: string
+    dayStress: string
+    dayFlare: string
+    dayNothing: string
+    dayMean: string
+    dayPrev: string
+    dayNext: string
+    dayClose: string
   }
 }

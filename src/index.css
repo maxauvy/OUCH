@@ -1683,6 +1683,8 @@ html[data-look='meteo'][data-lock-start] body {
 /* ---- « Mon tableau de bord » (early access): tiles that rise in turn, bars that grow, rings that fill; a tile opening morphs the grid. */
 :root {
   --dash-track: color-mix(in srgb, var(--color-ink) 9%, transparent);
+  /* « Ton habitude » behind the bars: the brand, faint. */
+  --dash-band: color-mix(in srgb, var(--color-brand) 13%, transparent);
 }
 .dash-tile {
   --vt: none;

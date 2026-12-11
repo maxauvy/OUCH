@@ -1,11 +1,12 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
-import { IconChevronDown } from '@tabler/icons-react'
+import { format as formatDate } from 'date-fns'
+import { IconChevronDown, IconChevronLeft, IconChevronRight, IconX } from '@tabler/icons-react'
 import type { FlareEpisode } from '../../lib/flares'
 import type { LoggedEntry, Medication, Settings } from '../../db/types'
 import { format, useLocale, useTranslation } from '../../i18n'
 import { colorForPainValue } from '../../lib/painWeather'
-import { dashboardView, type Cell, type DashboardMeasure } from '../../lib/dashboard'
+import { dashboardView, type Cell, type DashboardMeasure, type Usual } from '../../lib/dashboard'
 import { physioActive, seriesProgress, sessionDates, countExercises } from '../../lib/physio'
 import { trialStatus } from '../../lib/leadTrial'
 import { todayISO } from '../../lib/dates'
@@ -59,41 +60,132 @@ function Ring({ part, whole, color, size = 56 }: { part: number; whole: number; 
   )
 }
 
-/** The cells as bars, rising one after the other. `scale` is the top of the bars; `color` a colour, or one per value. */
-function Bars({ cells, scale, color, height = 44 }: { cells: Cell[]; scale: number; color: string | ((v: number) => string); height?: number }) {
-  const w = 100 / cells.length
+/** What every chart of the board shares: its cells (the same days for all), the day picked, and the way to pick one. */
+interface Scrub {
+  cursor: number | null
+  pick: (i: number | null) => void
+  label: string
+  valueText: (i: number) => string
+}
+
+/**
+ * The area of a chart where a touch or a slide picks a day, the same for every tile; arrows do it from the keyboard. The page still
+ * scrolls up and down under the finger (touch-action: pan-y).
+ */
+function ScrubArea({ n, scrub, children }: { n: number; scrub: Scrub; children: ReactNode }) {
+  const at = (e: PointerEvent<HTMLDivElement>) => {
+    const r = e.currentTarget.getBoundingClientRect()
+    return Math.max(0, Math.min(n - 1, Math.floor(((e.clientX - r.left) / r.width) * n)))
+  }
+  const key = (e: KeyboardEvent<HTMLDivElement>) => {
+    const c = scrub.cursor ?? n - 1
+    if (e.key === 'ArrowLeft') scrub.pick(Math.max(0, c - 1))
+    else if (e.key === 'ArrowRight') scrub.pick(Math.min(n - 1, c + 1))
+    else if (e.key === 'Escape') scrub.pick(null)
+    else return
+    e.preventDefault()
+  }
   return (
-    <svg viewBox={`0 0 100 ${height}`} preserveAspectRatio="none" className="w-full block" style={{ height }} aria-hidden>
-      {cells.map((c, i) =>
-        c.value === undefined ? (
+    <div
+      role="slider"
+      tabIndex={0}
+      aria-label={scrub.label}
+      aria-valuemin={0}
+      aria-valuemax={n - 1}
+      aria-valuenow={scrub.cursor ?? n - 1}
+      aria-valuetext={scrub.valueText(scrub.cursor ?? n - 1)}
+      className="relative cursor-pointer outline-none rounded-lg focus-visible:ring-2"
+      style={{ touchAction: 'pan-y' }}
+      onPointerDown={(e) => {
+        e.currentTarget.setPointerCapture(e.pointerId)
+        const i = at(e)
+        scrub.pick(i === scrub.cursor && e.pointerType !== 'mouse' ? null : i)
+      }}
+      onPointerMove={(e) => {
+        if (e.buttons || e.pointerType === 'touch') {
+          if (e.currentTarget.hasPointerCapture(e.pointerId)) scrub.pick(at(e))
+        }
+      }}
+      onKeyDown={key}
+    >
+      {children}
+    </div>
+  )
+}
+
+/** The first and last day under a chart (and the middle one on a long period): « 10 nov. … 25 nov. … auj. ». */
+function Axis({ cells, day, today, todayLabel, compact }: { cells: Cell[]; day: (iso: string) => string; today: string; todayLabel: string; compact: boolean }) {
+  const first = cells[0]
+  const last = cells.at(-1)
+  if (!first || !last) return null
+  const mid = !compact && cells.length >= 14 ? cells[Math.floor(cells.length / 2)] : undefined
+  return (
+    <div className="flex justify-between text-[10.5px] leading-none mt-1 tabular-nums" style={muted} aria-hidden>
+      <span>{day(first.from)}</span>
+      {mid && <span>{day(mid.from)}</span>}
+      <span>{last.to === today ? todayLabel : day(last.to)}</span>
+    </div>
+  )
+}
+
+/**
+ * The cells as bars over a 0-to-`max` scale. `usual` draws « ton habitude » as a pale band behind them; the bars out of it are full,
+ * the ones inside it softer. `ticks` adds the scale on the left (the open tile). The day picked is outlined, the others step back.
+ */
+function Bars({ cells, max, color, height, usual, ticks, cursor }: { cells: Cell[]; max: number; color: string | ((v: number) => string); height: number; usual?: Usual | null; ticks?: { at: number; label: string }[]; cursor: number | null }) {
+  const w = 100 / cells.length
+  const y = (v: number) => height - (Math.min(v, max) / max) * height
+  const chart = (
+    <svg viewBox={`0 0 100 ${height}`} preserveAspectRatio="none" className="w-full block overflow-visible" style={{ height }} aria-hidden>
+      {ticks?.map((tk) => <line key={tk.at} x1={0} x2={100} y1={y(tk.at)} y2={y(tk.at)} stroke="var(--color-hairline)" strokeWidth={1} vectorEffect="non-scaling-stroke" />)}
+      {usual && <rect x={0} width={100} y={y(usual.high)} height={Math.max(2, y(usual.low) - y(usual.high))} rx={2} fill="var(--dash-band)" />}
+      {cells.map((c, i) => {
+        const inUsual = usual && c.value !== undefined && c.value >= usual.low && c.value <= usual.high
+        const dim = cursor !== null && cursor !== i
+        return c.value === undefined ? (
           <rect key={c.from} x={i * w + w * 0.15} y={height - 2} width={w * 0.7} height={2} rx={1} fill="var(--dash-track)" />
         ) : (
           <rect
             key={c.from}
             x={i * w + w * 0.15}
             width={w * 0.7}
-            y={height - Math.max(3, (c.value / scale) * height)}
-            height={Math.max(3, (c.value / scale) * height)}
+            y={height - Math.max(3, height - y(c.value))}
+            height={Math.max(3, height - y(c.value))}
             rx={Math.min(2, w * 0.3)}
             fill={typeof color === 'string' ? color : color(c.value)}
+            opacity={dim ? 0.3 : inUsual ? 0.55 : 1}
             className="dash-bar"
             style={{ animationDelay: `${120 + i * (500 / cells.length)}ms` }}
           />
-        ),
-      )}
+        )
+      })}
+      {cursor !== null && cells[cursor] && <rect x={cursor * w} y={0} width={w} height={height} rx={1.5} fill="none" stroke="var(--color-ink)" strokeWidth={1.5} vectorEffect="non-scaling-stroke" />}
     </svg>
+  )
+  if (!ticks) return chart
+  return (
+    <div className="flex gap-1.5">
+      <div className="relative w-7 shrink-0 text-[10.5px] tabular-nums" style={{ ...muted, height }} aria-hidden>
+        {ticks.map((tk) => (
+          <span key={tk.at} className="absolute right-0 -translate-y-1/2 leading-none" style={{ top: y(tk.at) }}>
+            {tk.label}
+          </span>
+        ))}
+      </div>
+      <div className="flex-1 min-w-0">{chart}</div>
+    </div>
   )
 }
 
-/** The pain cells as a strip of the weather's colours, sweeping in from the left. */
-function Sky({ cells }: { cells: Cell[] }) {
+/** Cells as a strip of colours: the pain's weather, or the flare days. The day picked stands out, the others step back. */
+function Strip({ cells, cursor }: { cells: { key: string; color: string }[]; cursor: number | null }) {
   return (
     <div className="flex gap-[2px] h-6" aria-hidden>
       {cells.map((c, i) => (
         <span
-          key={c.from}
+          key={c.key}
           className="flex-1 rounded-[4px] dash-cell"
-          style={{ background: c.value === undefined ? 'var(--dash-track)' : colorForPainValue(c.value), animationDelay: `${i * (450 / cells.length)}ms` }}
+          style={{ background: c.color, opacity: cursor !== null && cursor !== i ? 0.35 : 1, outline: cursor === i ? '2px solid var(--color-ink)' : undefined, outlineOffset: 1, animationDelay: `${i * (450 / cells.length)}ms` }}
         />
       ))}
     </div>
@@ -103,21 +195,50 @@ function Sky({ cells }: { cells: Cell[] }) {
 type TileId = 'pain' | 'good' | DashboardMeasure | 'meds' | 'physio' | 'trial' | 'flares'
 
 /**
- * « Mon tableau de bord » (early access): the period of the journal in small pictures. The tiles rise in turn, their figures run up and
- * their rings fill; a tap opens a tile across the page, with its chart and the way to the page that tells more. Only what the journal holds.
+ * « Mon tableau de bord » (early access): the period of the journal in small pictures. Each measure has its reference, « ton habitude »
+ * (the 3 months before, as a pale band); a touch or a slide on any chart lights the same day in all of them, with a line that sums it up.
+ * The tiles rise in turn, their figures run up and their rings fill; a tap on a tile's title opens it across the page, with its chart on a
+ * scale, and the way to the page that tells more. Only what the journal holds; nothing says what causes what.
  */
 export function Dashboard({ entries, days, episodes, medications, settings, onOpen }: { entries: LoggedEntry[]; days: number | null; episodes: FlareEpisode[]; medications: Medication[] | undefined; settings: Settings; onOpen: (d: Detail | null) => void }) {
   const i18n = useTranslation()
   const t = i18n.dashboard
-  const { intlLocale, language } = useLocale()
+  const { intlLocale, language, dateFnsLocale } = useLocale()
   const today = todayISO()
   const [open, setOpenOnly] = useState<TileId | null>(null)
+  const [cursor, setCursor] = useState<number | null>(null)
   const v = dashboardView({ entries, today, days, episodes, medications, medsTracked: settings.enabledFactors.includes('medications') })
   const physio = physioActive(settings) ? seriesProgress(settings.physioSeries, sessionDates(entries, settings.pastConsultations, today), today) : null
   const exercises = physio ? countExercises(entries, v.from, today, undefined) : null
   const trial = settings.leadTrial ? trialStatus(settings.leadTrial, entries, today) : null
   const nf1 = new Intl.NumberFormat(intlLocale, { maximumFractionDigits: 1, minimumFractionDigits: 1 })
-  const hours = (h: number) => format(t.hours, { h: Math.floor(h), m: String(Math.round((h % 1) * 60)).padStart(2, '0') }, language)
+  const plain = new Intl.NumberFormat(intlLocale, { maximumFractionDigits: 1 })
+  // « 6 h 45 », « 8 h » on the hour (a quarter of an hour at most: the habit's quartiles fall anywhere).
+  const hours = (h: number) => {
+    const q = Math.round(h * 4) / 4
+    const m = Math.round((q % 1) * 60)
+    return m ? format(t.hours, { h: Math.floor(q), m: String(m).padStart(2, '0') }, language) : format(t.hoursWhole, { h: Math.floor(q) }, language)
+  }
+  const short = (iso: string) => formatDate(new Date(iso + 'T00:00:00'), 'd MMM', { locale: dateFnsLocale })
+  const long = (iso: string) => formatDate(new Date(iso + 'T00:00:00'), 'EEEE d MMMM', { locale: dateFnsLocale })
+  const usualText = (k: 'pain' | DashboardMeasure, u: Usual) =>
+    format(t.usualShort, { range: k === 'sleep' ? format(t.hoursRange, { low: hours(u.low), high: hours(u.high) }, language) : format(t.range, { low: plain.format(u.low), high: plain.format(u.high) }, language) }, language)
+
+  // The cells are the same days for every chart: the first chart gives them.
+  const base = v.pain?.cells ?? Object.values(v.measures)[0]?.cells ?? []
+  const n = base.length
+  const cellDate = (i: number) => {
+    const c = base[i]
+    return !c ? '' : c.from === c.to ? long(c.from) : format(t.cellRange, { from: short(c.from), to: short(c.to) }, language)
+  }
+  const scrub: Scrub = { cursor, pick: setCursor, label: t.scrubLabel, valueText: cellDate }
+  // Back to no day picked when the period changes: the cells are not the same days any more.
+  const period = `${v.from}|${days}`
+  const [seen, setSeen] = useState(period)
+  if (seen !== period) {
+    setSeen(period)
+    setCursor(null)
+  }
 
   // A tile opens or closes with a morph of the grid (View Transitions) where it exists, at once otherwise.
   const setOpen = (id: TileId | null) => {
@@ -128,35 +249,43 @@ export function Dashboard({ entries, days, episodes, medications, settings, onOp
     void tr.finished.finally(() => root.classList.remove('dash-morphing'))
   }
 
-  const tiles: { id: TileId; wide?: boolean; tone: string; title: string; picture?: ReactNode; small: ReactNode; big: ReactNode; /** The open tile shows its own, larger chart in place of the picture */ chart?: true; label: string; more?: Detail | 'journal' }[] = []
+  // The scale on the left of an open chart; no « 0 », which would touch the dates below.
+  const scaleTen = [0, 5, 10].map((at) => ({ at, label: at ? String(at) : '' }))
+  const scaleSleep = [0, 4, 8, 12].map((at) => ({ at, label: at ? `${at} h` : '' }))
+  const axis = (compact: boolean) => <Axis cells={base} day={short} today={today} todayLabel={t.today} compact={compact} />
+
+  const tiles: { id: TileId; wide?: boolean; tone: string; title: string; picture?: ReactNode; small: ReactNode; big?: ReactNode; label: string; more?: Detail | 'journal' }[] = []
 
   if (v.pain) {
     const p = v.pain
-    const trendText = p.trend && t.trend[p.trend]
     tiles.push({
       id: 'pain',
       wide: true,
       tone: 'pain',
       title: t.pain,
-      label: format(t.painLabel, { v: nf1.format(p.mean) }, language),
-      chart: true,
-      picture: <Sky cells={p.cells} />,
+      label: [format(t.painLabel, { v: nf1.format(p.mean) }, language), p.usual ? usualText('pain', p.usual) : null].filter(Boolean).join(' '),
+      picture:
+        open === 'pain' ? (
+          <Bars cells={p.cells} max={10} color={colorForPainValue} height={110} usual={p.usual} ticks={scaleTen} cursor={cursor} />
+        ) : (
+          <Strip cells={p.cells.map((c) => ({ key: c.from, color: c.value === undefined ? 'var(--dash-track)' : colorForPainValue(c.value) }))} cursor={cursor} />
+        ),
       small: (
-        <>
-          <span className="flex items-end justify-between gap-2">
-            <span className="sky-title text-[30px] leading-none font-extrabold tabular-nums">
-              <Figure value={p.mean} digits={1} intl={intlLocale} />
-              <span className="text-control font-bold" style={muted}> / 10</span>
-            </span>
-            {trendText && <span className="text-caption font-semibold rounded-full px-2.5 py-1" style={{ background: 'var(--dash-track)' }}>{trendText}</span>}
+        <span className="flex items-end justify-between gap-2 flex-wrap">
+          <span className="sky-title text-[30px] leading-none font-extrabold tabular-nums">
+            <Figure value={p.mean} digits={1} intl={intlLocale} />
+            <span className="text-control font-bold" style={muted}> / 10</span>
           </span>
-        </>
+          <span className="text-caption text-right" style={muted}>
+            {[p.usual ? usualText('pain', p.usual) : null, p.before !== null ? format(t.beforeShort, { days: v.days, v: nf1.format(p.before) }, language) : null].filter(Boolean).join(' · ')}
+          </span>
+        </span>
       ),
       big: (
         <>
-          <Bars cells={p.cells} scale={10} color={colorForPainValue} height={90} />
+          {p.usual && <p className="text-caption" style={muted}>{t.usualLegendPain}</p>}
           <p className="text-control">
-            {p.before !== null ? format(t.painBefore, { now: nf1.format(p.mean), before: nf1.format(p.before) }, language) : format(t.painMean, { v: nf1.format(p.mean), n: p.noted }, language)}
+            {p.before !== null ? format(t.painBefore, { now: nf1.format(p.mean), days: v.days, before: nf1.format(p.before) }, language) : format(t.painMean, { v: nf1.format(p.mean), n: p.noted }, language)}
           </p>
         </>
       ),
@@ -186,23 +315,24 @@ export function Dashboard({ entries, days, episodes, medications, settings, onOp
     const m = v.measures[k]
     if (!m) continue
     const color = `var(--cat-${k})`
+    const isOpen = open === k
     tiles.push({
       id: k,
       tone: k,
       title: t[k],
-      label: k === 'sleep' ? format(t.sleepLabel, { v: hours(m.mean) }, language) : format(t.levelLabel, { what: t[k], v: nf1.format(m.mean) }, language),
-      chart: true,
-      picture: <Bars cells={m.cells} scale={10} color={color} height={34} />,
+      label: [k === 'sleep' ? format(t.sleepLabel, { v: hours(m.mean) }, language) : format(t.levelLabel, { what: t[k], v: nf1.format(m.mean) }, language), m.usual ? usualText(k, m.usual) : null].filter(Boolean).join(' '),
+      picture: <Bars cells={m.cells} max={k === 'sleep' ? 12 : 10} color={color} height={isOpen ? 110 : 34} usual={m.usual} ticks={isOpen ? (k === 'sleep' ? scaleSleep : scaleTen) : undefined} cursor={cursor} />,
       small: (
         <>
           <span className="sky-title text-[24px] leading-none font-extrabold tabular-nums">
             {k === 'sleep' ? hours(m.mean) : <><Figure value={m.mean} digits={1} intl={intlLocale} /><span className="text-caption font-bold" style={muted}> / 10</span></>}
           </span>
+          {m.usual && <span className="text-caption" style={muted}>{usualText(k, m.usual)}</span>}
         </>
       ),
       big: (
         <>
-          <Bars cells={m.cells} scale={10} color={color} height={90} />
+          {m.usual && <p className="text-caption" style={muted}>{t.usualLegend}</p>}
           <p className="text-control">{format(t.measureHint, { n: m.noted }, language)}</p>
         </>
       ),
@@ -283,21 +413,35 @@ export function Dashboard({ entries, days, episodes, medications, settings, onOp
   }
   if (v.flares) {
     const f = v.flares
+    const last = f.spans.at(-1)!
+    // Where the flares fell in the period, then their dates: « du 24 nov. au 9 déc. », or « en cours depuis le 3 déc. ».
+    const when = f.ongoing ? format(t.flareSince, { date: short(last.start) }, language) : format(t.flareSpan, { from: short(last.start), to: short(last.end) }, language)
     tiles.push({
       id: 'flares',
+      wide: true,
       tone: 'fog',
       title: t.flares,
-      label: format(f.ongoing ? t.flaresOngoing : t.flaresPast, { n: f.count, days: f.days }, language),
+      label: [format(t.flareDaysLabel, { n: f.days, count: f.count }, language), f.count > 1 ? format(t.flareLast, { when }, language) : when].join(' '),
+      picture: <Strip cells={f.cells.map((on, i) => ({ key: base[i]?.from ?? String(i), color: on ? 'var(--cat-fog)' : 'var(--dash-track)' }))} cursor={cursor} />,
       small: (
-        <>
+        <span className="flex items-end justify-between gap-2 flex-wrap">
           <span className="sky-title text-[28px] leading-none font-extrabold tabular-nums">
             <Figure value={f.days} intl={intlLocale} />
-            <span className="text-control font-bold" style={muted}> {format(t.daysUnit, { n: f.days }, language)}</span>
+            <span className="text-control font-bold" style={muted}> {format(t.flareDaysUnit, { n: f.days }, language)}</span>
           </span>
-          <span className="text-caption" style={muted}>{f.ongoing ? t.flareNow : format(t.flareDone, { n: f.count }, language)}</span>
-        </>
+          <span className="text-caption text-right" style={muted}>
+            {f.count > 1 ? `${format(t.flareCount, { n: f.count }, language)} · ${format(t.flareLast, { when }, language)}` : when}
+          </span>
+        </span>
       ),
-      big: <p className="text-control">{format(f.ongoing ? t.flaresOngoing : t.flaresPast, { n: f.count, days: f.days }, language)}</p>,
+      big:
+        f.count > 1 ? (
+          <ul className="flex flex-col gap-1 text-control">
+            {f.spans.map((s) => (
+              <li key={s.start}>{format(t.flareSpanLine, { from: short(s.start), to: short(s.end), n: Math.round((Date.parse(s.end) - Date.parse(s.start)) / 86_400_000) + 1 }, language)}</li>
+            ))}
+          </ul>
+        ) : undefined,
       more: 'journal',
     })
   }
@@ -317,43 +461,87 @@ export function Dashboard({ entries, days, episodes, medications, settings, onOp
   }
   const placed = rows.flatMap((r) => (r.length === 1 ? [{ ...r[0]!, wide: true }] : r))
 
+  // The day picked, summed up across the tiles: what was noted that day (or the mean of the days of its cell).
+  const dayLine =
+    cursor !== null && base[cursor]
+      ? (() => {
+          const c = base[cursor]
+          const parts = [
+            v.pain?.cells[cursor]?.value !== undefined ? format(t.dayPain, { v: plain.format(v.pain.cells[cursor].value!) }, language) : null,
+            v.measures.sleep?.cells[cursor]?.value !== undefined ? format(t.daySleep, { v: hours(v.measures.sleep.cells[cursor].value!) }, language) : null,
+            v.measures.mood?.cells[cursor]?.value !== undefined ? format(t.dayMood, { v: plain.format(v.measures.mood.cells[cursor].value!) }, language) : null,
+            v.measures.stress?.cells[cursor]?.value !== undefined ? format(t.dayStress, { v: plain.format(v.measures.stress.cells[cursor].value!) }, language) : null,
+            v.flares?.cells[cursor] ? t.dayFlare : null,
+          ].filter(Boolean)
+          return { title: cellDate(cursor), text: parts.length ? parts.join(' · ') : t.dayNothing, grouped: c.from !== c.to }
+        })()
+      : null
+
   return (
-    <div className="grid grid-cols-2 gap-2.5" key={days ?? 'all'}>
-      {placed.map((tile, i) => {
-        const isOpen = open === tile.id
-        return (
-          <section
-            key={tile.id}
-            className={`dash-tile rounded-[22px] p-3.5 flex flex-col gap-2 ${tile.wide || isOpen ? 'col-span-2' : ''}`}
-            style={{ background: 'var(--color-surface)', border: 'var(--card-border, 1px solid var(--color-hairline))', boxShadow: 'var(--card-shadow)', animationDelay: `${i * 70}ms`, '--vt': `dash-${tile.id}` } as CSSProperties}
-          >
-            <button type="button" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : tile.id)} className="flex flex-col gap-2 text-left w-full">
-              <span className="flex items-center justify-between gap-2 text-caption font-semibold">
-                <span className="inline-flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full" style={{ background: `var(--cat-${tile.tone})` }} aria-hidden />
-                  {tile.title}
+    <div className="flex flex-col gap-2.5">
+      {dayLine ? (
+        <div className="sticky z-10 rounded-2xl px-2 py-1.5 flex items-center gap-1 dash-open" style={{ top: 'calc(env(safe-area-inset-top) + 4.25rem)', background: 'var(--color-surface)', boxShadow: 'var(--card-shadow)', border: 'var(--card-border, 1px solid var(--color-hairline))' }}>
+          <button type="button" onClick={() => setCursor(Math.max(0, cursor! - 1))} disabled={cursor === 0} aria-label={t.dayPrev} className="w-10 h-10 rounded-full flex items-center justify-center shrink-0 disabled:opacity-30" style={{ color: 'var(--color-brand)' }}>
+            <IconChevronLeft size={20} aria-hidden />
+          </button>
+          <p className="flex-1 min-w-0 text-control leading-snug" aria-live="polite">
+            <b className="first-letter:uppercase inline-block">{dayLine.title}</b>
+            {dayLine.grouped && <span style={muted}> {t.dayMean}</span>}
+            <br />
+            <span>{dayLine.text}</span>
+          </p>
+          <button type="button" onClick={() => setCursor(Math.min(n - 1, cursor! + 1))} disabled={cursor === n - 1} aria-label={t.dayNext} className="w-10 h-10 rounded-full flex items-center justify-center shrink-0 disabled:opacity-30" style={{ color: 'var(--color-brand)' }}>
+            <IconChevronRight size={20} aria-hidden />
+          </button>
+          <button type="button" onClick={() => setCursor(null)} aria-label={t.dayClose} className="w-10 h-10 rounded-full flex items-center justify-center shrink-0" style={muted}>
+            <IconX size={18} aria-hidden />
+          </button>
+        </div>
+      ) : (
+        n > 1 && <p className="text-caption px-1" style={muted}>{t.scrubHint}</p>
+      )}
+      <div className="grid grid-cols-2 gap-2.5" key={days ?? 'all'}>
+        {placed.map((tile, i) => {
+          const isOpen = open === tile.id
+          return (
+            <section
+              key={tile.id}
+              className={`dash-tile rounded-[22px] p-3.5 flex flex-col gap-2 ${tile.wide || isOpen ? 'col-span-2' : ''}`}
+              style={{ background: 'var(--color-surface)', border: 'var(--card-border, 1px solid var(--color-hairline))', boxShadow: 'var(--card-shadow)', animationDelay: `${i * 70}ms`, '--vt': `dash-${tile.id}` } as CSSProperties}
+            >
+              <button type="button" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : tile.id)} className="flex flex-col gap-2 text-left w-full">
+                <span className="flex items-center justify-between gap-2 text-caption font-semibold">
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="w-2 h-2 rounded-full" style={{ background: `var(--cat-${tile.tone})` }} aria-hidden />
+                    {tile.title}
+                  </span>
+                  <IconChevronDown size={16} aria-hidden className="transition-transform duration-300" style={{ ...muted, transform: isOpen ? 'rotate(180deg)' : undefined }} />
                 </span>
-                <IconChevronDown size={16} aria-hidden className="transition-transform duration-300" style={{ ...muted, transform: isOpen ? 'rotate(180deg)' : undefined }} />
-              </span>
-              <span className="sr-only">{tile.label}</span>
-              <span className="flex flex-col gap-2" aria-hidden>
-                {!(isOpen && tile.chart) && tile.picture}
-                {tile.small}
-              </span>
-            </button>
-            {isOpen && (
-              <div className="dash-open flex flex-col gap-2.5 pt-1">
-                {tile.big}
-                {tile.more && (
-                  <button type="button" onClick={() => onOpen(tile.more === 'journal' ? null : (tile.more as Detail))} className="self-start min-h-11 text-control font-semibold underline underline-offset-4" style={{ color: 'var(--color-brand)' }}>
-                    {tile.more === 'journal' ? t.moreJournal : tile.more === 'treatments' ? t.moreTreatments : t.moreHabits}
-                  </button>
-                )}
-              </div>
-            )}
-          </section>
-        )
-      })}
+                <span className="sr-only">{tile.label}</span>
+                <span className="flex flex-col gap-1" aria-hidden>
+                  {tile.small}
+                </span>
+              </button>
+              {tile.picture && n > 0 && (
+                <ScrubArea n={n} scrub={scrub}>
+                  {tile.picture}
+                  {axis(!(tile.wide || isOpen))}
+                </ScrubArea>
+              )}
+              {isOpen && (
+                <div className="dash-open flex flex-col gap-2.5 pt-1">
+                  {tile.big}
+                  {tile.more && (
+                    <button type="button" onClick={() => onOpen(tile.more === 'journal' ? null : (tile.more as Detail))} className="self-start min-h-11 text-control font-semibold underline underline-offset-4" style={{ color: 'var(--color-brand)' }}>
+                      {tile.more === 'journal' ? t.moreJournal : tile.more === 'treatments' ? t.moreTreatments : t.moreHabits}
+                    </button>
+                  )}
+                </div>
+              )}
+            </section>
+          )
+        })}
+      </div>
     </div>
   )
 }
