@@ -25,6 +25,8 @@ test('the words people use find the setting, in French', () => {
   assert.ok(found(fr, 'code').includes('lock'))
   assert.ok(found(fr, 'dropbox').includes('autoBackup'))
   assert.ok(found(fr, 'kiné').includes('physio'))
+  assert.ok(found(fr, 'pharmacie').includes('pharmacy'))
+  assert.ok(found(fr, 'psychologue').includes('psy'))
   assert.ok(found(fr, 'sombre').includes('appearance'))
   const meteo = found(fr, 'météo')
   for (const id of ['weatherPlace', 'forecast', 'flareImage'] as SettingId[]) assert.ok(meteo.includes(id), id)
@@ -34,6 +36,8 @@ test('and in English', () => {
   assert.ok(found(en, 'passcode').includes('lock'))
   assert.ok(found(en, 'dark').includes('appearance'))
   assert.ok(found(en, 'physio').includes('physio'))
+  assert.ok(found(en, 'pharmacist').includes('pharmacy'))
+  assert.ok(found(en, 'psychologist').includes('psy'))
 })
 
 test('every setting has a short name and keywords in both languages', () => {

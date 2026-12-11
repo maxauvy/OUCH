@@ -138,7 +138,7 @@ export function ConsultationSheet({
       <div role="group" aria-label={t.kindTitle}>
         <p className="text-caption font-semibold mb-1.5">{t.kindTitle}</p>
         <div className="flex flex-wrap gap-2">
-          {CONSULTATION_KINDS.filter((k) => (k !== 'kine' || physio || kindChoice === 'kine') && (k !== 'psy' || earlyAccess || kindChoice === 'psy')).map((k) => (
+          {CONSULTATION_KINDS.filter((k) => (k !== 'kine' || physio || kindChoice === 'kine') && (k !== 'psy' || (earlyAccess && !!settings.psyScreen) || kindChoice === 'psy')).map((k) => (
             <Chip
               key={k}
               label={kindLabel(k, t)}

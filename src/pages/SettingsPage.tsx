@@ -27,6 +27,8 @@ import {
   IconSparkles,
   IconStethoscope,
   IconStretching,
+  IconPills,
+  IconMessageHeart,
   IconUser,
   IconUsers,
   IconX,
@@ -166,6 +168,19 @@ export function SettingsPage({ openBackup = false, onReplayTour }: { openBackup?
           </Card>
         ),
       },
+
+    earlyAccess && {
+      id: 'pharmacy',
+      group: 'trial',
+      title: t.pharmacy.settingTitle,
+      node: <SettingToggle icon={IconPills} title={t.pharmacy.settingTitle} helper={t.pharmacy.settingHelper} checked={!!settings.pharmacyScreen} onChange={(v) => updateSettings({ pharmacyScreen: v })} />,
+    },
+    earlyAccess && {
+      id: 'psy',
+      group: 'trial',
+      title: t.psySession.settingTitle,
+      node: <SettingToggle icon={IconMessageHeart} title={t.psySession.settingTitle} helper={t.psySession.settingHelper} checked={!!settings.psyScreen} onChange={(v) => updateSettings({ psyScreen: v })} />,
+    },
 
     // Mon profil
     {

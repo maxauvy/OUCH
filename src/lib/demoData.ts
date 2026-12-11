@@ -511,6 +511,8 @@ export function buildDemoHistory(options: DemoOptions): DemoHistory {
       },
       ...(physioSettings.pastConsultations ?? []),
     ],
+    pharmacyScreen: true,
+    psyScreen: true,
     ...(physioSettings.physioTracking ? { physioTracking: true, physioSeries: physioSettings.physioSeries, physioGoals: physioSettings.physioGoals } : {}),
   }
 

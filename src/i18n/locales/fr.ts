@@ -3145,6 +3145,8 @@ const fr: Translations = {
       physio: 'Suivi kiné',
       flareImage: 'Météo partagée',
       webdav: 'WebDAV',
+      pharmacy: 'Pharmacien',
+      psy: 'Psy',
       firstName: 'Prénom',
       parentGender: 'Ton enfant',
       illnesses: 'Maladies',
@@ -3175,6 +3177,8 @@ const fr: Translations = {
     },
     keywords: {
       physio: 'kinésithérapeute kiné séances exercices rééducation',
+      pharmacy: 'pharmacie pharmacien pilulier prises comptoir médicaments',
+      psy: 'psychologue psychiatre psy séance humeur stress sommeil',
       flareImage: 'poussée jours plus durs image proches partage duo dropbox phrase',
       webdav: 'nextcloud owncloud nas serveur sauvegarde',
       firstName: 'nom prénom carte image',
@@ -3563,6 +3567,8 @@ const fr: Translations = {
   },
 
   pharmacy: {
+    settingTitle: 'Pour ton pharmacien',
+    settingHelper: 'Un écran à montrer au comptoir : tes prises des 4 dernières semaines et tes questions. Il apparaît dans Consultations et dans Mes traitements, si tu notes tes médicaments.',
     row: 'Pour ton pharmacien',
     rowHint: 'Tes prises des 4 dernières semaines, à montrer au comptoir',
     since: 'Du {{from}} au {{to}}. Montre cet écran : rien n’est envoyé.',
@@ -3595,6 +3601,8 @@ const fr: Translations = {
   },
 
   psySession: {
+    settingTitle: 'Pour ta séance avec ton psy',
+    settingHelper: 'Un rendez-vous « Psy », et un écran à montrer en séance : ta douleur avec ton humeur, ton stress, ton sommeil. Il apparaît dans Consultations.',
     row: 'Pour ta séance avec ton psy',
     rowHint: 'Ta douleur avec ton humeur, ton stress, ton sommeil',
     title: 'Pour ta séance',

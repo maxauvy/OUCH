@@ -74,7 +74,7 @@ export function TreatmentsPage({ onBack }: { onBack: () => void }) {
           <LinkRow icon={IconPill} title={i18n.consultation.prescriptionRow} hint={prescriptionHint} onClick={() => setRenewing(true)} />
         </Card>
 
-        {tracked && earlyAccess && (
+        {tracked && earlyAccess && settings.pharmacyScreen && (
           <Card>
             <LinkRow icon={IconPills} title={i18n.pharmacy.row} hint={i18n.pharmacy.rowHint} onClick={() => setPharmacy(true)} />
           </Card>

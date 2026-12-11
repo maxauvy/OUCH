@@ -71,3 +71,9 @@ test('the date the file was made is read, a date far in the future is not', () =
   assert.equal(sanitizeBackup({ entries: [], exportedAt: '2031-01-01T00:00:00Z' }, now)?.exportedAt, undefined)
   assert.equal(sanitizeBackup({ entries: [], exportedAt: 'hier' }, now)?.exportedAt, undefined)
 })
+
+test('the pharmacist and psychologist switches come back from a backup, and only as true or false', () => {
+  const s = sanitizeSettings({ pharmacyScreen: true, psyScreen: 'yes' })
+  assert.equal(s?.pharmacyScreen, true)
+  assert.notEqual(s?.psyScreen, true)
+})

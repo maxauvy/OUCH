@@ -8,6 +8,8 @@ export const SETTING_IDS = [
   'physio',
   'flareImage',
   'webdav',
+  'pharmacy',
+  'psy',
   // Mon profil
   'firstName',
   'parentGender',
