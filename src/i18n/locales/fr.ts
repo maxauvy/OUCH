@@ -3694,6 +3694,21 @@ const fr: Translations = {
     dayPrev: 'Jour d’avant',
     dayNext: 'Jour d’après',
     dayClose: 'Ne plus montrer ce jour',
+    foundTitle: 'Ce qui ressort',
+    foundCalm: 'Rien ne sort de ton habitude sur cette période.',
+    foundCaveat: 'Aller ensemble ne veut pas dire que l’un cause l’autre.',
+    foundSee: 'Voir en grand',
+    foundLead: 'Voir la piste',
+    foundTry: 'Essayer {{n}} jours',
+    foundTrialOn: 'Essai en cours : il commence demain ou continue.',
+    foundAsNeeded: '{{name}} : pris {{n}} {{n:jour|jours}} sur {{of}}.',
+    foundMissed: '{{name}} : {{n}} {{n:prise oubliée|prises oubliées}} sur la période.',
+    found: {
+      pain: { up: 'Ta douleur est plus haute que d’habitude : {{v}} sur 10 en moyenne ({{usual}}).', down: 'Ta douleur est plus basse que d’habitude : {{v}} sur 10 en moyenne ({{usual}}).' },
+      sleep: { up: 'Tes nuits sont plus longues que d’habitude : {{v}} en moyenne ({{usual}}).', down: 'Tes nuits sont plus courtes que d’habitude : {{v}} en moyenne ({{usual}}).' },
+      mood: { up: 'Ton humeur est meilleure que d’habitude : {{v}} sur 10 ({{usual}}).', down: 'Ton humeur est plus basse que d’habitude : {{v}} sur 10 ({{usual}}).' },
+      stress: { up: 'Ton stress est plus haut que d’habitude : {{v}} sur 10 ({{usual}}).', down: 'Ton stress est plus bas que d’habitude : {{v}} sur 10 ({{usual}}).' },
+    },
   },
 }
 

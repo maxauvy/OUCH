@@ -3689,6 +3689,21 @@ const en: Translations = {
     dayPrev: 'Day before',
     dayNext: 'Day after',
     dayClose: 'Stop showing this day',
+    foundTitle: 'What stands out',
+    foundCalm: 'Nothing leaves your usual over this period.',
+    foundCaveat: 'Going together does not mean one causes the other.',
+    foundSee: 'See it large',
+    foundLead: 'See the lead',
+    foundTry: 'Try for {{n}} days',
+    foundTrialOn: 'Trial under way: it starts tomorrow or goes on.',
+    foundAsNeeded: '{{name}}: taken {{n}} {{n:day|days}} out of {{of}}.',
+    foundMissed: '{{name}}: {{n}} {{n:dose missed|doses missed}} over the period.',
+    found: {
+      pain: { up: 'Your pain is higher than usual: {{v}} out of 10 on average ({{usual}}).', down: 'Your pain is lower than usual: {{v}} out of 10 on average ({{usual}}).' },
+      sleep: { up: 'Your nights are longer than usual: {{v}} on average ({{usual}}).', down: 'Your nights are shorter than usual: {{v}} on average ({{usual}}).' },
+      mood: { up: 'Your mood is better than usual: {{v}} out of 10 ({{usual}}).', down: 'Your mood is lower than usual: {{v}} out of 10 ({{usual}}).' },
+      stress: { up: 'Your stress is higher than usual: {{v}} out of 10 ({{usual}}).', down: 'Your stress is lower than usual: {{v}} out of 10 ({{usual}}).' },
+    },
   },
 }
 

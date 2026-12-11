@@ -47,7 +47,16 @@ export interface DashboardView {
   good: { days: number; noted: number } | null
   measures: Partial<Record<DashboardMeasure, MeasureTile>>
   /** Treatments taken every day: days taken out of days noted, all of them together; the as-needed ones: days with an intake. */
-  meds: { taken: number; noted: number; names: string[]; asNeededDays: number } | null
+  meds: {
+    taken: number
+    noted: number
+    names: string[]
+    asNeededDays: number
+    /** Each treatment taken as needed: days with an intake, out of the days noted while it was in the list */
+    asNeeded: { name: string; days: number; noted: number }[]
+    /** Each everyday treatment with doses marked missed */
+    missed: { name: string; n: number }[]
+  } | null
   /** The flares that touch the period: their days inside it, each clipped to it, and which cells hold a flare day. */
   flares: { count: number; days: number; ongoing: boolean; spans: { start: string; end: string }[]; cells: boolean[] } | null
 }
@@ -146,7 +155,15 @@ export function dashboardView(input: {
     const asNeeded = view.treatments.filter((t) => t.regimen !== 'scheduled')
     const noted = scheduled.reduce((s, t) => s + t.notedDays, 0)
     const asNeededDays = new Set(asNeeded.flatMap((t) => t.boxes.filter((b) => b.state === 'taken').map((b) => b.date))).size
-    if (noted > 0 || asNeededDays > 0) meds = { taken: scheduled.reduce((s, t) => s + t.takenDays, 0), noted, names: scheduled.map((t) => t.med.name), asNeededDays }
+    if (noted > 0 || asNeededDays > 0)
+      meds = {
+        taken: scheduled.reduce((s, t) => s + t.takenDays, 0),
+        noted,
+        names: scheduled.map((t) => t.med.name),
+        asNeededDays,
+        asNeeded: asNeeded.map((t) => ({ name: t.med.name, days: t.takenDays, noted: t.notedDays })),
+        missed: scheduled.filter((t) => t.missed.length > 0).map((t) => ({ name: t.med.name, n: t.missed.length })),
+      }
   }
 
   const inside = flaresOverlapping([...episodes], from, today)
@@ -162,4 +179,48 @@ export function dashboardView(input: {
     : null
 
   return { from, to: today, days, pain, good, measures, meds, flares }
+}
+
+// ---- « Ce qui ressort »: at most three findings above the tiles, each with what can be done next. ----
+
+/** A measure is said to stand out when its mean over the period leaves « ton habitude », over this many noted days at least. */
+export const FINDING_MIN_DAYS = 5
+/** A treatment taken as needed stands out from this share of the days noted (about 10 days a month, the usual mark for painkillers taken
+ * too often), over this many days at least. */
+export const AS_NEEDED_SHARE = 1 / 3
+export const AS_NEEDED_MIN_DAYS = 7
+/** Everyday doses marked missed: a finding from this many in the period. */
+export const MISSED_MIN = 3
+export const MAX_FINDINGS = 3
+
+export type Finding<L> =
+  | { kind: 'outside'; measure: 'pain' | DashboardMeasure; way: 'up' | 'down'; mean: number; usual: Usual }
+  | { kind: 'lead'; lead: L }
+  | { kind: 'asNeeded'; name: string; days: number; noted: number }
+  | { kind: 'missed'; name: string; n: number }
+
+/**
+ * What stands out in the period, most useful first: the pain out of its habit, then a lead of the journal (an action can be tried),
+ * the other measures out of their habit (the furthest first), a treatment taken as needed on most days, doses marked missed. Leads come
+ * from Tendances as they are (same bar, same choices); the rest only says where a mean sits against the person's own habit.
+ */
+export function findings<L>(view: DashboardView, leads: readonly L[]): Finding<L>[] {
+  const outside: (Finding<L> & { kind: 'outside'; far: number })[] = []
+  const tiles: ['pain' | DashboardMeasure, MeasureTile | null | undefined][] = [['pain', view.pain], ...(['sleep', 'mood', 'stress'] as const).map((k) => [k, view.measures[k]] as ['pain' | DashboardMeasure, MeasureTile | undefined])]
+  for (const [measure, m] of tiles) {
+    if (!m?.usual || m.noted < FINDING_MIN_DAYS) continue
+    const width = Math.max(m.usual.high - m.usual.low, 0.5)
+    if (m.mean > m.usual.high) outside.push({ kind: 'outside', measure, way: 'up', mean: m.mean, usual: m.usual, far: (m.mean - m.usual.high) / width })
+    else if (m.mean < m.usual.low) outside.push({ kind: 'outside', measure, way: 'down', mean: m.mean, usual: m.usual, far: (m.usual.low - m.mean) / width })
+  }
+  const strip = ({ far: _far, ...f }: Finding<L> & { far: number }): Finding<L> => f
+  const pain = outside.filter((f) => f.measure === 'pain').map(strip)
+  const others = outside.filter((f) => f.measure !== 'pain').sort((a, b) => b.far - a.far).map(strip)
+  const asNeeded: Finding<L>[] = (view.meds?.asNeeded ?? [])
+    .filter((t) => t.days >= AS_NEEDED_MIN_DAYS && t.noted > 0 && t.days / t.noted >= AS_NEEDED_SHARE)
+    .sort((a, b) => b.days / b.noted - a.days / a.noted)
+    .map((t) => ({ kind: 'asNeeded', ...t }))
+  const missed: Finding<L>[] = (view.meds?.missed ?? []).filter((t) => t.n >= MISSED_MIN).map((t) => ({ kind: 'missed', ...t }))
+  const lead: Finding<L>[] = leads.slice(0, 1).map((l) => ({ kind: 'lead', lead: l }))
+  return [...pain, ...lead, ...others, ...asNeeded, ...missed].slice(0, MAX_FINDINGS)
 }
