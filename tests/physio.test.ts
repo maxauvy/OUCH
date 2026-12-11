@@ -8,7 +8,7 @@ import { cleanDecisions } from '../src/lib/decisions.ts'
 import { currentActionKey, currentLabels } from '../src/lib/renamedSuggestions.ts'
 import { sanitizeBackup } from '../src/lib/backupSanitize.ts'
 import {
-  appointmentOn, cleanGoals, cleanHome, cleanPartDone, homeCheckDue, lighterOptions, lighterHome, partSkipped, homeReading, homeGoalAsk, lastGoalRating, closeSeries, homeFrom, endQuestion, openSessions, resultFresh, seriesTotal, goalTracks, seriesQuestions, physioSheet, seriesEnd, seriesResult, aroundSessions, countExercises, physioBanner, skipReasons, medianPain, painWithExercises, physioActive, physioReport, runningExercises, seriesProgress, sessionDates, sinceLastSession, withSeriesTotal,
+  appointmentOn, physioTherapist, resultLeft, cleanGoals, cleanHome, cleanPartDone, homeCheckDue, lighterOptions, lighterHome, partSkipped, homeReading, homeGoalAsk, lastGoalRating, closeSeries, homeFrom, endQuestion, openSessions, resultFresh, seriesTotal, goalTracks, seriesQuestions, physioSheet, seriesEnd, seriesResult, aroundSessions, countExercises, physioBanner, skipReasons, medianPain, painWithExercises, physioActive, physioReport, runningExercises, seriesProgress, sessionDates, sinceLastSession, withSeriesTotal,
 } from '../src/lib/physio.ts'
 
 const D = '2026-11-03' // a Tuesday
@@ -595,4 +595,19 @@ test('« Ton programme te sert toujours ? » comes once, six weeks into the prog
   const out = sanitizeBackup({ entries: [], settings: { physioHomeCheck: { start: day(0), answer: 'lighter' } } } as never)
   assert.deepEqual(out?.settings?.physioHomeCheck, { start: day(0), answer: 'lighter' })
   assert.equal(sanitizeBackup({ entries: [], settings: { physioHomeCheck: { start: day(0), answer: 'maybe' } } } as never)?.settings?.physioHomeCheck, undefined)
+})
+
+test('the short card of an ended series: what is left to note, and the physio as last named', () => {
+  assert.deepEqual(resultLeft({}, [{ end: undefined }, { end: 6 }, {}]), { goals: 2, question: true })
+  assert.deepEqual(resultLeft({ question: 'Je continue seul ?' }, [{ end: 4 }]), { goals: 0, question: false })
+  assert.deepEqual(resultLeft({}, []), { goals: 0, question: true })
+  const past = [
+    { date: '2026-11-03', kind: 'kine', doctor: 'Mme Durand', questions: [] },
+    { date: '2026-11-20', kind: 'kine', doctor: '  M. Leroy ', questions: [] },
+    { date: '2026-11-25', kind: 'gp', doctor: 'Dr Martin', questions: [] },
+  ] as PastConsultation[]
+  assert.equal(physioTherapist(past, undefined), 'M. Leroy')
+  assert.equal(physioTherapist([], { kind: 'kine', doctor: 'Mme Durand' }), 'Mme Durand')
+  assert.equal(physioTherapist([], { kind: 'gp', doctor: 'Dr Martin' }), undefined)
+  assert.equal(physioTherapist(undefined, { kind: 'kine', doctor: '  ' }), undefined)
 })

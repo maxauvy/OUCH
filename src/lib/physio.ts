@@ -337,13 +337,24 @@ export function physioBanner(input: {
   else if (quiet) line = answer === 'no' ? 'hardNoted' : answer ? 'noted' : 'hard'
   else if (exercises) line = answer === 'no' ? 'skipped' : answer ? 'noted' : 'waiting'
   else line = 'series'
-  const therapist = [...(input.past ?? [])].filter((p) => p.kind === 'kine' && p.doctor).sort((a, b) => b.date.localeCompare(a.date))[0]?.doctor ?? (input.consultation?.kind === 'kine' ? input.consultation.doctor : undefined)
+  const therapist = physioTherapist(input.past, input.consultation)
   return {
     line,
     series: progress && (seriesOn || finished) ? { done: Math.min(progress.done, progress.total), total: progress.total, pending: pending && progress.done < progress.total } : null,
     sessionToday,
-    ...(therapist?.trim() ? { therapist: therapist.trim() } : {}),
+    ...(therapist ? { therapist } : {}),
   }
+}
+
+/** The physio's name, as last written: the latest past physio appointment, else the next one. */
+export function physioTherapist(past: readonly PastConsultation[] | undefined, consultation: Pick<Consultation, 'kind' | 'doctor'> | undefined): string | undefined {
+  const name = [...(past ?? [])].filter((p) => p.kind === 'kine' && p.doctor).sort((a, b) => b.date.localeCompare(a.date))[0]?.doctor ?? (consultation?.kind === 'kine' ? consultation.doctor : undefined)
+  return name?.trim() || undefined
+}
+
+/** What is still to note on an ended series' result: the goals not rated « et maintenant », and whether a question for the doctor is chosen. */
+export function resultLeft(series: Pick<PhysioSeries, 'question'>, goals: readonly Pick<GoalTrack, 'end'>[]): { goals: number; question: boolean } {
+  return { goals: goals.filter((g) => g.end === undefined).length, question: !series.question }
 }
 
 /** Days after the last session of a series during which the day's page says its result is ready. */
