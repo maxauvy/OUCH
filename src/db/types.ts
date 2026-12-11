@@ -633,6 +633,9 @@ export interface Settings {
   psySections?: ('days' | 'compare' | 'words' | 'helped')[]
   /** « Pour ta séance »: the day the sections were last ticked. That day the screen opens at once, without the sorting step. Not in backups. */
   psySortedOn?: string
+  /** « Mon tableau de bord » (early access): lines kept « pour mon médecin », in the order kept. They open « Ce que je veux aborder » in the
+   * report for the family doctor or the pain clinic, and are cleared when that appointment is marked as done. Restored from a backup. */
+  dashboardKept?: string[]
   /** « Suivi kiné »: the series of sessions under way, how many were planned and the day it started; the sessions are counted from the days
    * marked « Séance de kiné » and the physio appointments noted. Restored from a backup. */
   physioSeries?: PhysioSeries

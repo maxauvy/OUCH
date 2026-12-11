@@ -138,7 +138,32 @@ export function finishConsultation(settings: Settings, notes: string, decisions:
   const c = settings.consultation
   if (!c) return {}
   const entry: PastConsultation = { date: c.date, kind: kindOf(c), ...(c.doctor ? { doctor: c.doctor } : {}), ...(notes.trim() ? { notes } : {}), questions: c.questions, ...(c.goal ? { goal: c.goal } : {}), ...(decisions.length ? { decisions: [...decisions] } : {}) }
-  return { ...withPast(settings, entry), consultation: undefined, consultationCardClosed: undefined }
+  // The lines kept from the board went with the report to the family doctor or the pain clinic: done with that appointment.
+  const kept = kindOf(c) === 'gp' || kindOf(c) === 'cetd' ? { dashboardKept: undefined } : {}
+  return { ...withPast(settings, entry), consultation: undefined, consultationCardClosed: undefined, ...kept }
+}
+
+/** « Garder pour mon médecin »: at most this many lines, the oldest let go first. */
+export const MAX_KEPT = 8
+
+/** The line added once, at the end; past MAX_KEPT the oldest goes. Undefined once the list is empty. */
+export function keepLine(list: readonly string[] | undefined, text: string): string[] | undefined {
+  const line = cleanLine(text)
+  const rest = (list ?? []).filter((l) => l !== line)
+  const next = line ? [...rest, line].slice(-MAX_KEPT) : rest
+  return next.length ? next : undefined
+}
+
+export function unkeepLine(list: readonly string[] | undefined, text: string): string[] | undefined {
+  const next = (list ?? []).filter((l) => l !== text)
+  return next.length ? next : undefined
+}
+
+/** The kept lines from a backup: text only, cleaned, once each, the last MAX_KEPT. */
+export function cleanKept(v: unknown): string[] | undefined {
+  if (!Array.isArray(v)) return undefined
+  const lines = [...new Set(v.filter((x): x is string => typeof x === 'string').map((x) => cleanLine(x)).filter(Boolean))].slice(-MAX_KEPT)
+  return lines.length ? lines : undefined
 }
 
 /** The report's "what I want to bring up" lines, filled from what was prepared:

@@ -7,6 +7,8 @@ import { createContext, useContext } from 'react'
 export interface TreatmentsNav {
   openList: () => void
   openEffects: () => void
+  /** The doctor's report (Consultations › report), asked from « Mon tableau de bord » once lines are kept for it. */
+  openReport: () => void
 }
 export const TreatmentsNavContext = createContext<TreatmentsNav | undefined>(undefined)
 export const useTreatmentsNav = () => useContext(TreatmentsNavContext)

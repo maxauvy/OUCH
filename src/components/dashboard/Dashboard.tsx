@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 import { format as formatDate } from 'date-fns'
-import { IconBolt, IconChevronDown, IconChevronLeft, IconChevronRight, IconHeartbeat, IconMoodSmile, IconMoon, IconPill, IconSparkles, IconX, type Icon } from '@tabler/icons-react'
+import { IconBolt, IconBookmark, IconBookmarkFilled, IconCheck, IconChevronDown, IconMessageQuestion, IconChevronLeft, IconChevronRight, IconHeartbeat, IconMoodSmile, IconMoon, IconPill, IconSparkles, IconX, type Icon } from '@tabler/icons-react'
 import type { FlareEpisode } from '../../lib/flares'
 import type { LoggedEntry, Medication, Settings } from '../../db/types'
 import { format, useLocale, useTranslation } from '../../i18n'
@@ -12,6 +12,9 @@ import { leadSentence } from '../trends/leadTexts'
 import { physioActive, seriesProgress, sessionDates, countExercises } from '../../lib/physio'
 import { DRAWN_DAYS, trialStatus } from '../../lib/leadTrial'
 import { todayISO } from '../../lib/dates'
+import { updateSettings } from '../../db'
+import { addQuestion, cleanLine, keepLine, unkeepLine } from '../../lib/consultation'
+import { useTreatmentsNav } from '../treatments/treatmentsNav'
 import type { Detail } from '../../pages/JournalReading'
 
 const muted = { color: 'var(--color-ink-muted)' }
@@ -227,6 +230,7 @@ export function Dashboard({
   const t = i18n.dashboard
   const { intlLocale, language, dateFnsLocale } = useLocale()
   const today = todayISO()
+  const nav = useTreatmentsNav()
   const [open, setOpenOnly] = useState<TileId | null>(null)
   const [cursor, setCursor] = useState<number | null>(null)
   const v = dashboardView({ entries, today, days, episodes, medications, medsTracked: settings.enabledFactors.includes('medications') })
@@ -340,7 +344,21 @@ export function Dashboard({
   const scaleSleep = [0, 4, 8, 12].map((at) => ({ at, label: at ? `${at} h` : '' }))
   const axis = (compact: boolean) => <Axis cells={base} day={short} today={today} todayLabel={t.today} compact={compact} />
 
-  const tiles: { id: TileId; wide?: boolean; tone: string; title: string; picture?: ReactNode; small: ReactNode; big?: ReactNode; label: string; more?: Detail | 'journal' }[] = []
+  const tiles: {
+    id: TileId
+    wide?: boolean
+    tone: string
+    title: string
+    picture?: ReactNode
+    small: ReactNode
+    big?: ReactNode
+    label: string
+    more?: Detail | 'journal'
+    /** What the tile says, for « Garder pour mon médecin » and « En faire une question »: written out with its dates, as the doctor reads it */
+    keep?: string
+  }[] = []
+  const periodText = format(t.cellRange, { from: short(v.from), to: short(today) }, language)
+  const keepText = (what: string, facts: (string | null | false)[]) => format(t.keepLine, { what, period: periodText, facts: facts.filter(Boolean).join(', ') }, language)
 
   if (v.pain) {
     const p = v.pain
@@ -376,6 +394,7 @@ export function Dashboard({
         </>
       ),
       more: 'journal',
+      keep: keepText(t.pain, [format(t.keepMean, { v: nf1.format(p.mean) }, language), p.usual && usualText('pain', p.usual), p.before !== null && format(t.keepBefore, { days: v.days, v: nf1.format(p.before) }, language)]),
     })
   }
   if (v.good && v.good.noted >= 7) {
@@ -395,6 +414,7 @@ export function Dashboard({
       ),
       big: <p className="text-control">{t.goodHint}</p>,
       more: 'habits',
+      keep: keepText(t.good, [format(t.keepGood, { n: v.good.days, of: v.good.noted }, language)]),
     })
   }
   for (const k of ['sleep', 'mood', 'stress'] as const) {
@@ -423,6 +443,7 @@ export function Dashboard({
         </>
       ),
       more: 'habits',
+      keep: keepText(t[k], [k === 'sleep' ? format(t.keepHours, { v: hours(m.mean) }, language) : format(t.keepMean, { v: nf1.format(m.mean) }, language), m.usual && usualText(k, m.usual)]),
     })
   }
   if (v.meds) {
@@ -453,6 +474,11 @@ export function Dashboard({
         </p>
       ),
       more: 'treatments',
+      keep: keepText(t.meds, [
+        m.noted > 0 && format(t.keepMeds, { n: m.taken, of: m.noted }, language),
+        m.asNeededDays > 0 && format(t.keepAsNeeded, { n: m.asNeededDays }, language),
+        ...m.missed.map((x) => format(t.keepMissed, { name: x.name, n: x.n }, language)),
+      ]),
     })
   }
   if (physio) {
@@ -529,10 +555,57 @@ export function Dashboard({
           </ul>
         ) : undefined,
       more: 'journal',
+      keep: keepText(t.flares, [format(t.keepFlares, { n: f.days }, language), ...f.spans.map((sp) => (f.ongoing && sp === last ? format(t.flareSince, { date: short(sp.start) }, language) : format(t.flareSpan, { from: short(sp.start), to: short(sp.end) }, language)))]),
     })
   }
 
   if (tiles.length === 0) return <p className="text-body px-1">{t.empty}</p>
+
+  // « Garder pour agir »: a tile's words kept for the doctor (they open « Ce que je veux aborder » in the report), or made a question
+  // for the appointment already planned. Kept lines are compared as they will be stored.
+  const kept = settings.dashboardKept ?? []
+  const isKept = (line: string) => kept.includes(cleanLine(line))
+  const question = (line: string) => cleanLine(`${line} ${t.askSuffix}`)
+  const isAsked = (line: string) => !!settings.consultation?.questions.includes(question(line))
+  const toggleKeep = (line: string) => void updateSettings({ dashboardKept: isKept(line) ? unkeepLine(kept, cleanLine(line)) : keepLine(kept, line) })
+  const ask = (line: string) => {
+    if (settings.consultation) void updateSettings({ consultation: addQuestion(settings.consultation, question(line)) })
+  }
+  const actionButton = (label: string, icon: ReactNode, onClick: () => void, pressed?: boolean, done?: boolean) => (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={pressed}
+      disabled={done}
+      className="min-h-11 px-3.5 rounded-full inline-flex items-center gap-1.5 text-control font-semibold"
+      style={{ color: 'var(--color-brand)', background: pressed || done ? 'var(--dash-band)' : 'transparent', border: '1px solid var(--color-hairline)' }}
+    >
+      {icon}
+      {label}
+    </button>
+  )
+  const tray =
+    kept.length > 0 ? (
+      <section aria-labelledby="dash-tray" className="dash-open rounded-[22px] p-3.5 flex flex-col gap-2.5" style={{ background: 'var(--color-surface)', border: 'var(--card-border, 1px solid var(--color-hairline))', boxShadow: 'var(--card-shadow)' }}>
+        <h2 id="dash-tray" className="text-body font-bold">{t.trayTitle}</h2>
+        <ul className="flex flex-col gap-1.5">
+          {kept.map((line) => (
+            <li key={line} className="flex items-start gap-1">
+              <span className="flex-1 text-control pt-2.5">{line}</span>
+              <button type="button" onClick={() => void updateSettings({ dashboardKept: unkeepLine(kept, line) })} aria-label={format(t.trayRemove, { line }, language)} className="w-11 h-11 rounded-full flex items-center justify-center shrink-0" style={muted}>
+                <IconX size={18} aria-hidden />
+              </button>
+            </li>
+          ))}
+        </ul>
+        <p className="text-caption" style={muted}>{t.trayHint}</p>
+        {nav && (
+          <button type="button" onClick={nav.openReport} className="self-start min-h-11 text-control font-semibold underline underline-offset-4" style={{ color: 'var(--color-brand)' }}>
+            {t.trayReport}
+          </button>
+        )}
+      </section>
+    ) : null
   // Rows of two, an open tile across the page: a small tile goes up beside the first one left alone above it, and a tile still
   // alone on its row takes the whole row, as the journal's tiles do. The page follows the rows, so the reading order is the visual one.
   const rows: (typeof tiles)[] = []
@@ -619,6 +692,13 @@ export function Dashboard({
               {isOpen && (
                 <div className="dash-open flex flex-col gap-2.5 pt-1">
                   {tile.big}
+                  {tile.keep && (
+                    <div className="flex flex-wrap gap-2">
+                      {actionButton(isKept(tile.keep) ? t.kept : t.keep, isKept(tile.keep) ? <IconBookmarkFilled size={17} aria-hidden /> : <IconBookmark size={17} aria-hidden />, () => toggleKeep(tile.keep!), isKept(tile.keep))}
+                      {settings.consultation &&
+                        actionButton(isAsked(tile.keep) ? t.asked : t.ask, isAsked(tile.keep) ? <IconCheck size={17} aria-hidden /> : <IconMessageQuestion size={17} aria-hidden />, () => ask(tile.keep!), undefined, isAsked(tile.keep))}
+                    </div>
+                  )}
                   {tile.more && (
                     <button type="button" onClick={() => onOpen(tile.more === 'journal' ? null : (tile.more as Detail))} className="self-start min-h-11 text-control font-semibold underline underline-offset-4" style={{ color: 'var(--color-brand)' }}>
                       {tile.more === 'journal' ? t.moreJournal : tile.more === 'treatments' ? t.moreTreatments : t.moreHabits}
@@ -630,6 +710,7 @@ export function Dashboard({
           )
         })}
       </div>
+      {tray}
     </div>
   )
 }
