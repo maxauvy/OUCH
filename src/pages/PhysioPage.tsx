@@ -106,7 +106,7 @@ export function PhysioPage({ onBack }: { onBack: () => void }) {
         {session ? format(t.screenSince, { date: day(session, 'EEEE d MMMM') }, language) : t.screenSinceDays}
       </p>
 
-      {result && settings.physioSeries && <PhysioResultCard result={result} series={settings.physioSeries} curve goals={goals} />}
+      {result && settings.physioSeries && <PhysioResultCard result={result} series={settings.physioSeries} goals={goals} />}
       {home && settings.physioHome && <PhysioHomeWeeks reading={home} home={settings.physioHome} />}
 
       <Card className="!p-4">

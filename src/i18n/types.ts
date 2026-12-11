@@ -3251,6 +3251,12 @@ export interface Translations {
     resultEyebrow: string
     /** The sentence: its start, then the words in the dawn colours. */
     resultLines: { lower: [string, string]; same: [string, string]; higher: [string, string]; few: [string, string] }
+    resultShortLines: Record<'lower' | 'same' | 'higher' | 'few', [string, string]>
+    resultShortPain: string
+    resultShortEnd: string
+    resultShortTodo: string
+    resultShortGoals: string
+    resultShortQuestion: string
     resultHigher: string
     resultFew: string
     resultPain: string
@@ -3261,7 +3267,6 @@ export interface Translations {
     resultExercises: string
     resultWithout: string
     resultCaveat: string
-    resultShow: string
     resultKeep: string
     resultKept: string
     resultSession: string

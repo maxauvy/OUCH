@@ -26,8 +26,8 @@ import { PhysioBanner } from '../components/physio/PhysioBanner'
 import { PhysioEndQuestion } from '../components/physio/PhysioEndQuestion'
 import { PhysioHomeAsk } from '../components/physio/PhysioHomeAsk'
 import { PhysioHomeCheck } from '../components/physio/PhysioHomeCheck'
-import { PhysioResultCard } from '../components/physio/PhysioResultCard'
-import { resultFresh, seriesGoals, seriesResult } from '../lib/physio'
+import { PhysioResultShort } from '../components/physio/PhysioResultCard'
+import { physioTherapist, resultFresh, seriesGoals, seriesResult } from '../lib/physio'
 import { usePhysio } from '../hooks/usePhysio'
 
 export function TodayPage({
@@ -100,7 +100,8 @@ export function TodayPage({
   // « Suivi kiné »: its own banner under the title too, slimmer when a trial's banner is there.
   const physio = usePhysio(settings)
   const allEntries = useAllEntries()
-  // The end of a series: its result in the form for a week after its last session (not on a hard day: the line still opens it on the screen).
+  // The end of a series: for a week after its last session, a short card in place of the line under the title, the whole result on « Pour
+  // ton kiné » (not on a hard day: the line then says the result is ready and opens it there).
   const result = physio && allEntries && settings.physioSeries ? seriesResult({ allEntries, past: settings.pastConsultations, series: settings.physioSeries, today }) : null
   const showResult = !!result && !!settings.physioSeries && resultFresh(settings.physioSeries, result.end, today) && !messages?.quiet
   const canShareWeather = !!entry && hasPain(entry)
@@ -125,7 +126,17 @@ export function TodayPage({
         afterHeader={
           <>
             {trial && logged && <TrialBanner trial={trial} entries={logged} today={today} still={!!messages?.quiet} />}
-            {physio && allEntries && <PhysioBanner settings={settings} entry={entry} allEntries={allEntries} today={today} quiet={!!messages?.quiet} compact={!!(trial && logged)} onOpenScreen={onOpenPhysio} />}
+            {showResult && settings.physioSeries ? (
+              <PhysioResultShort
+                result={result}
+                series={settings.physioSeries}
+                goals={seriesGoals({ goals: settings.physioGoals, allEntries: allEntries ?? [], past: settings.pastConsultations, series: settings.physioSeries, today })}
+                therapist={physioTherapist(settings.pastConsultations, settings.consultation)}
+                onOpen={onOpenPhysio}
+              />
+            ) : (
+              physio && allEntries && <PhysioBanner settings={settings} entry={entry} allEntries={allEntries} today={today} quiet={!!messages?.quiet} compact={!!(trial && logged)} onOpenScreen={onOpenPhysio} />
+            )}
             {physio && allEntries && !messages?.quiet && <PhysioEndQuestion settings={settings} allEntries={allEntries} today={today} />}
             {physio && allEntries && !messages?.quiet && <PhysioHomeCheck settings={settings} allEntries={allEntries} today={today} onOpenPhysio={onOpenPhysio} />}
             {messages && logged && <TodayList messages={messages} settings={settings} entries={logged} today={today} earlyAccess={earlyAccess} onGoToTab={goToTab} />}
@@ -133,7 +144,6 @@ export function TodayPage({
         }
         beforeHelped={
           <>
-            {showResult && settings.physioSeries && <PhysioResultCard result={result} series={settings.physioSeries} onShow={onOpenPhysio} goals={seriesGoals({ goals: settings.physioGoals, allEntries: allEntries ?? [], past: settings.pastConsultations, series: settings.physioSeries, today })} />}
             {showResult && settings.physioSeries && <PhysioHomeAsk settings={settings} series={settings.physioSeries} today={today} />}
             {trial && logged && <TrialTodayCard trial={trial} settings={settings} entries={logged} today={today} still={!!messages?.quiet} />}
           </>

@@ -1,6 +1,8 @@
-// The end of a physio series, « l'anneau plein »: the ring of its sessions closed around the figure, one sentence, then the pain of its first
-// days against its last ones, the exercises and the reasons for the days without. On « Pour ton kiné » the same, with the series day by day
-// as a curve (the physio has the time to read it there), and no buttons. Described, never judged; the caveat is always shown.
+// The end of a physio series, « l’anneau plein ». On « Pour ton kiné », the whole result: the ring of its sessions closed around the
+// figure, one sentence, the series day by day as a curve, the pain of its first days against its last ones, the exercises and the reasons
+// for the days without, then what the person notes on it (« Et maintenant ? » for each goal, a question for the doctor, « Garder »). On the
+// day's page, for a week, a short card in its place: the sentence, the two figures, what is left to note, and the way to the whole result.
+// Described, never judged; the caveat always comes with the whole result.
 import { useEffect, useRef, useState } from 'react'
 import { format as formatDate } from 'date-fns'
 import { IconStretching } from '@tabler/icons-react'
@@ -8,12 +10,12 @@ import { updateSettings } from '../../db'
 import type { PhysioSeries } from '../../db/types'
 import { format, useLanguage, useLocale, useTranslation } from '../../i18n'
 import { colorForPainValue } from '../../lib/painWeather'
-import { MAX_SERIES_QUESTION, seriesQuestions, type GoalTrack, type SeriesResult, type SeriesWay } from '../../lib/physio'
+import { MAX_SERIES_QUESTION, resultLeft, seriesQuestions, type GoalTrack, type SeriesResult, type SeriesWay } from '../../lib/physio'
 import { cleanLine, kindOf, MAX_QUESTIONS } from '../../lib/consultation'
 import { useSettings } from '../../hooks/useSettings'
 import { Slider } from '../ui/Slider'
 
-/** Where the card is, for the line under the title to bring it into view. */
+/** Where the short card is on the day's page, for the line under the title to bring it into view. */
 export const PHYSIO_RESULT_ID = 'physio-result'
 
 const EMPTY = 'var(--chip-bg, var(--color-surface-raised))'
@@ -193,7 +195,7 @@ function GoalRow({ track, t }: { track: GoalTrack; t: { goalFirst: string; goalN
   )
 }
 
-export function PhysioResultCard({ result, series, curve = false, onShow, goals = [] }: { result: SeriesResult; series: PhysioSeries; /** On « Pour ton kiné »: the curve, and no buttons. */ curve?: boolean; onShow?: () => void; /** The person's goals: « Et maintenant ? » on the day's page, the first and last rating on both. */ goals?: GoalTrack[] }) {
+export function PhysioResultCard({ result, series, goals = [] }: { result: SeriesResult; series: PhysioSeries; /** The person's goals: their first and last rating, and « Et maintenant ? » to set. */ goals?: GoalTrack[] }) {
   const i18n = useTranslation()
   const t = i18n.physio
   const language = useLanguage()
@@ -214,7 +216,7 @@ export function PhysioResultCard({ result, series, curve = false, onShow, goals 
   const key = 'w-[84px] shrink-0 text-caption font-bold'
 
   return (
-    <section id={curve ? undefined : PHYSIO_RESULT_ID} aria-label={`${start} ${word}`} className="physio-bg rounded-[var(--radius-card)] p-4 flex flex-col gap-3 scroll-mt-24">
+    <section aria-label={`${start} ${word}`} className="physio-bg rounded-[var(--radius-card)] p-4 flex flex-col gap-3 scroll-mt-24">
       <div className="flex items-center gap-3.5">
         <FullRing total={result.total} />
         <div className="min-w-0">
@@ -227,20 +229,18 @@ export function PhysioResultCard({ result, series, curve = false, onShow, goals 
         </div>
       </div>
       {after && <p className="text-control">{after}</p>}
-      {curve && (
-        <div role="img" aria-label={format(t.resultCurve, { first: result.first.mean === null ? t.resultUnknown : nf(result.first.mean), last: result.last.mean === null ? t.resultUnknown : nf(result.last.mean) }, language)}>
-          <SeriesCurve result={result} nf={nf} />
-          <div className="flex justify-between gap-2 text-caption mt-1" style={{ color: 'var(--color-ink-muted)' }}>
-            <span>
-              <span style={{ color: 'var(--physio-accent)' }} aria-hidden>
-                ●
-              </span>{' '}
-              {t.resultSession}
-            </span>
-            <span>{format(t.resultMean, { n: result.window }, language)}</span>
-          </div>
+      <div role="img" aria-label={format(t.resultCurve, { first: result.first.mean === null ? t.resultUnknown : nf(result.first.mean), last: result.last.mean === null ? t.resultUnknown : nf(result.last.mean) }, language)}>
+        <SeriesCurve result={result} nf={nf} />
+        <div className="flex justify-between gap-2 text-caption mt-1" style={{ color: 'var(--color-ink-muted)' }}>
+          <span>
+            <span style={{ color: 'var(--physio-accent)' }} aria-hidden>
+              ●
+            </span>{' '}
+            {t.resultSession}
+          </span>
+          <span>{format(t.resultMean, { n: result.window }, language)}</span>
         </div>
-      )}
+      </div>
       <ul className="flex flex-col gap-2 text-control" style={{ borderColor: 'var(--color-hairline)' }}>
         <li className={row} style={{ borderColor: 'var(--color-hairline)' }}>
           <span className={key} style={{ color: 'var(--color-ink-muted)' }}>
@@ -275,46 +275,82 @@ export function PhysioResultCard({ result, series, curve = false, onShow, goals 
           </li>
         )}
       </ul>
-      {goals.length > 0 && (curve ? goals.some((g) => g.end !== undefined) : true) && (
+      {goals.length > 0 && (
         <div className="flex flex-col gap-3 pt-3" style={{ borderTop: '1px solid var(--color-hairline)' }}>
-          {!curve && (
-            <p className="text-caption font-bold" style={{ color: 'var(--physio-accent)' }}>
-              {t.goalEndQuestion}
-            </p>
-          )}
-          {goals.map((g) =>
-            curve ? (
-              g.end !== undefined && (
-                <div key={g.goal.id} className="flex flex-col gap-1.5">
-                  <span className="text-control font-semibold">{g.goal.text}</span>
-                  <GoalRow track={g} t={t} />
-                </div>
-              )
-            ) : (
-              <div key={g.goal.id} className="flex flex-col gap-2">
-                <Slider label={g.goal.text} value={g.end} onChange={(v) => void updateSettings({ physioSeries: { ...series, goalsEnd: { ...series.goalsEnd, [g.goal.id]: v } } })} endLabels={t.goalEnds} accent="var(--physio-accent)" />
-                {g.end !== undefined && <GoalRow track={g} t={t} />}
-              </div>
-            ),
-          )}
+          <p className="text-caption font-bold" style={{ color: 'var(--physio-accent)' }}>
+            {t.goalEndQuestion}
+          </p>
+          {goals.map((g) => (
+            <div key={g.goal.id} className="flex flex-col gap-2">
+              <Slider label={g.goal.text} value={g.end} onChange={(v) => void updateSettings({ physioSeries: { ...series, goalsEnd: { ...series.goalsEnd, [g.goal.id]: v } } })} endLabels={t.goalEnds} accent="var(--physio-accent)" />
+              {g.end !== undefined && <GoalRow track={g} t={t} />}
+            </div>
+          ))}
         </div>
       )}
-      {!curve && <QuestionBlock series={series} way={result.way} />}
+      <QuestionBlock series={series} way={result.way} />
       <p className="text-caption rounded-[14px] px-3 py-2.5" style={{ background: EMPTY, color: 'var(--color-ink-muted)' }}>
         {t.resultCaveat}
       </p>
-      {!curve && (
-        <div className="flex flex-wrap gap-2">
-          {onShow && (
-            <button type="button" onClick={onShow} className="btn-primary">
-              {t.resultShow}
-            </button>
-          )}
-          <button type="button" aria-pressed={kept} onClick={() => void updateSettings({ physioSeries: kept ? unkept(series) : { ...series, kept: true } })} className="btn-secondary">
-            {kept ? `✓ ${t.resultKept}` : t.resultKeep}
-          </button>
+      <div className="flex flex-wrap gap-2">
+        <button type="button" aria-pressed={kept} onClick={() => void updateSettings({ physioSeries: kept ? unkept(series) : { ...series, kept: true } })} className="btn-secondary">
+          {kept ? `✓ ${t.resultKept}` : t.resultKeep}
+        </button>
+      </div>
+    </section>
+  )
+}
+
+/**
+ * The end of a series on the day's page, for a week: the ring, one sentence, the pain at the start and at the end, what is left to note on
+ * the result, and the way to the whole result on « Pour ton kiné ». It takes the place of the line under the title.
+ */
+export function PhysioResultShort({ result, series, goals, therapist, onOpen }: { result: SeriesResult; series: PhysioSeries; goals: GoalTrack[]; therapist?: string; onOpen: () => void }) {
+  const t = useTranslation().physio
+  const language = useLanguage()
+  const { intlLocale } = useLocale()
+  const nf = (v: number) => new Intl.NumberFormat(intlLocale, { maximumFractionDigits: 1, minimumFractionDigits: 1 }).format(v)
+  const [start, word] = t.resultShortLines[result.way]
+  const eyebrow = therapist ? format(t.bannerEyebrowWith, { name: therapist }, language) : t.bannerEyebrow
+  const left = resultLeft(series, goals)
+  const todo = [left.goals > 0 ? format(t.resultShortGoals, { n: left.goals }, language) : null, left.question ? t.resultShortQuestion : null].filter(Boolean)
+  const compared = result.way !== 'few' && result.first.mean !== null && result.last.mean !== null
+  return (
+    <section id={PHYSIO_RESULT_ID} aria-label={`${eyebrow}. ${start} ${word}`} className="physio-bg rounded-[var(--radius-card)] p-3.5 flex flex-col gap-2.5 scroll-mt-24">
+      <div className="flex items-center gap-3">
+        <FullRing total={result.total} size={52} />
+        <div className="min-w-0">
+          <span className="block text-caption font-bold" style={{ color: 'var(--physio-accent)' }}>
+            {eyebrow}
+          </span>
+          <h2 className="section-title text-heading font-extrabold leading-tight" style={{ textWrap: 'balance' }}>
+            {start} <span className="physio-word">{word}</span>
+          </h2>
         </div>
+      </div>
+      {compared && (
+        <p className="flex items-center gap-2 flex-wrap text-control">
+          <span className="sr-only">{format(t.resultShortPain, { first: nf(result.first.mean!), last: nf(result.last.mean!) }, language)}</span>
+          <span className="contents" aria-hidden>
+            <span className="text-caption font-bold w-[64px]" style={{ color: 'var(--color-ink-muted)' }}>
+              {t.resultPain}
+            </span>
+            <Pill v={result.first.mean} text={nf(result.first.mean!)} />
+            <span className="text-caption" style={{ color: 'var(--color-ink-muted)' }}>
+              {t.goalFirst}
+            </span>
+            <span>→</span>
+            <Pill v={result.last.mean} text={nf(result.last.mean!)} />
+            <span className="text-caption" style={{ color: 'var(--color-ink-muted)' }}>
+              {t.resultShortEnd}
+            </span>
+          </span>
+        </p>
       )}
+      {todo.length > 0 && <p className="text-caption">{format(t.resultShortTodo, { what: todo.join(', ') }, language)}</p>}
+      <button type="button" onClick={onOpen} className="btn-primary self-start">
+        {t.bannerResult}
+      </button>
     </section>
   )
 }
