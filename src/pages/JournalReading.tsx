@@ -230,7 +230,7 @@ export default function JournalReading({ detail, setDetail }: { detail: Detail |
 
           {detail === 'dashboard' && (
             <>
-              <Dashboard entries={entries ?? []} days={RANGES[rangeIdx].days} episodes={flares?.detectable ? flares.episodes : []} medications={medications} settings={settings} onOpen={setDetail} />
+              <Dashboard entries={entries ?? []} days={RANGES[rangeIdx].days} episodes={flares?.detectable ? flares.episodes : []} medications={medications} settings={settings} leads={entries.length >= PATTERN_MIN_DAYS ? leadList.shown : []} onStartTrial={beginTrial} onOpen={setDetail} />
               <p className="text-caption px-1" style={{ color: 'var(--color-ink-muted)' }}>{i18n.dashboard.tapHint}</p>
             </>
           )}

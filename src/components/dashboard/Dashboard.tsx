@@ -1,14 +1,16 @@
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 import { format as formatDate } from 'date-fns'
-import { IconChevronDown, IconChevronLeft, IconChevronRight, IconX } from '@tabler/icons-react'
+import { IconBolt, IconChevronDown, IconChevronLeft, IconChevronRight, IconHeartbeat, IconMoodSmile, IconMoon, IconPill, IconSparkles, IconX, type Icon } from '@tabler/icons-react'
 import type { FlareEpisode } from '../../lib/flares'
 import type { LoggedEntry, Medication, Settings } from '../../db/types'
 import { format, useLocale, useTranslation } from '../../i18n'
 import { colorForPainValue } from '../../lib/painWeather'
-import { dashboardView, type Cell, type DashboardMeasure, type Usual } from '../../lib/dashboard'
+import { dashboardView, findings, type Cell, type DashboardMeasure, type Finding, type Usual } from '../../lib/dashboard'
+import type { Lead } from '../../lib/leads'
+import { leadSentence } from '../trends/leadTexts'
 import { physioActive, seriesProgress, sessionDates, countExercises } from '../../lib/physio'
-import { trialStatus } from '../../lib/leadTrial'
+import { DRAWN_DAYS, trialStatus } from '../../lib/leadTrial'
 import { todayISO } from '../../lib/dates'
 import type { Detail } from '../../pages/JournalReading'
 
@@ -200,7 +202,27 @@ type TileId = 'pain' | 'good' | DashboardMeasure | 'meds' | 'physio' | 'trial' |
  * The tiles rise in turn, their figures run up and their rings fill; a tap on a tile's title opens it across the page, with its chart on a
  * scale, and the way to the page that tells more. Only what the journal holds; nothing says what causes what.
  */
-export function Dashboard({ entries, days, episodes, medications, settings, onOpen }: { entries: LoggedEntry[]; days: number | null; episodes: FlareEpisode[]; medications: Medication[] | undefined; settings: Settings; onOpen: (d: Detail | null) => void }) {
+export function Dashboard({
+  entries,
+  days,
+  episodes,
+  medications,
+  settings,
+  leads = [],
+  onStartTrial,
+  onOpen,
+}: {
+  entries: LoggedEntry[]
+  days: number | null
+  episodes: FlareEpisode[]
+  medications: Medication[] | undefined
+  settings: Settings
+  /** The leads of Tendances for this period, as its card shows them */
+  leads?: Lead[]
+  /** Starts the drawn trial of an action, as Tendances does */
+  onStartTrial?: (lead: Lead) => void
+  onOpen: (d: Detail | null) => void
+}) {
   const i18n = useTranslation()
   const t = i18n.dashboard
   const { intlLocale, language, dateFnsLocale } = useLocale()
@@ -250,6 +272,70 @@ export function Dashboard({ entries, days, episodes, medications, settings, onOp
   }
 
   // The scale on the left of an open chart; no « 0 », which would touch the dates below.
+  // « Voir en grand » from a finding: the tile opens, then comes into view.
+  const show = (id: TileId) => {
+    setOpen(id)
+    window.setTimeout(() => document.getElementById(`dash-${id}`)?.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', block: 'center' }), 420)
+  }
+  const trialOn = settings.leadTrial ? !trialStatus(settings.leadTrial, entries, today).over : false
+  const found = findings<Lead>(v, leads)
+  const anyUsual = !!(v.pain?.usual || Object.values(v.measures).some((m) => m?.usual))
+  const FIND_ICON: Record<'pain' | DashboardMeasure, Icon> = { pain: IconHeartbeat, sleep: IconMoon, mood: IconMoodSmile, stress: IconBolt }
+  const link = (label: string, onClick: () => void) => (
+    <button type="button" onClick={onClick} className="self-start min-h-9 text-control font-semibold underline underline-offset-4" style={{ color: 'var(--color-brand)' }}>
+      {label}
+    </button>
+  )
+  const findingRow = (f: Finding<Lead>, i: number) => {
+    let icon: Icon = IconSparkles
+    let tone = 'gentle'
+    let text = ''
+    let action: ReactNode = null
+    if (f.kind === 'outside') {
+      icon = FIND_ICON[f.measure]
+      tone = f.measure
+      const value = f.measure === 'sleep' ? hours(f.mean) : nf1.format(f.mean)
+      text = format(t.found[f.measure][f.way], { v: value, usual: usualText(f.measure, f.usual) }, language)
+      action = link(t.foundSee, () => show(f.measure))
+    } else if (f.kind === 'lead') {
+      text = leadSentence(f.lead, i18n.trends, nf1, language)
+      const tryable = f.lead.kind === 'action' && f.lead.gap < 0 && !!onStartTrial
+      action =
+        settings.leadTrial?.key === f.lead.key && trialOn ? (
+          <span className="text-caption font-semibold" style={muted}>{t.foundTrialOn}</span>
+        ) : tryable && !trialOn ? (
+          link(format(t.foundTry, { n: DRAWN_DAYS }, language), () => onStartTrial!(f.lead))
+        ) : (
+          link(t.foundLead, () => onOpen('habits'))
+        )
+    } else {
+      icon = IconPill
+      tone = 'meds'
+      text = f.kind === 'asNeeded' ? format(t.foundAsNeeded, { name: f.name, n: f.days, of: f.noted }, language) : format(t.foundMissed, { name: f.name, n: f.n }, language)
+      action = link(t.moreTreatments, () => onOpen('treatments'))
+    }
+    const I = icon
+    return (
+      <li key={i} className="flex gap-3 items-start">
+        <span className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0" style={{ background: `var(--cat-${tone}-soft)`, color: `var(--cat-${tone})` }} aria-hidden>
+          <I size={17} stroke={1.9} />
+        </span>
+        <span className="flex flex-col gap-0.5 min-w-0">
+          <span className="text-control">{text}</span>
+          {action}
+        </span>
+      </li>
+    )
+  }
+  const findingsCard =
+    found.length > 0 || anyUsual ? (
+      <section aria-labelledby="dash-found" className="dash-tile rounded-[22px] p-3.5 flex flex-col gap-2.5" style={{ background: 'var(--color-surface)', border: 'var(--card-border, 1px solid var(--color-hairline))', boxShadow: 'var(--card-shadow)' }}>
+        <h2 id="dash-found" className="text-body font-bold">{t.foundTitle}</h2>
+        {found.length > 0 ? <ul className="flex flex-col gap-3">{found.map(findingRow)}</ul> : <p className="text-control">{t.foundCalm}</p>}
+        {found.some((f) => f.kind === 'lead') && <p className="text-caption" style={muted}>{t.foundCaveat}</p>}
+      </section>
+    ) : null
+
   const scaleTen = [0, 5, 10].map((at) => ({ at, label: at ? String(at) : '' }))
   const scaleSleep = [0, 4, 8, 12].map((at) => ({ at, label: at ? `${at} h` : '' }))
   const axis = (compact: boolean) => <Axis cells={base} day={short} today={today} todayLabel={t.today} compact={compact} />
@@ -479,6 +565,7 @@ export function Dashboard({ entries, days, episodes, medications, settings, onOp
 
   return (
     <div className="flex flex-col gap-2.5">
+      {findingsCard}
       {dayLine ? (
         <div className="sticky z-10 rounded-2xl px-2 py-1.5 flex items-center gap-1 dash-open" style={{ top: 'calc(env(safe-area-inset-top) + 4.25rem)', background: 'var(--color-surface)', boxShadow: 'var(--card-shadow)', border: 'var(--card-border, 1px solid var(--color-hairline))' }}>
           <button type="button" onClick={() => setCursor(Math.max(0, cursor! - 1))} disabled={cursor === 0} aria-label={t.dayPrev} className="w-10 h-10 rounded-full flex items-center justify-center shrink-0 disabled:opacity-30" style={{ color: 'var(--color-brand)' }}>
@@ -506,6 +593,7 @@ export function Dashboard({ entries, days, episodes, medications, settings, onOp
           return (
             <section
               key={tile.id}
+              id={`dash-${tile.id}`}
               className={`dash-tile rounded-[22px] p-3.5 flex flex-col gap-2 ${tile.wide || isOpen ? 'col-span-2' : ''}`}
               style={{ background: 'var(--color-surface)', border: 'var(--card-border, 1px solid var(--color-hairline))', boxShadow: 'var(--card-shadow)', animationDelay: `${i * 70}ms`, '--vt': `dash-${tile.id}` } as CSSProperties}
             >

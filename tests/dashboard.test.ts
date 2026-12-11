@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import type { DailyEntry, LoggedEntry, Medication } from '../src/db/types.ts'
 import { shiftISO } from '../src/lib/dates.ts'
-import { cells, dashboardView, MAX_CELLS } from '../src/lib/dashboard.ts'
+import { cells, dashboardView, findings, MAX_CELLS } from '../src/lib/dashboard.ts'
 
 const TODAY = '2026-12-10'
 const day = (n: number) => shiftISO(TODAY, -n)
@@ -56,11 +56,39 @@ test('treatments: every-day ones taken out of noted, as-needed ones as days with
     entry(i, 5, { intakes: [{ medicationId: 'a', ...(i === 2 ? { doses: 0 } : {}) }, ...(i < 3 ? [{ medicationId: 'b', doses: 1 }] : [])] } as Partial<DailyEntry>),
   )
   const v = dashboardView({ entries, today: TODAY, days: 7, medications: [med('a', 'scheduled'), med('b', 'asNeeded')], medsTracked: true })
-  assert.deepEqual(v.meds, { taken: 6, noted: 7, names: ['a'], asNeededDays: 3 })
+  assert.deepEqual(v.meds, { taken: 6, noted: 7, names: ['a'], asNeededDays: 3, asNeeded: [{ name: 'b', days: 3, noted: 7 }], missed: [{ name: 'a', n: 1 }] })
   assert.equal(dashboardView({ entries, today: TODAY, days: 7, medications: [med('a', 'scheduled')] }).meds, null)
 
   const episodes = [{ start: day(20), end: day(5), days: 16, peak: 8, baseline: 3 }] as never
   const f = dashboardView({ entries, today: TODAY, days: 7, episodes }).flares
   assert.deepEqual({ ...f, cells: undefined }, { count: 1, days: 2, ongoing: false, spans: [{ start: day(6), end: day(5) }], cells: undefined })
   assert.deepEqual(f?.cells, [true, true, false, false, false, false, false])
+})
+
+test('what stands out: the pain out of its habit first, then a lead, the other measures the furthest first, as-needed and missed doses; three at most', () => {
+  // 30 usual days: pain 3 to 4, sleep 7 h, mood 6, stress 3; then 7 days: pain 6, sleep 5 h, mood 5.5, stress 3.
+  const usual = Array.from({ length: 30 }, (_, i) => entry(i + 7, 3 + (i % 2), { sleepHours: 7 + (i % 2) * 0.5, moodLevel: 6 + (i % 2), stressLevel: 3 + (i % 2) }))
+  const now = Array.from({ length: 7 }, (_, i) => entry(i, 6, { sleepHours: 5, moodLevel: 5.5, stressLevel: 3.5 }))
+  const v = dashboardView({ entries: [...usual, ...now], today: TODAY, days: 7 })
+  const f = findings(v, ['a lead'])
+  assert.deepEqual(f.map((x) => (x.kind === 'outside' ? `${x.measure} ${x.way}` : x.kind)), ['pain up', 'lead', 'sleep down'])
+  // Without a lead: the other measures, the furthest out first (sleep 4 widths away, mood 1).
+  assert.deepEqual(findings(v, []).map((x) => (x.kind === 'outside' ? `${x.measure} ${x.way}` : x.kind)), ['pain up', 'sleep down', 'mood down'])
+  // Stress at 3.5 sits inside its habit (3 to 4): never said.
+  assert.ok(!findings(v, []).some((x) => x.kind === 'outside' && x.measure === 'stress'))
+  // Nothing out of the habit, no lead, no treatment: nothing to say.
+  const calm = Array.from({ length: 7 }, (_, i) => entry(i, 3.5, { sleepHours: 7.25 }))
+  assert.deepEqual(findings(dashboardView({ entries: [...usual, ...calm], today: TODAY, days: 7 }), []), [])
+})
+
+test('a treatment taken as needed on a third of the days noted or more, from 7 days; doses marked missed from 3', () => {
+  const med = (id: string, regimen: Medication['regimen']): Medication => ({ id, name: id, regimen, periods: [{ start: day(60) }] }) as unknown as Medication
+  const entries = Array.from({ length: 14 }, (_, i) =>
+    entry(i, 5, { intakes: [{ medicationId: 'a', ...(i < 3 ? { doses: 0 } : {}) }, ...(i < 8 ? [{ medicationId: 'para', doses: 2 }] : []), ...(i < 4 ? [{ medicationId: 'ibu', doses: 1 }] : [])] } as Partial<DailyEntry>),
+  )
+  const v = dashboardView({ entries, today: TODAY, days: 14, medications: [med('a', 'scheduled'), med('para', 'asNeeded'), med('ibu', 'asNeeded')], medsTracked: true })
+  assert.deepEqual(findings(v, []), [
+    { kind: 'asNeeded', name: 'para', days: 8, noted: 14 },
+    { kind: 'missed', name: 'a', n: 3 },
+  ])
 })

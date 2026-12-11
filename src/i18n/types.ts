@@ -3532,5 +3532,15 @@ export interface Translations {
     dayPrev: string
     dayNext: string
     dayClose: string
+    foundTitle: string
+    foundCalm: string
+    foundCaveat: string
+    foundSee: string
+    foundLead: string
+    foundTry: string
+    foundTrialOn: string
+    foundAsNeeded: string
+    foundMissed: string
+    found: Record<'pain' | 'sleep' | 'mood' | 'stress', Record<'up' | 'down', string>>
   }
 }
