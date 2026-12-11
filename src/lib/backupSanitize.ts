@@ -562,6 +562,8 @@ export function sanitizeSettings(raw: unknown): LegacySettings | undefined {
     mdphParcours: cleanParcours(raw.mdphParcours),
     yearWish: yearWishFromBackup(raw.yearWish),
     physioTracking: bool(raw.physioTracking),
+    pharmacyScreen: bool(raw.pharmacyScreen),
+    psyScreen: bool(raw.psyScreen),
     pharmacyQuestions: cleanPharmacyQuestions(raw.pharmacyQuestions),
     psySections: cleanPsySections(raw.psySections),
     dashboardKept: cleanKept(raw.dashboardKept),

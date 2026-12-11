@@ -3140,6 +3140,8 @@ const en: Translations = {
       physio: 'Physio',
       flareImage: 'Shared weather',
       webdav: 'WebDAV',
+      pharmacy: 'Pharmacist',
+      psy: 'Psychologist',
       firstName: 'First name',
       parentGender: 'Your child',
       illnesses: 'Conditions',
@@ -3170,6 +3172,8 @@ const en: Translations = {
     },
     keywords: {
       physio: 'physiotherapist physio physical therapy sessions exercises rehab',
+      pharmacy: 'pharmacy pharmacist pill box doses counter medicines medications',
+      psy: 'psychologist psychiatrist therapist session mood stress sleep',
       flareImage: 'flare harder days image relatives share duo dropbox sentence',
       webdav: 'nextcloud owncloud nas server backup',
       firstName: 'name first name card image',
@@ -3558,6 +3562,8 @@ const en: Translations = {
   },
 
   pharmacy: {
+    settingTitle: 'For your pharmacist',
+    settingHelper: 'A screen to show at the counter: what you took over the last 4 weeks and your questions. It shows in Appointments and in My treatments, if you note your medicines.',
     row: 'For your pharmacist',
     rowHint: 'What you took over the last 4 weeks, to show at the counter',
     since: 'From {{from}} to {{to}}. Show this screen: nothing is sent.',
@@ -3590,6 +3596,8 @@ const en: Translations = {
   },
 
   psySession: {
+    settingTitle: 'For your session with your psychologist',
+    settingHelper: 'A “Psychologist” appointment, and a screen to show in your session: your pain with your mood, stress and sleep. It shows in Appointments.',
     row: 'For your session with your psychologist',
     rowHint: 'Your pain with your mood, stress and sleep',
     title: 'For your session',

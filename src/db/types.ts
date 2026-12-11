@@ -627,6 +627,10 @@ export interface Settings {
   /** « Suivi kiné » (early access): the physio appointments, the evening question on the exercises, the screen for the physio and the block in
    * the reports. Shown only with the early access on this device; restored from a backup. */
   physioTracking?: boolean
+  /** « Pour ton pharmacien » (early access): the screen for the pharmacist, switched on in Réglages › À l'essai. Restored from a backup. */
+  pharmacyScreen?: boolean
+  /** « Pour ta séance avec ton psy » (early access): the screen for the psychologist and the « Psy » appointment, switched on in Réglages › À l'essai. Restored from a backup. */
+  psyScreen?: boolean
   /** « Pour ton pharmacien » (early access): the questions for the pharmacist, in the person's words, shown at the top of the screen. Restored from a backup. */
   pharmacyQuestions?: string[]
   /** « Pour ta séance » (early access): the sections ticked to show the psychologist, kept for the next time (their names only). Restored from a backup. */

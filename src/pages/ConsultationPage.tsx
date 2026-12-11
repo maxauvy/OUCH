@@ -179,7 +179,8 @@ export function ConsultationPage({
   const c = settings.consultation
   const p = settings.prescription
   // The next appointment is with the psychologist: its big button opens « Pour ta séance », as for the physio.
-  const psyNext = earlyAccess && !!c && kindOf(c) === 'psy'
+  const psyOn = earlyAccess && !!settings.psyScreen
+  const psyNext = psyOn && !!c && kindOf(c) === 'psy'
   // « Suivi kiné »: the next appointment is with the physio, so its big button opens the screen for them, and the report moves to a tile.
   const kineNext = physio && !!c && kindOf(c) === 'kine'
   const day = (iso: string) => formatDate(new Date(iso + 'T00:00:00'), 'd MMMM', { locale: dateFnsLocale })
@@ -225,8 +226,8 @@ export function ConsultationPage({
         <div className="flex flex-col">
           <LinkRow buttonRef={careSheetRow} icon={IconStethoscope} title={i18n.careSheet.row} hint={i18n.careSheet.rowHint} onClick={openCareSheet} />
           {physio && !kineNext && <LinkRow icon={IconHeartHandshake} title={i18n.physio.screenButton} hint={i18n.physio.screenHint} onClick={() => setPhysioPage(true)} />}
-          {earlyAccess && settings.enabledFactors.includes('medications') && <LinkRow icon={IconPills} title={i18n.pharmacy.row} hint={i18n.pharmacy.rowHint} onClick={() => setPharmacyPage(true)} />}
-          {earlyAccess && !psyNext && <LinkRow icon={IconMessageHeart} title={i18n.psySession.row} hint={i18n.psySession.rowHint} onClick={() => setPsyPage(true)} />}
+          {earlyAccess && settings.pharmacyScreen && settings.enabledFactors.includes('medications') && <LinkRow icon={IconPills} title={i18n.pharmacy.row} hint={i18n.pharmacy.rowHint} onClick={() => setPharmacyPage(true)} />}
+          {psyOn && !psyNext && <LinkRow icon={IconMessageHeart} title={i18n.psySession.row} hint={i18n.psySession.rowHint} onClick={() => setPsyPage(true)} />}
           <LinkRow buttonRef={mdphRow} icon={IconFolder} title={i18n.mdph.row} hint={i18n.mdph.rowHint} onClick={() => setMdph(true)} />
         </div>
       </Card>

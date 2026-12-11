@@ -3394,6 +3394,9 @@ export interface Translations {
 
   /** « Pour ton pharmacien »: the pill organiser shown at the counter (see lib/pharmacy.ts). */
   pharmacy: {
+    /** Réglages › À l'essai */
+    settingTitle: string
+    settingHelper: string
     row: string
     rowHint: string
     since: string
@@ -3427,6 +3430,9 @@ export interface Translations {
 
   /** « Pour ta séance »: the screen for the psychologist (see lib/psySession.ts). */
   psySession: {
+    /** Réglages › À l'essai */
+    settingTitle: string
+    settingHelper: string
     row: string
     rowHint: string
     title: string
