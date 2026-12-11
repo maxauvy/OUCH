@@ -3542,5 +3542,23 @@ export interface Translations {
     foundAsNeeded: string
     foundMissed: string
     found: Record<'pain' | 'sleep' | 'mood' | 'stress', Record<'up' | 'down', string>>
+    keepLine: string
+    keepMean: string
+    keepHours: string
+    keepBefore: string
+    keepMeds: string
+    keepAsNeeded: string
+    keepMissed: string
+    keepGood: string
+    keepFlares: string
+    keep: string
+    kept: string
+    ask: string
+    asked: string
+    askSuffix: string
+    trayTitle: string
+    trayHint: string
+    trayReport: string
+    trayRemove: string
   }
 }

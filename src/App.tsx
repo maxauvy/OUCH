@@ -205,9 +205,12 @@ function AppShell() {
   const [treatmentsRequest, setTreatmentsRequest] = useState<number | null>(null)
   // « Pour ton kiné » asked for from the day's page (its line on a session day); `key` makes each ask a fresh start.
   const [physioRequest, setPhysioRequest] = useState<number | null>(null)
+  // The doctor's report asked for from the journal's board (« Préparer le rapport »); `key` makes each ask a fresh start.
+  const [reportRequest, setReportRequest] = useState<number | null>(null)
   const treatmentsNav: TreatmentsNav = {
     openList: () => {
       setPhysioRequest(null)
+      setReportRequest(null)
       setTreatmentsRequest(Date.now())
       setTab('consultation')
     },
@@ -215,6 +218,13 @@ function AppShell() {
       setJournalDate(null)
       setJournalDetail('treatments')
       setTab('journal')
+    },
+    openReport: () => {
+      setPhysioRequest(null)
+      setTreatmentsRequest(null)
+      setReportRequest(Date.now())
+      setTab('consultation')
+      window.scrollTo(0, 0)
     },
   }
   // Back from a provider's page (Dropbox): finish the link, then show the Settings, which say how it went.
@@ -299,6 +309,7 @@ function AppShell() {
             news={{ unread: quiet ? 0 : unread.length, onOpen: () => setNewsOpen(true) }}
             messages={messages}
             onOpenPhysio={() => {
+              setReportRequest(null)
               setPhysioRequest(Date.now())
               setTab('consultation')
               window.scrollTo(0, 0)
@@ -323,7 +334,7 @@ function AppShell() {
             }}
           />
         )}
-        {screen === null && tab === 'consultation' && <ConsultationPage key={`${treatmentsRequest ?? 'tab'}|${physioRequest ?? ''}`} openTreatments={treatmentsRequest !== null} openPhysio={physioRequest !== null} />}
+        {screen === null && tab === 'consultation' && <ConsultationPage key={`${treatmentsRequest ?? 'tab'}|${physioRequest ?? ''}|${reportRequest ?? ''}`} openTreatments={treatmentsRequest !== null} openPhysio={physioRequest !== null} openReport={reportRequest !== null} />}
         </Suspense>
         </TreatmentsNavContext.Provider>
         </BackupContext.Provider>
@@ -341,6 +352,7 @@ function AppShell() {
             setSoulagerRequest(null)
             setTreatmentsRequest(null)
             setPhysioRequest(null)
+            setReportRequest(null)
             setTab(next)
           })
         }

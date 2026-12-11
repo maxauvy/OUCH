@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
-  addQuestion, agendaLines, consultationCard, finishConsultation, kindOf, lastOf, MAX_PAST_BY_KIND, capPast, withPastDecisions, withoutPast, MAX_QUESTIONS, newConsultation, pastConsultations, previousOf, removeQuestion, reportStart, sinceFacts, sinceLast, withGoal, withPast,
+  addQuestion, agendaLines, cleanKept, keepLine, MAX_KEPT, unkeepLine, consultationCard, finishConsultation, kindOf, lastOf, MAX_PAST_BY_KIND, capPast, withPastDecisions, withoutPast, MAX_QUESTIONS, newConsultation, pastConsultations, previousOf, removeQuestion, reportStart, sinceFacts, sinceLast, withGoal, withPast,
 } from '../src/lib/consultation.ts'
 import { sanitizeSettings } from '../src/lib/backupSanitize.ts'
 import { DEFAULT_SETTINGS } from '../src/db/types.ts'
@@ -199,4 +199,28 @@ test('a backup restores the history within the caps, with the questions kept cle
   const cetd = out.filter((p) => p.kind === 'cetd')
   assert.equal(cetd.length, 2)
   assert.deepEqual(cetd[0], { date: '2025-03-15', kind: 'cetd', questions: ['Une question'], goal: 'Marcher' })
+})
+
+test('lines kept from the board: once each, the oldest let go past the cap, cleaned from a backup, gone once the visit to the doctor is done', () => {
+  let kept = keepLine(undefined, '  Douleur, du 12 nov. au 11 déc. : 4,9 sur 10 en moyenne.  ')
+  assert.deepEqual(kept, ['Douleur, du 12 nov. au 11 déc. : 4,9 sur 10 en moyenne.'])
+  // Kept again: moved to the end, still once.
+  kept = keepLine(keepLine(kept, 'Sommeil'), 'Douleur, du 12 nov. au 11 déc. : 4,9 sur 10 en moyenne.')
+  assert.deepEqual(kept, ['Sommeil', 'Douleur, du 12 nov. au 11 déc. : 4,9 sur 10 en moyenne.'])
+  assert.deepEqual(unkeepLine(kept, 'Sommeil'), ['Douleur, du 12 nov. au 11 déc. : 4,9 sur 10 en moyenne.'])
+  assert.equal(unkeepLine(['Sommeil'], 'Sommeil'), undefined)
+  let many: string[] | undefined
+  for (let i = 0; i < MAX_KEPT + 2; i++) many = keepLine(many, `ligne ${i}`)
+  assert.equal(many!.length, MAX_KEPT)
+  assert.equal(many![0], 'ligne 2')
+  // From a backup: text only, once each, the last MAX_KEPT.
+  assert.deepEqual(cleanKept(['a', 3, ' a ', 'b', null]), ['a', 'b'])
+  assert.equal(cleanKept('a'), undefined)
+  assert.equal(cleanKept([]), undefined)
+  assert.deepEqual(sanitizeSettings({ dashboardKept: ['x', 'x', 7] })?.dashboardKept, ['x'])
+  // Done with the family doctor or the pain clinic: the kept lines go with it; not after the physio or the psychologist.
+  const base = { ...DEFAULT_SETTINGS, dashboardKept: ['x'] } as Settings
+  assert.ok('dashboardKept' in finishConsultation({ ...base, consultation: { date: '2026-12-11', questions: [] } }, ''))
+  assert.equal(finishConsultation({ ...base, consultation: { date: '2026-12-11', questions: [] } }, '').dashboardKept, undefined)
+  assert.ok(!('dashboardKept' in finishConsultation({ ...base, consultation: { date: '2026-12-11', questions: [], kind: 'psy' } }, '')))
 })
