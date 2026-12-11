@@ -6,6 +6,8 @@ Chaque version est aussi une [release GitHub](https://github.com/maxauvy/OUCH/re
 
 ## [Non publié]
 
+## [0.25.0] - 2026-12-11
+
 ### Ajouté
 - **Pour ton pharmacien (accès anticipé).** Dans Mes traitements et dans « Pour d'autres soignants », un écran à montrer au comptoir : les 4 dernières semaines dessinées comme un pilulier, du lundi au dimanche, aujourd'hui marqué d'un trait. Une gélule pleine quand c'est pris, vide quand la prise a été décochée, teintée les jours notés sans ce traitement, un simple point les jours sans saisie, et pour les « si besoin » autant de petites gélules que de prises. Un point corail marque un effet noté. Tes questions pour le pharmacien sont en haut, les traitements arrêtés cette année en bas. Toucher un traitement ouvre son détail : les oublis avec leurs dates, le soulagement, et pour les « si besoin » la douleur du soir les jours de prise et les autres jours. Un jour sans saisie n'est jamais compté comme un oubli. Rien n'est envoyé, et OUCH ne vérifie ni les interactions ni les doses. Les questions sont gardées dans la sauvegarde.
 - **Suivi kiné : finir une série, même sans connaître le nombre de séances.** Le jour d'une séance, la carte du kiné propose un lien discret, « C'était ma dernière séance ». Une courte confirmation dit ce qui vient ensuite, et « Annuler » reste possible. La série se ferme sur cette séance : sans nombre prévu, elle commence à la première séance notée ; avec un nombre, il est ramené aux séances faites. Le bilan de fin de série arrive le lendemain. Une séance notée dans les trois semaines qui suivent compte encore dans la même série, et le bilan se recalcule ; au-delà, c'est une nouvelle série.
@@ -25,6 +27,7 @@ Chaque version est aussi une [release GitHub](https://github.com/maxauvy/OUCH/re
 - **Mon tableau de bord : garder pour agir.** Une tuile ouverte propose « Garder pour mon médecin » : sa phrase, avec ses dates, va dans « Pour mon rendez-vous » en bas du tableau, puis ouvre « Ce que je veux aborder » dans le rapport. « Préparer le rapport » y mène. Quand un rendez-vous est prévu, « En faire une question » l'ajoute à ses questions. Les lignes gardées suivent la sauvegarde et partent une fois le rendez-vous chez le médecin traitant ou au centre de la douleur noté comme fait.
 
 ### Modifié
+- **Documentation à jour pour la 0.25.** La note méthodologique gagne une annexe « Ajouts de la version 0.25 : après les séances » (fin de série sans nombre connu, carte courte du bilan, programme à la maison semaine par semaine, « Lesquels ? », objectif toutes les deux semaines, point à six semaines) : 21 pages. Le README, la page de confidentialité, le guide patient, le guide et le diaporama pour les soignants, la note « Kinésithérapie et douleur chronique » et la page « Comment lire » de la fiche kiné en parlent aussi. Captures refaites.
 - **Bilan kiné : une carte courte sur Aujourd'hui.** Pendant la semaine qui suit la fin d'une série, une seule carte remplace le bandeau « ton bilan est prêt » et le bilan complet : la série est finie, la douleur au début et à la fin, ce qui reste à noter, et « Voir ton bilan ». Le bilan complet est dans « Pour ton kiné », avec ce qu'on y note (« Et maintenant, où en es-tu ? », une question pour ton médecin, « Garder pour mon médecin ») : on peut le faire aussi après la semaine.
 - **Le guide patient parle du programme à la maison.** La page « Ton kiné » (FR et EN) explique la suite des séances : la carte du soir continue, « Lesquels as-tu faits ? », l'objectif toutes les deux semaines et le point à six semaines. Dans le guide français, les guillemets et les deux-points ne restent plus seuls en début de ligne.
 - **Des textes du suivi kiné plus simples.** Par exemple « Laissé de côté les jours « en partie » » au lieu de « (3 détaillés) », « Ta douleur depuis le début du programme » au lieu de « Ta douleur depuis : », « Comment l'alléger ? ». Les accords suivent le nombre : « sur 1 prévu », et non plus « sur 1 prévus ».
@@ -851,7 +854,8 @@ Première version publique.
 - 84 tests sur les sauvegardes, les tendances, le rapport et la météo de la douleur.
 - GitHub Actions épinglées par SHA, mises à jour groupées par Dependabot, déploiement continu sur GitHub Pages.
 
-[Non publié]: https://github.com/maxauvy/OUCH/compare/v0.24.0...HEAD
+[Non publié]: https://github.com/maxauvy/OUCH/compare/v0.25.0...HEAD
+[0.25.0]: https://github.com/maxauvy/OUCH/compare/v0.24.0...v0.25.0
 [0.24.0]: https://github.com/maxauvy/OUCH/compare/v0.23.0...v0.24.0
 [0.23.0]: https://github.com/maxauvy/OUCH/compare/v0.22.2...v0.23.0
 [0.22.2]: https://github.com/maxauvy/OUCH/compare/v0.22.1...v0.22.2

@@ -68,7 +68,7 @@ The report carries the preparation: the patient's questions and priority at the 
 
 ### Follow your physiotherapy
 
-A “Physio follow-up” setting (Settings › What I track) goes along with a series of sessions. In the physio appointment, you note how many sessions are planned and, if you like, up to three things you would like to be able to do again. The exercises you were given go in “What we decided”, with a gentle version for hard days. On Today, a line counts the sessions; in the evening, a card asks whether the exercises are done (“it was fine”, “it pulled”, in part, not today, with a reason if you like) and, on session days, where you are with your goal, from “Impossible” to “As before”. At the end of the series, a summary compares the pain at the start and at the end; you can keep it for your doctor with a question. The “For your physio” screen shows the pain since the last session and around the sessions, and makes an A4 sheet of it, with a “How to read” page for the physio. The report covers it in a few lines for the GP, in detail for a pain clinic. OUCH never suggests or doses an exercise.
+A “Physio follow-up” setting (Settings › What I track) goes along with a series of sessions. In the physio appointment, you note how many sessions are planned and, if you like, up to three things you would like to be able to do again. The exercises you were given go in “What we decided”, with a gentle version for hard days. On Today, a line counts the sessions; in the evening, a card asks whether the exercises are done (“it was fine”, “it pulled”, in part, not today, with a reason if you like) and, on session days, where you are with your goal, from “Impossible” to “As before”. When you don't know how many sessions were planned, “That was my last session” ends the series. At the end of the series, a summary compares the pain at the start and at the end: a short card announces it on Today for a week, and you can keep it for your doctor with a question. Then a programme at home carries on the evening card, asks about the goal again every two weeks and checks in after six weeks. The “For your physio” screen shows the pain since the last session and around the sessions, then the weeks at home, and makes an A4 sheet of it, with a “How to read” page for the physio. The report covers it in a few lines for the GP, in detail for a pain clinic. OUCH never suggests or doses an exercise.
 
 ### Explain it to your child
 
@@ -148,7 +148,7 @@ The detailed version, with what each outside service receives, is in [`PRIVACY.m
 
 OUCH is not a medical device: it describes what the person logs, makes no diagnosis, recommends no treatment, and does not replace medical advice.
 
-A two-page brochure ([PDF](https://github.com/maxauvy/OUCH/releases/download/v0.24.0/OUCH-plaquette-soignants-v0.24.0.pdf)), a methodology note detailing every calculation, threshold and source ([PDF](https://github.com/maxauvy/OUCH/releases/download/v0.24.0/OUCH-note-methodologique-v0.24.0.pdf)), and a clinical feedback form are gathered in [`docs/soignants/`](docs/soignants/README.md) (all in French).
+A two-page brochure ([PDF](https://github.com/maxauvy/OUCH/releases/download/v0.25.0/OUCH-plaquette-soignants-v0.25.0.pdf)), a methodology note detailing every calculation, threshold and source ([PDF](https://github.com/maxauvy/OUCH/releases/download/v0.25.0/OUCH-note-methodologique-v0.25.0.pdf)), and a clinical feedback form are gathered in [`docs/soignants/`](docs/soignants/README.md) (all in French).
 
 ## Contributing
 
