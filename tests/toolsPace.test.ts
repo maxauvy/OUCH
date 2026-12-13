@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { DEFAULT_SETTINGS, type Settings } from '../src/db/types.ts'
 import { sanitizeSettings } from '../src/lib/backupSanitize.ts'
+import { GRADUAL_KINDS, pacedMessages, type TodayMessage, type TodayMessages } from '../src/lib/todayMessages.ts'
 import { PLACE_TOOLS, SWITCH_TOOLS, TOOL_GROUPS, setupPace, toolsByGroup, toolsPace } from '../src/lib/toolsPace.ts'
 import en from '../src/i18n/locales/en.ts'
 import fr from '../src/i18n/locales/fr.ts'
@@ -54,4 +55,25 @@ test('a backup keeps the pace, and drops anything else', () => {
   assert.equal(sanitizeSettings({ toolsPace: 'gradual' })?.toolsPace, 'gradual')
   assert.equal(sanitizeSettings({ toolsPace: 'all' })?.toolsPace, 'all')
   assert.equal(sanitizeSettings({ toolsPace: 'fast' })?.toolsPace, undefined)
+})
+
+const msg = (kind: string, key = kind) => ({ kind, key }) as unknown as TodayMessage
+
+test('« Doucement »: the day brings the soft words and first steps only, one at a time', () => {
+  const all: TodayMessages = { items: [msg('lead', 'lead:a'), msg('weekly', 'weekly:x'), msg('yesterday', 'yesterday:d'), msg('rest', 'rest:d'), msg('trial')], count: 4 }
+  assert.deepEqual(pacedMessages(all, 'all'), all)
+  const calm = pacedMessages(all, 'gradual')
+  assert.deepEqual(calm.items.map((m) => m.kind), ['yesterday', 'trial'])
+  assert.equal(calm.count, 1)
+  // Only readings of the notes: nothing is brought, the trial's week stays.
+  const readings: TodayMessages = { items: [msg('lead', 'lead:a'), msg('month', 'month:m'), msg('invite'), msg('trial')], count: 3 }
+  assert.deepEqual(pacedMessages(readings, 'gradual'), { items: [msg('trial')], count: 0 })
+  // A hard day stays as it is.
+  const quiet: TodayMessages = { items: [], count: 0, quiet: true }
+  assert.equal(pacedMessages(quiet, 'gradual'), quiet)
+})
+
+test('every kind « Doucement » keeps is a kind the day can bring', () => {
+  for (const k of GRADUAL_KINDS) assert.ok(['yesterday', 'reminder', 'firstStep', 'firstWeek', 'rest', 'calm'].includes(k))
+  assert.ok(!GRADUAL_KINDS.includes('lead') && !GRADUAL_KINDS.includes('invite'))
 })

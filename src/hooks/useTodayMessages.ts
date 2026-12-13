@@ -16,7 +16,8 @@ import { monthSummary } from '../lib/monthSummary'
 import { ongoingMarked } from '../lib/markedFlares'
 import { bigDayBefore } from '../lib/pacing'
 import { missedYesterday } from '../lib/yesterdayEntry'
-import { recentReturn, todayMessages, type TodayMessages } from '../lib/todayMessages'
+import { pacedMessages, recentReturn, todayMessages, type TodayMessages } from '../lib/todayMessages'
+import { toolsPace } from '../lib/toolsPace'
 import { weeklyFinding } from '../lib/weeklySentence'
 import { useFlares } from './useFlares'
 import { useLeadList } from './useLeadList'
@@ -66,7 +67,8 @@ export function useTodayMessages(): TodayMessages | null {
     // The first day noted: the entries come newest first, but the order is not relied on.
     const firstDay = logged.reduce<string | undefined>((first, e) => (!first || e.date < first ? e.date : first), undefined)
     const trialsOn = settings.suggestionsEnabled && settings.enabledFactors.includes('positiveActions')
-    return todayMessages({
+    // A journal begun « Doucement »: the soft words and the first steps only, one at a time.
+    const messages = todayMessages({
       today,
       quiet: flare,
       later: settings.leadsSeen?.later,
@@ -90,5 +92,6 @@ export function useTodayMessages(): TodayMessages | null {
       goodDay: goodDayHint(logged, flareDaySet(flares?.detectable ? flares.episodes : []), today),
       trial: settings.leadTrial,
     })
+    return pacedMessages(messages, toolsPace(settings))
   }, [logged, allEntries, leadList, settings, earlyAccess, today, flares, forecastOn, medications])
 }

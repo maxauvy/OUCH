@@ -185,6 +185,21 @@ export function todayMessages(input: TodayMessagesInput): TodayMessages {
   return { items, count }
 }
 
+/** What a journal begun « Doucement » is brought on its day's page (lib/toolsPace.ts): the steps of a new journal and the soft words,
+ * not the readings of the notes (leads, the Sunday sentence, the month, tomorrow's weather, regularity, activity, good days) nor the
+ * invitation to follow more: those come later, one at a time, when the journal is ready for them. */
+export const GRADUAL_KINDS: readonly TodayMessage['kind'][] = ['yesterday', 'reminder', 'firstStep', 'firstWeek', 'rest', 'calm']
+
+/** The day's list for the pace of the journal: unchanged for 'all'; for 'gradual', only GRADUAL_KINDS and one of them at a time (the
+ * first, in the list's order), so the line under the title never says more than « 1 petite chose ». A trial's week stays: it is a state. */
+export function pacedMessages(messages: TodayMessages, pace: 'gradual' | 'all'): TodayMessages {
+  if (pace === 'all' || messages.quiet) return messages
+  const counted = messages.items.slice(0, messages.count)
+  const first = counted.find((m) => GRADUAL_KINDS.includes(m.kind))
+  const items = [...(first ? [first] : []), ...messages.items.slice(messages.count)]
+  return { items, count: first ? 1 : 0 }
+}
+
 /** Keeps the map from growing for ever: the most recent keys stay. */
 function capped(map: MessageLaterMap): MessageLaterMap {
   const entries = Object.entries(map)
