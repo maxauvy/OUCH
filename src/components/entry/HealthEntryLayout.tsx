@@ -244,7 +244,6 @@ export function HealthEntryLayout({
   const bars = lastSevenDays(date, byDate, local.painLevel)
   // The same reading as the shared card: the 6 days before, at least 3 of them logged.
   const vsRecent = local.painLevel === undefined ? null : painVsRecent(date, local.painLevel, allEntries)
-  const deltaText = new Intl.NumberFormat(intlLocale, { maximumFractionDigits: 1 }).format(Math.abs(vsRecent?.delta ?? 0))
 
   const weather = computePainWeather({ painLevel: local.painLevel ?? 0 })
   // Today: the header, whose bell and settings float in at the top right once it has scrolled away.
@@ -560,11 +559,11 @@ export function HealthEntryLayout({
                       </>
                     ) : vsRecent.trend === 'lower' ? (
                       <>
-                        <IconArrowDownRight size={14} aria-hidden /> {format(t.entryForm.vsAverageBelow, { delta: deltaText })}
+                        <IconArrowDownRight size={14} aria-hidden /> {t.entryForm.vsAverageBelow}
                       </>
                     ) : (
                       <>
-                        <IconArrowUpRight size={14} aria-hidden /> {format(t.entryForm.vsAverageAbove, { delta: deltaText })}
+                        <IconArrowUpRight size={14} aria-hidden /> {t.entryForm.vsAverageAbove}
                       </>
                     )}
                   </p>
