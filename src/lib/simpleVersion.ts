@@ -5,7 +5,8 @@
 //
 // Imports carry a `.ts` extension so this file can be tested with plain Node.
 
-import type { DailyEntry, FactorKey, Medication, MedicationIntake, Settings } from '../db/types.ts'
+import { MEDICATION_MOMENTS } from '../db/types.ts'
+import type { DailyEntry, FactorKey, Medication, MedicationIntake, MedicationMoment, Settings } from '../db/types.ts'
 import { periodOn } from './medications.ts'
 import { levelForPainValue } from './painWeather.ts'
 
@@ -66,19 +67,30 @@ export function simpleDayCount(entries: readonly Pick<DailyEntry, 'simple' | 'pa
 }
 
 /** The moments of the day a medication of the simple setup is taken; their number is its prescribed doses a day. */
-export const MOMENTS = ['morning', 'noon', 'evening'] as const
-export type Moment = (typeof MOMENTS)[number]
+export const MOMENTS = MEDICATION_MOMENTS
+export type Moment = MedicationMoment
 
 /** A medication typed in the simple setup: taken every day from today, as many doses a day as moments ticked (one when none is). */
 export function dailyMedication(input: { id: string; name: string; moments: readonly Moment[]; start: string; now: number }): Medication {
+  const moments = MOMENTS.filter((m) => input.moments.includes(m))
   return {
     id: input.id,
     name: input.name.trim(),
     regimen: 'scheduled',
-    periods: [{ start: input.start, perDay: Math.max(1, new Set(input.moments).size) }],
+    ...(moments.length ? { moments } : {}),
+    periods: [{ start: input.start, perDay: Math.max(1, moments.length) }],
     createdAt: input.now,
     updatedAt: input.now,
   }
+}
+
+/** When a medication is taken, said in words (« Le matin et le soir »), for its question: only while its moments still match the doses a
+ * day of the course (a later change of posology in the full form would make them wrong); else nothing, and the screen says how often. */
+export function momentsText(med: Medication, perDay: number, words: Record<Moment, string>, locale: string): string | undefined {
+  const moments = med.moments ?? []
+  if (!moments.length || moments.length !== perDay) return undefined
+  const text = new Intl.ListFormat(locale, { type: 'conjunction' }).format(moments.map((m) => words[m]))
+  return text.charAt(0).toLocaleUpperCase(locale) + text.slice(1)
 }
 
 /** How many questions the day asks: the pain, one per daily medication, the sleep. */

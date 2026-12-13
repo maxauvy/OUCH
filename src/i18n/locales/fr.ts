@@ -3760,6 +3760,7 @@ const fr: Translations = {
     painFaces: ['Pas mal', 'Un peu mal', 'Moyen', 'Beaucoup mal', 'Très très mal'],
     medTitle: 'Tu as pris ton médicament ?',
     medPerDay: '{{n}} fois par jour',
+    medWhenWords: { morning: 'le matin', noon: 'le midi', evening: 'le soir' },
     medsMore: 'Si tu as plusieurs médicaments, ils viennent l’un après l’autre.',
     yes: 'Oui',
     no: 'Non',

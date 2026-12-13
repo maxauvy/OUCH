@@ -9,7 +9,7 @@ import { format, useLanguage, useTranslation } from '../../i18n'
 import { todayISO } from '../../lib/dates'
 import { hasPain } from '../../lib/loggedEntries'
 import { periodOn } from '../../lib/medications'
-import { answerIntake, dailyMedications, faceForPain, faceForSleep, painForFace, questionCount, sleepForFace, type PainFace, type SleepFace } from '../../lib/simpleVersion'
+import { answerIntake, dailyMedications, faceForPain, faceForSleep, momentsText, painForFace, questionCount, sleepForFace, type PainFace, type SleepFace } from '../../lib/simpleVersion'
 import { useOpenRelief } from '../relief/reliefContext'
 import { BodyMap } from '../entry/BodyMap'
 import { ModalSheet } from '../ui/ModalSheet'
@@ -78,7 +78,7 @@ export function SimpleToday({ onAnswering, onOpenSettings }: { onAnswering: (ans
     const intake = entry?.intakes?.find((i) => i.medicationId === med.id)
     const taken = intake === undefined ? undefined : intake.doses !== 0
     const perDay = periodOn(med, date)?.perDay ?? 1
-    const perDayText = format(t.medPerDay, { n: perDay }, language)
+    const perDayText = momentsText(med, perDay, t.medWhenWords, language === 'fr' ? 'fr-FR' : 'en-GB') ?? format(t.medPerDay, { n: perDay }, language)
     return (
       <SimpleScreen progress={progress(step + 1)} title={t.medTitle} listen={[t.medTitle, med.name, perDayText, t.yes, t.no].join('. ')} titleRef={titleRef} footer={nav(step, true)}>
         <div className="rounded-[24px] p-5 flex items-center gap-4" style={SIMPLE_CARD}>

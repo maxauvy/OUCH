@@ -3592,6 +3592,8 @@ export interface Translations {
     medTitle: string
     /** `{{n}}` doses a day */
     medPerDay: string
+    /** The moments said on the question, joined into « Le matin et le soir ». */
+    medWhenWords: Record<'morning' | 'noon' | 'evening', string>
     medsMore: string
     yes: string
     no: string

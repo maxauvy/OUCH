@@ -3755,6 +3755,7 @@ const en: Translations = {
     painFaces: ['No pain', 'A little pain', 'Some pain', 'A lot of pain', 'Very very bad'],
     medTitle: 'Did you take your medicine?',
     medPerDay: '{{n}} {{n:time|times}} a day',
+    medWhenWords: { morning: 'in the morning', noon: 'at noon', evening: 'in the evening' },
     medsMore: 'If you have more than one medicine, they come one after the other.',
     yes: 'Yes',
     no: 'No',

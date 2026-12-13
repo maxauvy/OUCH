@@ -266,6 +266,11 @@ export interface LegacyDailyEntry extends DailyEntry {
  * when needed, up to a maximum; 'unspecified': not described yet (every
  * medication typed before schema v3, or added on the fly from the form). */
 export type MedicationRegimen = 'scheduled' | 'asNeeded' | 'unspecified'
+
+/** The moments of the day a medication is taken, in the day's order: set in the setup of the « Version simple », which names them on its
+ * question (« Le soir »). Their number is the doses a day of the course it was set with. */
+export const MEDICATION_MOMENTS = ['morning', 'noon', 'evening'] as const
+export type MedicationMoment = (typeof MEDICATION_MOMENTS)[number]
 export const MEDICATION_REGIMENS: MedicationRegimen[] = ['scheduled', 'asNeeded', 'unspecified']
 
 export const DOSE_UNITS = ['mg', 'g', 'µg', 'ml', 'drop', 'puff', 'patch'] as const
@@ -303,6 +308,9 @@ export interface Medication {
   reason?: string
   /** Days a change of this treatment is given to settle in before its effects are counted in the before-and-after review (7 when absent; some take 2 to 4 weeks). See lib/treatmentReview.ts. */
   settleDays?: number
+  /** When in the day it is taken, if the person said (the setup of the « Version simple » asks). Only named, never asked per moment: the
+   * day's answer is one for the whole day. */
+  moments?: MedicationMoment[]
   /** Oldest first; the last one is the current or most recent posology */
   periods: MedicationPeriod[]
   createdAt: number

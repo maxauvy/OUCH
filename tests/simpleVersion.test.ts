@@ -2,12 +2,13 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import type { Medication } from '../src/db/types.ts'
-import { sanitizeEntry } from '../src/lib/backupSanitize.ts'
+import { sanitizeEntry, sanitizeMedication } from '../src/lib/backupSanitize.ts'
 import { levelForPainValue } from '../src/lib/painWeather.ts'
 import { painStats } from '../src/lib/report.ts'
 import { sanitizeSettings } from '../src/lib/backupSanitize.ts'
 import { simpleLink } from '../src/lib/launchTarget.ts'
 import {
+  momentsText,
   WEATHER_BANDS,
   byWeatherBand,
   dailyMedication,
@@ -118,13 +119,36 @@ test('a backup keeps the mark only when it is true', () => {
 })
 
 test('a medication of the simple setup is taken every day from today, one dose per moment ticked', () => {
-  const m = dailyMedication({ id: 'x', name: '  Paracétamol ', moments: ['morning', 'evening', 'evening'], start: '2026-12-13', now: 5 })
-  assert.deepEqual(m, { id: 'x', name: 'Paracétamol', regimen: 'scheduled', periods: [{ start: '2026-12-13', perDay: 2 }], createdAt: 5, updatedAt: 5 })
-  assert.equal(dailyMedication({ id: 'y', name: 'A', moments: [], start: '2026-12-13', now: 0 }).periods[0]?.perDay, 1)
+  const m = dailyMedication({ id: 'x', name: '  Paracétamol ', moments: ['evening', 'morning', 'evening'], start: '2026-12-13', now: 5 })
+  assert.deepEqual(m, { id: 'x', name: 'Paracétamol', regimen: 'scheduled', moments: ['morning', 'evening'], periods: [{ start: '2026-12-13', perDay: 2 }], createdAt: 5, updatedAt: 5 })
+  const none = dailyMedication({ id: 'y', name: 'A', moments: [], start: '2026-12-13', now: 0 })
+  assert.equal(none.periods[0]?.perDay, 1)
+  assert.equal('moments' in none, false)
   assert.deepEqual(
     dailyMedications([m], '2026-12-13').map((d) => d.id),
     ['x'],
   )
+})
+
+const FR_WORDS = { morning: 'le matin', noon: 'le midi', evening: 'le soir' }
+const EN_WORDS = { morning: 'in the morning', noon: 'at noon', evening: 'in the evening' }
+
+test('the medication question says when it is taken, while the moments still match the doses a day', () => {
+  const med = (moments: Medication['moments'], perDay: number): Medication => ({ id: 'm', name: 'A', regimen: 'scheduled', moments, periods: [{ start: '2026-12-01', perDay }], createdAt: 0, updatedAt: 0 })
+  assert.equal(momentsText(med(['evening'], 1), 1, FR_WORDS, 'fr-FR'), 'Le soir')
+  assert.equal(momentsText(med(['morning', 'evening'], 2), 2, FR_WORDS, 'fr-FR'), 'Le matin et le soir')
+  assert.equal(momentsText(med(['morning', 'noon', 'evening'], 3), 3, FR_WORDS, 'fr-FR'), 'Le matin, le midi et le soir')
+  assert.equal(momentsText(med(['morning', 'evening'], 2), 2, EN_WORDS, 'en-GB'), 'In the morning and in the evening')
+  // Posology changed later in the full form, or no moments: say how often instead.
+  assert.equal(momentsText(med(['evening'], 1), 3, FR_WORDS, 'fr-FR'), undefined)
+  assert.equal(momentsText(med(undefined, 1), 1, FR_WORDS, 'fr-FR'), undefined)
+})
+
+test('a backup keeps known moments only, once each, in the order of the day', () => {
+  const raw = { id: 'm', name: 'A', regimen: 'scheduled', moments: ['evening', 'night', 'morning', 'evening'], periods: [{ start: '2026-12-01', perDay: 2 }] }
+  assert.deepEqual(sanitizeMedication(raw)?.moments, ['morning', 'evening'])
+  assert.equal(sanitizeMedication({ ...raw, moments: ['night'] })?.moments, undefined)
+  assert.equal(sanitizeMedication({ ...raw, moments: 'evening' })?.moments, undefined)
 })
 
 test('the day asks the pain, one question per daily medication, and the sleep', () => {
