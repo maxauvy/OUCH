@@ -560,6 +560,10 @@ export interface Settings {
   /** « Version simple »: the day's page asks three questions, one per screen, with pictures, and the tab bar keeps two tabs (see
    * lib/simpleVersion.ts). Off unless the person, or someone helping them, chose it. A preference, restored from a backup. */
   simpleVersion?: boolean
+  /** How OUCH shows its tools (lib/toolsPace.ts): 'gradual', a little at a time as the journal is ready for them, or 'all' at once.
+   * Chosen at the end of the first setup ('gradual' pre-selected); missing means 'all', so a journal begun before the choice
+   * existed, a skipped setup or an older backup keeps everything it showed. A preference, restored from a backup. */
+  toolsPace?: 'gradual' | 'all'
   /** The day's image for relatives says when a flare is under way, then « Ça s'apaise » (early access, lib/sharedFlare.ts). On unless turned off. Restored from a backup. */
   flareOnImage?: boolean
   /** A sentence the person wrote for their relatives, on the image while a flare is under way. Restored from a backup. */

@@ -1,6 +1,7 @@
 import { Fragment, useId, useState, type ReactNode } from 'react'
 import { PhysioHomeField } from '../components/physio/PhysioHomeField'
 import {
+  IconApps,
   IconBrush,
   IconCalendarHeart,
   IconChartBar,
@@ -59,6 +60,8 @@ import { IllnessPicker } from '../components/settings/IllnessPicker'
 import { SettingsCluster, SettingsGroup } from '../components/settings/SettingsGroup'
 import { SettingToggle } from '../components/settings/SettingToggle'
 import { dayPageChoice, dayPagePatch, type DayPage } from '../lib/simpleVersion'
+import { toolsPace, type ToolsPace } from '../lib/toolsPace'
+import { ToolsSheet } from '../components/settings/ToolsSheet'
 import { FlareImageSetting } from '../components/settings/FlareImageSetting'
 import { flaresApply } from '../lib/flares'
 import { ReminderSettings } from '../components/settings/ReminderSettings'
@@ -314,10 +317,13 @@ export function SettingsPage({ openBackup = false, onReplayTour }: { openBackup?
     // Ce que l'app fait pour moi
     { id: 'reminder', group: 'help', title: t.settings.reminderTitle, node: <ReminderSettings /> },
     {
+      // « Ce qu'OUCH te propose »: the pace of its tools and their list, then the suggestions drawn from the notes (one entry for both).
       id: 'suggestions',
       group: 'help',
-      title: t.settings.suggestionsTitle,
+      title: t.tools.settingTitle,
       node: (
+        <div className="flex flex-col gap-3">
+        <ToolsPaceCard />
         <SettingToggle icon={IconSparkles} title={t.settings.suggestionsTitle} helper={t.settings.suggestionsHelper} checked={settings.suggestionsEnabled} onChange={(v) => updateSettings({ suggestionsEnabled: v })}>
           <details className="mt-2">
             <summary className="text-caption font-semibold cursor-pointer min-h-11 flex items-center" style={{ color: 'var(--color-brand)' }}>
@@ -333,6 +339,7 @@ export function SettingsPage({ openBackup = false, onReplayTour }: { openBackup?
             </p>
           </details>
         </SettingToggle>
+        </div>
       ),
     },
     weatherTracked && {
@@ -656,6 +663,35 @@ function DayPageCard() {
         </span>{' '}
         {detail[1]}
       </p>
+    </Card>
+  )
+}
+
+/** How OUCH shows its tools (« Au fil des jours » or « Tous maintenant »), and the way to the list of them. */
+function ToolsPaceCard() {
+  const t = useTranslation().tools
+  const settings = useSettings()
+  const pace = toolsPace(settings)
+  const [open, setOpen] = useState(false)
+  return (
+    <Card>
+      <SectionTitle icon={IconApps}>{t.settingTitle}</SectionTitle>
+      <Segmented
+        label={t.paceLabel}
+        options={[
+          { value: 'gradual', label: t.paceGradual },
+          { value: 'all', label: t.paceAll },
+        ]}
+        value={pace}
+        onChange={(next: ToolsPace) => updateSettings({ toolsPace: next })}
+      />
+      <p className="text-caption mt-3" role="status" style={{ color: 'var(--color-ink-muted)' }}>
+        {pace === 'gradual' ? t.paceGradualHint : t.paceAllHint}
+      </p>
+      <button type="button" onClick={() => setOpen(true)} className="mt-2 min-h-11 text-caption font-semibold underline underline-offset-4 text-left" style={{ color: 'var(--color-brand)' }}>
+        {t.open}
+      </button>
+      {open && <ToolsSheet onClose={() => setOpen(false)} />}
     </Card>
   )
 }

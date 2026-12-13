@@ -540,6 +540,7 @@ export function sanitizeSettings(raw: unknown): LegacySettings | undefined {
     hardDaysCardEnabled: bool(raw.hardDaysCardEnabled),
     lightFormEnabled: bool(raw.lightFormEnabled),
     simpleVersion: bool(raw.simpleVersion),
+    toolsPace: raw.toolsPace === 'gradual' ? ('gradual' as const) : raw.toolsPace === 'all' ? ('all' as const) : undefined,
     kidsTabEnabled: bool(raw.kidsTabEnabled),
     illnesses: strings(raw.illnesses)?.filter((i) => (ILLNESSES as string[]).includes(i)) as LegacySettings['illnesses'],
     illnessStatus: illnessStatus(raw.illnessStatus),
