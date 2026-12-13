@@ -583,6 +583,22 @@ export interface Translations {
     thanksRowHint: string
     zonesRowHint: string
     duoRowHint: string
+    simplerRowHint: string
+    /** The « Version simple » and the tools « au fil des jours »: what each is, where it is switched, a button to switch it now. */
+    simpler: {
+      title: string
+      intro: string
+      simpleTitle: string
+      simpleBody: string
+      simpleWhere: string
+      simpleDo: string
+      paceTitle: string
+      paceBody: string
+      paceWhere: string
+      paceDo: string
+      paceOn: string
+      later: string
+    }
     /** Dropbox backup and OUCH Duo, open to everyone. `ready`: said instead of the button when the backup already goes to Dropbox. */
     duo: { title: string; intro: string; backup: string; relative: string; free: string; ready: string; setUp: string; later: string; ok: string }
     thanks: {

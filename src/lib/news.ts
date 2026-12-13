@@ -10,7 +10,7 @@ import { isRestDay } from './restDay.ts'
  * word of thanks), gathered behind one button next to the settings. Each item
  * opens its own sheet. Newest first.
  */
-export type NewsId = 'duo' | 'thanks' | 'zones'
+export type NewsId = 'simpler' | 'duo' | 'thanks' | 'zones'
 
 /** The word of thanks goes to the people already there when it came out:
  * at least this many days logged up to the cutoff. Someone who starts later
@@ -26,6 +26,13 @@ export const THANKS_CUTOFF = '2026-11-20'
  * without a dot.
  */
 export const DUO_CUTOFF = '2026-11-22'
+
+/**
+ * The day the two ways to make OUCH simpler came out (the « Version simple », and the tools « au fil des jours »). The word about
+ * them is news for the people already there, whose OUCH shows everything; someone who starts later chose at the setup, and finds it
+ * listed, without a dot.
+ */
+export const SIMPLER_CUTOFF = '2026-12-12'
 
 /** At least one day logged up to `cutoff`: the person was there before a change. */
 export function loggedBy(logged: readonly Pick<LoggedEntry, 'date'>[], cutoff: string): boolean {
@@ -50,13 +57,15 @@ export interface NewsState {
   thanksEligible: boolean
   /** A day logged by the time Dropbox and OUCH Duo opened to everyone (see DUO_CUTOFF). */
   duoEligible: boolean
+  /** A day logged by the time the two ways to make OUCH simpler came out (see SIMPLER_CUTOFF). */
+  simplerEligible?: boolean
   /** The items opened on this device. */
   seen: readonly string[]
 }
 
-/** The items the sheet lists, newest first. The word about Duo and the zones notice are listed for everyone. */
+/** The items the sheet lists, newest first. The words about simpler ways and Duo, and the zones notice, are listed for everyone. */
 export function newsItems(state: NewsState): NewsId[] {
-  return ['duo', ...(state.thanksEligible ? (['thanks'] as const) : []), 'zones']
+  return ['simpler', 'duo', ...(state.thanksEligible ? (['thanks'] as const) : []), 'zones']
 }
 
 /** The items not yet read. The zones notice only counts for a journal it was written for. */
@@ -64,6 +73,7 @@ export function unreadNews(state: NewsState): NewsId[] {
   return newsItems(state).filter((id) => {
     if (id === 'zones') return state.hasOldZones && !state.zonesNoticeSeen && !state.seen.includes('zones')
     if (id === 'duo') return state.duoEligible && !state.seen.includes('duo')
+    if (id === 'simpler') return !!state.simplerEligible && !state.seen.includes('simpler')
     return !state.seen.includes(id)
   })
 }

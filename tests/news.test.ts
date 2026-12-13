@@ -27,8 +27,8 @@ test('days with OUCH count from the first logged day, that day included', () => 
 })
 
 test('the sheet lists the word of thanks first, then the zones notice; thanks only when eligible', () => {
-  assert.deepEqual(newsItems(base), ['duo', 'thanks', 'zones'])
-  assert.deepEqual(newsItems({ ...base, thanksEligible: false }), ['duo', 'zones'])
+  assert.deepEqual(newsItems(base), ['simpler', 'duo', 'thanks', 'zones'])
+  assert.deepEqual(newsItems({ ...base, thanksEligible: false }), ['simpler', 'duo', 'zones'])
 })
 
 test('the zones notice is unread only for a journal with old zones that has not seen it', () => {
@@ -60,4 +60,12 @@ test('the word about Duo is news for people there by the day it opened, listed f
   assert.equal(newsToOpen({ ...there, seen: ['thanks'] }, false), 'duo')
   assert.equal(newsToOpen({ ...there, seen: ['thanks', 'duo'] }, false), null)
   assert.equal(newsToOpen(there, true), null)
+})
+
+test('the word about simpler ways is news for a journal that was there before they came out', () => {
+  const state: NewsState = { hasOldZones: false, zonesNoticeSeen: false, thanksEligible: false, duoEligible: false, seen: [] }
+  assert.deepEqual(unreadNews(state), [])
+  assert.deepEqual(unreadNews({ ...state, simplerEligible: true }), ['simpler'])
+  assert.deepEqual(unreadNews({ ...state, simplerEligible: true, seen: ['simpler'] }), [])
+  assert.equal(newsToOpen({ ...state, simplerEligible: true }, false), 'simpler')
 })

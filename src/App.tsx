@@ -34,8 +34,9 @@ import { oldZonesUsed } from './lib/bodyZones'
 import { ZonesNotice } from './components/about/ZonesNotice'
 import { NewsSheet } from './components/news/NewsSheet'
 import { ThanksNote } from './components/news/ThanksNote'
+import { SimplerNote } from './components/news/SimplerNote'
 import { DuoNote } from './components/news/DuoNote'
-import { daysWithOuch, DUO_CUTOFF, loggedBy, newsItems, newsToOpen, quietDay, thanksEligible, unreadNews, type NewsId, type NewsState } from './lib/news'
+import { daysWithOuch, DUO_CUTOFF, loggedBy, SIMPLER_CUTOFF, newsItems, newsToOpen, quietDay, thanksEligible, unreadNews, type NewsId, type NewsState } from './lib/news'
 import { loggedEntries } from './lib/loggedEntries'
 import { useLeadList } from './hooks/useLeadList'
 import { useTodayMessages } from './hooks/useTodayMessages'
@@ -153,6 +154,7 @@ function AppShell() {
     zonesNoticeSeen: !!settings.zonesNoticeSeen,
     thanksEligible: thanksEligible(logged),
     duoEligible: loggedBy(logged, DUO_CUTOFF),
+    simplerEligible: loggedBy(logged, SIMPLER_CUTOFF),
     seen: settings.newsSeen ?? [],
   }
   // Detects the flares over the whole journal: only again when the journal or what the reading depends on changes.
@@ -438,6 +440,26 @@ function AppShell() {
             markNewsSeen('duo')
             setNewsItem(null)
             goToBackup()
+          }}
+        />
+      )}
+      {newsItem === 'simpler' && (
+        <SimplerNote
+          paceOn={gradual}
+          onSimple={() => {
+            markNewsSeen('simpler')
+            setNewsItem(null)
+            setTab('today')
+            void updateSettings(simpleOnPatch(settings.enabledFactors))
+          }}
+          onGradual={() => {
+            markNewsSeen('simpler')
+            setNewsItem(null)
+            void updateSettings({ toolsPace: 'gradual' })
+          }}
+          onClose={() => {
+            markNewsSeen('simpler')
+            setNewsItem(null)
           }}
         />
       )}
