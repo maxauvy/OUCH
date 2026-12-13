@@ -1484,6 +1484,8 @@ const en: Translations = {
     completeness: 'Completeness by measure, over logged days: {{list}}.',
     lateEntries:
       'Logging: of {{total}} logged days, {{late}} {{late:was|were}} written two or more days after the day itself, when recall is less reliable.',
+    simpleDays:
+      'Simple version: of {{total}} logged days, {{n}} {{n:was|were}} noted with 5 faces for pain (stored as 0, 2, 5, 7 or 9 out of 10) and 3 for sleep (8, 5 or 2). These values are coarser than a 0–10 scale.',
     contributors: 'What the patient feels played a part, noted day by day: {{list}}.',
     contributorDays: '{{label}} {{n}} {{n:day|days}}',
     restDays: 'The patient chose {{n}} quiet {{n:day|days}} in the period: days they wanted to take more gently.',

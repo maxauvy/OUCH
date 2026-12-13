@@ -6,6 +6,9 @@ Chaque version est aussi une [release GitHub](https://github.com/maxauvy/OUCH/re
 
 ## [Non publié]
 
+### Ajouté
+- **Version simple : les données.** Préparation d'une version à trois questions par jour, avec des images, pour les personnes qui trouvent le formulaire complet trop chargé. Les réponses vont dans les mêmes champs que le formulaire complet : la douleur choisie parmi 5 visages est enregistrée 0, 2, 5, 7 ou 9 sur 10 (un visage par météo), le sommeil parmi 3 visages 8, 5 ou 2, et seuls les médicaments de tous les jours sont demandés (« Non » compte comme une prise oubliée). Chaque jour noté ainsi porte une marque, gardée dans la sauvegarde. Le rapport dit combien de jours de la période ont été notés en version simple, des valeurs moins fines qu'une échelle de 0 à 10. L'export CSV gagne la colonne `simple`. Les écrans viendront ensuite.
+
 ## [0.25.0] - 2026-12-11
 
 ### Ajouté

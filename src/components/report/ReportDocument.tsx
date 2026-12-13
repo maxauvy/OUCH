@@ -2,6 +2,7 @@ import { createContext, createElement, isValidElement, useContext, useLayoutEffe
 import { IconActivityHeartbeat, IconBodyScan, IconBook2, IconBulb, IconCalendar, IconCalendarWeek, IconChartDots, IconChartLine, IconClipboardCheck, IconCloudStorm, IconHeart, IconHeartbeat, IconInfoCircle, IconLeaf, IconListCheck, IconListDetails, IconMessageQuestion, IconMoodSmile, IconMoon, IconNotes, IconPill, IconRuler2, IconStretching, IconSun, IconSunrise, type Icon as TablerIcon } from '@tabler/icons-react'
 import { periodDayOf } from '../../lib/periodDay'
 import { lateCount } from '../../lib/lateEntries'
+import { simpleDayCount } from '../../lib/simpleVersion'
 import { dayMix, type MixDirection } from '../../lib/dayMix'
 import { timelineItems, type TimelineItem } from '../../lib/trendsTimeline'
 import { treatmentEvents } from '../../lib/treatmentEvents'
@@ -316,6 +317,7 @@ function gpPages(d: ReportData): Block[][] {
           <p>{f.t.methodGp}</p>
           <Contributors d={d} plain />
           <LateEntries d={d} plain />
+          <SimpleDays d={d} plain />
           <RestDays d={d} plain />
           <p>{f.t.trendNote}</p>
         </div>
@@ -589,6 +591,7 @@ function painClinicLayout(d: ReportData): { pages: Block[][]; labels: string[] }
     <Completeness d={d} />,
     <Contributors d={d} />,
     <LateEntries d={d} />,
+    <SimpleDays d={d} />,
     <RestDays d={d} />,
     <PartsToc parts={parts.map((part, i) => ({ id: `part-${i + 1}`, n: i + 1, title: part.title, hint: part.hint }))} f={f} />,
   ]
@@ -1250,6 +1253,15 @@ function LateEntries({ d, plain }: { d: ReportData; plain?: boolean }) {
   const late = lateCount(current)
   if (late === 0) return null
   const text = f.format(f.t.lateEntries, { total: current.length, late })
+  return plain ? <p>{text}</p> : <p className="r-small">{text}</p>
+}
+
+/** How many days of the period were noted in the « Version simple », whose values are coarser; nothing when none. */
+function SimpleDays({ d, plain }: { d: ReportData; plain?: boolean }) {
+  const { f, current } = d
+  const n = simpleDayCount(current)
+  if (n === 0) return null
+  const text = f.format(f.t.simpleDays, { total: current.length, n })
   return plain ? <p>{text}</p> : <p className="r-small">{text}</p>
 }
 

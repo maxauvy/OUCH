@@ -252,6 +252,7 @@ export function sanitizeEntry(raw: unknown, now = Date.now()): LegacyDailyEntry 
       return list.length ? list : undefined
     })(),
     restDay: raw.restDay === true ? true : undefined,
+    simple: raw.simple === true ? (true as const) : undefined,
     sensorySensitivity: num(raw.sensorySensitivity, 0, 10),
     painWords: (() => {
       const words = cleanPainWords(raw.painWords)

@@ -210,6 +210,9 @@ export interface DailyEntry {
   contributors?: FlareFactor[]
   /** The person chose to take this day gently ("journée tranquille"): the day's form is lighter and nothing is suggested. Only ever true; a declaration, no algorithm reads it, and the report counts these days. */
   restDay?: boolean
+  /** Noted in the « Version simple »: the pain picked among five faces (0, 2, 5, 7 or 9) and the sleep among three (8, 5 or 2), see
+   * lib/simpleVersion.ts. Only ever true; the report says how many days were noted this way, as their values are coarser. */
+  simple?: true
   /** 0–10, not validated: sensitivity to noise, light, smells, touch. Asked as a slider until v0.11, now replaced by `sensoryStimuli`; kept so that earlier days still read. */
   sensorySensitivity?: number
   /** The stimuli that bothered on the day. An empty list is an answer (none), unlike a day left blank. */

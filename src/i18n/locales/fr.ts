@@ -1489,6 +1489,8 @@ const fr: Translations = {
     completeness: 'Complétude par dimension, sur les jours renseignés : {{list}}.',
     lateEntries:
       'Saisie : sur {{total}} jours renseignés, {{late}} {{late:a été noté|ont été notés}} deux jours ou plus après le jour concerné, où le rappel est moins fiable.',
+    simpleDays:
+      'Version simple : sur {{total}} jours renseignés, {{n}} {{n:a été noté|ont été notés}} avec 5 visages pour la douleur (enregistrés 0, 2, 5, 7 ou 9 sur 10) et 3 pour le sommeil (8, 5 ou 2). Ces valeurs sont moins fines qu’une échelle de 0 à 10.',
     contributors: 'Selon le patient, ce qui a pu peser sur certains jours : {{list}}.',
     contributorDays: '{{label}} {{n}} {{n:jour|jours}}',
     restDays: 'Le patient a choisi {{n}} {{n:journée tranquille|journées tranquilles}} sur la période, des jours qu’il a voulu vivre plus doucement.',

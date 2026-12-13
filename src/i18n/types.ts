@@ -1283,6 +1283,8 @@ export interface Translations {
     completeness: string
     /** `{{late}}` days written two days or more after, out of `{{total}}` logged days */
     lateEntries: string
+    /** `{{n}}` days noted in the « Version simple » (five faces for the pain, three for the sleep), out of `{{total}}` logged days */
+    simpleDays: string
     /** `{{list}}`: the labels the patient noted on days, each as `contributorDays` */
     contributors: string
     /** `{{label}}` (lower case), `{{n}}` days */
