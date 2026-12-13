@@ -3624,6 +3624,11 @@ export interface Translations {
     leaveBody: string
     leaveConfirm: string
     leaveCancel: string
+    /** The `?version=simple` link opened in an app already set up. */
+    offerTitle: string
+    offerBody: string
+    offerConfirm: string
+    offerCancel: string
     tabDoctor: string
     doctorTitle: string
     doctorBody: string

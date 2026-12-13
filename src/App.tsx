@@ -16,6 +16,8 @@ import type { SoulagerView } from './pages/SoulagerPage'
 import { fromDoctor, launchTarget, simpleLink } from './lib/launchTarget'
 import { SimpleToday } from './components/simple/SimpleToday'
 import { SimpleDoctor } from './components/simple/SimpleDoctor'
+import { SimpleOffer } from './components/simple/SimpleOffer'
+import { simpleOnPatch } from './lib/simpleVersion'
 import { DemoTag } from './components/demo/DemoTag'
 import { UpdatedPill } from './components/layout/UpdatedPill'
 import { IS_DEMO } from './lib/demoMode'
@@ -123,6 +125,10 @@ function AppShell() {
   // « Version simple »: the day's page asks its questions one per screen, without the tab bar until they are answered; two tabs then.
   const simple = !!settings.simpleVersion
   const [answering, setAnswering] = useState(false)
+  // The `?version=simple` link opened in an app already set up asks before switching. Decided once, on the first render with the stored
+  // settings (a setup done through the link afterwards is not asked again); never in the demo, nor when the simple version is already on.
+  const [simpleOffer, setSimpleOffer] = useState<'pending' | 'open' | 'done'>(bySimpleLink ? 'pending' : 'done')
+  if (simpleOffer === 'pending' && settingsLoaded) setSimpleOffer(settings.onboardingDone && !simple && !IS_DEMO ? 'open' : 'done')
   // The simple version has no Journal tab: turned on from the settings while it was open, the day's page takes its place.
   if (simple && tab === 'journal') setTabOnly('today')
   const todayEntry = useTodayEntry()
@@ -196,7 +202,7 @@ function AppShell() {
   }, [settings.onboardingDone, hasEntry])
 
   // One unread item opens on its own, once per launch, after the setup and the tour, never on a quiet day nor in the demo.
-  const autoNews = allEntries && settingsLoaded && settings.onboardingDone && !tourOpen && !IS_DEMO && !simple && !newsAutoDone ? newsToOpen(newsState, quiet) : null
+  const autoNews = allEntries && settingsLoaded && settings.onboardingDone && !tourOpen && !IS_DEMO && !simple && simpleOffer !== 'open' && simpleOffer !== 'pending' && !newsAutoDone ? newsToOpen(newsState, quiet) : null
   // Adjusted during render (React's pattern for state that follows other state): no effect, no extra paint without it.
   if (autoNews) {
     setNewsAutoDone(true)
@@ -377,6 +383,16 @@ function AppShell() {
           })
         }
       />}
+      {simpleOffer === 'open' && (
+        <SimpleOffer
+          onYes={() => {
+            setSimpleOffer('done')
+            setTab('today')
+            void updateSettings(simpleOnPatch(settings.enabledFactors))
+          }}
+          onNo={() => setSimpleOffer('done')}
+        />
+      )}
       {newsOpen && (
         <NewsSheet
           items={newsItems(newsState)}
