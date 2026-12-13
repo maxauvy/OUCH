@@ -10,6 +10,7 @@ import { useSettings } from '../../hooks/useSettings'
 import { useMedications } from '../../hooks/useMedications'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { radioGroupProps, radioProps } from '../../lib/a11y'
+import { setupPace, type ToolsPace } from '../../lib/toolsPace'
 import { formatIllnessList } from '../../lib/illnessNames'
 import { newConsultation } from '../../lib/consultation'
 import { format, getTranslations, LANGUAGES, useLanguage, useLocale, useTranslation } from '../../i18n'
@@ -101,6 +102,12 @@ export function SetupWizard({
     setStep(next)
   }
   const isLast = step === 'done'
+  // The pace of the tools is kept as shown at the end (« Doucement » unless changed), before the setup closes: two writes at once
+  // would each start from the same settings and the second would undo the first.
+  const finish = async () => {
+    if (!settings.toolsPace) await updateSettings({ toolsPace: setupPace(settings, firstPass) })
+    onDone()
+  }
 
   const progress = format(t.setup.progress, { n: index + 1, total: steps.length })
   // Focus lands on the title at each step, so the step number is read with it.
@@ -232,7 +239,7 @@ export function SetupWizard({
           )}
 
 
-          {step === 'done' && <DoneStep heading={heading(t.setup.doneTitle)} />}
+          {step === 'done' && <DoneStep heading={heading(t.setup.doneTitle)} firstPass={firstPass} />}
 
           {step === 'restore' && (
             <RestoreStepView
@@ -270,7 +277,7 @@ export function SetupWizard({
             )}
             <button
               type="button"
-              onClick={isLast ? onDone : () => go(1)}
+              onClick={isLast ? () => void finish() : () => go(1)}
               className="btn-primary flex-1"
             >
               {step === 'welcome' ? t.setup.begin : isLast ? (hasEntries ? t.setup.finishRerun : t.setup.finish) : t.setup.next}
@@ -463,7 +470,7 @@ function IllnessStep({ heading }: { heading: ReactNode }) {
   )
 }
 
-function DoneStep({ heading }: { heading: ReactNode }) {
+function DoneStep({ heading, firstPass }: { heading: ReactNode; firstPass: boolean }) {
   const t = useTranslation()
   const settings = useSettings()
   const earlyAccess = useEarlyAccess()
@@ -518,6 +525,7 @@ function DoneStep({ heading }: { heading: ReactNode }) {
           ))}
         </ul>
       </Card>
+      <PaceChoice firstPass={firstPass} />
       <InstallFold />
       <Card>
         <div className="flex flex-col gap-4">
@@ -529,6 +537,49 @@ function DoneStep({ heading }: { heading: ReactNode }) {
         <InfoRow icon={IconMicroscope} title={t.setup.sourcesTitle} body={t.setup.sourcesBody} />
       </Card>
     </>
+  )
+}
+
+/** « Comment veux-tu commencer ? »: OUCH's tools day by day (pre-selected on a first setup) or all at once. Changed later in Réglages. */
+function PaceChoice({ firstPass }: { firstPass: boolean }) {
+  const t = useTranslation().tools
+  const settings = useSettings()
+  const pace = setupPace(settings, firstPass)
+  const options: { value: ToolsPace; title: string; hint: string }[] = [
+    { value: 'gradual', title: t.setupGradual, hint: t.setupGradualHint },
+    { value: 'all', title: t.setupAll, hint: t.setupAllHint },
+  ]
+  return (
+    <Card>
+      <h2 className="text-body font-semibold mb-3">{t.setupTitle}</h2>
+      <div {...radioGroupProps(t.setupTitle)} className="flex flex-col gap-2">
+        {options.map((o) => {
+          const on = pace === o.value
+          return (
+            <button
+              key={o.value}
+              type="button"
+              {...radioProps(on)}
+              onClick={() => void updateSettings({ toolsPace: o.value })}
+              className="flex items-center gap-3 rounded-2xl px-4 py-3 text-left min-h-11"
+              style={{ background: on ? 'var(--color-brand-soft)' : 'transparent', boxShadow: on ? 'inset 0 0 0 2px var(--color-brand)' : 'inset 0 0 0 1px var(--color-input-ring)' }}
+            >
+              <span
+                className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full"
+                style={{ boxShadow: on ? 'inset 0 0 0 6px var(--color-brand)' : 'inset 0 0 0 1.5px var(--color-control-off)' }}
+                aria-hidden
+              />
+              <span className="flex flex-col">
+                <span className="text-control font-semibold">{o.title}</span>
+                <span className="text-caption" style={{ color: 'var(--color-ink-muted)' }}>
+                  {o.hint}
+                </span>
+              </span>
+            </button>
+          )
+        })}
+      </div>
+    </Card>
   )
 }
 

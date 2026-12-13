@@ -3575,6 +3575,31 @@ export interface Translations {
     trayRemove: string
   }
   /** « Version simple »: three questions a day, one per screen, with pictures (see lib/simpleVersion.ts). Short sentences, everyday words, one idea each. */
+  /** « Ce qu'OUCH peut faire d'autre » and the pace of its tools (lib/toolsPace.ts). */
+  tools: {
+    title: string
+    intro: string
+    groups: Record<'understand' | 'note' | 'care' | 'close', string>
+    items: Record<'leads' | 'medications' | 'zones' | 'cycle' | 'physio' | 'kids' | 'month' | 'report' | 'mdph' | 'breath', { title: string; text: string }>
+    /** Where a tool always there is found. */
+    where: Record<'month' | 'report' | 'mdph' | 'breath', string>
+    try: string
+    tryLabel: string
+    on: string
+    close: string
+    settingTitle: string
+    paceLabel: string
+    paceGradual: string
+    paceAll: string
+    paceGradualHint: string
+    paceAllHint: string
+    open: string
+    setupTitle: string
+    setupGradual: string
+    setupGradualHint: string
+    setupAll: string
+    setupAllHint: string
+  }
   simple: {
     listen: string
     stopListening: string
