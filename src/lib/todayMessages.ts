@@ -31,6 +31,7 @@ import type { BeforeGoodDaysRow } from './beforeGoodDays.ts'
 import { daysBetween, shiftISO } from './dates.ts'
 import { firstStepKey, type FirstStep } from './firstSteps.ts'
 import { FIRST_WEEK_KEY, type FirstWeek } from './firstWeek.ts'
+import { TOOL_UNLOCKS, toolKey, type PacedTool } from './toolsPace.ts'
 
 /** A flare is still worth a word of recognition this many days after its last day. */
 export const CALM_DAYS = 7
@@ -49,6 +50,8 @@ export interface MessageLater {
   count: number
   /** Acted on: it does not come back. */
   done?: boolean
+  /** The day it was acted on, when it matters (a paced tool: the next one waits a week). */
+  on?: string
 }
 export type MessageLaterMap = Record<string, MessageLater>
 
@@ -69,6 +72,8 @@ export type TodayMessage =
   | { kind: 'month'; key: string; summary: MonthSummary }
   | { kind: 'trial'; key: 'trial'; trial: LeadTrial }
   | { kind: 'goodDay'; key: string; line: BeforeGoodDaysRow }
+  /** « Doucement »: a tool OUCH brings now that the journal is ready for it (lib/toolsPace.ts), one a week at most. */
+  | { kind: 'tool'; key: string; tool: PacedTool }
 
 export interface TodayMessages {
   /** In the order the sheet lists them. */
@@ -119,6 +124,8 @@ export interface TodayMessagesInput {
   activity?: ActivityIllness[]
   /** Today is the first good day of a row and something stands out before such days (`goodDayHint`): a soft word, at most once a week. */
   goodDay?: BeforeGoodDaysRow | null
+  /** « Doucement »: the tool due today (`dueTool`), if any. */
+  tool?: PacedTool | null
   /** The trial under way, or just over and waiting to be closed. */
   trial: LeadTrial | undefined
 }
@@ -142,7 +149,7 @@ export function recentReturn(episodes: readonly FlareEpisode[], today: string): 
 }
 
 export function todayMessages(input: TodayMessagesInput): TodayMessages {
-  const { today, quiet, later, allow, leads, leadChoices, tried, weekly, invite, calm, month, rest, yesterday, reminder, newJournal, firstSteps, firstWeek, weather, regularity, activity, goodDay, trial } = input
+  const { today, quiet, later, allow, leads, leadChoices, tried, weekly, invite, calm, month, rest, yesterday, reminder, newJournal, firstSteps, firstWeek, weather, regularity, activity, goodDay, trial, tool } = input
   // A drawn trial has its own place on the day's page (a line under the title, its card in the form): it is not in this list.
   if (quiet) return { items: [], count: 0, quiet: true }
   const waiting = (key: string) => !isAway(later?.[key], today)
@@ -157,6 +164,7 @@ export function todayMessages(input: TodayMessagesInput): TodayMessages {
   if (step) items.push({ kind: 'firstStep', key: firstStepKey(step), step })
   // Something given back, not a step: it does not wait for the steps.
   if (firstWeek && waiting(FIRST_WEEK_KEY)) items.push({ kind: 'firstWeek', key: FIRST_WEEK_KEY, week: firstWeek })
+  if (tool && waiting(toolKey(tool))) items.push({ kind: 'tool', key: toolKey(tool), tool })
   if (allow.rest && rest && waiting(`rest:${today}`)) items.push({ kind: 'rest', key: `rest:${today}` })
   if (allow.weather && weather && waiting(`weather:${today}`)) items.push({ kind: 'weather', key: `weather:${today}`, reading: weather })
   const regularityKey = regularity ? `regularity:${regularity.medicationId}:${regularity.last}` : ''
@@ -188,14 +196,16 @@ export function todayMessages(input: TodayMessagesInput): TodayMessages {
 /** What a journal begun « Doucement » is brought on its day's page (lib/toolsPace.ts): the steps of a new journal and the soft words,
  * not the readings of the notes (leads, the Sunday sentence, the month, tomorrow's weather, regularity, activity, good days) nor the
  * invitation to follow more: those come later, one at a time, when the journal is ready for them. */
-export const GRADUAL_KINDS: readonly TodayMessage['kind'][] = ['yesterday', 'reminder', 'firstStep', 'firstWeek', 'rest', 'calm']
+export const GRADUAL_KINDS: readonly TodayMessage['kind'][] = ['yesterday', 'reminder', 'firstStep', 'firstWeek', 'tool', 'rest', 'calm']
 
-/** The day's list for the pace of the journal: unchanged for 'all'; for 'gradual', only GRADUAL_KINDS and one of them at a time (the
+/** The day's list for the pace of the journal: unchanged for 'all'; for 'gradual', only GRADUAL_KINDS, plus what the tools already
+ * brought let through (`TOOL_UNLOCKS`: « Ce qui semble t'aider » lets the readings of the notes in), and one of them at a time (the
  * first, in the list's order), so the line under the title never says more than « 1 petite chose ». A trial's week stays: it is a state. */
-export function pacedMessages(messages: TodayMessages, pace: 'gradual' | 'all'): TodayMessages {
+export function pacedMessages(messages: TodayMessages, pace: 'gradual' | 'all', reached: readonly PacedTool[] = []): TodayMessages {
   if (pace === 'all' || messages.quiet) return messages
+  const allowed = new Set<TodayMessage['kind']>([...GRADUAL_KINDS, ...reached.flatMap((t) => TOOL_UNLOCKS[t])])
   const counted = messages.items.slice(0, messages.count)
-  const first = counted.find((m) => GRADUAL_KINDS.includes(m.kind))
+  const first = counted.find((m) => allowed.has(m.kind))
   const items = [...(first ? [first] : []), ...messages.items.slice(messages.count)]
   return { items, count: first ? 1 : 0 }
 }
@@ -214,7 +224,7 @@ export function postpone(later: MessageLaterMap | undefined, key: string, today:
 }
 
 /** The person acted on it: it does not come back. */
-export function markDone(later: MessageLaterMap | undefined, key: string): MessageLaterMap {
+export function markDone(later: MessageLaterMap | undefined, key: string, on?: string): MessageLaterMap {
   const { [key]: previous, ...others } = later ?? {}
-  return capped({ ...others, [key]: { count: previous?.count ?? 0, done: true } })
+  return capped({ ...others, [key]: { count: previous?.count ?? 0, done: true, ...(on ? { on } : {}) } })
 }

@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { format as formatDate } from 'date-fns'
-import { IconAdjustmentsHorizontal, IconBell, IconCalendarEvent, IconCloudRain, IconCalendarMonth, IconCalendarWeek, IconBarbell, IconChartLine, IconLeaf, IconPill, IconSparkles, IconSun, IconWind, type Icon } from '@tabler/icons-react'
+import { IconAdjustmentsHorizontal, IconBell, IconBulb, IconCloud, IconFileText, IconCalendarEvent, IconCloudRain, IconCalendarMonth, IconCalendarWeek, IconBarbell, IconChartLine, IconLeaf, IconPill, IconSparkles, IconSun, IconWind, type Icon } from '@tabler/icons-react'
 import { updateSettings } from '../../db'
 import type { LoggedEntry, Settings } from '../../db/types'
 import { useLeadList } from '../../hooks/useLeadList'
@@ -376,6 +376,34 @@ export function TodayList({
               )}
               {s.back && <li>{format(s.back.flares === 1 ? lh.monthBackOne : lh.monthBack, { flares: s.back.flares, days: s.back.days }, language)}</li>}
             </ul>
+          </ListCard>
+        )
+      }
+      case 'tool': {
+        // « Doucement »: a tool brought now that the journal is ready for it. Taking it lets it in for good (`reachedTools`).
+        const p = t.tools.paced
+        const item = p.items[m.tool]
+        return (
+          <ListCard
+            key={m.key}
+            icon={m.tool === 'share' ? IconCloud : m.tool === 'leads' ? IconBulb : IconFileText}
+            label={p.label}
+            actions={[
+              {
+                label: item.do,
+                primary: true,
+                onClick: () => {
+                  setLater((later) => markDone(later, m.key, today))
+                  setOpen(false)
+                  if (m.tool === 'leads') onGoToTab('journal')
+                  if (m.tool === 'report') onGoToTab('consultation')
+                },
+              },
+              { label: p.later, onClick: () => later(m.key) },
+            ]}
+          >
+            <p className="text-body font-semibold mt-0.5">{item.name}</p>
+            <p className="text-body mt-0.5">{item.text}</p>
           </ListCard>
         )
       }

@@ -3761,6 +3761,7 @@ const fr: Translations = {
       mdph: { title: 'Ton dossier MDPH', text: 'Les phrases et les chiffres pour ta demande.' },
       physio: { title: 'Tes séances de kiné', text: 'Tes exercices à la maison, et un bilan pour ton kiné.' },
       kids: { title: 'Une page pour les enfants', text: 'Des mots simples pour leur parler de ta douleur.' },
+      share: { title: 'Montrer ta météo à un proche', text: 'Une image de ta journée, à envoyer à quelqu’un de proche, sans rien avoir à expliquer.' },
     },
     where: { month: 'Dans Journal', breath: 'Dans Soulager', report: 'Dans Consultations', mdph: 'Dans Consultations' },
     try: 'Essayer',
@@ -3779,6 +3780,34 @@ const fr: Translations = {
     setupGradualHint: 'OUCH te montre ses outils au fil des jours.',
     setupAll: 'Tout de suite',
     setupAllHint: 'Tous les outils dès maintenant.',
+    paced: {
+      label: 'Nouveau pour toi',
+      later: 'Plus tard',
+      items: {
+        share: {
+          name: 'Envoyer ta météo à un proche',
+          text: 'Ton carnet a 10 jours. Tu peux montrer ta météo du jour à quelqu’un de proche, sans rien avoir à expliquer. Une tuile « Partager » apparaît en bas de l’écran du jour.',
+          do: 'Oui, montre-la',
+        },
+        leads: {
+          name: 'Ce qui semble t’aider',
+          text: 'Ton carnet a trois semaines. OUCH peut maintenant regarder ce qui va avec tes meilleurs jours, et te le dire ici de temps en temps.',
+          do: 'Voir ce qui semble m’aider',
+        },
+        report: {
+          name: 'Un rapport pour ton rendez-vous',
+          text: 'Ton rendez-vous approche. OUCH peut préparer tes dernières semaines en quelques pages, à montrer à ton médecin.',
+          do: 'Préparer mon rapport',
+        },
+      },
+      nextTitle: 'Ce qui vient ensuite',
+      nextIntro: 'OUCH t’en montre un peu plus quand ton carnet est prêt. Jamais plus d’une chose par semaine.',
+      taken: 'Déjà là',
+      now: 'Proposé aujourd’hui',
+      daysLeft: 'Encore {{n}} {{n:jour|jours}} de notes',
+      appointment: 'Avant ton prochain rendez-vous',
+      soon: 'Bientôt',
+    },
   },
   simple: {
     listen: 'Écouter',

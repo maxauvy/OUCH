@@ -30,7 +30,7 @@ import { PhysioResultShort } from '../components/physio/PhysioResultCard'
 import { physioTherapist, resultFresh, seriesGoals, seriesResult } from '../lib/physio'
 import { usePhysio } from '../hooks/usePhysio'
 import { ToolsSheet } from '../components/settings/ToolsSheet'
-import { toolsPace } from '../lib/toolsPace'
+import { shareShown, toolsPace } from '../lib/toolsPace'
 
 export function TodayPage({
   onGoToBackup,
@@ -109,7 +109,8 @@ export function TodayPage({
   // ton kiné » (not on a hard day: the line then says the result is ready and opens it there).
   const result = physio && allEntries && settings.physioSeries ? seriesResult({ allEntries, past: settings.pastConsultations, series: settings.physioSeries, today }) : null
   const showResult = !!result && !!settings.physioSeries && resultFresh(settings.physioSeries, result.end, today) && !messages?.quiet
-  const canShareWeather = !!entry && hasPain(entry)
+  // « Doucement »: the weather tile waits until sharing was brought and taken (or a share is already set up).
+  const canShareWeather = !!entry && hasPain(entry) && shareShown(settings)
   // The daily image went to Dropbox on its own today: the tile says when.
   const autoSentAt = settings.weatherShare?.sentAt
   const autoSentToday = autoSentAt !== undefined && todayISO(new Date(autoSentAt)) === today

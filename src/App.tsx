@@ -18,7 +18,7 @@ import { SimpleToday } from './components/simple/SimpleToday'
 import { SimpleDoctor } from './components/simple/SimpleDoctor'
 import { SimpleOffer } from './components/simple/SimpleOffer'
 import { simpleOnPatch } from './lib/simpleVersion'
-import { toolsPace } from './lib/toolsPace'
+import { reachedTools, toolsPace } from './lib/toolsPace'
 import { DemoTag } from './components/demo/DemoTag'
 import { UpdatedPill } from './components/layout/UpdatedPill'
 import { IS_DEMO } from './lib/demoMode'
@@ -372,8 +372,8 @@ function AppShell() {
         simple={simple}
         active={tab}
         tag={IS_DEMO && !tourOpen ? <DemoTag /> : undefined}
-        // « Doucement »: no dot for a new lead either; the readings of the notes come later, one at a time.
-        badged={tab !== 'journal' && !gradual && trendsDot({ shown: leadList?.shown ?? [], seen: settings.leadsSeen, enabled: settings.suggestionsEnabled, announced }) ? ['journal'] : []}
+        // « Doucement »: no dot for a new lead until « Ce qui semble t'aider » was taken.
+        badged={tab !== 'journal' && (!gradual || reachedTools(settings.leadsSeen?.later).includes('leads')) && trendsDot({ shown: leadList?.shown ?? [], seen: settings.leadsSeen, enabled: settings.suggestionsEnabled, announced }) ? ['journal'] : []}
         onChange={(next) =>
           withPageFade(() => {
             setBackupRequested(false)

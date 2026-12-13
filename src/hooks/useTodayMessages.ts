@@ -17,7 +17,7 @@ import { ongoingMarked } from '../lib/markedFlares'
 import { bigDayBefore } from '../lib/pacing'
 import { missedYesterday } from '../lib/yesterdayEntry'
 import { pacedMessages, recentReturn, todayMessages, type TodayMessages } from '../lib/todayMessages'
-import { toolsPace } from '../lib/toolsPace'
+import { dueTool, reachedTools, toolsPace } from '../lib/toolsPace'
 import { weeklyFinding } from '../lib/weeklySentence'
 import { useFlares } from './useFlares'
 import { useLeadList } from './useLeadList'
@@ -91,7 +91,8 @@ export function useTodayMessages(): TodayMessages | null {
       firstWeek: IS_DEMO ? null : firstWeek(logged, today),
       goodDay: goodDayHint(logged, flareDaySet(flares?.detectable ? flares.episodes : []), today),
       trial: settings.leadTrial,
+      tool: IS_DEMO ? null : dueTool({ pace: toolsPace(settings), loggedDays: logged.length, today, later: settings.leadsSeen?.later, appointment: settings.consultation?.date }),
     })
-    return pacedMessages(messages, toolsPace(settings))
+    return pacedMessages(messages, toolsPace(settings), reachedTools(settings.leadsSeen?.later))
   }, [logged, allEntries, leadList, settings, earlyAccess, today, flares, forecastOn, medications])
 }

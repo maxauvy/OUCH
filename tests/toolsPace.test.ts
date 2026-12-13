@@ -2,12 +2,12 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { DEFAULT_SETTINGS, type Settings } from '../src/db/types.ts'
 import { sanitizeSettings } from '../src/lib/backupSanitize.ts'
-import { GRADUAL_KINDS, pacedMessages, type TodayMessage, type TodayMessages } from '../src/lib/todayMessages.ts'
-import { PLACE_TOOLS, SWITCH_TOOLS, TOOL_GROUPS, setupPace, toolsByGroup, toolsPace } from '../src/lib/toolsPace.ts'
+import { GRADUAL_KINDS, markDone, pacedMessages, postpone, type TodayMessage, type TodayMessages } from '../src/lib/todayMessages.ts'
+import { LEADS_FROM_DAYS, PACE_GAP_DAYS, PLACE_TOOLS, SHARE_FROM_DAYS, SWITCH_TOOLS, TOOL_GROUPS, dueTool, reachedTools, setupPace, toolSteps, toolsByGroup, toolsPace } from '../src/lib/toolsPace.ts'
 import en from '../src/i18n/locales/en.ts'
 import fr from '../src/i18n/locales/fr.ts'
 
-const base: Settings = { ...DEFAULT_SETTINGS, enabledFactors: ['fatigue'], suggestionsEnabled: false, cycleTrackingEnabled: false, kidsTabEnabled: false, physioTracking: false }
+const base: Settings = { ...DEFAULT_SETTINGS, toolsPace: 'gradual', enabledFactors: ['fatigue'], suggestionsEnabled: false, cycleTrackingEnabled: false, kidsTabEnabled: false, physioTracking: false }
 
 test('a journal without a pace shows everything, as it did before the choice existed', () => {
   assert.equal(toolsPace({}), 'all')
@@ -74,6 +74,58 @@ test('« Doucement »: the day brings the soft words and first steps only, one a
 })
 
 test('every kind « Doucement » keeps is a kind the day can bring', () => {
-  for (const k of GRADUAL_KINDS) assert.ok(['yesterday', 'reminder', 'firstStep', 'firstWeek', 'rest', 'calm'].includes(k))
+  for (const k of GRADUAL_KINDS) assert.ok(['yesterday', 'reminder', 'firstStep', 'firstWeek', 'tool', 'rest', 'calm'].includes(k))
   assert.ok(!GRADUAL_KINDS.includes('lead') && !GRADUAL_KINDS.includes('invite'))
+})
+
+const T = '2026-12-13'
+const gradual = (o: Partial<Parameters<typeof dueTool>[0]> = {}) => dueTool({ pace: 'gradual', loggedDays: 0, today: T, later: undefined, ...o })
+
+test('« Doucement » brings sharing after 10 days, what helps after 21, the report before an appointment; « Tous maintenant » nothing', () => {
+  assert.equal(gradual({ loggedDays: SHARE_FROM_DAYS - 1 }), null)
+  assert.equal(gradual({ loggedDays: SHARE_FROM_DAYS }), 'share')
+  assert.equal(dueTool({ pace: 'all', loggedDays: 30, today: T, later: undefined }), null)
+  // Sharing taken more than a week ago: what helps comes once the journal has 21 days.
+  const shared = markDone(undefined, 'tool:share', '2026-12-01')
+  assert.equal(gradual({ loggedDays: LEADS_FROM_DAYS - 1, later: shared }), null)
+  assert.equal(gradual({ loggedDays: LEADS_FROM_DAYS, later: shared }), 'leads')
+  // An appointment in 10 days comes first; one in 20 days, or past, does not.
+  assert.equal(gradual({ loggedDays: 3, appointment: '2026-12-23' }), 'report')
+  assert.equal(gradual({ loggedDays: 3, appointment: '2027-01-02' }), null)
+  assert.equal(gradual({ loggedDays: 3, appointment: '2026-12-12' }), null)
+})
+
+test('never two in the same week, and « Plus tard » twice sets a tool aside for good', () => {
+  const justShared = markDone(undefined, 'tool:share', '2026-12-10')
+  assert.equal(gradual({ loggedDays: 30, later: justShared }), null)
+  assert.equal(gradual({ loggedDays: 30, later: justShared, today: `2026-12-${10 + PACE_GAP_DAYS}` }), 'leads')
+  const once = postpone(undefined, 'tool:share', '2026-12-10')
+  assert.equal(gradual({ loggedDays: 30, later: once }), null)
+  assert.equal(gradual({ loggedDays: 30, later: once, today: '2026-12-17' }), 'share')
+  const twice = postpone(once, 'tool:share', '2026-12-17')
+  assert.equal(gradual({ loggedDays: 30, later: twice, today: '2026-12-25' }), 'leads')
+})
+
+test('what helps, once taken, lets the readings of the notes back into the day, still one at a time', () => {
+  const all: TodayMessages = { items: [msg('lead', 'lead:a'), msg('weekly', 'weekly:x')], count: 2 }
+  assert.equal(pacedMessages(all, 'gradual').count, 0)
+  const taken = reachedTools(markDone(undefined, 'tool:leads', T))
+  assert.deepEqual(taken, ['leads'])
+  assert.deepEqual(pacedMessages(all, 'gradual', taken), { items: [msg('lead', 'lead:a')], count: 1 })
+})
+
+test('« Ce qui vient ensuite » says what is there, what is offered today and the days still to come', () => {
+  const later = markDone(undefined, 'tool:share', '2026-12-01')
+  assert.deepEqual(toolSteps({ loggedDays: 15, today: T, later, due: null }), [
+    { tool: 'share', state: 'taken' },
+    { tool: 'leads', state: 'waiting', daysLeft: LEADS_FROM_DAYS - 15 },
+    { tool: 'report', state: 'waiting' },
+  ])
+  assert.equal(toolSteps({ loggedDays: 25, today: T, later, due: 'leads' })[1]?.state, 'now')
+})
+
+test('a backup keeps the day a message was acted on', () => {
+  const seen = sanitizeSettings({ leadsSeen: { trends: [], declined: [], later: { 'tool:share': { count: 0, done: true, on: '2026-12-01' }, x: { count: 1, on: 'nope' } } } })?.leadsSeen?.later
+  assert.equal(seen?.['tool:share']?.on, '2026-12-01')
+  assert.equal(seen?.x?.on, undefined)
 })
