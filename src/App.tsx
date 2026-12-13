@@ -18,6 +18,7 @@ import { SimpleToday } from './components/simple/SimpleToday'
 import { SimpleDoctor } from './components/simple/SimpleDoctor'
 import { SimpleOffer } from './components/simple/SimpleOffer'
 import { simpleOnPatch } from './lib/simpleVersion'
+import { toolsPace } from './lib/toolsPace'
 import { DemoTag } from './components/demo/DemoTag'
 import { UpdatedPill } from './components/layout/UpdatedPill'
 import { IS_DEMO } from './lib/demoMode'
@@ -124,6 +125,8 @@ function AppShell() {
   const settingsLoaded = useSettingsLoaded()
   // « Version simple »: the day's page asks its questions one per screen, without the tab bar until they are answered; two tabs then.
   const simple = !!settings.simpleVersion
+  // A journal begun « Doucement »: no « Nouveautés » (what is new in OUCH is news to someone who knew it before), its day's page calmer.
+  const gradual = toolsPace(settings) === 'gradual'
   const [answering, setAnswering] = useState(false)
   // The `?version=simple` link opened in an app already set up asks before switching. Decided once, on the first render with the stored
   // settings (a setup done through the link afterwards is not asked again); never in the demo, nor when the simple version is already on.
@@ -202,7 +205,7 @@ function AppShell() {
   }, [settings.onboardingDone, hasEntry])
 
   // One unread item opens on its own, once per launch, after the setup and the tour, never on a quiet day nor in the demo.
-  const autoNews = allEntries && settingsLoaded && settings.onboardingDone && !tourOpen && !IS_DEMO && !simple && simpleOffer !== 'open' && simpleOffer !== 'pending' && !newsAutoDone ? newsToOpen(newsState, quiet) : null
+  const autoNews = allEntries && settingsLoaded && settings.onboardingDone && !tourOpen && !IS_DEMO && !simple && !gradual && simpleOffer !== 'open' && simpleOffer !== 'pending' && !newsAutoDone ? newsToOpen(newsState, quiet) : null
   // Adjusted during render (React's pattern for state that follows other state): no effect, no extra paint without it.
   if (autoNews) {
     setNewsAutoDone(true)
@@ -330,7 +333,7 @@ function AppShell() {
               setBackupRequested(false)
               setScreen('settings')
             }}
-            news={{ unread: quiet ? 0 : unread.length, onOpen: () => setNewsOpen(true) }}
+            news={gradual ? undefined : { unread: quiet ? 0 : unread.length, onOpen: () => setNewsOpen(true) }}
             messages={messages}
             onOpenPhysio={() => {
               setReportRequest(null)
@@ -369,7 +372,8 @@ function AppShell() {
         simple={simple}
         active={tab}
         tag={IS_DEMO && !tourOpen ? <DemoTag /> : undefined}
-        badged={tab !== 'journal' && trendsDot({ shown: leadList?.shown ?? [], seen: settings.leadsSeen, enabled: settings.suggestionsEnabled, announced }) ? ['journal'] : []}
+        // « Doucement »: no dot for a new lead either; the readings of the notes come later, one at a time.
+        badged={tab !== 'journal' && !gradual && trendsDot({ shown: leadList?.shown ?? [], seen: settings.leadsSeen, enabled: settings.suggestionsEnabled, announced }) ? ['journal'] : []}
         onChange={(next) =>
           withPageFade(() => {
             setBackupRequested(false)

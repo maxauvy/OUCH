@@ -29,6 +29,8 @@ import { PhysioHomeCheck } from '../components/physio/PhysioHomeCheck'
 import { PhysioResultShort } from '../components/physio/PhysioResultCard'
 import { physioTherapist, resultFresh, seriesGoals, seriesResult } from '../lib/physio'
 import { usePhysio } from '../hooks/usePhysio'
+import { ToolsSheet } from '../components/settings/ToolsSheet'
+import { toolsPace } from '../lib/toolsPace'
 
 export function TodayPage({
   onGoToBackup,
@@ -90,6 +92,9 @@ export function TodayPage({
     past: onYesterday,
   }
   const earlyAccess = useEarlyAccess()
+  // A journal begun « Doucement »: the way to the other tools is one quiet line at the bottom of the page.
+  const gradual = toolsPace(settings) === 'gradual'
+  const [toolsOpen, setToolsOpen] = useState(false)
 
   // What waits for the person is one quiet line under the title, which opens a
   // list (never during a flare: the soft word of the hard days stands alone).
@@ -181,6 +186,12 @@ export function TodayPage({
       {sharing && canShareWeather && entry && (
         <LazyShareSheet entry={entry} displayName={settings.displayName || undefined} notice={shareNotice} onClose={() => setSharing(false)} />
       )}
+      {gradual && (
+        <button type="button" onClick={() => setToolsOpen(true)} className="self-center min-h-11 px-2 text-caption underline underline-offset-4" style={{ color: 'var(--color-ink-muted)' }}>
+          {t.tools.title}
+        </button>
+      )}
+      {toolsOpen && <ToolsSheet onClose={() => setToolsOpen(false)} />}
       <Footer />
     </div>
   )
