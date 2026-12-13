@@ -5,7 +5,17 @@ import type { Medication } from '../src/db/types.ts'
 import { sanitizeEntry } from '../src/lib/backupSanitize.ts'
 import { levelForPainValue } from '../src/lib/painWeather.ts'
 import { painStats } from '../src/lib/report.ts'
+import { sanitizeSettings } from '../src/lib/backupSanitize.ts'
+import { simpleLink } from '../src/lib/launchTarget.ts'
 import {
+  WEATHER_BANDS,
+  byWeatherBand,
+  dailyMedication,
+  dayPageChoice,
+  dayPagePatch,
+  groupByWeather,
+  questionCount,
+  simpleOnPatch,
   PAIN_FACES,
   SLEEP_FACES,
   answerIntake,
@@ -105,4 +115,67 @@ test('a backup keeps the mark only when it is true', () => {
   assert.equal(sanitizeEntry({ ...base, simple: true })?.simple, true)
   for (const odd of [false, 'true', 1, null]) assert.equal(sanitizeEntry({ ...base, simple: odd })?.simple, undefined, String(odd))
   assert.equal('simple' in (sanitizeEntry(base) ?? {}), false)
+})
+
+test('a medication of the simple setup is taken every day from today, one dose per moment ticked', () => {
+  const m = dailyMedication({ id: 'x', name: '  Paracétamol ', moments: ['morning', 'evening', 'evening'], start: '2026-12-13', now: 5 })
+  assert.deepEqual(m, { id: 'x', name: 'Paracétamol', regimen: 'scheduled', periods: [{ start: '2026-12-13', perDay: 2 }], createdAt: 5, updatedAt: 5 })
+  assert.equal(dailyMedication({ id: 'y', name: 'A', moments: [], start: '2026-12-13', now: 0 }).periods[0]?.perDay, 1)
+  assert.deepEqual(
+    dailyMedications([m], '2026-12-13').map((d) => d.id),
+    ['x'],
+  )
+})
+
+test('the day asks the pain, one question per daily medication, and the sleep', () => {
+  assert.equal(questionCount(0), 2)
+  assert.equal(questionCount(1), 3)
+  assert.equal(questionCount(3), 5)
+})
+
+test('turning the simple version on follows the sleep, and touches nothing else', () => {
+  assert.deepEqual(simpleOnPatch(['fatigue']), { simpleVersion: true, enabledFactors: ['fatigue', 'sleep'] })
+  assert.deepEqual(simpleOnPatch(['sleep', 'mood']), { simpleVersion: true, enabledFactors: ['sleep', 'mood'] })
+})
+
+test('« L\'écran du jour » reads and writes the three choices', () => {
+  assert.equal(dayPageChoice({ simpleVersion: true, lightFormEnabled: true }), 'simple')
+  assert.equal(dayPageChoice({ lightFormEnabled: true }), 'light')
+  assert.equal(dayPageChoice({ simpleVersion: false, lightFormEnabled: false }), 'full')
+  assert.deepEqual(dayPagePatch('full', ['sleep']), { simpleVersion: false, lightFormEnabled: false })
+  assert.deepEqual(dayPagePatch('light', ['sleep']), { simpleVersion: false, lightFormEnabled: true })
+  assert.deepEqual(dayPagePatch('simple', ['mood']), { simpleVersion: true, enabledFactors: ['mood', 'sleep'] })
+})
+
+test('the 11 levels sum into the five weather bands, one per face', () => {
+  const dist = [0.1, 0.1, 0.05, 0.05, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1]
+  const bands = byWeatherBand(dist)
+  assert.equal(bands.length, WEATHER_BANDS.length)
+  assert.deepEqual(
+    bands.map((b) => Math.round(b * 100)),
+    [20, 10, 20, 20, 30],
+  )
+  // Each face's value lands in its own band.
+  const faces = Array.from({ length: 11 }, (_, level) => (PAIN_FACES as readonly number[]).filter((v) => v === level).length)
+  assert.deepEqual(byWeatherBand(faces), [1, 1, 1, 1, 1])
+})
+
+test('the chart is grouped by weather only when more than half the logged days were noted with the faces', () => {
+  assert.equal(groupByWeather([{ simple: true, painLevel: 2 }, { simple: true, painLevel: 5 }, { painLevel: 3 }]), true)
+  assert.equal(groupByWeather([{ simple: true, painLevel: 2 }, { painLevel: 3 }]), false)
+  assert.equal(groupByWeather([{ simple: true }, { simple: true }, { painLevel: 3 }]), false)
+  assert.equal(groupByWeather([]), false)
+})
+
+test('the link for the simple version is `?version=simple`, alone or with the doctor\'s word', () => {
+  assert.equal(simpleLink('?version=simple'), true)
+  assert.equal(simpleLink('?de=medecin&version=simple'), true)
+  assert.equal(simpleLink('?version=complete'), false)
+  assert.equal(simpleLink(''), false)
+})
+
+test('a backup keeps the simple version switch as a preference', () => {
+  assert.deepEqual(sanitizeSettings({ simpleVersion: true }), { simpleVersion: true })
+  assert.deepEqual(sanitizeSettings({ simpleVersion: false }), { simpleVersion: false })
+  assert.deepEqual(sanitizeSettings({ simpleVersion: 'yes' }), {})
 })

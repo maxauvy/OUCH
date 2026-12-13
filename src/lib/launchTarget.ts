@@ -11,6 +11,11 @@ export function fromDoctor(search: string): boolean {
   return new URLSearchParams(search).get('de') === 'medecin'
 }
 
+/** Opened from a link for the « Version simple » (`?version=simple`): the setup starts on its screens. */
+export function simpleLink(search: string): boolean {
+  return new URLSearchParams(search).get('version') === 'simple'
+}
+
 export function launchTarget(search: string): LaunchTarget | null {
   const go = new URLSearchParams(search).get('go')
   return go === 'souffler' || go === 'douleur' ? go : null

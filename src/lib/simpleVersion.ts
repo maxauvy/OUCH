@@ -5,7 +5,7 @@
 //
 // Imports carry a `.ts` extension so this file can be tested with plain Node.
 
-import type { DailyEntry, Medication, MedicationIntake } from '../db/types.ts'
+import type { DailyEntry, FactorKey, Medication, MedicationIntake, Settings } from '../db/types.ts'
 import { periodOn } from './medications.ts'
 import { levelForPainValue } from './painWeather.ts'
 
@@ -63,4 +63,69 @@ export function answerIntake(intakes: readonly MedicationIntake[] | undefined, m
 /** The days of a period noted in the simple version, among the days with a pain level: what the report says. */
 export function simpleDayCount(entries: readonly Pick<DailyEntry, 'simple' | 'painLevel'>[]): number {
   return entries.filter((e) => e.simple === true && e.painLevel !== undefined).length
+}
+
+/** The moments of the day a medication of the simple setup is taken; their number is its prescribed doses a day. */
+export const MOMENTS = ['morning', 'noon', 'evening'] as const
+export type Moment = (typeof MOMENTS)[number]
+
+/** A medication typed in the simple setup: taken every day from today, as many doses a day as moments ticked (one when none is). */
+export function dailyMedication(input: { id: string; name: string; moments: readonly Moment[]; start: string; now: number }): Medication {
+  return {
+    id: input.id,
+    name: input.name.trim(),
+    regimen: 'scheduled',
+    periods: [{ start: input.start, perDay: Math.max(1, new Set(input.moments).size) }],
+    createdAt: input.now,
+    updatedAt: input.now,
+  }
+}
+
+/** How many questions the day asks: the pain, one per daily medication, the sleep. */
+export function questionCount(dailyMeds: number): number {
+  return dailyMeds + 2
+}
+
+/**
+ * What turning the simple version on changes, on top of the switch: the sleep is followed, as it is one of the questions. Nothing else
+ * the person chose is touched (the simple day's page just does not show the suggestions or the card of the hard days), so turning it
+ * off gives the app back as it was.
+ */
+export function simpleOnPatch(enabledFactors: readonly FactorKey[]): Pick<Settings, 'simpleVersion' | 'enabledFactors'> {
+  return {
+    simpleVersion: true,
+    enabledFactors: enabledFactors.includes('sleep') ? [...enabledFactors] : [...enabledFactors, 'sleep'],
+  }
+}
+
+/** « L'écran du jour » in Réglages, one choice for what used to be the lighter form's switch: the full form, the lighter one on hard days,
+ * or the simple version. */
+export type DayPage = 'full' | 'light' | 'simple'
+
+export function dayPageChoice(settings: Pick<Settings, 'simpleVersion' | 'lightFormEnabled'>): DayPage {
+  return settings.simpleVersion ? 'simple' : settings.lightFormEnabled ? 'light' : 'full'
+}
+
+export function dayPagePatch(choice: DayPage, enabledFactors: readonly FactorKey[]): Partial<Settings> {
+  if (choice === 'simple') return simpleOnPatch(enabledFactors)
+  return { simpleVersion: false, lightFormEnabled: choice === 'light' }
+}
+
+/** The bands of the day's weather on the 0–10 scale (see `levelForPainValue`), as the report names them. */
+export const WEATHER_BANDS = ['0–1', '2–3', '4–5', '6–7', '8–10'] as const
+
+/** A day-by-level share (11 values, 0 to 10) summed into the five bands of the weather, one per face. */
+export function byWeatherBand(distribution: readonly number[]): number[] {
+  const bands = [0, 0, 0, 0, 0]
+  distribution.forEach((share, level) => {
+    bands[levelForPainValue(level) - 1] += share
+  })
+  return bands
+}
+
+/** The report's chart of the days by pain groups them by weather band when most days of the period were noted with the faces: an 11-point
+ * chart would show gaps where no face lands (1, 3, 4…). */
+export function groupByWeather(entries: readonly Pick<DailyEntry, 'simple' | 'painLevel'>[]): boolean {
+  const logged = entries.filter((e) => e.painLevel !== undefined).length
+  return logged > 0 && simpleDayCount(entries) * 2 > logged
 }

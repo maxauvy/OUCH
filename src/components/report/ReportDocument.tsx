@@ -2,7 +2,7 @@ import { createContext, createElement, isValidElement, useContext, useLayoutEffe
 import { IconActivityHeartbeat, IconBodyScan, IconBook2, IconBulb, IconCalendar, IconCalendarWeek, IconChartDots, IconChartLine, IconClipboardCheck, IconCloudStorm, IconHeart, IconHeartbeat, IconInfoCircle, IconLeaf, IconListCheck, IconListDetails, IconMessageQuestion, IconMoodSmile, IconMoon, IconNotes, IconPill, IconRuler2, IconStretching, IconSun, IconSunrise, type Icon as TablerIcon } from '@tabler/icons-react'
 import { periodDayOf } from '../../lib/periodDay'
 import { lateCount } from '../../lib/lateEntries'
-import { simpleDayCount } from '../../lib/simpleVersion'
+import { WEATHER_BANDS, byWeatherBand, groupByWeather, simpleDayCount } from '../../lib/simpleVersion'
 import { dayMix, type MixDirection } from '../../lib/dayMix'
 import { timelineItems, type TimelineItem } from '../../lib/trendsTimeline'
 import { treatmentEvents } from '../../lib/treatmentEvents'
@@ -332,6 +332,8 @@ function painClinicLayout(d: ReportData): { pages: Block[][]; labels: string[] }
   const { f, p } = d
   const symptoms = SYMPTOMS.filter((s) => meanOf(d.current, s.key))
   const keyPoints = keyPointItems(d)
+  // Most days noted with the faces: the chart of the days by pain shows the five bands of the weather, not 11 levels with gaps.
+  const grouped = groupByWeather(d.current)
   const weeks = weeklyRows(d.current, p)
   const notes = noteItems(d, true)
   const timeline = reportTimelineItems(d)
@@ -354,7 +356,7 @@ function painClinicLayout(d: ReportData): { pages: Block[][]; labels: string[] }
         )),
         timeline.length > 0 && rowsBlock(timeline.length, (from, to, continued) => <ReportTimeline d={d} items={timeline} from={from} to={to} continued={continued} />),
         <>
-          <H level={3}>{f.t.distribution}</H>
+          <H level={3}>{grouped ? f.t.distributionBands : f.t.distribution}</H>
           <div className="r-legend">
             {d.painPrev && (
               <span>
@@ -367,7 +369,17 @@ function painClinicLayout(d: ReportData): { pages: Block[][]; labels: string[] }
               {f.format(f.t.distCur, { n: d.pain?.n ?? 0 })}
             </span>
           </div>
-          <PainHistogram prev={d.painPrev?.distribution ?? null} cur={d.pain?.distribution ?? []} f={f} />
+          {grouped ? (
+            <PainHistogram
+              prev={d.painPrev ? byWeatherBand(d.painPrev.distribution) : null}
+              cur={byWeatherBand(d.pain?.distribution ?? [])}
+              f={f}
+              labels={WEATHER_BANDS}
+              label={f.t.distributionBands}
+            />
+          ) : (
+            <PainHistogram prev={d.painPrev?.distribution ?? null} cur={d.pain?.distribution ?? []} f={f} />
+          )}
         </>,
         <>
           <PainStatsTable d={d} />

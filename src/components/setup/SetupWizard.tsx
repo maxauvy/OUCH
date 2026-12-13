@@ -23,6 +23,7 @@ import { startDemo } from '../../lib/demoSession'
 import { InstallFold } from '../install/InstallCard'
 import { peekRestoreReturn } from '../../lib/restoreReturn'
 import { RestoredView, RestoreStepView, WelcomeDoors, type Restored } from './Restore'
+import { SimpleSetup } from '../simple/SimpleSetup'
 import { useInstallKind } from '../../hooks/useInstall'
 
 // First-run setup. Every step is optional and saved as soon as it is changed
@@ -43,6 +44,7 @@ export function SetupWizard({
   onWebdav,
   wiped = false,
   byDoctor = false,
+  simpleLink = false,
 }: {
   onDone: () => void
   /** After a restore: ends the setup and opens the settings on the backup, to link the person's server again. */
@@ -50,6 +52,8 @@ export function SetupWizard({
   wiped?: boolean
   /** Opened from a doctor's card (`?de=medecin`). */
   byDoctor?: boolean
+  /** Opened from a link for the « Version simple » (`?version=simple`), handed out by a doctor or a carer: its setup at once. */
+  simpleLink?: boolean
 }) {
   const t = useTranslation()
   const settings = useSettings()
@@ -64,6 +68,8 @@ export function SetupWizard({
   const restoring = step === 'restore' || step === 'restored'
   // A page for healthcare professionals, over the setup (reached from the welcome screen).
   const [clinician, setClinician] = useState(false)
+  // The setup of the « Version simple », in place of the steps (its own screens, one question each).
+  const [simple, setSimple] = useState(simpleLink)
   const clinicianLinkRef = useRef<HTMLButtonElement>(null)
   // Run again from Settings by someone who already logs: no "first day".
   const hasEntries = !!useLiveQuery(() => db.entries.count(), [])
@@ -104,6 +110,14 @@ export function SetupWizard({
       {text}
     </h1>
   )
+
+  if (simple) {
+    return (
+      <div role="dialog" aria-modal="true" aria-label={t.simple.door} className="fixed inset-0 z-50 overflow-y-auto flex" style={{ background: 'var(--look-bg, var(--color-paper))' }}>
+        <SimpleSetup onBack={() => setSimple(false)} onDone={onDone} />
+      </div>
+    )
+  }
 
   if (clinician) {
     return (
@@ -234,7 +248,7 @@ export function SetupWizard({
           {/* Sticky so the buttons stay reachable when a step is taller than the screen */}
           <div className="sticky bottom-0 -mx-1 px-1 pt-2 pb-5 mt-auto flex flex-col gap-2" style={{ background: 'var(--look-bottom, var(--color-paper))' }}>
             {step === 'welcome' && !hasEntries ? (
-              <WelcomeDoors onStart={() => go(1)} onResume={() => setStep('restore')} />
+              <WelcomeDoors onStart={() => go(1)} onSimple={() => setSimple(true)} onResume={() => setStep('restore')} />
             ) : step === 'restore' ? (
               <button type="button" onClick={() => setStep('welcome')} className="btn-secondary">
                 {t.restore.back}

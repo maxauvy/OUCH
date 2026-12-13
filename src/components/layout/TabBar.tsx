@@ -20,11 +20,14 @@ export function TabBar({
   onChange,
   badged = [],
   tag,
+  simple = false,
 }: {
   active: Tab
   onChange: (t: Tab) => void
   badged?: Tab[]
   tag?: ReactNode
+  /** « Version simple »: two tabs, the day's page and « Mon médecin », their names larger and beside their icons. */
+  simple?: boolean
 }) {
   const t = useTranslation()
   const pillRef = useRef<HTMLDivElement>(null)
@@ -43,7 +46,12 @@ export function TabBar({
     { id: 'soulager', label: t.tabs.soulager },
     { id: 'consultation', label: t.tabs.consultation },
   ]
-  const TABS = ALL
+  const TABS = simple
+    ? [
+        { id: 'today' as const, label: t.tabs.today },
+        { id: 'consultation' as const, label: t.simple.tabDoctor },
+      ]
+    : ALL
   // A pill floating above the bottom edge, as the « Actualiser » bubble of OUCH Duo: the page shows
   // through its frosted glass while it scrolls. Every tab shows its name under its icon: an icon alone
   // has to be guessed, a name is read. The names are small and capped (12px, less on a narrow screen),
@@ -78,7 +86,7 @@ export function TabBar({
               onClick={() => onChange(tab.id)}
               aria-current={isActive ? 'page' : undefined}
               aria-label={badge ? `${tab.label}, ${t.tabs.trendsNew}` : tab.label}
-              className="relative h-full flex-1 flex flex-col items-center justify-center gap-0.5 min-w-0 px-0.5"
+              className={`relative h-full flex-1 flex items-center justify-center min-w-0 px-0.5 ${simple ? 'flex-row gap-2' : 'flex-col gap-0.5'}`}
               style={{
                 borderRadius: 999,
                 color: isActive ? 'var(--tab-active, var(--color-ink))' : 'var(--color-ink-muted)',
@@ -97,7 +105,7 @@ export function TabBar({
               <span
                 aria-hidden
                 className={`max-w-full truncate leading-tight ${isActive ? 'font-bold' : 'font-semibold'}`}
-                style={{ fontSize: 'min(var(--text-caption), 12px, 3.1vw)' }}
+                style={{ fontSize: simple ? 'min(1.0625rem, 4.4vw)' : 'min(var(--text-caption), 12px, 3.1vw)' }}
               >
                 {tab.label}
               </span>

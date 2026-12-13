@@ -19,6 +19,7 @@ export const SETTING_IDS = [
   'factors',
   'medications',
   'cycle',
+  'lightForm',
   // Ce que l'app fait pour moi
   'reminder',
   'suggestions',
@@ -26,7 +27,6 @@ export const SETTING_IDS = [
   'forecast',
   // Les jours difficiles
   'hardDaysCard',
-  'lightForm',
   // Apparence
   'language',
   'appearance',

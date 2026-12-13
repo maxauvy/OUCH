@@ -549,6 +549,9 @@ export interface Settings {
   suggestionsEnabled: boolean
   /** Pain first, the rest on request, while a flare is under way. Switchable, restored from a backup. */
   lightFormEnabled: boolean
+  /** « Version simple »: the day's page asks three questions, one per screen, with pictures, and the tab bar keeps two tabs (see
+   * lib/simpleVersion.ts). Off unless the person, or someone helping them, chose it. A preference, restored from a backup. */
+  simpleVersion?: boolean
   /** The day's image for relatives says when a flare is under way, then « Ça s'apaise » (early access, lib/sharedFlare.ts). On unless turned off. Restored from a backup. */
   flareOnImage?: boolean
   /** A sentence the person wrote for their relatives, on the image while a flare is under way. Restored from a backup. */

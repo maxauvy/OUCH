@@ -276,18 +276,19 @@ export function TreatmentTimeline({ entries, meds, p, f }: { entries: LoggedEntr
   )
 }
 
-export function PainHistogram({ prev, cur, f }: { prev: number[] | null; cur: number[]; f: ReportFormat }) {
+/** `labels`: one per bar, when the bars are bands (the weather's, for days noted with the faces) rather than the 11 levels. */
+export function PainHistogram({ prev, cur, f, labels, label }: { prev: number[] | null; cur: number[]; f: ReportFormat; labels?: readonly string[]; label?: string }) {
   const height = 130
   const top = 8
   const bottom = height - 22
-  const groupW = (W - LEFT - RIGHT) / 11
+  const groupW = (W - LEFT - RIGHT) / (labels?.length ?? 11)
   const max = Math.max(0.3, ...cur, ...(prev ?? []))
   const y = (v: number) => top + (bottom - top) * (1 - v / max)
   const grid: number[] = []
   for (let g = 0.1; g <= max + 1e-9; g += 0.1) grid.push(g)
   const barW = Math.min(18, groupW / 2 - 3)
   return (
-    <svg viewBox={`0 0 ${W} ${height}`} role="img" aria-label={f.t.distribution}>
+    <svg viewBox={`0 0 ${W} ${height}`} role="img" aria-label={label ?? f.t.distribution}>
       {grid.map((g) => (
         <g key={g}>
           <line x1={LEFT} x2={W - RIGHT} y1={y(g)} y2={y(g)} stroke={R.hair} />
@@ -303,16 +304,16 @@ export function PainHistogram({ prev, cur, f }: { prev: number[] | null; cur: nu
           <g key={level}>
             {pv > 0 && (
               <rect x={cx - barW - 1} y={y(pv)} width={barW} height={y(0) - y(pv)} rx={3} fill={R.prev}>
-                <title>{`${f.t.previousPeriod}, ${level}/10 : ${f.pct(pv)}`}</title>
+                <title>{`${f.t.previousPeriod}, ${labels?.[level] ?? level}/10 : ${f.pct(pv)}`}</title>
               </rect>
             )}
             {c > 0 && (
               <rect x={prev ? cx + 1 : cx - barW / 2} y={y(c)} width={barW} height={y(0) - y(c)} rx={3} fill={R.blue}>
-                <title>{`${level}/10 : ${f.pct(c)}`}</title>
+                <title>{`${labels?.[level] ?? level}/10 : ${f.pct(c)}`}</title>
               </rect>
             )}
             <text x={cx} y={height - 6} fontSize={10} fill={R.faint} textAnchor="middle">
-              {level}
+              {labels?.[level] ?? level}
             </text>
           </g>
         )
