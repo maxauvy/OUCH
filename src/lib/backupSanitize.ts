@@ -24,6 +24,7 @@ import {
   SYMPTOM_TAGS,
   SENSORY_STIMULI,
   MEDICATION_REGIMENS,
+  MEDICATION_MOMENTS,
   MEDICATION_STOP_REASONS,
   PHYSIO_EXERCISES_ANSWERS,
   PHYSIO_SKIP_REASONS,
@@ -252,6 +253,7 @@ export function sanitizeEntry(raw: unknown, now = Date.now()): LegacyDailyEntry 
       return list.length ? list : undefined
     })(),
     restDay: raw.restDay === true ? true : undefined,
+    simple: raw.simple === true ? (true as const) : undefined,
     sensorySensitivity: num(raw.sensorySensitivity, 0, 10),
     painWords: (() => {
       const words = cleanPainWords(raw.painWords)
@@ -314,6 +316,13 @@ function periods(v: unknown): MedicationPeriod[] {
 }
 
 /** Null when the medication has no id or name. */
+/** The moments of a medication: known ones only, each once, in the day's order; none is no list. */
+function cleanMoments(v: unknown): Medication['moments'] {
+  if (!Array.isArray(v)) return undefined
+  const list = MEDICATION_MOMENTS.filter((m) => v.includes(m))
+  return list.length ? list : undefined
+}
+
 export function sanitizeMedication(raw: unknown, now = Date.now()): Medication | null {
   if (!isRecord(raw)) return null
   const id = identifier(raw.id)
@@ -325,6 +334,7 @@ export function sanitizeMedication(raw: unknown, now = Date.now()): Medication |
     regimen: oneOf(raw.regimen, MEDICATION_REGIMENS) ?? 'unspecified',
     reason: str(raw.reason),
     settleDays: cleanSettleDays(raw.settleDays),
+    moments: cleanMoments(raw.moments),
     periods: periods(raw.periods),
     createdAt: timestamp(raw.createdAt, now),
     updatedAt: timestamp(raw.updatedAt, now),
@@ -529,6 +539,7 @@ export function sanitizeSettings(raw: unknown): LegacySettings | undefined {
     suggestionsEnabled: bool(raw.suggestionsEnabled),
     hardDaysCardEnabled: bool(raw.hardDaysCardEnabled),
     lightFormEnabled: bool(raw.lightFormEnabled),
+    simpleVersion: bool(raw.simpleVersion),
     kidsTabEnabled: bool(raw.kidsTabEnabled),
     illnesses: strings(raw.illnesses)?.filter((i) => (ILLNESSES as string[]).includes(i)) as LegacySettings['illnesses'],
     illnessStatus: illnessStatus(raw.illnessStatus),

@@ -2,6 +2,7 @@ import { createContext, createElement, isValidElement, useContext, useLayoutEffe
 import { IconActivityHeartbeat, IconBodyScan, IconBook2, IconBulb, IconCalendar, IconCalendarWeek, IconChartDots, IconChartLine, IconClipboardCheck, IconCloudStorm, IconHeart, IconHeartbeat, IconInfoCircle, IconLeaf, IconListCheck, IconListDetails, IconMessageQuestion, IconMoodSmile, IconMoon, IconNotes, IconPill, IconRuler2, IconStretching, IconSun, IconSunrise, type Icon as TablerIcon } from '@tabler/icons-react'
 import { periodDayOf } from '../../lib/periodDay'
 import { lateCount } from '../../lib/lateEntries'
+import { WEATHER_BANDS, byWeatherBand, groupByWeather, simpleDayCount } from '../../lib/simpleVersion'
 import { dayMix, type MixDirection } from '../../lib/dayMix'
 import { timelineItems, type TimelineItem } from '../../lib/trendsTimeline'
 import { treatmentEvents } from '../../lib/treatmentEvents'
@@ -316,6 +317,7 @@ function gpPages(d: ReportData): Block[][] {
           <p>{f.t.methodGp}</p>
           <Contributors d={d} plain />
           <LateEntries d={d} plain />
+          <SimpleDays d={d} plain />
           <RestDays d={d} plain />
           <p>{f.t.trendNote}</p>
         </div>
@@ -330,6 +332,8 @@ function painClinicLayout(d: ReportData): { pages: Block[][]; labels: string[] }
   const { f, p } = d
   const symptoms = SYMPTOMS.filter((s) => meanOf(d.current, s.key))
   const keyPoints = keyPointItems(d)
+  // Most days noted with the faces: the chart of the days by pain shows the five bands of the weather, not 11 levels with gaps.
+  const grouped = groupByWeather(d.current)
   const weeks = weeklyRows(d.current, p)
   const notes = noteItems(d, true)
   const timeline = reportTimelineItems(d)
@@ -352,7 +356,7 @@ function painClinicLayout(d: ReportData): { pages: Block[][]; labels: string[] }
         )),
         timeline.length > 0 && rowsBlock(timeline.length, (from, to, continued) => <ReportTimeline d={d} items={timeline} from={from} to={to} continued={continued} />),
         <>
-          <H level={3}>{f.t.distribution}</H>
+          <H level={3}>{grouped ? f.t.distributionBands : f.t.distribution}</H>
           <div className="r-legend">
             {d.painPrev && (
               <span>
@@ -365,7 +369,17 @@ function painClinicLayout(d: ReportData): { pages: Block[][]; labels: string[] }
               {f.format(f.t.distCur, { n: d.pain?.n ?? 0 })}
             </span>
           </div>
-          <PainHistogram prev={d.painPrev?.distribution ?? null} cur={d.pain?.distribution ?? []} f={f} />
+          {grouped ? (
+            <PainHistogram
+              prev={d.painPrev ? byWeatherBand(d.painPrev.distribution) : null}
+              cur={byWeatherBand(d.pain?.distribution ?? [])}
+              f={f}
+              labels={WEATHER_BANDS}
+              label={f.t.distributionBands}
+            />
+          ) : (
+            <PainHistogram prev={d.painPrev?.distribution ?? null} cur={d.pain?.distribution ?? []} f={f} />
+          )}
         </>,
         <>
           <PainStatsTable d={d} />
@@ -589,6 +603,7 @@ function painClinicLayout(d: ReportData): { pages: Block[][]; labels: string[] }
     <Completeness d={d} />,
     <Contributors d={d} />,
     <LateEntries d={d} />,
+    <SimpleDays d={d} />,
     <RestDays d={d} />,
     <PartsToc parts={parts.map((part, i) => ({ id: `part-${i + 1}`, n: i + 1, title: part.title, hint: part.hint }))} f={f} />,
   ]
@@ -1250,6 +1265,15 @@ function LateEntries({ d, plain }: { d: ReportData; plain?: boolean }) {
   const late = lateCount(current)
   if (late === 0) return null
   const text = f.format(f.t.lateEntries, { total: current.length, late })
+  return plain ? <p>{text}</p> : <p className="r-small">{text}</p>
+}
+
+/** How many days of the period were noted in the « Version simple », whose values are coarser; nothing when none. */
+function SimpleDays({ d, plain }: { d: ReportData; plain?: boolean }) {
+  const { f, current } = d
+  const n = simpleDayCount(current)
+  if (n === 0) return null
+  const text = f.format(f.t.simpleDays, { total: current.length, n })
   return plain ? <p>{text}</p> : <p className="r-small">{text}</p>
 }
 

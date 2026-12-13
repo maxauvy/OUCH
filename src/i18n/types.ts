@@ -1283,6 +1283,10 @@ export interface Translations {
     completeness: string
     /** `{{late}}` days written two days or more after, out of `{{total}}` logged days */
     lateEntries: string
+    /** The days-by-pain chart's title when its bars are the five bands of the weather (most days noted with the faces) */
+    distributionBands: string
+    /** `{{n}}` days noted in the « Version simple » (five faces for the pain, three for the sleep), out of `{{total}}` logged days */
+    simpleDays: string
     /** `{{list}}`: the labels the patient noted on days, each as `contributorDays` */
     contributors: string
     /** `{{label}}` (lower case), `{{n}}` days */
@@ -2901,8 +2905,6 @@ export interface Translations {
     audienceHelper: string
     /** The detail of the weekly signal, in About: one sentence per point. */
     audienceDetail: { title: string; items: readonly string[] }
-    lightFormTitle: string
-    lightFormHelper: string
     /** Early access: the flare on the shared image (lib/sharedFlare.ts). */
     flareImage: {
       title: string
@@ -3571,5 +3573,92 @@ export interface Translations {
     trayHint: string
     trayReport: string
     trayRemove: string
+  }
+  /** « Version simple »: three questions a day, one per screen, with pictures (see lib/simpleVersion.ts). Short sentences, everyday words, one idea each. */
+  simple: {
+    listen: string
+    stopListening: string
+    /** `{{n}}` of `{{total}}` */
+    question: string
+    step: string
+    next: string
+    back: string
+    finish: string
+    painTitle: string
+    painHint: string
+    painGroup: string
+    /** From « no pain » to « very very bad », one per face */
+    painFaces: [string, string, string, string, string]
+    medTitle: string
+    /** `{{n}}` doses a day */
+    medPerDay: string
+    /** The moments said on the question, joined into « Le matin et le soir ». */
+    medWhenWords: Record<'morning' | 'noon' | 'evening', string>
+    medsMore: string
+    yes: string
+    no: string
+    sleepTitle: string
+    sleepGroup: string
+    sleepFaces: [string, string, string]
+    doneTitle: string
+    doneIntro: string
+    /** `{{face}}`: the face's word, as in `painFaces` */
+    donePain: string
+    doneMedTaken: string
+    doneMedMissed: string
+    /** `{{word}}`: one of `sleepWords` */
+    doneSleep: string
+    sleepWords: [string, string, string]
+    change: string
+    more: string
+    zones: string
+    note: string
+    breathe: string
+    zonesTitle: string
+    noteTitle: string
+    noteLabel: string
+    close: string
+    settings: string
+    leave: string
+    leaveTitle: string
+    leaveBody: string
+    leaveConfirm: string
+    leaveCancel: string
+    tabDoctor: string
+    doctorTitle: string
+    doctorBody: string
+    doctorOpen: string
+    door: string
+    doorHint: string
+    nameTitle: string
+    nameHint: string
+    nameLabel: string
+    namePrivate: string
+    medsTitle: string
+    medsHelp: string
+    medsNotHere: string
+    medDetailTitle: string
+    medName: string
+    medWhen: string
+    medWhenHint: string
+    moments: Record<'morning' | 'noon' | 'evening', string>
+    medAdd: string
+    medList: string
+    medRemove: string
+    readyTitle: string
+    readyTitleName: string
+    readyIntro: string
+    readyPrivate: string
+    start: string
+    settingTitle: string
+    settingFull: string
+    settingFullHint: string
+    settingLight: string
+    settingLightHint: string
+    settingSimple: string
+    settingSimpleHint: string
+    /** The choices' names in the segmented control: `settingLight` and `settingSimple` in one word */
+    settingLightShort: string
+    settingSimpleShort: string
   }
 }

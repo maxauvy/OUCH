@@ -13,6 +13,7 @@ import { format, useLanguage, useLocale, useTranslation } from '../../i18n'
 import { useSettings } from '../../hooks/useSettings'
 import { AppLogo } from '../ui/AppLogo'
 import { LockSheet } from '../settings/LockSheet'
+import { PainFaceIcon } from '../simple/Faces'
 
 const FIELD = { background: 'var(--color-input)', color: 'var(--color-ink)', boxShadow: 'inset 0 0 0 1px var(--color-input-ring)' }
 
@@ -32,25 +33,31 @@ async function stepsAfter(device: DeviceChoices | undefined): Promise<RestoreSte
   return restoreSteps({ device, settings: await getSettings(), notifications: notificationState(), lockSet: !!loadLock() })
 }
 
-/** Two doors on the welcome screen, in place of the one button: starting, or taking one's journal back. */
-export function WelcomeDoors({ onStart, onResume }: { onStart: () => void; onResume: () => void }) {
-  const r = useTranslation().restore
-  const door = (title: string, hint: string, onClick: () => void, main: boolean) => (
+/** The doors of the welcome screen, in place of the one button: starting, the « Version simple » (three questions a day, with pictures), or
+ * taking one's journal back. */
+export function WelcomeDoors({ onStart, onSimple, onResume }: { onStart: () => void; onSimple: () => void; onResume: () => void }) {
+  const t = useTranslation()
+  const r = t.restore
+  const door = (title: string, hint: string, onClick: () => void, main: boolean, picture?: ReactNode) => (
     <button
       type="button"
       onClick={onClick}
-      className="w-full min-h-14 flex flex-col items-start gap-0.5 rounded-[var(--radius-control)] px-4 py-3 text-left"
+      className="w-full min-h-14 flex items-center gap-3.5 rounded-[var(--radius-control)] px-4 py-3 text-left"
       style={{ background: 'var(--color-surface)', boxShadow: main ? 'inset 0 0 0 2px var(--color-brand)' : 'inset 0 0 0 1px var(--color-hairline)' }}
     >
-      <span className="text-body font-semibold">{title}</span>
-      <span className="text-caption" style={{ color: 'var(--color-ink-muted)' }}>
-        {hint}
+      {picture}
+      <span className="flex flex-col items-start gap-0.5">
+        <span className="text-body font-semibold">{title}</span>
+        <span className="text-caption" style={{ color: 'var(--color-ink-muted)' }}>
+          {hint}
+        </span>
       </span>
     </button>
   )
   return (
     <div role="group" aria-label={r.doorsLabel} className="flex flex-col gap-2">
       {door(r.startTitle, r.startHint, onStart, true)}
+      {door(t.simple.door, t.simple.doorHint, onSimple, false, <PainFaceIcon face={0} size={44} />)}
       {door(r.resumeTitle, r.resumeHint, onResume, false)}
     </div>
   )

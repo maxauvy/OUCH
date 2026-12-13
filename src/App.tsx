@@ -13,7 +13,9 @@ import { ReliefContext } from './components/relief/reliefContext'
 import { BackupContext } from './components/settings/backupContext'
 import { TreatmentsNavContext, type TreatmentsNav } from './components/treatments/treatmentsNav'
 import type { SoulagerView } from './pages/SoulagerPage'
-import { fromDoctor, launchTarget } from './lib/launchTarget'
+import { fromDoctor, launchTarget, simpleLink } from './lib/launchTarget'
+import { SimpleToday } from './components/simple/SimpleToday'
+import { SimpleDoctor } from './components/simple/SimpleDoctor'
 import { DemoTag } from './components/demo/DemoTag'
 import { UpdatedPill } from './components/layout/UpdatedPill'
 import { IS_DEMO } from './lib/demoMode'
@@ -105,6 +107,7 @@ function AppShell() {
   // Opened from a shortcut of the icon: the breathing screen, or the day's page (the default).
   const [launch] = useState(() => launchTarget(window.location.search))
   const [byDoctor] = useState(() => fromDoctor(window.location.search))
+  const [bySimpleLink] = useState(() => simpleLink(window.location.search))
   const [tab, setTabOnly] = useState<Tab>(launch === 'souffler' ? 'soulager' : 'today')
   // Settings and the kids' page open from the day's page, as pages of their own: the tab bar stays, with Today lit.
   const [screen, setScreen] = useState<'settings' | 'kids' | null>(null)
@@ -117,6 +120,11 @@ function AppShell() {
   const [tourOpen, setTourOpen] = useState(() => IS_DEMO && tourPending())
   const settings = useSettings()
   const settingsLoaded = useSettingsLoaded()
+  // « Version simple »: the day's page asks its questions one per screen, without the tab bar until they are answered; two tabs then.
+  const simple = !!settings.simpleVersion
+  const [answering, setAnswering] = useState(false)
+  // The simple version has no Journal tab: turned on from the settings while it was open, the day's page takes its place.
+  if (simple && tab === 'journal') setTabOnly('today')
   const todayEntry = useTodayEntry()
   const leadList = useLeadList()
   const messages = useTodayMessages()
@@ -188,7 +196,7 @@ function AppShell() {
   }, [settings.onboardingDone, hasEntry])
 
   // One unread item opens on its own, once per launch, after the setup and the tour, never on a quiet day nor in the demo.
-  const autoNews = allEntries && settingsLoaded && settings.onboardingDone && !tourOpen && !IS_DEMO && !newsAutoDone ? newsToOpen(newsState, quiet) : null
+  const autoNews = allEntries && settingsLoaded && settings.onboardingDone && !tourOpen && !IS_DEMO && !simple && !newsAutoDone ? newsToOpen(newsState, quiet) : null
   // Adjusted during render (React's pattern for state that follows other state): no effect, no extra paint without it.
   if (autoNews) {
     setNewsAutoDone(true)
@@ -244,8 +252,8 @@ function AppShell() {
 
   // The word of the shortcut is spent: a reload or a bookmark opens the app as usual.
   useEffect(() => {
-    if (launch || byDoctor) window.history.replaceState(null, '', window.location.pathname + window.location.hash)
-  }, [launch, byDoctor])
+    if (launch || byDoctor || bySimpleLink) window.history.replaceState(null, '', window.location.pathname + window.location.hash)
+  }, [launch, byDoctor, bySimpleLink])
 
   // A page opened from Today starts at its top.
   useEffect(() => {
@@ -263,6 +271,7 @@ function AppShell() {
         <SetupWizard
           wiped={wiped}
           byDoctor={byDoctor}
+          simpleLink={bySimpleLink}
           onDone={() => {
             setTab('today')
             updateSettings({ onboardingDone: true })
@@ -299,7 +308,16 @@ function AppShell() {
             <ChildViewPage />
           </PageBack>
         )}
-        {screen === null && tab === 'today' && (
+        {screen === null && tab === 'today' && simple && (
+          <SimpleToday
+            onAnswering={setAnswering}
+            onOpenSettings={() => {
+              setBackupRequested(false)
+              setScreen('settings')
+            }}
+          />
+        )}
+        {screen === null && tab === 'today' && !simple && (
           <TodayPage
             onGoToBackup={goToBackup}
             onOpenSettings={() => {
@@ -323,7 +341,7 @@ function AppShell() {
             }}
           />
         )}
-        {screen === null && tab === 'journal' && <JournalPage key={`${journalDate ?? ''}|${journalDetail ?? ''}`} openDate={journalDate} openDetail={journalDetail} />}
+        {screen === null && tab === 'journal' && !simple && <JournalPage key={`${journalDate ?? ''}|${journalDetail ?? ''}`} openDate={journalDate} openDetail={journalDetail} />}
         {screen === null && tab === 'soulager' && (
           <SoulagerPage
             key={soulagerRequest?.key ?? 'tab'}
@@ -334,13 +352,15 @@ function AppShell() {
             }}
           />
         )}
-        {screen === null && tab === 'consultation' && <ConsultationPage key={`${treatmentsRequest ?? 'tab'}|${physioRequest ?? ''}|${reportRequest ?? ''}`} openTreatments={treatmentsRequest !== null} openPhysio={physioRequest !== null} openReport={reportRequest !== null} />}
+        {screen === null && tab === 'consultation' && simple && <SimpleDoctor />}
+        {screen === null && tab === 'consultation' && !simple && <ConsultationPage key={`${treatmentsRequest ?? 'tab'}|${physioRequest ?? ''}|${reportRequest ?? ''}`} openTreatments={treatmentsRequest !== null} openPhysio={physioRequest !== null} openReport={reportRequest !== null} />}
         </Suspense>
         </TreatmentsNavContext.Provider>
         </BackupContext.Provider>
         </ReliefContext.Provider>
       </main>
-      <TabBar
+      {!(simple && answering && screen === null && tab === 'today') && <TabBar
+        simple={simple}
         active={tab}
         tag={IS_DEMO && !tourOpen ? <DemoTag /> : undefined}
         badged={tab !== 'journal' && trendsDot({ shown: leadList?.shown ?? [], seen: settings.leadsSeen, enabled: settings.suggestionsEnabled, announced }) ? ['journal'] : []}
@@ -356,7 +376,7 @@ function AppShell() {
             setTab(next)
           })
         }
-      />
+      />}
       {newsOpen && (
         <NewsSheet
           items={newsItems(newsState)}

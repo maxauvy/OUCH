@@ -66,6 +66,7 @@ const JOURNAL_COLUMNS = [
   'sensory_sensitivity',
   'sensory_stimuli',
   'pain_words',
+  'simple',
   'notes',
 ] as const
 
@@ -124,6 +125,7 @@ export function journalCsv(entries: DailyEntry[], options: CsvOptions): string {
     const cells: Record<(typeof JOURNAL_COLUMNS)[number], Cell> = {
       date: e.date,
       pain: e.painLevel,
+      simple: e.simple,
       fatigue: e.fatigueLevel,
       sleep_quality: e.sleepQuality,
       sleep_hours: e.sleepHours,

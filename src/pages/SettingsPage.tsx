@@ -58,6 +58,7 @@ import { useTreatmentsNav } from '../components/treatments/treatmentsNav'
 import { IllnessPicker } from '../components/settings/IllnessPicker'
 import { SettingsCluster, SettingsGroup } from '../components/settings/SettingsGroup'
 import { SettingToggle } from '../components/settings/SettingToggle'
+import { dayPageChoice, dayPagePatch, type DayPage } from '../lib/simpleVersion'
 import { FlareImageSetting } from '../components/settings/FlareImageSetting'
 import { flaresApply } from '../lib/flares'
 import { ReminderSettings } from '../components/settings/ReminderSettings'
@@ -293,6 +294,13 @@ export function SettingsPage({ openBackup = false, onReplayTour }: { openBackup?
       node: <SettingToggle icon={IconCalendarHeart} title={t.settings.cycleTracking} helper={t.settings.cycleTrackingHelper} checked={settings.cycleTrackingEnabled} onChange={(v) => updateSettings({ cycleTrackingEnabled: v })} />,
     },
     {
+      // « L'écran du jour »: the full form, the lighter one on hard days, or the simple version (one entry for the three).
+      id: 'lightForm',
+      group: 'tracking',
+      title: t.simple.settingTitle,
+      node: <DayPageCard />,
+    },
+    {
       id: 'physio',
       group: 'tracking',
       title: t.physio.settingTitle,
@@ -366,12 +374,6 @@ export function SettingsPage({ openBackup = false, onReplayTour }: { openBackup?
       group: 'hardDays',
       title: t.settings.hardDaysTitle,
       node: <SettingToggle icon={IconHeart} title={t.settings.hardDaysTitle} helper={t.settings.hardDaysHelper} checked={settings.hardDaysCardEnabled} onChange={(v) => updateSettings({ hardDaysCardEnabled: v })} />,
-    },
-    {
-      id: 'lightForm',
-      group: 'hardDays',
-      title: t.settings.lightFormTitle,
-      node: <SettingToggle icon={IconLayoutList} title={t.settings.lightFormTitle} helper={t.settings.lightFormHelper} checked={settings.lightFormEnabled} onChange={(v) => updateSettings({ lightFormEnabled: v })} />,
     },
 
     // Apparence
@@ -625,5 +627,35 @@ export function SettingsPage({ openBackup = false, onReplayTour }: { openBackup?
 
       <Footer />
     </div>
+  )
+}
+
+/** « L'écran du jour »: what the day's page asks. The chosen one's name and what it does are written under the choices. */
+function DayPageCard() {
+  const t = useTranslation()
+  const settings = useSettings()
+  const choice = dayPageChoice(settings)
+  const s = t.simple
+  const detail = { full: [s.settingFull, s.settingFullHint], light: [s.settingLight, s.settingLightHint], simple: [s.settingSimple, s.settingSimpleHint] }[choice]
+  return (
+    <Card>
+      <SectionTitle icon={IconLayoutList}>{s.settingTitle}</SectionTitle>
+      <Segmented
+        label={s.settingTitle}
+        options={[
+          { value: 'full', label: s.settingFull },
+          { value: 'light', label: s.settingLightShort },
+          { value: 'simple', label: s.settingSimpleShort },
+        ]}
+        value={choice}
+        onChange={(next: DayPage) => updateSettings(dayPagePatch(next, settings.enabledFactors))}
+      />
+      <p className="text-caption mt-3" role="status" style={{ color: 'var(--color-ink-muted)' }}>
+        <span className="font-semibold" style={{ color: 'var(--color-ink)' }}>
+          {detail[0]}.
+        </span>{' '}
+        {detail[1]}
+      </p>
+    </Card>
   )
 }

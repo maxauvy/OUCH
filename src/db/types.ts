@@ -210,6 +210,9 @@ export interface DailyEntry {
   contributors?: FlareFactor[]
   /** The person chose to take this day gently ("journée tranquille"): the day's form is lighter and nothing is suggested. Only ever true; a declaration, no algorithm reads it, and the report counts these days. */
   restDay?: boolean
+  /** Noted in the « Version simple »: the pain picked among five faces (0, 2, 5, 7 or 9) and the sleep among three (8, 5 or 2), see
+   * lib/simpleVersion.ts. Only ever true; the report says how many days were noted this way, as their values are coarser. */
+  simple?: true
   /** 0–10, not validated: sensitivity to noise, light, smells, touch. Asked as a slider until v0.11, now replaced by `sensoryStimuli`; kept so that earlier days still read. */
   sensorySensitivity?: number
   /** The stimuli that bothered on the day. An empty list is an answer (none), unlike a day left blank. */
@@ -263,6 +266,11 @@ export interface LegacyDailyEntry extends DailyEntry {
  * when needed, up to a maximum; 'unspecified': not described yet (every
  * medication typed before schema v3, or added on the fly from the form). */
 export type MedicationRegimen = 'scheduled' | 'asNeeded' | 'unspecified'
+
+/** The moments of the day a medication is taken, in the day's order: set in the setup of the « Version simple », which names them on its
+ * question (« Le soir »). Their number is the doses a day of the course it was set with. */
+export const MEDICATION_MOMENTS = ['morning', 'noon', 'evening'] as const
+export type MedicationMoment = (typeof MEDICATION_MOMENTS)[number]
 export const MEDICATION_REGIMENS: MedicationRegimen[] = ['scheduled', 'asNeeded', 'unspecified']
 
 export const DOSE_UNITS = ['mg', 'g', 'µg', 'ml', 'drop', 'puff', 'patch'] as const
@@ -300,6 +308,9 @@ export interface Medication {
   reason?: string
   /** Days a change of this treatment is given to settle in before its effects are counted in the before-and-after review (7 when absent; some take 2 to 4 weeks). See lib/treatmentReview.ts. */
   settleDays?: number
+  /** When in the day it is taken, if the person said (the setup of the « Version simple » asks). Only named, never asked per moment: the
+   * day's answer is one for the whole day. */
+  moments?: MedicationMoment[]
   /** Oldest first; the last one is the current or most recent posology */
   periods: MedicationPeriod[]
   createdAt: number
@@ -546,6 +557,9 @@ export interface Settings {
   suggestionsEnabled: boolean
   /** Pain first, the rest on request, while a flare is under way. Switchable, restored from a backup. */
   lightFormEnabled: boolean
+  /** « Version simple »: the day's page asks three questions, one per screen, with pictures, and the tab bar keeps two tabs (see
+   * lib/simpleVersion.ts). Off unless the person, or someone helping them, chose it. A preference, restored from a backup. */
+  simpleVersion?: boolean
   /** The day's image for relatives says when a flare is under way, then « Ça s'apaise » (early access, lib/sharedFlare.ts). On unless turned off. Restored from a backup. */
   flareOnImage?: boolean
   /** A sentence the person wrote for their relatives, on the image while a flare is under way. Restored from a backup. */
