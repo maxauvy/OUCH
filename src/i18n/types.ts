@@ -3580,7 +3580,7 @@ export interface Translations {
     title: string
     intro: string
     groups: Record<'understand' | 'note' | 'care' | 'close', string>
-    items: Record<'leads' | 'medications' | 'zones' | 'cycle' | 'physio' | 'kids' | 'month' | 'report' | 'mdph' | 'breath', { title: string; text: string }>
+    items: Record<'leads' | 'medications' | 'zones' | 'cycle' | 'physio' | 'kids' | 'share' | 'month' | 'report' | 'mdph' | 'breath', { title: string; text: string }>
     /** Where a tool always there is found. */
     where: Record<'month' | 'report' | 'mdph' | 'breath', string>
     try: string
@@ -3599,6 +3599,19 @@ export interface Translations {
     setupGradualHint: string
     setupAll: string
     setupAllHint: string
+    /** « Doucement »: a tool brought in the day's list, and « Ce qui vient ensuite » in the sheet. */
+    paced: {
+      label: string
+      later: string
+      items: Record<'share' | 'leads' | 'report', { name: string; text: string; do: string }>
+      nextTitle: string
+      nextIntro: string
+      taken: string
+      now: string
+      daysLeft: string
+      appointment: string
+      soon: string
+    }
   }
   simple: {
     listen: string

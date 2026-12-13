@@ -3756,6 +3756,7 @@ const en: Translations = {
       mdph: { title: 'Your disability file (MDPH)', text: 'The sentences and figures for your application.' },
       physio: { title: 'Your physio sessions', text: 'Your exercises at home, and a summary for your physio.' },
       kids: { title: 'A page for children', text: 'Simple words to talk to them about your pain.' },
+      share: { title: 'Show your weather to someone close', text: 'A picture of your day, to send to someone close, without having to explain anything.' },
     },
     where: { month: 'In Journal', breath: 'In Relief', report: 'In Appointments', mdph: 'In Appointments' },
     try: 'Try',
@@ -3774,6 +3775,34 @@ const en: Translations = {
     setupGradualHint: 'OUCH shows you its tools day by day.',
     setupAll: 'Right away',
     setupAllHint: 'All the tools right now.',
+    paced: {
+      label: 'New for you',
+      later: 'Later',
+      items: {
+        share: {
+          name: 'Send your weather to someone close',
+          text: 'Your journal is 10 days old. You can show your weather of the day to someone close, without having to explain anything. A « Share » tile appears at the bottom of the day’s page.',
+          do: 'Yes, show it',
+        },
+        leads: {
+          name: 'What seems to help',
+          text: 'Your journal is three weeks old. OUCH can now look at what goes with your best days, and tell you here from time to time.',
+          do: 'See what seems to help',
+        },
+        report: {
+          name: 'A report for your appointment',
+          text: 'Your appointment is coming up. OUCH can put your last weeks into a few pages, to show your doctor.',
+          do: 'Prepare my report',
+        },
+      },
+      nextTitle: 'What comes next',
+      nextIntro: 'OUCH shows you a little more when your journal is ready. Never more than one thing a week.',
+      taken: 'Already there',
+      now: 'Suggested today',
+      daysLeft: '{{n}} more {{n:day|days}} of notes',
+      appointment: 'Before your next appointment',
+      soon: 'Soon',
+    },
   },
   simple: {
     listen: 'Listen',

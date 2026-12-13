@@ -478,7 +478,7 @@ function leadsSeen(v: unknown): Settings['leadsSeen'] {
       if (RESERVED_IDS.includes(key) || key.length > MAX_SHORT_TEXT || !isRecord(m)) continue
       const count = typeof m.count === 'number' && Number.isInteger(m.count) ? num(m.count, 0, 10) : undefined
       if (count === undefined) continue
-      later[key] = defined({ count, until: isISODate(m.until) ? m.until : undefined, done: typeof m.done === 'boolean' ? m.done : undefined })
+      later[key] = defined({ count, until: isISODate(m.until) ? m.until : undefined, done: typeof m.done === 'boolean' ? m.done : undefined, on: isISODate(m.on) ? m.on : undefined })
     }
   }
   const trends = strings(v.trends)
