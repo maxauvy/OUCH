@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import { DEFAULT_SETTINGS, type Settings } from '../src/db/types.ts'
 import { sanitizeSettings } from '../src/lib/backupSanitize.ts'
 import { GRADUAL_KINDS, markDone, pacedMessages, postpone, type TodayMessage, type TodayMessages } from '../src/lib/todayMessages.ts'
-import { LEADS_FROM_DAYS, PACE_GAP_DAYS, PLACE_TOOLS, SHARE_FROM_DAYS, SWITCH_TOOLS, TOOL_GROUPS, dueTool, reachedTools, setupPace, toolSteps, toolsByGroup, toolsPace } from '../src/lib/toolsPace.ts'
+import { LEADS_FROM_DAYS, PACE_GAP_DAYS, PACED_TOOLS, PLACE_TOOLS, SHARE_FROM_DAYS, SWITCH_TOOLS, TOOL_GROUPS, dueTool, reachedTools, setupPace, toolSteps, toolsByGroup, toolsPace } from '../src/lib/toolsPace.ts'
 import en from '../src/i18n/locales/en.ts'
 import fr from '../src/i18n/locales/fr.ts'
 
@@ -81,7 +81,7 @@ test('every kind « Doucement » keeps is a kind the day can bring', () => {
 const T = '2026-12-13'
 const gradual = (o: Partial<Parameters<typeof dueTool>[0]> = {}) => dueTool({ pace: 'gradual', loggedDays: 0, today: T, later: undefined, ...o })
 
-test('« Doucement » brings sharing after 10 days, what helps after 21, the report before an appointment; « Tous maintenant » nothing', () => {
+test('« Doucement » brings sharing after 10 days, what helps after 21; « Tous maintenant » nothing', () => {
   assert.equal(gradual({ loggedDays: SHARE_FROM_DAYS - 1 }), null)
   assert.equal(gradual({ loggedDays: SHARE_FROM_DAYS }), 'share')
   assert.equal(dueTool({ pace: 'all', loggedDays: 30, today: T, later: undefined }), null)
@@ -89,10 +89,8 @@ test('« Doucement » brings sharing after 10 days, what helps after 21, the rep
   const shared = markDone(undefined, 'tool:share', '2026-12-01')
   assert.equal(gradual({ loggedDays: LEADS_FROM_DAYS - 1, later: shared }), null)
   assert.equal(gradual({ loggedDays: LEADS_FROM_DAYS, later: shared }), 'leads')
-  // An appointment in 10 days comes first; one in 20 days, or past, does not.
-  assert.equal(gradual({ loggedDays: 3, appointment: '2026-12-23' }), 'report')
-  assert.equal(gradual({ loggedDays: 3, appointment: '2027-01-02' }), null)
-  assert.equal(gradual({ loggedDays: 3, appointment: '2026-12-12' }), null)
+  // The report is not paced: an appointment has its row « À ne pas oublier » for everyone, so it is never offered twice.
+  assert.deepEqual(PACED_TOOLS, ['share', 'leads'])
 })
 
 test('never two in the same week, and « Plus tard » twice sets a tool aside for good', () => {
@@ -119,7 +117,6 @@ test('« Ce qui vient ensuite » says what is there, what is offered today and t
   assert.deepEqual(toolSteps({ loggedDays: 15, today: T, later, due: null }), [
     { tool: 'share', state: 'taken' },
     { tool: 'leads', state: 'waiting', daysLeft: LEADS_FROM_DAYS - 15 },
-    { tool: 'report', state: 'waiting' },
   ])
   assert.equal(toolSteps({ loggedDays: 25, today: T, later, due: 'leads' })[1]?.state, 'now')
 })

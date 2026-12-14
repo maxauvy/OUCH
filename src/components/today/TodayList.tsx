@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { format as formatDate } from 'date-fns'
-import { IconAdjustmentsHorizontal, IconBell, IconBulb, IconCloud, IconFileText, IconCalendarEvent, IconCloudRain, IconCalendarMonth, IconCalendarWeek, IconBarbell, IconChartLine, IconLeaf, IconPill, IconSparkles, IconSun, IconWind, type Icon } from '@tabler/icons-react'
+import { IconAdjustmentsHorizontal, IconBell, IconBulb, IconCloud, IconCalendarEvent, IconCloudRain, IconCalendarMonth, IconCalendarWeek, IconBarbell, IconChartLine, IconLeaf, IconPill, IconSparkles, IconSun, IconWind, type Icon } from '@tabler/icons-react'
 import { updateSettings } from '../../db'
 import type { LoggedEntry, Settings } from '../../db/types'
 import { useLeadList } from '../../hooks/useLeadList'
@@ -386,7 +386,7 @@ export function TodayList({
         return (
           <ListCard
             key={m.key}
-            icon={m.tool === 'share' ? IconCloud : m.tool === 'leads' ? IconBulb : IconFileText}
+            icon={m.tool === 'share' ? IconCloud : IconBulb}
             label={p.label}
             actions={[
               {
@@ -396,7 +396,6 @@ export function TodayList({
                   setLater((later) => markDone(later, m.key, today))
                   setOpen(false)
                   if (m.tool === 'leads') onGoToTab('journal')
-                  if (m.tool === 'report') onGoToTab('consultation')
                 },
               },
               { label: p.later, onClick: () => later(m.key) },

@@ -3619,13 +3619,12 @@ export interface Translations {
     paced: {
       label: string
       later: string
-      items: Record<'share' | 'leads' | 'report', { name: string; text: string; do: string }>
+      items: Record<'share' | 'leads', { name: string; text: string; do: string }>
       nextTitle: string
       nextIntro: string
       taken: string
       now: string
       daysLeft: string
-      appointment: string
       soon: string
     }
   }

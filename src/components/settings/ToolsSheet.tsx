@@ -103,9 +103,8 @@ function NextSteps({ settings, loggedDays }: { settings: Settings; loggedDays: n
   const language = useLanguage()
   const today = todayISO()
   const later = settings.leadsSeen?.later
-  const appointment = settings.consultation?.date
-  const due = dueTool({ pace: 'gradual', loggedDays, today, later, appointment })
-  const steps = toolSteps({ loggedDays, today, later, appointment, due })
+  const due = dueTool({ pace: 'gradual', loggedDays, today, later })
+  const steps = toolSteps({ loggedDays, today, later, due })
   const muted = { color: 'var(--color-ink-muted)' }
   return (
     <section className="flex flex-col gap-1">
@@ -138,9 +137,7 @@ function NextSteps({ settings, loggedDays }: { settings: Settings; loggedDays: n
                     ? t.paced.now
                     : s.daysLeft !== undefined
                       ? format(t.paced.daysLeft, { n: s.daysLeft }, language)
-                      : s.tool === 'report'
-                        ? t.paced.appointment
-                        : t.paced.soon}
+                      : t.paced.soon}
               </span>
             </span>
           </li>

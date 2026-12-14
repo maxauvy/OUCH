@@ -91,7 +91,7 @@ export function useTodayMessages(): TodayMessages | null {
       firstWeek: IS_DEMO ? null : firstWeek(logged, today),
       goodDay: goodDayHint(logged, flareDaySet(flares?.detectable ? flares.episodes : []), today),
       trial: settings.leadTrial,
-      tool: IS_DEMO ? null : dueTool({ pace: toolsPace(settings), loggedDays: logged.length, today, later: settings.leadsSeen?.later, appointment: settings.consultation?.date }),
+      tool: IS_DEMO ? null : dueTool({ pace: toolsPace(settings), loggedDays: logged.length, today, later: settings.leadsSeen?.later }),
     })
     return pacedMessages(messages, toolsPace(settings), reachedTools(settings.leadsSeen?.later))
   }, [logged, allEntries, leadList, settings, earlyAccess, today, flares, forecastOn, medications])
