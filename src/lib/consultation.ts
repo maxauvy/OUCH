@@ -42,6 +42,24 @@ export function consultationCard(
   return closed && closed.date === c.date && closed.kind === kind ? null : kind
 }
 
+/** « Version simple »: its day's page says when the appointment is, from CARD_WINDOW_DAYS before to the day itself; a plain line, not a
+ * card to close (the simple screens have no ✕). The days left, or null. */
+export function simpleAppointmentDays(settings: Pick<Settings, 'consultation'>, today: string): number | null {
+  const c = settings.consultation
+  if (!c) return null
+  const days = daysBetween(today, c.date)
+  return days >= 0 && days <= CARD_WINDOW_DAYS ? days : null
+}
+
+/** « Version simple »: « Mon médecin » carries a dot this many days before the appointment, to the day itself: where the weather to show
+ * is. Only at the end, so the dot is not there for two weeks. */
+export const SIMPLE_DOT_DAYS = 3
+
+export function simpleDoctorDot(settings: Pick<Settings, 'consultation'>, today: string): boolean {
+  const days = simpleAppointmentDays(settings, today)
+  return days !== null && days <= SIMPLE_DOT_DAYS
+}
+
 /** Days until the appointment: 0 the day itself, negative once it has passed. */
 export function daysUntil(c: Consultation, today: string): number {
   return daysBetween(today, c.date)

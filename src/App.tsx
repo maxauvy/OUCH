@@ -14,6 +14,7 @@ import { BackupContext } from './components/settings/backupContext'
 import { TreatmentsNavContext, type TreatmentsNav } from './components/treatments/treatmentsNav'
 import type { SoulagerView } from './pages/SoulagerPage'
 import { fromDoctor, launchTarget, simpleLink } from './lib/launchTarget'
+import { simpleDoctorDot } from './lib/consultation'
 import { SimpleToday } from './components/simple/SimpleToday'
 import { SimpleDoctor } from './components/simple/SimpleDoctor'
 import { SimpleOffer } from './components/simple/SimpleOffer'
@@ -375,7 +376,7 @@ function AppShell() {
         active={tab}
         tag={IS_DEMO && !tourOpen ? <DemoTag /> : undefined}
         // « Doucement »: no dot for a new lead until « Ce qui semble t'aider » was taken.
-        badged={tab !== 'journal' && (!gradual || reachedTools(settings.leadsSeen?.later).includes('leads')) && trendsDot({ shown: leadList?.shown ?? [], seen: settings.leadsSeen, enabled: settings.suggestionsEnabled, announced }) ? ['journal'] : []}
+        badged={tab !== 'journal' && (!gradual || reachedTools(settings.leadsSeen?.later).includes('leads')) && trendsDot({ shown: leadList?.shown ?? [], seen: settings.leadsSeen, enabled: settings.suggestionsEnabled, announced }) ? ['journal'] : simple && tab !== 'consultation' && simpleDoctorDot(settings, today) ? ['consultation'] : []}
         onChange={(next) =>
           withPageFade(() => {
             setBackupRequested(false)

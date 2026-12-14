@@ -15,6 +15,7 @@ const en: Translations = {
     today: 'Today',
     journal: 'Journal',
     trendsNew: 'new lead',
+    appointmentSoon: 'appointment soon',
     kids: 'Kids',
     settings: 'Settings',
     soulager: 'Relief',
@@ -77,6 +78,8 @@ const en: Translations = {
 
   setup: {
     byDoctorTitle: 'Your doctor suggested this journal',
+    byDoctorStartHint: 'What your doctor ticked, and more if you like',
+    byDoctorSimpleHint: '3 questions a day, with pictures. If your doctor ticked “Simple version”.',
     byDoctorBody: 'One minute a day is enough. At your next appointment, you show them your report: what changed, what you had decided, your questions.',
     byDoctorDate: 'Your next appointment, if you know it',
     byDoctorHint: 'Two weeks before, a card will remind you to prepare your report. Nothing is sent to your doctor: you show it to them yourself.',
@@ -3866,6 +3869,9 @@ const en: Translations = {
     doctorOpen: 'See my report',
     door: 'Simple version',
     doorHint: '3 questions a day, with pictures. Someone can help you.',
+    aptLine: 'Appointment {{date}}, {{when}}.',
+    aptIn: 'in {{n}} {{n:day|days}}',
+    aptToday: 'today',
     nameTitle: 'What is your name?',
     nameHint: 'Write your first name. You do not have to.',
     nameLabel: 'Your first name',

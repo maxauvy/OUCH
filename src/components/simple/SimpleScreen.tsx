@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { IconArrowLeft, IconArrowRight, IconCheck } from '@tabler/icons-react'
+import { IconArrowLeft, IconArrowRight, IconCalendarEvent, IconCheck } from '@tabler/icons-react'
 import { ListenButton } from './ListenButton'
 import { SIMPLE_CARD, SIMPLE_TEXT } from './simpleUi'
 
@@ -17,6 +17,7 @@ export function SimpleScreen({
   children,
   footer,
   titleRef,
+  notice,
 }: {
   /** Where the person is: the words, and the dots. Absent on a screen outside the steps. */
   progress?: { label: string; n: number; total: number }
@@ -27,6 +28,8 @@ export function SimpleScreen({
   children?: ReactNode
   footer?: ReactNode
   titleRef?: React.Ref<HTMLHeadingElement>
+  /** A plain line above the title (the next appointment): read first by « Écouter ». Not a button. */
+  notice?: string
 }) {
   return (
     <div className="min-h-[100dvh] flex flex-col gap-5 px-5 pt-6 pb-8 w-full max-w-md mx-auto" style={{ color: 'var(--color-ink)' }}>
@@ -45,8 +48,14 @@ export function SimpleScreen({
         ) : (
           <span />
         )}
-        <ListenButton text={listen} />
+        <ListenButton text={notice ? `${notice} ${listen}` : listen} />
       </div>
+      {notice && (
+        <p className="flex items-center gap-2.5 font-semibold" style={{ color: 'var(--color-ink-muted)', fontSize: '1.0625rem' }}>
+          <IconCalendarEvent size={24} stroke={1.8} aria-hidden className="shrink-0" />
+          {notice}
+        </p>
+      )}
       <h1 ref={titleRef} tabIndex={-1} className="outline-none font-extrabold" style={{ fontFamily: 'var(--font-display)', fontSize: SIMPLE_TEXT.title, lineHeight: 1.15, letterSpacing: '-0.01em' }}>
         {title}
       </h1>
