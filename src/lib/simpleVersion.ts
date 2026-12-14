@@ -110,6 +110,19 @@ export function simpleOnPatch(enabledFactors: readonly FactorKey[]): Pick<Settin
   }
 }
 
+/** What the simple version still asks or shows from the day's form: the sleep and the daily medications are questions, the body and a note
+ * are offered after them, and the weather comes by itself. Every other followed factor is no longer asked. */
+export const SIMPLE_KEEPS: readonly FactorKey[] = ['sleep', 'medications', 'painLocations', 'notes', 'weather']
+
+/** « Nouveautés »: what a journal follows today that the simple version would no longer ask, so the note can say it with the person's own
+ * words: the factors, in their order, then their own indicators still in use. */
+export function notAskedInSimple(settings: Pick<Settings, 'enabledFactors' | 'ownIndicators'>): { factors: FactorKey[]; own: string[] } {
+  return {
+    factors: settings.enabledFactors.filter((f) => !SIMPLE_KEEPS.includes(f)),
+    own: (settings.ownIndicators ?? []).filter((o) => !o.retired).map((o) => o.name),
+  }
+}
+
 /** « L'écran du jour » in Réglages, one choice for what used to be the lighter form's switch: the full form, the lighter one on hard days,
  * or the simple version. */
 export type DayPage = 'full' | 'light' | 'simple'
