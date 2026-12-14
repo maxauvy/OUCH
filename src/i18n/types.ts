@@ -590,18 +590,42 @@ export interface Translations {
     duoRowHint: string
     simplerRowHint: string
     /** The « Version simple » and the tools « au fil des jours »: what each is, where it is switched, a button to switch it now. */
+
+    /** The « Nouveautés » note on making OUCH simpler: one question first (what weighs on the person), then the way that answers it, with what changes, what is kept and, for the simple version, what is no longer asked. `{{list}}`: the person's own questions. */
     simpler: {
       title: string
-      intro: string
-      simpleTitle: string
-      simpleBody: string
-      simpleWhere: string
-      simpleDo: string
+      ask: string
+      askIntro: string
+      askLabel: string
+      tooMuch: string
+      tooMuchHint: string
+      hard: string
+      hardHint: string
+      fine: string
+      safe: string
+      back: string
+      changes: string
+      keeps: string
       paceTitle: string
-      paceBody: string
-      paceWhere: string
+      paceScreen: string
+      paceScreenShared: string
+      paceOneByOne: string
+      paceBell: string
+      paceKeeps: string
       paceDo: string
       paceOn: string
+      paceUndo: string
+      simpleTitle: string
+      simpleChanges: string
+      notAsked: string
+      notAskedOthers: string
+      notAskedPain: string
+      notAskedAsNeeded: string
+      notAskedJournal: string
+      simpleKeeps: string
+      simpleDo: string
+      simpleUndo: string
+      toOther: string
       later: string
     }
     /** Dropbox backup and OUCH Duo, open to everyone. `ready`: said instead of the button when the backup already goes to Dropbox. */

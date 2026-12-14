@@ -27,8 +27,7 @@ import {
   simpleDayCount,
   sleepForFace,
   type PainFace,
-  type SleepFace,
-} from '../src/lib/simpleVersion.ts'
+  type SleepFace, notAskedInSimple } from '../src/lib/simpleVersion.ts'
 
 const med = (id: string, regimen: Medication['regimen'], periods: Medication['periods']): Medication => ({
   id,
@@ -202,4 +201,16 @@ test('a backup keeps the simple version switch as a preference', () => {
   assert.deepEqual(sanitizeSettings({ simpleVersion: true }), { simpleVersion: true })
   assert.deepEqual(sanitizeSettings({ simpleVersion: false }), { simpleVersion: false })
   assert.deepEqual(sanitizeSettings({ simpleVersion: 'yes' }), {})
+})
+
+test('« Nouveautés »: what the simple version would no longer ask, in the order followed, then the own indicators still in use', () => {
+  const got = notAskedInSimple({
+    enabledFactors: ['fatigue', 'sleep', 'stress', 'medications', 'weather', 'painLocations', 'notes', 'mood'],
+    ownIndicators: [
+      { id: 'a', name: 'Vertiges', form: 'scale', createdOn: '2026-01-01' },
+      { id: 'b', name: 'Ancien', form: 'scale', createdOn: '2026-01-01', retired: true },
+    ],
+  })
+  assert.deepEqual(got, { factors: ['fatigue', 'stress', 'mood'], own: ['Vertiges'] })
+  assert.deepEqual(notAskedInSimple({ enabledFactors: ['sleep'] }), { factors: [], own: [] })
 })
