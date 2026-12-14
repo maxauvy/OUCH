@@ -16,6 +16,7 @@ import { ModalSheet } from '../ui/ModalSheet'
 import { PainFaceIcon, SleepFaceIcon } from './Faces'
 import { ChoiceRow, SimpleNav, SimpleScreen, YesNo } from './SimpleScreen'
 import { SIMPLE_CARD, SIMPLE_TEXT, useFocusOnChange } from './simpleUi'
+import { useAppointmentLine } from './SimpleAppointment'
 
 const PAIN_FACE_LIST: PainFace[] = [0, 1, 2, 3, 4]
 const SLEEP_FACE_LIST: SleepFace[] = [0, 1, 2]
@@ -34,6 +35,7 @@ export function SimpleToday({ onAnswering, onOpenSettings }: { onAnswering: (ans
   const medications = useMedications()
   const meds = useMemo(() => (medications && settings.enabledFactors.includes('medications') ? dailyMedications(medications, date) : []), [medications, settings.enabledFactors, date])
   const total = questionCount(meds.length)
+  const notice = useAppointmentLine(date)
   // The screen asked for; until then, what the day holds decides: what was said if the pain is noted, else the first question.
   const [asked, setAsked] = useState<number | null>(null)
   const step = asked ?? (entry && hasPain(entry) ? total : 0)
@@ -56,13 +58,13 @@ export function SimpleToday({ onAnswering, onOpenSettings }: { onAnswering: (ans
     <SimpleNav back={n > 0 ? () => go(n - 1) : undefined} backLabel={t.back} next={() => go(n + 1)} nextLabel={n === total - 1 ? t.finish : t.next} done={n === total - 1} nextDisabled={!canGoOn} />
   )
 
-  if (done) return <SimpleDone date={date} meds={meds} onChange={() => go(0)} onOpenSettings={onOpenSettings} titleRef={titleRef} />
+  if (done) return <SimpleDone date={date} meds={meds} notice={notice} onChange={() => go(0)} onOpenSettings={onOpenSettings} titleRef={titleRef} />
 
   // The pain: needed for the day to count, so the way on waits for it.
   if (step === 0) {
     const chosen = entry?.painLevel !== undefined ? faceForPain(entry.painLevel) : undefined
     return (
-      <SimpleScreen progress={progress(1)} title={t.painTitle} lead={t.painHint} listen={[t.painTitle, t.painHint, ...t.painFaces].join('. ')} titleRef={titleRef} footer={nav(0, chosen !== undefined)}>
+      <SimpleScreen progress={progress(1)} notice={notice} title={t.painTitle} lead={t.painHint} listen={[t.painTitle, t.painHint, ...t.painFaces].join('. ')} titleRef={titleRef} footer={nav(0, chosen !== undefined)}>
         <div role="radiogroup" aria-label={t.painGroup} className="flex flex-col gap-2.5">
           {PAIN_FACE_LIST.map((face) => (
             <ChoiceRow key={face} picture={<PainFaceIcon face={face} />} label={t.painFaces[face]} checked={chosen === face} onClick={() => answer({ painLevel: painForFace(face), simple: true })} />
@@ -120,7 +122,7 @@ export function SimpleToday({ onAnswering, onOpenSettings }: { onAnswering: (ans
 }
 
 /** What was said today, the way back to the answers, and the few things one may add. */
-function SimpleDone({ date, meds, onChange, onOpenSettings, titleRef }: { date: string; meds: Medication[]; onChange: () => void; onOpenSettings: () => void; titleRef: React.Ref<HTMLHeadingElement> }) {
+function SimpleDone({ date, meds, notice, onChange, onOpenSettings, titleRef }: { date: string; meds: Medication[]; notice?: string; onChange: () => void; onOpenSettings: () => void; titleRef: React.Ref<HTMLHeadingElement> }) {
   const t = useTranslation().simple
   const language = useLanguage()
   const entry = useEntry(date)
@@ -169,7 +171,7 @@ function SimpleDone({ date, meds, onChange, onOpenSettings, titleRef }: { date: 
 
   return (
     <div className="flex flex-col pb-28">
-      <SimpleScreen title={t.doneTitle} lead={t.doneIntro} listen={listen} titleRef={titleRef}>
+      <SimpleScreen notice={notice} title={t.doneTitle} lead={t.doneIntro} listen={listen} titleRef={titleRef}>
         <div className="rounded-[24px] px-5 py-4 flex flex-col gap-3 font-semibold" style={{ ...SIMPLE_CARD, fontSize: '1.25rem' }}>
           {lines.map((l, i) => (
             <div key={i} className="flex items-center gap-3.5">

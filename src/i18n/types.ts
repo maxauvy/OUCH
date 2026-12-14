@@ -30,6 +30,8 @@ export interface Translations {
     today: string
     journal: string
     trendsNew: string
+    /** « Mon médecin »'s dot in the « Version simple », the last days before the appointment. */
+    appointmentSoon: string
     kids: string
     settings: string
     soulager: string
@@ -93,6 +95,9 @@ export interface Translations {
 
   setup: {
     byDoctorTitle: string
+    /** The welcome doors, opened from the doctor's card (which has a « Version simple » box to tick). */
+    byDoctorStartHint: string
+    byDoctorSimpleHint: string
     byDoctorBody: string
     byDoctorDate: string
     byDoctorHint: string
@@ -3689,6 +3694,10 @@ export interface Translations {
     doctorOpen: string
     door: string
     doorHint: string
+    /** The day's page of the « Version simple », before an appointment. `{{date}}`: its day in words; `{{when}}`: aptIn or aptToday. */
+    aptLine: string
+    aptIn: string
+    aptToday: string
     nameTitle: string
     nameHint: string
     nameLabel: string

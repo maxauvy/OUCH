@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
-  addQuestion, agendaLines, cleanKept, keepLine, MAX_KEPT, unkeepLine, consultationCard, finishConsultation, kindOf, lastOf, MAX_PAST_BY_KIND, capPast, withPastDecisions, withoutPast, MAX_QUESTIONS, newConsultation, pastConsultations, previousOf, removeQuestion, reportStart, sinceFacts, sinceLast, withGoal, withPast,
+  addQuestion, agendaLines, simpleAppointmentDays, simpleDoctorDot, SIMPLE_DOT_DAYS, cleanKept, keepLine, MAX_KEPT, unkeepLine, consultationCard, finishConsultation, kindOf, lastOf, MAX_PAST_BY_KIND, capPast, withPastDecisions, withoutPast, MAX_QUESTIONS, newConsultation, pastConsultations, previousOf, removeQuestion, reportStart, sinceFacts, sinceLast, withGoal, withPast,
 } from '../src/lib/consultation.ts'
 import { sanitizeSettings } from '../src/lib/backupSanitize.ts'
 import { DEFAULT_SETTINGS } from '../src/db/types.ts'
@@ -223,4 +223,16 @@ test('lines kept from the board: once each, the oldest let go past the cap, clea
   assert.ok('dashboardKept' in finishConsultation({ ...base, consultation: { date: '2026-12-11', questions: [] } }, ''))
   assert.equal(finishConsultation({ ...base, consultation: { date: '2026-12-11', questions: [] } }, '').dashboardKept, undefined)
   assert.ok(!('dashboardKept' in finishConsultation({ ...base, consultation: { date: '2026-12-11', questions: [], kind: 'psy' } }, '')))
+})
+
+test('« Version simple »: the appointment line from two weeks before to the day itself, the dot on « Mon médecin » only at the end', () => {
+  const at = (date: string) => ({ consultation: newConsultation(date) })
+  assert.equal(simpleAppointmentDays({}, '2026-12-14'), null)
+  assert.equal(simpleAppointmentDays(at('2026-12-29'), '2026-12-14'), null)
+  assert.equal(simpleAppointmentDays(at('2026-12-28'), '2026-12-14'), 14)
+  assert.equal(simpleAppointmentDays(at('2026-12-14'), '2026-12-14'), 0)
+  assert.equal(simpleAppointmentDays(at('2026-12-13'), '2026-12-14'), null)
+  assert.equal(simpleDoctorDot(at('2026-12-19'), '2026-12-14'), false)
+  assert.equal(simpleDoctorDot(at(`2026-12-${14 + SIMPLE_DOT_DAYS}`), '2026-12-14'), true)
+  assert.equal(simpleDoctorDot(at('2026-12-14'), '2026-12-14'), true)
 })

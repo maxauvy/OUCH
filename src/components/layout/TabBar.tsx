@@ -85,7 +85,7 @@ export function TabBar({
               data-tab={tab.id}
               onClick={() => onChange(tab.id)}
               aria-current={isActive ? 'page' : undefined}
-              aria-label={badge ? `${tab.label}, ${t.tabs.trendsNew}` : tab.label}
+              aria-label={badge ? `${tab.label}, ${tab.id === 'consultation' ? t.tabs.appointmentSoon : t.tabs.trendsNew}` : tab.label}
               className={`relative h-full flex-1 flex items-center justify-center min-w-0 px-0.5 ${simple ? 'flex-row gap-2' : 'flex-col gap-0.5'}`}
               style={{
                 borderRadius: 999,

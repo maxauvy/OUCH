@@ -255,7 +255,7 @@ export function SetupWizard({
           {/* Sticky so the buttons stay reachable when a step is taller than the screen */}
           <div className="sticky bottom-0 -mx-1 px-1 pt-2 pb-5 mt-auto flex flex-col gap-2" style={{ background: 'var(--look-bottom, var(--color-paper))' }}>
             {step === 'welcome' && !hasEntries ? (
-              <WelcomeDoors onStart={() => go(1)} onSimple={() => setSimple(true)} onResume={() => setStep('restore')} />
+              <WelcomeDoors byDoctor={byDoctor} onStart={() => go(1)} onSimple={() => setSimple(true)} onResume={() => setStep('restore')} />
             ) : step === 'restore' ? (
               <button type="button" onClick={() => setStep('welcome')} className="btn-secondary">
                 {t.restore.back}

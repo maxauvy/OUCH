@@ -21,6 +21,9 @@ h1{position:absolute;left:8mm;top:16mm;width:84mm;margin:0;font-family:var(--dis
 .ticks b{display:block;font-family:var(--display);font-size:9pt;margin-bottom:1.4mm}
 .ticks ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:1.2mm 3mm}
 .ticks li{display:flex;gap:1.6mm;align-items:center}
+/* The « Version simple » box: the person picks it at the welcome, guided by the tick (the code is the same). */
+.ticks li.simple{grid-column:1/-1;margin-top:.6mm;padding-top:1.6mm;border-top:.3mm solid var(--lilac)}
+.ticks li.simple b{display:inline;font-family:inherit;font-size:inherit;margin:0}
 .box{width:3.4mm;height:3.4mm;border:.35mm solid var(--ink);border-radius:.8mm;flex:none;display:grid;place-items:center;font-size:7pt;line-height:1}
 .box.on{background:var(--ink);color:#fff}
 .fill{position:absolute;left:8mm;bottom:8mm;width:88mm;display:grid;gap:2.6mm}
@@ -56,6 +59,7 @@ h2{position:absolute;left:8mm;top:16mm;margin:0;font-family:var(--display);font-
       <li><span class="box"></span>Ce qui t’aide</li>
       <li><span class="box"></span>Où ça fait mal</li>
       <li><span class="box"></span>Tes traitements</li>
+      <li class="simple"><span class="box"></span><span><b>Version simple</b> : 3 questions, avec des images</span></li>
     </ul>
   </div>
   <div class="fill"><div>Prochain rendez-vous<span></span></div><div>Dr<span></span></div></div>
@@ -67,7 +71,7 @@ h2{position:absolute;left:8mm;top:16mm;margin:0;font-family:var(--display);font-
   <div class="brand"><img src="logo.svg" alt="">OUCH</div>
   <h2>Comment ça <span class="dawn">marche</span></h2>
   <div class="panel steps">
-    <div><span class="n">1</span><b>Scanne le code</b><p>OUCH s’ouvre dans ton navigateur, sans compte. Indique ton prochain rendez-vous.</p></div>
+    <div><span class="n">1</span><b>Scanne le code</b><p>OUCH s’ouvre, sans compte. Note ton rendez-vous, puis prends la version simple si elle est cochée.</p></div>
     <div><span class="n">2</span><b>Chaque soir</b><p>Une minute : ta douleur, et ce que ton médecin a coché. Les jours durs, la douleur seule suffit.</p></div>
     <div><span class="n">3</span><b>Avant le rendez-vous</b><p>« Préparer le rapport » : à montrer, à imprimer ou à déposer dans Mon espace santé.</p></div>
   </div>

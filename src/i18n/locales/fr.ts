@@ -17,6 +17,7 @@ const fr: Translations = {
     today: 'Aujourd’hui',
     journal: 'Journal',
     trendsNew: 'nouvelle piste',
+    appointmentSoon: 'rendez-vous bientôt',
     kids: 'Enfants',
     settings: 'Réglages',
     soulager: 'Soulager',
@@ -79,6 +80,8 @@ const fr: Translations = {
 
   setup: {
     byDoctorTitle: 'Ton médecin t’a conseillé ce carnet',
+    byDoctorStartHint: 'Ce que ton médecin a coché, et plus si tu veux',
+    byDoctorSimpleHint: '3 questions par jour, avec des images. Si ton médecin a coché « Version simple ».',
     byDoctorBody: 'Une minute par jour suffit. Au prochain rendez-vous, tu lui montreras ton rapport : ce qui a changé, ce que vous aviez décidé, tes questions.',
     byDoctorDate: 'Ton prochain rendez-vous, si tu le connais',
     byDoctorHint: 'Quinze jours avant, une carte te rappellera de préparer ton rapport. Rien n’est envoyé à ton médecin : c’est toi qui le lui montres.',
@@ -3877,6 +3880,9 @@ const fr: Translations = {
     doctorOpen: 'Voir mon rapport',
     door: 'Version simple',
     doorHint: '3 questions par jour, avec des images. Quelqu’un peut t’aider.',
+    aptLine: 'Rendez-vous {{date}}, {{when}}.',
+    aptIn: 'dans {{n}} {{n:jour|jours}}',
+    aptToday: 'aujourd’hui',
     nameTitle: 'Comment tu t’appelles ?',
     nameHint: 'Écris ton prénom. Ce n’est pas obligatoire.',
     nameLabel: 'Ton prénom',

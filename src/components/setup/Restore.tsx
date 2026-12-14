@@ -35,7 +35,7 @@ async function stepsAfter(device: DeviceChoices | undefined): Promise<RestoreSte
 
 /** The doors of the welcome screen, in place of the one button: starting, the « Version simple » (three questions a day, with pictures), or
  * taking one's journal back. */
-export function WelcomeDoors({ onStart, onSimple, onResume }: { onStart: () => void; onSimple: () => void; onResume: () => void }) {
+export function WelcomeDoors({ onStart, onSimple, onResume, byDoctor = false }: { onStart: () => void; onSimple: () => void; onResume: () => void; byDoctor?: boolean }) {
   const t = useTranslation()
   const r = t.restore
   const door = (title: string, hint: string, onClick: () => void, main: boolean, picture?: ReactNode) => (
@@ -56,8 +56,8 @@ export function WelcomeDoors({ onStart, onSimple, onResume }: { onStart: () => v
   )
   return (
     <div role="group" aria-label={r.doorsLabel} className="flex flex-col gap-2">
-      {door(r.startTitle, r.startHint, onStart, true)}
-      {door(t.simple.door, t.simple.doorHint, onSimple, false, <PainFaceIcon face={0} size={44} />)}
+      {door(r.startTitle, byDoctor ? t.setup.byDoctorStartHint : r.startHint, onStart, true)}
+      {door(t.simple.door, byDoctor ? t.setup.byDoctorSimpleHint : t.simple.doorHint, onSimple, false, <PainFaceIcon face={0} size={44} />)}
       {door(r.resumeTitle, r.resumeHint, onResume, false)}
     </div>
   )
