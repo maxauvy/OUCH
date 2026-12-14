@@ -90,16 +90,15 @@ export function toolsByGroup(): { group: ToolGroup; tools: Tool[] }[] {
 // ── « Doucement »: the tools OUCH brings by itself, one at a time ──
 // The first week (its sky) and the first curve are already brought to every new journal (« Premiers pas », lib/firstSteps.ts). After
 // them, a journal begun « Doucement » is offered, in the day's list « Pour toi »: sending its weather to someone close once it has
-// 10 days, what seems to help once it has 21 (which also lets the readings of the notes into the list), and the report when an
-// appointment is less than two weeks away. Never two in the same week: one answered (done, or « Plus tard ») holds the next for 7 days.
+// 10 days, and what seems to help once it has 21 (which also lets the readings of the notes into the list). Never two in the same week:
+// one answered (done, or « Plus tard ») holds the next for 7 days. The report is not among them: an appointment already has its home,
+// the row « À ne pas oublier » of the day's page, two weeks before (lib/consultation.ts), for every journal.
 
-export const PACED_TOOLS = ['report', 'share', 'leads'] as const
+export const PACED_TOOLS = ['share', 'leads'] as const
 export type PacedTool = (typeof PACED_TOOLS)[number]
 
 export const SHARE_FROM_DAYS = 10
 export const LEADS_FROM_DAYS = 21
-/** The report is offered when the appointment is this many days away or fewer. */
-export const REPORT_BEFORE_DAYS = 14
 /** One paced tool answered holds the next for this many days. */
 export const PACE_GAP_DAYS = 7
 const LATER_MAX = 2
@@ -108,7 +107,6 @@ const LATER_MAX = 2
 export const TOOL_UNLOCKS: Record<PacedTool, readonly TodayMessage['kind'][]> = {
   leads: ['lead', 'weekly', 'goodDay', 'month', 'invite', 'activity', 'regularity', 'weather'],
   share: [],
-  report: [],
 }
 
 export const toolKey = (tool: PacedTool) => `tool:${tool}`
@@ -123,17 +121,16 @@ export function reachedTools(later: Later | undefined): PacedTool[] {
 const days = (from: string, to: string) => Math.round((Date.parse(`${to}T12:00:00Z`) - Date.parse(`${from}T12:00:00Z`)) / 86_400_000)
 
 /** Whether a tool is ready for this journal today, whatever was answered. */
-export function toolReady(tool: PacedTool, input: { loggedDays: number; today: string; appointment?: string }): boolean {
-  if (tool === 'report') return !!input.appointment && days(input.today, input.appointment) >= 0 && days(input.today, input.appointment) <= REPORT_BEFORE_DAYS
+export function toolReady(tool: PacedTool, input: { loggedDays: number }): boolean {
   return input.loggedDays >= (tool === 'share' ? SHARE_FROM_DAYS : LEADS_FROM_DAYS)
 }
 
 /** Set aside for good: « Plus tard » said twice. */
 const gone = (m: MessageLater | undefined) => !!m && !m.done && m.count >= LATER_MAX && !m.until
 
-/** The tool to bring today to a journal begun « Doucement », or null: the report first (it has a date), then sharing, then what helps.
+/** The tool to bring today to a journal begun « Doucement », or null: sharing, then what helps.
  * Nothing while one was answered less than PACE_GAP_DAYS ago (taken that recently, or set aside until a day still to come). */
-export function dueTool(input: { pace: ToolsPace; loggedDays: number; today: string; later: Later | undefined; appointment?: string }): PacedTool | null {
+export function dueTool(input: { pace: ToolsPace; loggedDays: number; today: string; later: Later | undefined }): PacedTool | null {
   if (input.pace !== 'gradual') return null
   const { later, today } = input
   const recent = PACED_TOOLS.some((t) => {
@@ -150,11 +147,11 @@ export function dueTool(input: { pace: ToolsPace; loggedDays: number; today: str
 export type ToolStep = { tool: PacedTool; state: 'taken' | 'now' | 'waiting'; daysLeft?: number }
 
 /** « Ce qui vient ensuite », in the tools sheet: each paced tool, taken, offered now, or waiting (with the days of notes still to come). */
-export function toolSteps(input: { loggedDays: number; today: string; later: Later | undefined; appointment?: string; due: PacedTool | null }): ToolStep[] {
-  return (['share', 'leads', 'report'] as const).map((tool) => {
+export function toolSteps(input: { loggedDays: number; today: string; later: Later | undefined; due: PacedTool | null }): ToolStep[] {
+  return PACED_TOOLS.map((tool) => {
     if (input.later?.[toolKey(tool)]?.done) return { tool, state: 'taken' as const }
     if (input.due === tool) return { tool, state: 'now' as const }
-    const from = tool === 'share' ? SHARE_FROM_DAYS : tool === 'leads' ? LEADS_FROM_DAYS : undefined
-    return { tool, state: 'waiting' as const, ...(from !== undefined && input.loggedDays < from ? { daysLeft: from - input.loggedDays } : {}) }
+    const from = tool === 'share' ? SHARE_FROM_DAYS : LEADS_FROM_DAYS
+    return { tool, state: 'waiting' as const, ...(input.loggedDays < from ? { daysLeft: from - input.loggedDays } : {}) }
   })
 }
