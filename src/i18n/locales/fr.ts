@@ -3784,6 +3784,12 @@ const fr: Translations = {
     trayTitle: 'Pour mon rendez-vous',
     trayHint: 'Ces lignes ouvrent « Ce que je veux aborder » dans ton rapport. Elles partent une fois le rendez-vous noté comme fait.',
     trayReport: 'Préparer le rapport',
+    showTo: 'Montrer à…',
+    showToTitle: 'Montrer à…',
+    showToIntro: 'Chaque soignant a sa page, faite pour lui, avec ce que tu as noté.',
+    showToDoctor: 'Pour ton médecin',
+    showToDoctorHint: 'Le rapport de ton journal, à lui envoyer ou à imprimer',
+    showToClose: 'Fermer',
     trayRemove: 'Retirer : {{line}}',
   },
   tools: {

@@ -15,6 +15,9 @@ import { todayISO } from '../../lib/dates'
 import { updateSettings } from '../../db'
 import { addQuestion, cleanLine, keepLine, unkeepLine } from '../../lib/consultation'
 import { useTreatmentsNav } from '../treatments/treatmentsNav'
+import { carerPages } from '../../lib/carers'
+import { useEarlyAccess } from '../../lib/earlyAccess'
+import { ShowToSheet } from './ShowToSheet'
 import type { Detail } from '../../pages/JournalReading'
 
 const muted = { color: 'var(--color-ink-muted)' }
@@ -231,6 +234,9 @@ export function Dashboard({
   const { intlLocale, language, dateFnsLocale } = useLocale()
   const today = todayISO()
   const nav = useTreatmentsNav()
+  const earlyAccess = useEarlyAccess()
+  // « Montrer à… »: a way to the page made for each carer, from the board where the person looks at their weeks.
+  const [showTo, setShowTo] = useState(false)
   const [open, setOpenOnly] = useState<TileId | null>(null)
   const [cursor, setCursor] = useState<number | null>(null)
   const v = dashboardView({ entries, today, days, episodes, medications, medsTracked: settings.enabledFactors.includes('medications') })
@@ -638,6 +644,22 @@ export function Dashboard({
 
   return (
     <div className="flex flex-col gap-2.5">
+      {nav && (
+        <button type="button" onClick={() => setShowTo(true)} aria-haspopup="dialog" className="self-end min-h-11 px-1 text-control font-semibold underline underline-offset-4" style={{ color: 'var(--color-brand)' }}>
+          {t.showTo}
+        </button>
+      )}
+      {showTo && nav && (
+        <ShowToSheet
+          carers={carerPages(settings, earlyAccess)}
+          onClose={() => setShowTo(false)}
+          onPick={(c) => {
+            setShowTo(false)
+            if (c === 'doctor') nav.openReport()
+            else nav.openCarer(c)
+          }}
+        />
+      )}
       {findingsCard}
       {dayLine ? (
         <div className="sticky z-10 rounded-2xl px-2 py-1.5 flex items-center gap-1 dash-open" style={{ top: 'calc(env(safe-area-inset-top) + 4.25rem)', background: 'var(--color-surface)', boxShadow: 'var(--card-shadow)', border: 'var(--card-border, 1px solid var(--color-hairline))' }}>
