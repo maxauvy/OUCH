@@ -111,7 +111,7 @@ export function FlarePainScale({ value, onChange, weather = false }: { value: nu
                 aria-hidden
               />
               <span
-                className="block mt-1 text-caption tabular-nums"
+                className="block mt-1 text-caption tabular-nums whitespace-nowrap"
                 style={{ color: chosen ? 'var(--color-ink)' : 'var(--color-ink-muted)', fontWeight: chosen ? 700 : 400 }}
                 aria-hidden
               >
@@ -121,9 +121,10 @@ export function FlarePainScale({ value, onChange, weather = false }: { value: nu
           )
         })}
       </div>
-      <div className="flex justify-between text-caption mt-1.5" style={{ color: 'var(--color-ink-muted)' }}>
-        <span>0 : {t.painEndNone.toLocaleLowerCase()}</span>
-        <span>10 : {t.painEndExtreme.toLocaleLowerCase()}</span>
+      {/* No-break spaces: with large text, « 10 » stays whole and « 0 : » stays with its word. */}
+      <div className="flex justify-between gap-3 text-caption mt-1.5" style={{ color: 'var(--color-ink-muted)' }}>
+        <span>0{'\u00a0'}: {t.painEndNone.toLocaleLowerCase()}</span>
+        <span className="text-right">10{'\u00a0'}: {t.painEndExtreme.toLocaleLowerCase()}</span>
       </div>
     </div>
   )

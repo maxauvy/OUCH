@@ -109,7 +109,7 @@ export function HardDaysCard({ date, card, light }: { date: string; card: Card |
           <button
             type="button"
             onClick={() => void updateSettings({ fullFormDay: date })}
-            className={`mt-3 text-control font-semibold text-left ${rich ? '' : 'underline underline-offset-2'}`}
+            className={`mt-1 min-h-11 text-control font-semibold text-left ${rich ? '' : 'underline underline-offset-2'}`}
             style={{ color: 'var(--color-brand)' }}
           >
             {t.fullForm}

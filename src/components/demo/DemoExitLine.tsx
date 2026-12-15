@@ -13,11 +13,12 @@ export function DemoExitLine() {
     <aside
       aria-label={t.settingsTitle}
       data-tour="demo-line"
-      className="flex items-center gap-2.5 rounded-[var(--radius-card)] py-2 pl-3 pr-2 text-caption"
+      className="flex flex-wrap items-center gap-x-2.5 gap-y-1 rounded-[var(--radius-card)] py-2 pl-3 pr-2 text-caption"
       style={{ background: 'var(--color-brand)', color: 'var(--color-on-brand)' }}
     >
       <IconFlask size={18} aria-hidden className="shrink-0" />
-      <p className="flex-1 min-w-0">{t.lineText}</p>
+      {/* At least 9 rem: with large text the line wraps under the way back instead of being squeezed to a letter per line. */}
+      <p className="flex-1 min-w-[9rem]">{t.lineText}</p>
       <button
         type="button"
         onClick={() => void exitDemo()}

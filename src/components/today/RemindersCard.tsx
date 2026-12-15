@@ -152,17 +152,18 @@ function Row({
   onLater: () => void
 }) {
   return (
-    <li className="flex items-center gap-3 py-2.5 border-t first:border-t-0" style={{ borderColor: 'var(--color-hairline)' }}>
+    <li className="flex flex-wrap items-center gap-x-3 py-2.5 border-t first:border-t-0" style={{ borderColor: 'var(--color-hairline)' }}>
       <span className="w-10 h-10 shrink-0 rounded-xl flex items-center justify-center" style={{ background: tint, color: ink }} aria-hidden>
         <I size={20} stroke={1.8} />
       </span>
-      <span className="flex-1 min-w-0">
+      {/* At least 8 rem for the words: with large text, the buttons go under them rather than leave a few letters per line. */}
+      <span className="flex-1 min-w-[8rem]">
         <span className="block text-body font-semibold leading-snug">{title}</span>
         <span className="block text-caption" style={{ color: 'var(--color-ink-muted)' }}>
           {sub}
         </span>
       </span>
-      <button type="button" onClick={onAction} className="min-h-11 shrink-0 px-1 text-control font-semibold underline underline-offset-4" style={{ color: 'var(--color-brand)' }}>
+      <button type="button" onClick={onAction} className="min-h-11 ml-auto shrink-0 px-1 text-control font-semibold underline underline-offset-4" style={{ color: 'var(--color-brand)' }}>
         {action}
       </button>
       <button type="button" onClick={onLater} aria-label={laterLabel} title={laterLabel} className="w-11 min-h-11 -mr-3 shrink-0 flex items-center justify-center" style={{ color: 'var(--color-ink-muted)' }}>

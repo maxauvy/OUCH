@@ -9,6 +9,10 @@ Chaque version est aussi une [release GitHub](https://github.com/maxauvy/OUCH/re
 ### Corrigé
 - **Le bilan kiné quitte « Aujourd'hui » une fois lu.** La carte courte de fin de série restait une semaine entière sur la page du jour, même après avoir ouvert le résultat. Elle s'en va maintenant dès que le résultat est ouvert sur « Pour ton kiné » ; sans cela, elle part toujours au bout d'une semaine.
 - **« Ton année 2026 » arrive bien le 15 décembre.** Avec l'accès anticipé, regarder son année en avance la marquait comme vue, et la carte du 15 décembre ne venait jamais. Seule une ouverture entre le 15 décembre et le 15 janvier, ou « Plus tard », range désormais la carte ; les anciennes marques sont ignorées.
+- **Avec un grand texte, les écrans d'« Aujourd'hui » se lisent.** Quand le téléphone affiche les textes en grand, le bandeau de la démo, la ligne « Ton année » et les rappels de « À ne pas oublier » écrasaient leurs mots à quelques lettres par ligne : ils passent maintenant à la ligne, les boutons dessous. Le « 10 » de l'échelle de douleur ne se coupe plus en deux.
+- **La douleur est nommée.** Le résultat d'un essai dit « Avec marche courte : douleur à 1,5 en général » au lieu d'un chiffre seul, et la frise du Journal « pic de douleur 10/10 · d'habitude 4 » au lieu de « pic 10/10 · habituel 4 ».
+- **Au clavier, ce qui est atteint n'est plus caché** sous les boutons ronds qui flottent en haut de l'écran. « Afficher le formulaire complet » se touche plus facilement (44 px de haut).
+- Une sauvegarde de test et cinq captures d'écran, ajoutées par erreur à la racine du dépôt, sont retirées ; les sauvegardes exportées à la racine sont désormais ignorées par git.
 
 ## [0.26.0] - 2026-12-15
 
