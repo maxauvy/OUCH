@@ -232,6 +232,8 @@ export function HealthEntryLayout({
   const lightToday = isToday && light
   // A quiet day the person chose: its own card says what changes, so the hard days card and the notice about the short form are left out.
   const restToday = isRestDay(allEntries, date)
+  // The hard days card, today, holds the pain: its soft word, then the pain right under it, then the rest of the card.
+  const hardCard = isToday && !!card && !restToday
   // "What may have played a part?": on a day that stands out from the person's usual (and only if suggestions are on), or one where it was already answered; never on the lighter form.
   const showContributors = !lightToday && ((local.contributors?.length ?? 0) > 0 || (settings.suggestionsEnabled && !restToday && isUnusual(unusualDay(local, allEntries, date))))
 
@@ -466,17 +468,117 @@ export function HealthEntryLayout({
       </div>
     )
 
+  // The pain: its own card, or, on the day the hard days card shows, the white box inside that card, right under its soft word.
+  const painBody = (
+    <>
+      <div className="flex items-center justify-between gap-2">
+        {rich ? (
+          <h2 className="section-title text-heading font-bold">{t.entryForm.pain}</h2>
+        ) : (
+          <span className="flex items-center gap-2">
+            <CategoryIcon icon={IconActivityHeartbeat} cat="pain" />
+            <span className="text-body font-semibold">{t.entryForm.pain}</span>
+          </span>
+        )}
+        <span className="text-caption inline-flex items-center gap-1" style={{ color: 'var(--color-ink-muted)' }}>
+          {/* Just saved: a small check draws itself, as at the end of a Soulager exercise; it draws again at each save. */}
+          {saveState === 'saved' && (
+            <svg width="15" height="15" viewBox="0 0 20 20" aria-hidden className="shrink-0">
+              <path
+                className="save-check"
+                pathLength={1}
+                d="M5 10.5l3.2 3.2L15 6.8"
+                fill="none"
+                stroke="var(--color-brand)"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          )}
+          <span key={saveState} className={saveState === 'saved' ? 'save-text-in' : undefined}>
+            {statusText}
+          </span>
+        </span>
+      </div>
+      <p className="text-caption mt-1.5" style={{ color: 'var(--color-ink-muted)' }}>
+        {isToday ? t.entryForm.painWindowToday : t.entryForm.painWindowPast}
+      </p>
+
+      {lightToday ? (
+        <FlarePainScale value={local.painLevel} onChange={(v) => setField('painLevel', v)} weather={sky} />
+      ) : (
+        <>
+          <div className="flex items-end justify-between mt-3">
+            <div>
+              <p className="tabular-nums text-hero font-bold leading-none">
+                {local.painLevel ?? <span style={{ color: 'var(--color-ink-muted)' }}>—</span>}
+                <span className="text-body font-medium" style={{ color: 'var(--color-ink-muted)' }}>
+                  {' '}/ 10
+                </span>
+              </p>
+              {vsRecent && (
+                <p
+                  className="text-caption mt-1.5 flex items-center gap-1"
+                  style={{
+                    color:
+                      vsRecent.trend === 'same' ? 'var(--color-ink-muted)' : vsRecent.trend === 'lower' ? 'var(--cat-mood)' : 'var(--cat-pain)',
+                  }}
+                >
+                  {vsRecent.trend === 'same' ? (
+                    <>
+                      <IconArrowRight size={14} aria-hidden /> {t.entryForm.vsAverageSame}
+                    </>
+                  ) : vsRecent.trend === 'lower' ? (
+                    <>
+                      <IconArrowDownRight size={14} aria-hidden /> {t.entryForm.vsAverageBelow}
+                    </>
+                  ) : (
+                    <>
+                      <IconArrowUpRight size={14} aria-hidden /> {t.entryForm.vsAverageAbove}
+                    </>
+                  )}
+                </p>
+              )}
+            </div>
+            <PainBars values={bars} weather={sky} />
+          </div>
+
+          <div className="mt-2">
+            <Slider
+              bare
+              label={t.entryForm.pain}
+              value={local.painLevel}
+              onChange={(v) => setField('painLevel', v)}
+              endLabels={[t.entryForm.painEndNone, t.entryForm.painEndExtreme]}
+              accent={sky && local.painLevel !== undefined ? inkForPainValue(local.painLevel) : 'var(--cat-pain)'}
+              fill={sky ? WEATHER_SCALE_GRADIENT : undefined}
+            />
+          </div>
+        </>
+      )}
+
+      {isToday && <DayApart date={date} rest={restToday} />}
+    </>
+  )
+
   return (
     <div className="flex flex-col gap-3">
       {sky && <TodaySkyBackdrop weather={dayWeather} />}
       {header}
       {dayBar}
-      {sky && <TodaySkyLine weather={dayWeather} painLevel={local.painLevel} />}
-      {isToday && afterHeader}
+      {/* The day the hard days card shows, the sky keeps to one line so the card, and the pain in it, come up on a small screen. */}
+      {sky && <TodaySkyLine weather={dayWeather} painLevel={local.painLevel} compact={hardCard} />}
+      {isToday && !hardCard && afterHeader}
 
       {isToday && restToday && <RestDayCard date={date} light={lightToday} />}
 
-      {isToday && card && !restToday && <HardDaysCard date={date} card={card} light={lightToday} />}
+      {hardCard && !lightToday && !sky && <WeatherHero weather={dayWeather} />}
+
+      {hardCard && <HardDaysCard date={date} card={card} light={lightToday} pain={painBody} />}
+
+      {/* What waits (a trial, the physio) comes after the card that holds the pain. */}
+      {hardCard && afterHeader}
 
       {isToday && invite && !card && !restToday && <NoteInviteCard flareStart={invite} />}
 
@@ -496,98 +598,13 @@ export function HealthEntryLayout({
         </p>
       )}
 
-      {!lightToday && !sky && <WeatherHero weather={dayWeather} />}
+      {!lightToday && !sky && !hardCard && <WeatherHero weather={dayWeather} />}
 
-      <Card className="!p-4" tour="pain">
-        <div className="flex items-center justify-between gap-2">
-          {rich ? (
-            <h2 className="section-title text-heading font-bold">{t.entryForm.pain}</h2>
-          ) : (
-            <span className="flex items-center gap-2">
-              <CategoryIcon icon={IconActivityHeartbeat} cat="pain" />
-              <span className="text-body font-semibold">{t.entryForm.pain}</span>
-            </span>
-          )}
-          <span className="text-caption inline-flex items-center gap-1" style={{ color: 'var(--color-ink-muted)' }}>
-            {/* Just saved: a small check draws itself, as at the end of a Soulager exercise; it draws again at each save. */}
-            {saveState === 'saved' && (
-              <svg width="15" height="15" viewBox="0 0 20 20" aria-hidden className="shrink-0">
-                <path
-                  className="save-check"
-                  pathLength={1}
-                  d="M5 10.5l3.2 3.2L15 6.8"
-                  fill="none"
-                  stroke="var(--color-brand)"
-                  strokeWidth="2.2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            )}
-            <span key={saveState} className={saveState === 'saved' ? 'save-text-in' : undefined}>
-              {statusText}
-            </span>
-          </span>
-        </div>
-        <p className="text-caption mt-1.5" style={{ color: 'var(--color-ink-muted)' }}>
-          {isToday ? t.entryForm.painWindowToday : t.entryForm.painWindowPast}
-        </p>
-
-        {lightToday ? (
-          <FlarePainScale value={local.painLevel} onChange={(v) => setField('painLevel', v)} weather={sky} />
-        ) : (
-          <>
-            <div className="flex items-end justify-between mt-3">
-              <div>
-                <p className="tabular-nums text-hero font-bold leading-none">
-                  {local.painLevel ?? <span style={{ color: 'var(--color-ink-muted)' }}>—</span>}
-                  <span className="text-body font-medium" style={{ color: 'var(--color-ink-muted)' }}>
-                    {' '}/ 10
-                  </span>
-                </p>
-                {vsRecent && (
-                  <p
-                    className="text-caption mt-1.5 flex items-center gap-1"
-                    style={{
-                      color:
-                        vsRecent.trend === 'same' ? 'var(--color-ink-muted)' : vsRecent.trend === 'lower' ? 'var(--cat-mood)' : 'var(--cat-pain)',
-                    }}
-                  >
-                    {vsRecent.trend === 'same' ? (
-                      <>
-                        <IconArrowRight size={14} aria-hidden /> {t.entryForm.vsAverageSame}
-                      </>
-                    ) : vsRecent.trend === 'lower' ? (
-                      <>
-                        <IconArrowDownRight size={14} aria-hidden /> {t.entryForm.vsAverageBelow}
-                      </>
-                    ) : (
-                      <>
-                        <IconArrowUpRight size={14} aria-hidden /> {t.entryForm.vsAverageAbove}
-                      </>
-                    )}
-                  </p>
-                )}
-              </div>
-              <PainBars values={bars} weather={sky} />
-            </div>
-
-            <div className="mt-2">
-              <Slider
-                bare
-                label={t.entryForm.pain}
-                value={local.painLevel}
-                onChange={(v) => setField('painLevel', v)}
-                endLabels={[t.entryForm.painEndNone, t.entryForm.painEndExtreme]}
-                accent={sky && local.painLevel !== undefined ? inkForPainValue(local.painLevel) : 'var(--cat-pain)'}
-                fill={sky ? WEATHER_SCALE_GRADIENT : undefined}
-              />
-            </div>
-          </>
-        )}
-
-        {isToday && <DayApart date={date} rest={restToday} />}
-      </Card>
+      {!hardCard && (
+        <Card className="!p-4" tour="pain">
+          {painBody}
+        </Card>
+      )}
 
       {showContributors && <ContributorsCard date={date} selected={local.contributors} />}
 
