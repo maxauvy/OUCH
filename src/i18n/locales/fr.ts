@@ -32,6 +32,9 @@ const fr: Translations = {
 
   restore: {
     doorsLabel: 'Pour commencer',
+    toDoors: 'Commencer',
+    doorsTitle: 'Comment veux-tu commencer ?',
+    doorsIntro: 'Tout reste modifiable plus tard dans Réglages.',
     startTitle: 'Je commence',
     startHint: 'Préparer mon suivi en quelques questions',
     resumeTitle: 'Je reprends mon journal',

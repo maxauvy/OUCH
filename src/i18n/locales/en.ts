@@ -30,6 +30,9 @@ const en: Translations = {
 
   restore: {
     doorsLabel: 'To start',
+    toDoors: 'Get started',
+    doorsTitle: 'How would you like to start?',
+    doorsIntro: 'You can change everything later in Settings.',
     startTitle: 'I’m new',
     startHint: 'Set up my tracking in a few questions',
     resumeTitle: 'I’m taking my journal back',

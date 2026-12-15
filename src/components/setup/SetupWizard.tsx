@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
-import { IconCheck, IconDeviceFloppy, IconFileText, IconMicroscope, type Icon } from '@tabler/icons-react'
+import { IconCheck, IconChevronLeft, IconDeviceFloppy, IconFileText, IconMicroscope, type Icon } from '@tabler/icons-react'
 import { db, updateSettings } from '../../db'
 import type { ParentGender } from '../../db/types'
 import { countFollowed, GENTLE_MEASURES, planForIllnesses, planSettingsPatch, type IndicatorKey } from '../../lib/indicatorCatalog'
@@ -67,6 +67,9 @@ export function SetupWizard({
   const [step, setStep] = useState<Step | RestoreScreen>(() => (peekRestoreReturn() ? 'restore' : 'welcome'))
   const [restored, setRestored] = useState<Restored | null>(null)
   const restoring = step === 'restore' || step === 'restored'
+  // The welcome comes in two screens for someone who starts: the presentation, whole, with one button, then the screen of the doors (start,
+  // « Version simple », take one's journal back). Back from Dropbox or from a door, the doors' screen is where one returns.
+  const [choosing, setChoosing] = useState(() => !!peekRestoreReturn())
   // A page for healthcare professionals, over the setup (reached from the welcome screen).
   const [clinician, setClinician] = useState(false)
   // The setup of the « Version simple », in place of the steps (its own screens, one question each).
@@ -89,7 +92,7 @@ export function SetupWizard({
     }
     window.scrollTo(0, 0)
     headingRef.current?.focus()
-  }, [step])
+  }, [step, choosing])
 
   const go = (delta: number) => {
     const next = steps[Math.min(steps.length - 1, Math.max(0, index + delta))]!
@@ -106,6 +109,9 @@ export function SetupWizard({
     setStep(next)
   }
   const isLast = step === 'done'
+  // The welcome of someone who has not started: first the presentation, then the doors.
+  const firstWelcome = step === 'welcome' && !hasEntries
+  const doors = firstWelcome && choosing
   // The pace of the tools is kept as shown at the end (« Doucement » unless changed), before the setup closes: two writes at once
   // would each start from the same settings and the second would undo the first.
   const finish = async () => {
@@ -153,7 +159,17 @@ export function SetupWizard({
       <div className="min-h-full flex justify-center px-5 pt-5">
         <div className="w-full max-w-sm flex flex-col gap-4">
           <div className="flex flex-wrap items-center justify-between gap-3 min-h-11">
-            {step === 'welcome' || restoring ? (
+            {doors ? (
+              <button
+                type="button"
+                onClick={() => setChoosing(false)}
+                className="min-h-11 -ml-2 px-2 inline-flex items-center gap-1 text-control font-semibold"
+                style={{ color: 'var(--color-brand)' }}
+              >
+                <IconChevronLeft size={20} aria-hidden />
+                {t.setup.back}
+              </button>
+            ) : step === 'welcome' || restoring ? (
               <LanguagePicker />
             ) : (
               <p className="text-caption font-medium" style={{ color: 'var(--color-ink-muted)' }} aria-hidden>
@@ -178,7 +194,35 @@ export function SetupWizard({
             />
           </div>}
 
-          {step === 'welcome' && (
+          {doors && (
+            <>
+              {heading(t.restore.doorsTitle)}
+              <Intro>{t.restore.doorsIntro}</Intro>
+              <WelcomeDoors byDoctor={byDoctor} onStart={() => go(1)} onSimple={() => setSimple(true)} onResume={() => setStep('restore')} />
+              {/* Discovering first, with fictional data in a space of its own: nothing is saved of the person. */}
+              <div className="flex flex-col">
+                <button
+                  type="button"
+                  onClick={() => startDemo(settings.language)}
+                  className="min-h-11 text-control font-semibold underline underline-offset-4"
+                  style={{ color: 'var(--color-brand)' }}
+                >
+                  {t.demo.startLink}
+                </button>
+                <button
+                  type="button"
+                  ref={clinicianLinkRef}
+                  onClick={() => setClinician(true)}
+                  className="min-h-11 text-control font-semibold underline underline-offset-4"
+                  style={{ color: 'var(--color-brand)' }}
+                >
+                  {t.clinician.link}
+                </button>
+              </div>
+            </>
+          )}
+
+          {step === 'welcome' && !doors && (
             <>
               {wiped && <WipedNotice />}
               <AppLogo adaptive size={72} className="self-center" />
@@ -265,10 +309,13 @@ export function SetupWizard({
           )}
           {step === 'restored' && restored && <RestoredView heading={heading} restored={restored} onWebdav={onWebdav ?? onDone} />}
 
-          {/* Sticky so the buttons stay reachable when a step is taller than the screen */}
+          {/* Sticky so the buttons stay reachable when a step is taller than the screen; the doors' screen has its doors in the page. */}
+          {!doors && (
           <div className="sticky bottom-0 -mx-1 px-1 pt-2 pb-5 mt-auto flex flex-col gap-2" style={{ background: 'var(--look-bottom, var(--color-paper))' }}>
-            {step === 'welcome' && !hasEntries ? (
-              <WelcomeDoors byDoctor={byDoctor} onStart={() => go(1)} onSimple={() => setSimple(true)} onResume={() => setStep('restore')} />
+            {firstWelcome ? (
+              <button type="button" onClick={() => setChoosing(true)} className="btn-primary w-full">
+                {t.restore.toDoors}
+              </button>
             ) : step === 'restore' ? (
               <button type="button" onClick={() => setStep('welcome')} className="btn-secondary">
                 {t.restore.back}
@@ -297,29 +344,8 @@ export function SetupWizard({
             </button>
             </div>
             )}
-            {/* Discovering first, with fictional data in a space of its own: nothing is saved of the person. */}
-            {step === 'welcome' && (
-              <button
-                type="button"
-                onClick={() => startDemo(settings.language)}
-                className="min-h-11 text-control font-semibold underline underline-offset-4"
-                style={{ color: 'var(--color-brand)' }}
-              >
-                {t.demo.startLink}
-              </button>
-            )}
-            {step === 'welcome' && (
-              <button
-                type="button"
-                ref={clinicianLinkRef}
-                onClick={() => setClinician(true)}
-                className="min-h-11 text-control font-semibold underline underline-offset-4"
-                style={{ color: 'var(--color-brand)' }}
-              >
-                {t.clinician.link}
-              </button>
-            )}
           </div>
+          )}
         </div>
       </div>
     </div>
