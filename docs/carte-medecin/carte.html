@@ -84,12 +84,16 @@ document.querySelectorAll('.dawn').forEach((el) => {
   const letters = [...el.textContent]
   const n = Math.max(1, letters.filter((c) => c.trim()).length - 1)
   let i = 0
-  el.innerHTML = letters.map((c) => {
+  // Built as elements, not as HTML: the letters stay text whatever they are.
+  el.replaceChildren(...letters.map((c) => {
     if (!c.trim()) return c
     const t = i++ / n
     const rgb = [[0xff, 0xc4], [0x5f, 0x6b], [0x3d, 0xd6]].map(([a, b]) => Math.round(a + (b - a) * t))
-    return `<span style="color:rgb(${rgb.join(',')})">${c}</span>`
-  }).join('')
+    const span = document.createElement('span')
+    span.style.color = `rgb(${rgb.join(',')})`
+    span.textContent = c
+    return span
+  }))
 })
 </script>
 </body></html>
