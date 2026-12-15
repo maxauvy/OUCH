@@ -1014,6 +1014,8 @@ const en: Translations = {
     notesPlaceholder: 'A particular event, an observation…',
     dictateHint: 'You can dictate: touch the microphone on your keyboard.',
     measuresTitle: 'Today’s measures',
+    painNotedRest: 'Your pain is noted. The rest, if you like:',
+    foldNothingYet: 'Nothing yet',
     loggedAt: 'Logged at {{time}}',
     loggedLateDay: 'Logged {{day}} at {{time}}',
     loggedLateDate: 'Logged on {{date}} at {{time}}',

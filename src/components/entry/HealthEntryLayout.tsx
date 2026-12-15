@@ -16,7 +16,7 @@ import {
   IconSettings,
   IconSunrise,
   IconCloud, IconMoon } from '@tabler/icons-react'
-import { MORNING_STIFFNESS_BANDS, type DailyEntry, type FactorKey, type Medication, type PainWeather, type Settings } from '../../db/types'
+import { COARSE_ZONES, MORNING_STIFFNESS_BANDS, type DailyEntry, type FactorKey, type Medication, type PainWeather, type Settings } from '../../db/types'
 import { WEATHER_SCALE_GRADIENT, colorForPainValue, computePainWeather, inkForPainValue } from '../../lib/painWeather'
 import { shiftISO } from '../../lib/dates'
 import { actionKey } from '../../lib/leads'
@@ -40,9 +40,11 @@ import { TagInput } from './TagInput'
 import { MedicationsField } from './MedicationsField'
 import { HardDaysCard } from './HardDaysCard'
 import { PainWordsField } from './PainWordsField'
-import { wordsToOffer } from '../../lib/painWords'
+import { isPaletteWord, wordsToOffer } from '../../lib/painWords'
+import { parseZone } from '../../lib/bodyZones'
 import { NoteInviteCard } from '../relief/GoodDayNote'
 import { LightExtras, type LightItem } from './LightExtras'
+import { FoldedParts, PainNotedLine, type FoldPart } from './FoldedParts'
 import { LastBackupLine } from '../backup/LastBackupLine'
 import { useHardDays } from '../../hooks/useHardDays'
 import { updateSettings } from '../../db'
@@ -381,6 +383,72 @@ export function HealthEntryLayout({
     trialArm && settings.leadTrial
       ? { is: (v: string) => actionKey(v) === actionKey(settings.leadTrial!.action), text: trialArm === 'with' ? t.leadHints.trialChipWith : t.leadHints.trialChipWithout }
       : undefined
+  const helpedBlock = (
+    <>
+      <GroupCaption icon={IconLeaf} tone="mood">
+        {t.entryForm.positiveActionsTitle}
+      </GroupCaption>
+      <Card className="!p-4">
+        <TagInput
+          values={local.positiveActions ?? []}
+          onChange={(v) => setField('positiveActions', v)}
+          placeholder={t.entryForm.addPositiveActionPlaceholder}
+          label={t.entryForm.positiveActionsTitle}
+          suggestions={knownPositiveActions}
+          mark={trialMark}
+        />
+      </Card>
+    </>
+  )
+
+  // The day's page (today, or yesterday from its menu), on the full form: once the pain is noted a line says so, the measures stay open,
+  // and the other parts fold to one line each that says what is in them. The Journal keeps every part open.
+  const folded = page && !lightToday
+  const list = (items: (string | undefined)[]) => {
+    const kept = items.filter((x): x is string => !!x)
+    return kept.length ? kept.join(', ') : null
+  }
+  const noteText = local.notes?.trim()
+  const foldParts: FoldPart[] = []
+  if (wordsBlock) foldParts.push({ key: 'words', label: t.painWords.title, icon: IconMessageCircle, summary: list((local.painWords ?? []).map((w) => (isPaletteWord(w) ? t.painWords.words[w] : w))), content: wordsBlock })
+  if (zonesBlock)
+    foldParts.push({
+      key: 'zones',
+      label: t.entryForm.whereHurts,
+      icon: IconMapPin,
+      summary: list((local.painLocations ?? []).filter((z) => parseZone(z) || z === 'generalized' || (COARSE_ZONES as readonly string[]).includes(z)).map((z) => t.bodyZones[z])),
+      content: zonesBlock,
+    })
+  if (has('weather'))
+    foldParts.push({
+      key: 'weather',
+      label: t.weatherField.label,
+      icon: IconCloud,
+      summary: list([local.weather?.condition && t.weatherConditions[local.weather.condition], local.weather?.tempC !== undefined ? `${local.weather.tempC}\u00a0°C` : undefined]),
+      content: (
+        <Card className="!p-4">
+          <WeatherField date={date} value={local.weather} onChange={(w) => setField('weather', w)} settings={settings} />
+        </Card>
+      ),
+    })
+  if (medicationsBlock)
+    foldParts.push({
+      key: 'meds',
+      label: t.entryForm.medicationsTaken,
+      icon: IconPill,
+      summary: list((local.intakes ?? []).filter((i) => i.doses !== 0).map((i) => medications.find((m) => m.id === i.medicationId)?.name)),
+      content: medicationsBlock,
+    })
+  if (has('positiveActions'))
+    foldParts.push({
+      key: 'helped',
+      label: t.entryForm.positiveActionsTitle,
+      icon: IconLeaf,
+      summary: list(local.positiveActions ?? []),
+      content: helpedBlock,
+    })
+  if (notesBlock) foldParts.push({ key: 'notes', label: t.entryForm.notes, icon: IconPencil, summary: noteText ? (noteText.length > 60 ? noteText.slice(0, 60).trimEnd() + '…' : noteText) : null, content: notesBlock })
+
   const greeting = !fullToday
     ? null
     : local.painLevel === undefined
@@ -608,7 +676,10 @@ export function HealthEntryLayout({
 
       {showContributors && <ContributorsCard date={date} selected={local.contributors} />}
 
-      {isToday && afterPain}
+      {folded && local.painLevel !== undefined && <PainNotedLine />}
+
+      {/* What not to forget comes right after the pain on the lighter form; on the folded one, after the whole form, so it does not cut it. */}
+      {isToday && !folded && afterPain}
 
       {/* The one new indicator the lighter form keeps: a single row of five choices, under the pain, optional. */}
       {lightToday && has('morningStiffness') && (
@@ -627,9 +698,9 @@ export function HealthEntryLayout({
 
       {lightToday && <LightExtras noted={local.painLevel !== undefined} items={lightItems} />}
 
-      {!lightToday && wordsBlock}
+      {!lightToday && !folded && wordsBlock}
 
-      {!lightToday && zonesBlock}
+      {!lightToday && !folded && zonesBlock}
 
       {!lightToday && metricRows.length > 0 && (
         <>
@@ -641,34 +712,19 @@ export function HealthEntryLayout({
         </>
       )}
 
-      {!lightToday && has('weather') && (
+      {!lightToday && !folded && has('weather') && (
         <Card className="!p-4">
           <WeatherField date={date} value={local.weather} onChange={(w) => setField('weather', w)} settings={settings} />
         </Card>
       )}
 
-      {!lightToday && medicationsBlock}
+      {!lightToday && !folded && medicationsBlock}
 
       {/* Shown on the lighter form too, shorter: on a hard day « Pas aujourd'hui » is an answer the physio should see. */}
       {physio && <PhysioExercisesCard date={date} local={local} setField={setField} settings={settings} allEntries={allEntries} light={lightToday} />}
       {isToday && beforeHelped}
-      {!lightToday && has('positiveActions') && (
-        <>
-          <GroupCaption icon={IconLeaf} tone="mood">
-            {t.entryForm.positiveActionsTitle}
-          </GroupCaption>
-          <Card className="!p-4">
-            <TagInput
-              values={local.positiveActions ?? []}
-              onChange={(v) => setField('positiveActions', v)}
-              placeholder={t.entryForm.addPositiveActionPlaceholder}
-              label={t.entryForm.positiveActionsTitle}
-              suggestions={knownPositiveActions}
-              mark={trialMark}
-            />
-          </Card>
-        </>
-      )}
+      {folded && <FoldedParts parts={foldParts} />}
+      {!lightToday && !folded && has('positiveActions') && helpedBlock}
 
       {/* The flow, when it is followed, says the same thing: one question, not two. */}
       {!lightToday && settings.cycleTrackingEnabled && !has('periodFlow') && (
@@ -684,7 +740,9 @@ export function HealthEntryLayout({
         </Card>
       )}
 
-      {!lightToday && notesBlock}
+      {!lightToday && !folded && notesBlock}
+
+      {isToday && folded && afterPain}
     </div>
   )
 }
