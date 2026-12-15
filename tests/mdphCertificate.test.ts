@@ -22,7 +22,7 @@ test('the proposal comes from the person’s answers', () => {
   assert.equal(needsSentence(undefined, undefined, words), '')
   assert.equal(
     needsSentence(['aah', 'rqth', 'unsure'], { hygiene: 'often', dressing: 'often', shopping: 'sometimes', meals: 'no' }, words),
-    'Je demande : AAH et RQTH. Ma douleur me gêne souvent pour : se laver, aller aux toilettes ; s’habiller. Parfois pour : faire les courses.'
+    'Je demande : AAH et RQTH. Ma douleur me gêne souvent pour : se laver, aller aux toilettes ; s’habiller. Parfois pour : faire les courses.'
   )
 })
 

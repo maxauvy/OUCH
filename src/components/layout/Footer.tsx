@@ -45,11 +45,12 @@ export function Footer() {
   }
 
   return (
-    // Muted ink without extra opacity: that is what keeps it at 4.5:1 or more.
+    // Muted ink without extra opacity: that is what keeps it at 4.5:1 or more. The links' vertical padding (inline, so the lines do not
+    // move) makes them 44 px tall to the finger.
     <div className="text-center text-caption mt-2 pt-3" style={{ color: 'var(--color-ink-muted)' }}>
       <p>
         <span onClick={onCreditTap}>{t.footer.credit}</span> ·{' '}
-        <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className="underline">
+        <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className="underline py-[15px]">
           {t.footer.sourceCode}
         </a>
         {' · '}
@@ -62,7 +63,7 @@ export function Footer() {
             }
             target="_blank"
             rel="noopener noreferrer"
-            className="underline"
+            className="underline py-[15px]"
           >
             {__APP_IS_TAGGED_RELEASE__ ? (
               <>v{__APP_VERSION__}</>

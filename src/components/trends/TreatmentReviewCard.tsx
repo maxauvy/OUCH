@@ -124,7 +124,7 @@ function ReviewBody({
                 type="button"
                 aria-pressed={on}
                 onClick={() => onPick(reviewKey(r))}
-                className="rounded-[var(--radius-control)] px-3 py-1.5 text-caption font-semibold"
+                className="tap-44 rounded-[var(--radius-control)] px-3 py-1.5 text-caption font-semibold"
                 style={{ background: on ? t.brand : t.brandSoft, color: on ? 'var(--color-on-brand)' : t.brand }}
               >
                 {format(tr.reviewPick, { name: r.event.med.name, date: day(r.event.date) }, language)}

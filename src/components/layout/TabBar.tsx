@@ -60,6 +60,7 @@ export function TabBar({
   // below the whole safe area. The pages keep 112px free at their foot (pb-28), more than the pill needs.
   return (
     <nav
+      aria-label={t.tabs.navLabel}
       className="fixed inset-x-0 z-40 flex justify-center px-3 pointer-events-none"
       style={{ bottom: 'max(12px, calc(env(safe-area-inset-bottom) - 12px))' }}
     >

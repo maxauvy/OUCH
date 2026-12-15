@@ -27,6 +27,8 @@ export interface Translations {
   }
 
   tabs: {
+    /** The tab bar's name for screen readers. */
+    navLabel: string
     today: string
     journal: string
     trendsNew: string

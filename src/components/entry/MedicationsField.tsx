@@ -4,7 +4,7 @@ import type { Medication, MedicationIntake, ReliefLevel } from '../../db/types'
 import { periodOn, sameName } from '../../lib/medications'
 import { formatPosology } from '../../lib/medicationFormat'
 import { findOrCreateMedication } from '../../hooks/useMedications'
-import { format, useLocale, useTranslation } from '../../i18n'
+import { format, labelled, useLocale, useTranslation } from '../../i18n'
 import { Chip } from '../ui/Chip'
 import { Toggle } from '../ui/Toggle'
 import { TagInput } from './TagInput'
@@ -168,7 +168,7 @@ function MedicationRow({
           <Toggle
             checked={taken}
             onChange={(v) => setDoses(v ? (periodOn(med, date)?.perDay ?? 1) : 0)}
-            label={`${med.name} : ${t.medications.taken}`}
+            label={labelled(med.name, t.medications.taken, language)}
           />
         ) : (
           <div className="flex items-center gap-1">

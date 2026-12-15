@@ -59,7 +59,7 @@ const FR_LEVELS: Record<PainWeatherLevel, LevelTones> = {
       help: () => [`😄 Profiter d'un moment ensemble`, '🎲 Un jeu tous les deux', '🚶 Une petite sortie', '🎉 Rien de spécial à faire !'],
     },
     older: {
-      headline: (P) => `Aujourd'hui, c'est une journée « ensoleillée » pour ${P.noun}`,
+      headline: (P) => `Aujourd'hui, c'est une journée « ensoleillée » pour ${P.noun}`,
       body: (P) => `${P.Noun} se sent plutôt bien — c'est un bon jour pour ${P.disj}.`,
       help: (P) => [`😄 Profiter d'un moment ensemble`, '🎲 Proposer un jeu', `🚶 Une balade si ${P.noun} en a envie`, `💬 Demander à ${P.noun} comment ${P.subj} va`],
     },
@@ -76,13 +76,13 @@ const FR_LEVELS: Record<PainWeatherLevel, LevelTones> = {
       help: (P) => ['🤗 Un câlin', '🧸 Jouer tranquillement', `💤 Laisser ${P.noun} se reposer un peu`, '😊 Un sourire suffit'],
     },
     older: {
-      headline: (P) => `Aujourd'hui, c'est une journée « voilée » pour ${P.noun}`,
+      headline: (P) => `Aujourd'hui, c'est une journée « voilée » pour ${P.noun}`,
       body: (P) => `${P.Noun} va globalement bien, mais ${P.subj} est un peu plus ${agree('fatigué', P.fem)} que d'habitude.`,
       help: (P) => ['🤗 Un câlin', '🧸 Un moment calme ensemble', `💤 Ne pas s'inquiéter si ${P.noun} se repose`, '💬 Discuter doucement'],
     },
     teen: {
       headline: (P) => `Météo du jour de ${P.noun} : ciel voilé`,
-      body: (P) => `${P.Noun} va plutôt bien, avec juste un peu plus de fatigue que d'habitude. Rien d'inquiétant : ${P.subj} aura peut-être moins d'énergie ce soir.`,
+      body: (P) => `${P.Noun} va plutôt bien, avec juste un peu plus de fatigue que d'habitude. Rien d'inquiétant : ${P.subj} aura peut-être moins d'énergie ce soir.`,
       help: (P) => ['🙂 Rien de spécial, juste être là', '🍽️ Un petit coup de main (table, courses…)', `💤 Ne pas t'inquiéter si ${P.noun} fait une pause`, '💬 Un mot ou un message sympa'],
     },
   },
@@ -93,13 +93,13 @@ const FR_LEVELS: Record<PainWeatherLevel, LevelTones> = {
       help: (P) => ['🤗 Un câlin tout doux', '🤫 Parler moins fort', '🎨 Jouer calmement à côté', `💤 Laisser ${P.noun} au calme`],
     },
     older: {
-      headline: (P) => `Aujourd'hui, c'est une journée « nuageuse » pour ${P.noun}`,
+      headline: (P) => `Aujourd'hui, c'est une journée « nuageuse » pour ${P.noun}`,
       body: (P) => `${P.Noun} est plus ${agree('fatigué', P.fem)} que d'habitude et ${P.poss} corps lui fait un peu mal. Rien de grave, mais ${P.subj} a besoin d'un peu plus de calme — et ce n'est jamais de ta faute.`,
       help: (P) => ['🤗 Un câlin (pas trop fort)', '🔉 Baisser un peu le bruit', '📖 Un moment calme ensemble', `✏️ Faire un dessin pour ${P.noun}`],
     },
     teen: {
       headline: (P) => `Météo du jour de ${P.noun} : nuageux`,
-      body: (P) => `La douleur est bien là aujourd'hui, et ${P.noun} est plus ${agree('fatigué', P.fem)} que d'habitude. ${P.Subj} peut être moins disponible ou un peu à cran : ce n'est pas contre toi, c'est la maladie.`,
+      body: (P) => `La douleur est bien là aujourd'hui, et ${P.noun} est plus ${agree('fatigué', P.fem)} que d'habitude. ${P.Subj} peut être moins disponible ou un peu à cran : ce n'est pas contre toi, c'est la maladie.`,
       help: (P) => ['🔉 Baisser un peu le son', '🧺 Donner un coup de main sur une tâche', `💬 Demander à ${P.noun} ce qui l'aiderait`, '🙌 Garder tes projets du jour'],
     },
   },
@@ -110,8 +110,8 @@ const FR_LEVELS: Record<PainWeatherLevel, LevelTones> = {
       help: (P) => [`🤗 Un câlin tout doux, sans trop bouger`, '🤫 Chuchoter', `🖍️ Dessiner à côté de ${P.noun} en silence`, `💤 Laisser ${P.noun} se reposer`],
     },
     older: {
-      headline: (P) => `Aujourd'hui, c'est une journée « pluvieuse » pour ${P.noun}`,
-      body: (P) => `${P.Noun} a mal et ${P.subj} est ${agree('épuisé', P.fem)}. C'est un jour difficile : ${P.subj} a besoin de beaucoup de calme et de repos.`,
+      headline: (P) => `Aujourd'hui, c'est une journée « pluvieuse » pour ${P.noun}`,
+      body: (P) => `${P.Noun} a mal et ${P.subj} est ${agree('épuisé', P.fem)}. C'est un jour difficile : ${P.subj} a besoin de beaucoup de calme et de repos.`,
       help: (P) => ['🤗 Un câlin doux', '🤫 Parler bas, faire moins de bruit', `📖 T'occuper calmement de ton côté`, `💬 Dire à ${P.noun} que tu es là si besoin`],
     },
     teen: {
@@ -127,7 +127,7 @@ const FR_LEVELS: Record<PainWeatherLevel, LevelTones> = {
       help: (P) => [`🤗 Un câlin si ${P.noun} en a envie`, '🤫 Faire très peu de bruit', '🧩 Jouer de ton côté un moment', `💌 Laisser un petit mot doux à ${P.noun}`],
     },
     older: {
-      headline: (P) => `Aujourd'hui, c'est une journée « orageuse » pour ${P.noun}`,
+      headline: (P) => `Aujourd'hui, c'est une journée « orageuse » pour ${P.noun}`,
       body: (P) => `C'est l'un des jours les plus difficiles pour ${P.noun}. Si ${P.subj} semble à cran ou ${agree('fatigué', P.fem)}, ce n'est pas contre toi — c'est la douleur qui prend toute la place. ${P.Subj} a besoin de beaucoup de repos.`,
       help: (P) => [`🤗 Un câlin, si ${P.noun} en a envie`, '🤫 Faire le moins de bruit possible', `🧩 T'occuper de ton côté un moment`, `💌 Un petit mot pour montrer à ${P.noun} que tu penses à ${P.disj}`],
     },
@@ -239,52 +239,52 @@ interface IllnessCopy {
 const FR_ILLNESSES: Record<Illness, IllnessCopy> = {
   fibromyalgie: {
     young: (P) => `${P.Noun} a une maladie qui s'appelle fibromyalgie. ${P.Subj} a souvent mal un peu partout et ${P.subj} est très ${agree('fatigué', P.fem)}, même quand ${P.subj} a bien dormi. On ne l'attrape pas comme un rhume, et ce n'est jamais à cause de toi.`,
-    older: (P) => `${P.Noun} a une maladie chronique qui s'appelle fibromyalgie. Cette maladie provoque des douleurs et une grande fatigue qui changent d'un jour à l'autre, parfois sans raison précise. C'est une maladie invisible : ${P.noun} peut avoir mal même si ça ne se voit pas. Ce n'est jamais à cause de toi.`,
-    teen: (P) => `${P.Noun} a une fibromyalgie, une maladie chronique qui touche la façon dont le système nerveux gère la douleur : le corps envoie des signaux de douleur plus forts que la normale. Résultat : des douleurs diffuses, une grosse fatigue, parfois des troubles du sommeil ou de la concentration, qui varient beaucoup d'un jour à l'autre. Ça ne se voit pas de l'extérieur, mais c'est bien réel.`,
+    older: (P) => `${P.Noun} a une maladie chronique qui s'appelle fibromyalgie. Cette maladie provoque des douleurs et une grande fatigue qui changent d'un jour à l'autre, parfois sans raison précise. C'est une maladie invisible : ${P.noun} peut avoir mal même si ça ne se voit pas. Ce n'est jamais à cause de toi.`,
+    teen: (P) => `${P.Noun} a une fibromyalgie, une maladie chronique qui touche la façon dont le système nerveux gère la douleur : le corps envoie des signaux de douleur plus forts que la normale. Résultat : des douleurs diffuses, une grosse fatigue, parfois des troubles du sommeil ou de la concentration, qui varient beaucoup d'un jour à l'autre. Ça ne se voit pas de l'extérieur, mais c'est bien réel.`,
   },
   arthrite: {
     young: (P) => `${P.Noun} a une maladie qui s'appelle polyarthrite rhumatoïde. Ça fait gonfler et fait mal aux articulations (genoux, mains...), surtout le matin. Ce n'est pas contagieux, et ce n'est jamais à cause de toi.`,
-    older: (P) => `${P.Noun} a une maladie inflammatoire chronique, la polyarthrite rhumatoïde : le corps attaque un peu ses propres articulations, ce qui cause douleurs, gonflements et raideur, surtout le matin. Les jours changent selon l'inflammation du moment. Ce n'est jamais à cause de toi.`,
-    teen: (P) => `${P.Noun} a une polyarthrite rhumatoïde, une maladie auto-immune : le système immunitaire, censé protéger le corps, attaque par erreur les articulations. Ça provoque inflammation, douleurs, gonflements et raideur, surtout le matin. Des traitements aident à la calmer, mais il y a des périodes plus difficiles, qu'on appelle des poussées. Ce n'est pas contagieux.`,
+    older: (P) => `${P.Noun} a une maladie inflammatoire chronique, la polyarthrite rhumatoïde : le corps attaque un peu ses propres articulations, ce qui cause douleurs, gonflements et raideur, surtout le matin. Les jours changent selon l'inflammation du moment. Ce n'est jamais à cause de toi.`,
+    teen: (P) => `${P.Noun} a une polyarthrite rhumatoïde, une maladie auto-immune : le système immunitaire, censé protéger le corps, attaque par erreur les articulations. Ça provoque inflammation, douleurs, gonflements et raideur, surtout le matin. Des traitements aident à la calmer, mais il y a des périodes plus difficiles, qu'on appelle des poussées. Ce n'est pas contagieux.`,
   },
   spondylarthrite: {
     young: (P) => `${P.Noun} a une maladie qui s'appelle spondyloarthrite. Ça fait mal au dos et ça raidit le corps, surtout la nuit et le matin au réveil. Bouger doucement aide ${P.noun} à aller mieux. Ce n'est pas contagieux, et ce n'est jamais à cause de toi.`,
     older: (P) => `${P.Noun} a une maladie inflammatoire chronique, la spondyloarthrite, qui touche surtout le dos et le bassin et provoque douleurs et raideur, surtout la nuit et le matin. Bouger aide souvent à se sentir mieux, alors que rester longtemps immobile aggrave la raideur. Les jours changent selon l'inflammation du moment. Ce n'est jamais à cause de toi.`,
-    teen: (P) => `${P.Noun} a une spondyloarthrite, une maladie inflammatoire chronique qui touche surtout la colonne vertébrale et le bassin. Cette maladie provoque douleurs et raideur, surtout la nuit et le matin ; bouger aide, alors que rester immobile longtemps aggrave les choses. Il y a des périodes plus calmes et des poussées. Ce n'est pas contagieux.`,
+    teen: (P) => `${P.Noun} a une spondyloarthrite, une maladie inflammatoire chronique qui touche surtout la colonne vertébrale et le bassin. Cette maladie provoque douleurs et raideur, surtout la nuit et le matin ; bouger aide, alors que rester immobile longtemps aggrave les choses. Il y a des périodes plus calmes et des poussées. Ce n'est pas contagieux.`,
   },
   'rhumatisme-psoriasique': {
     young: (P) => `${P.Noun} a une maladie qui s'appelle rhumatisme psoriasique. Elle fait mal aux articulations, parfois avec la peau, et elle raidit le corps, surtout le matin. Ce n'est pas contagieux, et ce n'est jamais à cause de toi.`,
-    older: (P) => `${P.Noun} a une maladie inflammatoire chronique, le rhumatisme psoriasique : elle touche les articulations, qui deviennent douloureuses, gonflées ou raides, et peut aller avec une maladie de peau, le psoriasis. Les jours changent selon l'inflammation du moment. Ce n'est jamais à cause de toi.`,
+    older: (P) => `${P.Noun} a une maladie inflammatoire chronique, le rhumatisme psoriasique : elle touche les articulations, qui deviennent douloureuses, gonflées ou raides, et peut aller avec une maladie de peau, le psoriasis. Les jours changent selon l'inflammation du moment. Ce n'est jamais à cause de toi.`,
     teen: (P) => `${P.Noun} a un rhumatisme psoriasique, une maladie inflammatoire chronique des articulations qui peut s'accompagner de psoriasis, une maladie de peau. Elle provoque douleurs, gonflements et raideur, parfois aussi une grande fatigue. Il y a des périodes plus calmes et des poussées, et des traitements aident à la calmer. Ce n'est pas contagieux.`,
   },
   endometriose: {
     young: (P) => `${P.Noun} a une maladie qui s'appelle endométriose. Ça lui donne des douleurs fortes dans le ventre, surtout certains jours. Ce n'est jamais à cause de toi.`,
     older: (P) => `${P.Noun} a une maladie chronique appelée endométriose, qui provoque des douleurs parfois très fortes dans le ventre et le bas du dos, surtout à certaines périodes. La douleur va et vient, et n'est pas toujours visible de l'extérieur. Ce n'est jamais à cause de toi.`,
-    teen: (P) => `${P.Noun} a une endométriose : un tissu qui ressemble à celui qui tapisse l'intérieur de l'utérus se développe ailleurs dans le ventre, ce qui provoque inflammation et douleurs parfois très fortes, notamment pendant les règles. Ça peut aussi entraîner une grande fatigue. Ça ne se voit pas, mais c'est bien réel.`,
+    teen: (P) => `${P.Noun} a une endométriose : un tissu qui ressemble à celui qui tapisse l'intérieur de l'utérus se développe ailleurs dans le ventre, ce qui provoque inflammation et douleurs parfois très fortes, notamment pendant les règles. Ça peut aussi entraîner une grande fatigue. Ça ne se voit pas, mais c'est bien réel.`,
   },
   migraine: {
-    young: (P) => `${P.Noun} a des migraines : de très fortes douleurs de tête qui reviennent souvent. Quand ça arrive, ${P.subj} a besoin de calme, de silence et parfois d'obscurité. Ce n'est jamais à cause de toi.`,
-    older: (P) => `${P.Noun} souffre de migraine chronique : des maux de tête intenses, parfois avec nausées ou sensibilité à la lumière, qui reviennent plusieurs fois par mois. Le calme et le repos aident à passer la crise. Ce n'est jamais à cause de toi.`,
-    teen: (P) => `${P.Noun} a une migraine chronique : pas de simples maux de tête, mais des crises neurologiques qui peuvent durer plusieurs heures, voire plusieurs jours, avec parfois des nausées et une forte sensibilité à la lumière et au bruit. Pendant une crise, le calme et l'obscurité aident.`,
+    young: (P) => `${P.Noun} a des migraines : de très fortes douleurs de tête qui reviennent souvent. Quand ça arrive, ${P.subj} a besoin de calme, de silence et parfois d'obscurité. Ce n'est jamais à cause de toi.`,
+    older: (P) => `${P.Noun} souffre de migraine chronique : des maux de tête intenses, parfois avec nausées ou sensibilité à la lumière, qui reviennent plusieurs fois par mois. Le calme et le repos aident à passer la crise. Ce n'est jamais à cause de toi.`,
+    teen: (P) => `${P.Noun} a une migraine chronique : pas de simples maux de tête, mais des crises neurologiques qui peuvent durer plusieurs heures, voire plusieurs jours, avec parfois des nausées et une forte sensibilité à la lumière et au bruit. Pendant une crise, le calme et l'obscurité aident.`,
   },
   lombalgie: {
     young: (P) => `${P.Noun} a mal au dos très souvent. Rester ${agree('assis', P.fem)} ou debout longtemps peut lui faire mal. Ce n'est jamais à cause de toi.`,
-    older: (P) => `${P.Noun} vit avec des douleurs de dos chroniques : une douleur installée depuis longtemps, plus ou moins forte selon les jours, la fatigue ou la position. Ce n'est jamais à cause de toi.`,
-    teen: (P) => `${P.Noun} a une lombalgie chronique : une douleur du bas du dos présente depuis plus de trois mois. Son intensité varie selon la fatigue, les efforts ou la position, ce qui peut limiter certaines activités. Ça ne se voit pas, mais c'est bien réel.`,
+    older: (P) => `${P.Noun} vit avec des douleurs de dos chroniques : une douleur installée depuis longtemps, plus ou moins forte selon les jours, la fatigue ou la position. Ce n'est jamais à cause de toi.`,
+    teen: (P) => `${P.Noun} a une lombalgie chronique : une douleur du bas du dos présente depuis plus de trois mois. Son intensité varie selon la fatigue, les efforts ou la position, ce qui peut limiter certaines activités. Ça ne se voit pas, mais c'est bien réel.`,
   },
   sep: {
     young: (P) => `${P.Noun} a une maladie qui s'appelle sclérose en plaques. Cette maladie peut donner beaucoup de fatigue, des picotements ou du mal à bouger certains jours. Ce n'est pas contagieux, et ce n'est jamais à cause de toi.`,
     older: (P) => `${P.Noun} a une maladie chronique du système nerveux appelée sclérose en plaques. Cette maladie peut provoquer fatigue intense, troubles de l'équilibre ou de la sensibilité, qui varient beaucoup d'un jour à l'autre. Ce n'est jamais à cause de toi.`,
-    teen: (P) => `${P.Noun} a une sclérose en plaques, une maladie auto-immune du système nerveux : les défenses du corps abîment la gaine qui protège les nerfs, ce qui perturbe les messages entre le cerveau et le reste du corps. Ça peut provoquer une fatigue intense, des troubles de l'équilibre, de la vue ou de la sensibilité, qui varient beaucoup. Des traitements existent pour limiter les poussées. Ce n'est pas contagieux.`,
+    teen: (P) => `${P.Noun} a une sclérose en plaques, une maladie auto-immune du système nerveux : les défenses du corps abîment la gaine qui protège les nerfs, ce qui perturbe les messages entre le cerveau et le reste du corps. Ça peut provoquer une fatigue intense, des troubles de l'équilibre, de la vue ou de la sensibilité, qui varient beaucoup. Des traitements existent pour limiter les poussées. Ce n'est pas contagieux.`,
   },
   myofasciale: {
     young: (P) => `${P.Noun} a une maladie qui s'appelle douleur myofasciale. Certains muscles restent tendus et font mal, parfois toujours au même endroit, et ${P.subj} a besoin de se ménager. Ce n'est pas contagieux, et ce n'est jamais à cause de toi.`,
-    older: (P) => `${P.Noun} a une douleur chronique des muscles, appelée douleur myofasciale : certains muscles restent contractés et sensibles, souvent à des endroits précis, et la douleur peut s'étendre autour. Elle varie d'un jour à l'autre et ne se voit pas de l'extérieur. Ce n'est jamais à cause de toi.`,
-    teen: (P) => `${P.Noun} a une douleur myofasciale : des muscles restent tendus et sensibles, avec parfois des points précis très douloureux au toucher. Les médecins l'expliquent encore de façons différentes et aucun examen ne la prouve, ce qui ne rend pas la douleur moins réelle.`,
+    older: (P) => `${P.Noun} a une douleur chronique des muscles, appelée douleur myofasciale : certains muscles restent contractés et sensibles, souvent à des endroits précis, et la douleur peut s'étendre autour. Elle varie d'un jour à l'autre et ne se voit pas de l'extérieur. Ce n'est jamais à cause de toi.`,
+    teen: (P) => `${P.Noun} a une douleur myofasciale : des muscles restent tendus et sensibles, avec parfois des points précis très douloureux au toucher. Les médecins l'expliquent encore de façons différentes et aucun examen ne la prouve, ce qui ne rend pas la douleur moins réelle.`,
   },
   autre: {
     young: (P) => `${P.Noun} a une maladie qui dure longtemps et qui lui donne mal ou rend très ${agree('fatigué', P.fem)}, selon les jours. Ce n'est pas quelque chose qu'on attrape, et ce n'est jamais à cause de toi.`,
-    older: (P) => `${P.Noun} vit avec une maladie chronique : cette maladie dure dans le temps et son intensité varie d'un jour à l'autre, parfois sans raison visible. Ce n'est jamais à cause de toi.`,
+    older: (P) => `${P.Noun} vit avec une maladie chronique : cette maladie dure dans le temps et son intensité varie d'un jour à l'autre, parfois sans raison visible. Ce n'est jamais à cause de toi.`,
     teen: (P) => `${P.Noun} vit avec une maladie chronique, c'est-à-dire qui dure dans le temps. Son intensité varie d'un jour à l'autre, parfois sans raison visible, et ça ne se voit pas toujours de l'extérieur.`,
   },
 }

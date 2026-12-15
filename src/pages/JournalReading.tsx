@@ -375,7 +375,7 @@ export default function JournalReading({ detail, setDetail }: { detail: Detail |
                     type="button"
                     aria-pressed={layers[key]}
                     onClick={() => setLayers((l) => ({ ...l, [key]: !l[key] }))}
-                    className={`${rich ? 'rounded-[12px]' : 'rounded-[var(--radius-control)]'} px-3 py-1.5 text-control font-medium inline-flex items-center gap-2`}
+                    className={`${rich ? 'rounded-[12px]' : 'rounded-[var(--radius-control)]'} tap-44 px-3 py-1.5 text-control font-medium inline-flex items-center gap-2`}
                     style={
                       rich
                         ? {

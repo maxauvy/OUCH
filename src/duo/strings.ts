@@ -10,7 +10,7 @@ const fr = {
   imageAlt: (name?: string) => (name ? `Météo santé du jour ${frDe(name)}` : 'Météo santé du jour'),
   loading: 'Un instant…',
   lookedAt: (time: string) => `Regardée à ${time}`,
-  offline: (date: string) => `Hors connexion : image reçue le ${date}`,
+  offline: (date: string) => `Hors connexion : image reçue le ${date}`,
   offlineNothing: 'Pas de connexion pour l’instant. La météo s’affichera dès que le téléphone sera en ligne.',
   refresh: 'Actualiser',
   forget: 'Ne plus suivre cette météo',
@@ -63,25 +63,25 @@ const fr = {
     {
       title: 'La météo',
       short: 'Le ciel du jour, d’après la douleur notée.',
-      text: (who: string) => `${who} note sa douleur de la journée, de 0 à 10. Le chiffre devient un ciel : du ciel dégagé quand la douleur est basse, à l’orage.`,
+      text: (who: string) => `${who} note sa douleur de la journée, de 0 à 10. Le chiffre devient un ciel : du ciel dégagé quand la douleur est basse, à l’orage.`,
       more: 'C’est ce qui est ressenti sur toute la journée, pas une mesure.',
     },
     {
       title: 'La douleur',
       short: 'Le chiffre, un mot, et une flèche.',
-      text: () => 'Le chiffre de la journée, sur 10, et un mot pour le dire : légère, modérée, forte…',
+      text: () => 'Le chiffre de la journée, sur 10, et un mot pour le dire : légère, modérée, forte…',
       more: 'La flèche compare ce jour avec la moyenne des 6 jours d’avant, quand au moins 3 ont été notés. Moins d’un demi-point d’écart compte comme « pareil ».',
     },
     {
       title: 'Les jauges',
       short: 'Fatigue, humeur… quand elles sont notées.',
-      text: () => 'D’autres repères de la journée, comme la fatigue, l’humeur ou le brouillard mental, quand ils ont été notés : trois au plus.',
+      text: () => 'D’autres repères de la journée, comme la fatigue, l’humeur ou le brouillard mental, quand ils ont été notés : trois au plus.',
       more: 'Un mot et cinq cases, pas un score précis. Plus il y a de cases pleines, plus c’est dur, pour l’humeur aussi.',
     },
     {
       title: 'Les 14 jours',
       short: 'Deux semaines de ciels, et la comparaison.',
-      text: () => 'Chaque case est un jour noté, avec son ciel : la semaine d’avant en haut, cette semaine en bas, le jour de l’image encadré. Une case vide : ce jour-là n’a pas été noté, rien de plus.',
+      text: () => 'Chaque case est un jour noté, avec son ciel : la semaine d’avant en haut, cette semaine en bas, le jour de l’image encadré. Une case vide : ce jour-là n’a pas été noté, rien de plus.',
       more: 'La phrase compare la douleur moyenne de cette semaine avec celle de la semaine d’avant, quand chacune a au moins 3 jours notés.',
     },
   ],
@@ -95,11 +95,11 @@ const fr = {
   aboutTitle: 'OUCH en bref',
   aboutLine: 'Un carnet de douleur, gratuit et libre',
   aboutText: (name?: string) =>
-    `OUCH est un carnet de douleur pour la fibromyalgie et les autres douleurs chroniques. ${name ?? 'Ton proche'} y note sa journée en une minute. Au fil des semaines, les notes montrent ce qui semble aggraver la douleur ou l’apaiser, et aident à préparer les rendez-vous médicaux. OUCH est gratuit et libre, sans compte ni publicité : les notes restent sur le téléphone.`,
+    `OUCH est un carnet de douleur pour la fibromyalgie et les autres douleurs chroniques. ${name ?? 'Ton proche'} y note sa journée en une minute. Au fil des semaines, les notes montrent ce qui semble aggraver la douleur ou l’apaiser, et aident à préparer les rendez-vous médicaux. OUCH est gratuit et libre, sans compte ni publicité : les notes restent sur le téléphone.`,
   receiveTitle: 'Ce que Duo reçoit',
   receiveLine: 'Une image chiffrée, et rien d’autre',
   receiveText: (name?: string) =>
-    `Duo reçoit seulement l’image de la météo du jour. Ni le journal, ni les traitements, ni les notes. L’image est chiffrée sur le téléphone ${name ? frDe(name) : 'de ton proche'} avant de partir vers son Dropbox : Dropbox ne voit qu’un fichier illisible. Elle ne s’ouvre qu’ici, avec la clé du code. Le partage peut être arrêté à tout moment, depuis OUCH.`,
+    `Duo reçoit seulement l’image de la météo du jour. Ni le journal, ni les traitements, ni les notes. L’image est chiffrée sur le téléphone ${name ? frDe(name) : 'de ton proche'} avant de partir vers son Dropbox : Dropbox ne voit qu’un fichier illisible. Elle ne s’ouvre qu’ici, avec la clé du code. Le partage peut être arrêté à tout moment, depuis OUCH.`,
   methodTitle: 'Méthode et sources',
   methodLine: 'Les études sur lesquelles OUCH s’appuie',
   methodText:

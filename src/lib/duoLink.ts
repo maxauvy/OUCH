@@ -52,9 +52,10 @@ export function dropboxImageLink(text: string): string | null {
 
 /**
  * The same file at Dropbox's content host, which answers a page's fetch()
- * directly (no redirect through www.dropbox.com). Duo tries this first and
- * keeps the image for when the phone is offline; if Dropbox refuses, it shows
- * `link` in a plain <img> instead.
+ * directly (no redirect through www.dropbox.com). Duo fetches the image from
+ * here, decrypts it and keeps it for when the phone is offline; if Dropbox
+ * refuses or cannot be reached, it shows the last image it kept (the image is
+ * encrypted, so `link` itself can never be shown in a plain <img>).
  */
 export function dropboxFetchUrl(link: string): string {
   const url = new URL(link)

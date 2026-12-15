@@ -5,7 +5,7 @@ import { useLoggedEntries } from '../hooks/useEntries'
 import { useSettings } from '../hooks/useSettings'
 import { useFlares } from '../hooks/useFlares'
 import { updateSettings } from '../db'
-import { format, useLanguage, useLocale, useTranslation } from '../i18n'
+import { format, quoted, useLanguage, useLocale, useTranslation } from '../i18n'
 import { shiftISO, todayISO } from '../lib/dates'
 import { colorForPainValue } from '../lib/painWeather'
 import { kindOf, MAX_GOAL_LENGTH, withGoal } from '../lib/consultation'
@@ -114,7 +114,7 @@ export function PsySessionPage({ onBack }: { onBack: () => void }) {
                   key={e.date}
                   on={notes.has(e.date)}
                   title={day(e.date, 'EEEE d MMMM')}
-                  hint={`« ${e.notes!.trim().slice(0, 140)}${e.notes!.trim().length > 140 ? '…' : ''} »`}
+                  hint={quoted(`${e.notes!.trim().slice(0, 140)}${e.notes!.trim().length > 140 ? '…' : ''}`, language)}
                   onChange={() => setNotes((s) => { const n = new Set(s); if (n.has(e.date)) n.delete(e.date); else n.add(e.date); return n })}
                 />
               ))}

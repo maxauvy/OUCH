@@ -43,7 +43,8 @@ async function waitForServer() {
 before(async () => {
   assert.ok(existsSync(join(root, 'dist', 'index.html')), 'Build the app first: npm run build')
   mkdirSync(out, { recursive: true })
-  server = spawn('npx', ['vite', 'preview', '--base', '/OUCH/', '--port', String(PORT), '--strictPort'], { cwd: root, stdio: 'ignore' })
+  // --bypass-lock: a preview the developer already has open for this project must not stop the check's own.
+  server = spawn('npx', ['vite', 'preview', '--base', '/OUCH/', '--port', String(PORT), '--strictPort', '--bypass-lock'], { cwd: root, stdio: 'ignore' })
   await waitForServer()
   browser = await chromium.launch()
 })

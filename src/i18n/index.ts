@@ -7,7 +7,7 @@ import { I18nContext } from './context'
 
 export type { Language } from './language'
 export { LANGUAGES, DEFAULT_LANGUAGE } from './language'
-export { format } from './format'
+export { format, labelled, quoted } from './format'
 export type { Translations } from './types'
 export { I18nProvider } from './I18nProvider'
 export { firstLoadedLanguage, loadLanguage, loadedDictionary, useDictionary } from './dictionaries'

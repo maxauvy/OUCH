@@ -15,3 +15,13 @@ export function format(template: string, vars: Record<string, string | number>, 
     )
     .replace(/\{\{(\w+)\}\}/g, (_, key: string) => String(vars[key] ?? ''))
 }
+
+/** « Label : text » as each language writes it: a no-break space before the colon in French (so it never starts a line), none in English. */
+export function labelled(label: string, text: string, language = 'en'): string {
+  return language === 'fr' ? `${label} : ${text}` : `${label}: ${text}`
+}
+
+/** A quotation as each language writes it: « … » with no-break spaces in French, “…” in English. */
+export function quoted(text: string, language = 'en'): string {
+  return language === 'fr' ? `« ${text} »` : `“${text}”`
+}
