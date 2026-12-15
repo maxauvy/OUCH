@@ -33,3 +33,6 @@ docs/medecins-traitants/pdf/
 # Backups exported while testing: they hold a journal, never commit them
 /backup*.json
 /ouch-backup*.json
+
+# Screenshots of the screen check (tests/screen)
+test-results/

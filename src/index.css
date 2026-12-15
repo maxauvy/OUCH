@@ -14,7 +14,8 @@
   --text-body: calc(0.9375rem * var(--type-scale)); /* 15px */
   --text-heading: calc(1.0625rem * var(--type-scale)); /* 17px */
   --text-title: calc(1.375rem * var(--type-scale)); /* 22px */
-  --text-display: calc(1.75rem * var(--type-scale)); /* 28px */
+  /* Capped by the screen's width: with large text, a long title (« Consultations », « Décembre ») stays whole on a phone. At the default size the cap is never reached. */
+  --text-display: min(calc(1.75rem * var(--type-scale)), 10.5vw); /* 28px */
   --text-hero: calc(2.25rem * var(--type-scale)); /* 36px */
 
   /* Tailwind's spacing unit is 0.25rem by default; pinned so paddings, gaps
@@ -1773,4 +1774,15 @@ html.dash-morphing::view-transition-group(*) {
   30% {
     box-shadow: 0 0 0 5px color-mix(in srgb, var(--physio-accent) 35%, transparent);
   }
+}
+
+/* Tiles side by side that go one per row when the text is large: a column never narrower than its rem minimum (which grows with the
+   text), and never more columns than asked (each at least a half, or a third, of the row, less room for the gap). */
+.tiles-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(max(7rem, calc(50% - 10px)), 1fr));
+}
+.tiles-3 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(max(5.5rem, calc(33.333% - 8px)), 1fr));
 }

@@ -8,6 +8,9 @@ Chaque version est aussi une [release GitHub](https://github.com/maxauvy/OUCH/re
 
 ### Modifié
 - **OUCH s'ouvre plus vite : une seule langue au démarrage.** Les textes français et anglais étaient tous deux chargés à l'ouverture, alors qu'on n'en lit qu'un. Seule la langue choisie est maintenant chargée ; l'autre l'est quand on change de langue (Réglages › Apparence, écran d'accueil), ou pour un rapport, une fiche ou les textes MDPH dans l'autre langue. Le premier téléchargement passe d'environ 372 à 239 Ko compressés. L'écran du code s'affiche toujours dans ta langue, sans passer par l'autre, et le changement de langue marche aussi hors ligne.
+- **Les espaces de la typographie française.** Dans tous les textes en français, l'espace qui suit « et précède » ainsi que celle d'avant « : », « ; » et « ? » sont maintenant insécables : un guillemet ou un deux-points ne se retrouve plus seul au bout ou au début d'une ligne.
+- **Avec un grand texte, Journal, Soulager et Consultations se lisent aussi.** Les grands titres (« Consultations », « Décembre ») restent entiers sur un téléphone, l'année passe sous le mois au lieu de le couper, et les tuiles côte à côte (« Aller plus loin », « Relâcher le corps », « Mes gestes ») passent une par ligne quand le texte est grand. À la taille normale, rien ne change.
+- Un contrôle d'écran vérifie à chaque PR chaque onglet de la démo sur un téléphone de 375 px, en français et en anglais, texte normal et à 200 % : il échoue si la page déborde ou si un mot est coupé sur deux lignes, et garde les captures avec l'exécution.
 
 ### Corrigé
 - **Le bilan kiné quitte « Aujourd'hui » une fois lu.** La carte courte de fin de série restait une semaine entière sur la page du jour, même après avoir ouvert le résultat. Elle s'en va maintenant dès que le résultat est ouvert sur « Pour ton kiné » ; sans cela, elle part toujours au bout d'une semaine.

@@ -29,3 +29,14 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npm run check:css
+      # The screen check (tests/screen): every tab of the demo on a 375 px phone, at normal and at 200 % text. It fails when the page
+      # is wider than the screen or a word is cut over two lines. Its screenshots are kept with the run, to look at by eye.
+      - run: npx playwright install --with-deps --only-shell chromium
+      - run: npm run test:screen
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: screens
+          path: test-results/screens/
+          retention-days: 14
+          if-no-files-found: ignore

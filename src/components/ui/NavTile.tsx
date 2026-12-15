@@ -32,5 +32,5 @@ export function NavTile({ icon: I, title, hint, tone, badge, onClick, buttonRef 
 
 /** Tiles two by two. An odd one out takes the whole row, so nothing sits alone beside a gap. */
 export function NavTiles({ children }: { children: React.ReactNode }) {
-  return <div className="grid grid-cols-2 gap-2.5 [&>*:last-child:nth-child(odd)]:col-span-2">{children}</div>
+  return <div className="tiles-2 gap-2.5 [&>*:last-child:nth-child(odd)]:col-[1/-1]">{children}</div>
 }

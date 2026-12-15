@@ -26,7 +26,7 @@ test('the stiffness reads as one sentence: days noted, the commonest band, the i
     inFr,
     nf
   )
-  assert.deepEqual(lines, ['3 jours notés. Tranche notée le plus souvent : moins de 30 min. Intensité moyenne notée : 4 sur 10, sur 1 jour.'])
+  assert.deepEqual(lines, ['3 jours notés. Tranche notée le plus souvent : moins de 30 min. Intensité moyenne notée : 4 sur 10, sur 1 jour.'])
 })
 
 test('the wakings: days noted, days with at least one, the mean', () => {
@@ -40,11 +40,11 @@ test('the other indicators: one line each, a "no" counted over the days answered
     day('2026-10-02', { jointsFelt: { yes: false }, bowelPain: false, headache: { today: false } }),
   ]
   const lines = otherIndicatorLines(entries, fr.report, inFr)
-  assert.ok(lines.includes('Articulations douloureuses ou gonflées, telles que ressenties : 1 jour sur 2 jours notés.'))
-  assert.ok(lines.includes('Les plus signalées : poignet gauche (1).'))
-  assert.ok(lines.includes('Douleur à la selle : 1 jour sur 2 jours notés.'))
-  assert.ok(lines.includes('Mal de tête : 1 jour sur 2 jours notés ; traitement de crise pris 1 jour.'))
-  assert.ok(lines.includes('Déclencheurs les plus cités : stress (1).'))
+  assert.ok(lines.includes('Articulations douloureuses ou gonflées, telles que ressenties : 1 jour sur 2 jours notés.'))
+  assert.ok(lines.includes('Les plus signalées : poignet gauche (1).'))
+  assert.ok(lines.includes('Douleur à la selle : 1 jour sur 2 jours notés.'))
+  assert.ok(lines.includes('Mal de tête : 1 jour sur 2 jours notés ; traitement de crise pris 1 jour.'))
+  assert.ok(lines.includes('Déclencheurs les plus cités : stress (1).'))
   const english = otherIndicatorLines(entries, en.report, inEn)
   assert.ok(english.includes('Painful or swollen joints, as felt: 1 day out of 2 noted.'))
   assert.ok(english.includes('Most often named: left wrist (1).'))

@@ -36,9 +36,10 @@ npm run dev      # http://localhost:5173
 npm test         # tests unitaires (node --test)
 npm run lint     # oxlint
 npm run build    # tsc + build de production
+npm run test:screen  # après le build : chaque onglet à 375 px, texte normal et à 200 %
 ```
 
-- Chaque PR passe par le lint, les tests et le build (GitHub Actions). Un calcul modifié ou ajouté vient avec un test dans `tests/`.
+- Chaque PR passe par le lint, les tests, le build et le contrôle d'écran (GitHub Actions). Le contrôle d'écran ouvre la démo sur un téléphone de 375 px, texte normal et à 200 %, et échoue si la page déborde ou si un mot est coupé sur deux lignes ; ses captures sont jointes à l'exécution (« screens »). En local, il faut une fois `npx playwright install chromium`. Un calcul modifié ou ajouté vient avec un test dans `tests/`.
 - Les messages de commit et titres de PR sont en anglais, à l'impératif et sans préfixe (« Add a review of each change of treatment »). La description d'une PR dit ce qui change et ce qui n'a **pas** été vérifié.
 - Les changements visibles par la personne ou par le soignant sont notés, en français, sous « Non publié » dans [`CHANGELOG.md`](CHANGELOG.md).
 - Un calcul du rapport qui change doit aussi mettre à jour la [note méthodologique](docs/note-methodologique/) : la note dit « ce que fait le code », elle ne doit pas se périmer.

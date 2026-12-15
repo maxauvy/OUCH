@@ -30,7 +30,7 @@ export function GesturesCard({ onStart, onChoose }: { onStart: (g: ReliefGesture
     <Card>
       <SectionTitle icon={IconStarFilled}>{t.title}</SectionTitle>
       {kept.length > 0 ? (
-        <ul className="grid grid-cols-3 gap-2">
+        <ul className="tiles-3 gap-2">
           {kept.map((g) => {
             const I = gestureIcon(g.name)
             return (
