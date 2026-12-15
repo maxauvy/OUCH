@@ -58,7 +58,7 @@ function useSkyLayers(level: number): [SkyLayer[], (id: number) => void] {
 }
 
 /** Under the title: the day's weather, large, and the pain it comes from; before anything is noted, the question of the day. */
-export function TodaySkyLine({ weather, painLevel }: { weather: PainWeather | null; painLevel: number | undefined }) {
+export function TodaySkyLine({ weather, painLevel, compact = false }: { weather: PainWeather | null; painLevel: number | undefined; compact?: boolean }) {
   const t = useTranslation()
   // Once the weather has changed on this page, a new weather fades in; not when the page opens.
   const level = weather?.level ?? 0
@@ -68,21 +68,22 @@ export function TodaySkyLine({ weather, painLevel }: { weather: PainWeather | nu
     setShown(level)
     setChanged(true)
   }
+  // `compact`: on one line, smaller, the day the hard days card holds the pain (the sky keeps its place, the pain comes up).
   return (
-    <div key={level} className={`flex items-center gap-3.5 px-1 pt-1 pb-2${changed ? ' sky-line-in' : ''}`}>
+    <div key={level} className={`flex items-center ${compact ? 'gap-2.5 px-1 pb-1' : 'gap-3.5 px-1 pt-1 pb-2'}${changed ? ' sky-line-in' : ''}`}>
       <span className="shrink-0 flex" style={{ color: weather?.text ?? 'var(--color-ink-muted)' }} aria-hidden>
         {weather ? (
           <span className="weather-sway flex">
-            <WeatherIcon name={weather.icon as never} size={72} className={weather.icon === 'sun' ? 'weather-turn' : undefined} />
+            <WeatherIcon name={weather.icon as never} size={compact ? 44 : 72} className={weather.icon === 'sun' ? 'weather-turn' : undefined} />
           </span>
         ) : (
-          <IconCloud size={64} stroke={1.3} />
+          <IconCloud size={compact ? 40 : 64} stroke={1.3} />
         )}
       </span>
-      <div className="min-w-0">
-        <p className="sky-title text-display font-bold leading-tight">{weather ? t.painWeatherLevels[weather.level] : t.entryForm.skyEmpty}</p>
+      <div className={`min-w-0${compact ? ' flex flex-wrap items-baseline gap-x-2' : ''}`}>
+        <p className={`sky-title ${compact ? 'text-title' : 'text-display'} font-bold leading-tight`}>{weather ? t.painWeatherLevels[weather.level] : t.entryForm.skyEmpty}</p>
         {weather && painLevel !== undefined && (
-          <p className="text-control mt-0.5" style={{ color: 'var(--color-ink-muted)' }}>
+          <p className={`text-control${compact ? '' : ' mt-0.5'}`} style={{ color: 'var(--color-ink-muted)' }}>
             {format(t.entryForm.skyPain, { n: painLevel })}
           </p>
         )}
