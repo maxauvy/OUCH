@@ -47,6 +47,11 @@ export interface Translations {
   /** Taking one's journal back from the welcome screen (a backup file or the Dropbox copies), then what is left to do on the phone. */
   restore: {
     doorsLabel: string
+    /** The welcome screen's one button: on to the screen of the doors. */
+    toDoors: string
+    /** The screen of the doors, after the welcome: its title and the line under it. */
+    doorsTitle: string
+    doorsIntro: string
     startTitle: string
     startHint: string
     resumeTitle: string
