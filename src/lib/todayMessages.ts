@@ -196,7 +196,7 @@ export function todayMessages(input: TodayMessagesInput): TodayMessages {
 /** What a journal begun « Doucement » is brought on its day's page (lib/toolsPace.ts): the steps of a new journal and the soft words,
  * not the readings of the notes (leads, the Sunday sentence, the month, tomorrow's weather, regularity, activity, good days) nor the
  * invitation to follow more: those come later, one at a time, when the journal is ready for them. */
-export const GRADUAL_KINDS: readonly TodayMessage['kind'][] = ['yesterday', 'reminder', 'firstStep', 'firstWeek', 'tool', 'rest', 'calm']
+export const GRADUAL_KINDS: readonly TodayMessage['kind'][] = ['yesterday', 'reminder', 'firstStep', 'firstWeek', 'tool', 'invite', 'rest', 'calm']
 
 /** The day's list for the pace of the journal: unchanged for 'all'; for 'gradual', only GRADUAL_KINDS, plus what the tools already
  * brought let through (`TOOL_UNLOCKS`: « Ce qui semble t'aider » lets the readings of the notes in), and one of them at a time (the

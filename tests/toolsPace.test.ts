@@ -66,16 +66,19 @@ test('« Doucement »: the day brings the soft words and first steps only, one a
   assert.deepEqual(calm.items.map((m) => m.kind), ['yesterday', 'trial'])
   assert.equal(calm.count, 1)
   // Only readings of the notes: nothing is brought, the trial's week stays.
-  const readings: TodayMessages = { items: [msg('lead', 'lead:a'), msg('month', 'month:m'), msg('invite'), msg('trial')], count: 3 }
+  const readings: TodayMessages = { items: [msg('lead', 'lead:a'), msg('month', 'month:m'), msg('trial')], count: 2 }
   assert.deepEqual(pacedMessages(readings, 'gradual'), { items: [msg('trial')], count: 0 })
+  // The invitation to add questions gets through: it offers what the setup left for later (it waits for the first week itself).
+  const invite: TodayMessages = { items: [msg('lead', 'lead:a'), msg('invite')], count: 2 }
+  assert.deepEqual(pacedMessages(invite, 'gradual').items.map((m) => m.kind), ['invite'])
   // A hard day stays as it is.
   const quiet: TodayMessages = { items: [], count: 0, quiet: true }
   assert.equal(pacedMessages(quiet, 'gradual'), quiet)
 })
 
 test('every kind « Doucement » keeps is a kind the day can bring', () => {
-  for (const k of GRADUAL_KINDS) assert.ok(['yesterday', 'reminder', 'firstStep', 'firstWeek', 'tool', 'rest', 'calm'].includes(k))
-  assert.ok(!GRADUAL_KINDS.includes('lead') && !GRADUAL_KINDS.includes('invite'))
+  for (const k of GRADUAL_KINDS) assert.ok(['yesterday', 'reminder', 'firstStep', 'firstWeek', 'tool', 'invite', 'rest', 'calm'].includes(k))
+  assert.ok(!GRADUAL_KINDS.includes('lead'))
 })
 
 const T = '2026-12-13'

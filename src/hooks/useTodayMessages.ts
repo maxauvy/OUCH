@@ -77,7 +77,7 @@ export function useTodayMessages(): TodayMessages | null {
       leadChoices: settings.leadChoices,
       tried: triedKeys(settings.leadTrial, settings.leadTrialHistory),
       weekly: weeklyFinding(logged, today, flare),
-      invite: !IS_DEMO && shouldShowInvite(settings, { earlyAccess, today, quiet: flare }),
+      invite: !IS_DEMO && shouldShowInvite(settings, { earlyAccess, today, quiet: flare, gentle: toolsPace(settings) === 'gradual' ? { loggedDays: logged.length } : undefined }),
       calm: recentReturn(flares?.episodes ?? [], today),
       month: monthSummary({ today, entries: logged, history: settings.leadTrialHistory ?? [], episodes: flares?.episodes ?? [] }),
       rest: bigDayBefore(logged, today),

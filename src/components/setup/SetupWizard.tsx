@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { IconCheck, IconDeviceFloppy, IconFileText, IconMicroscope, type Icon } from '@tabler/icons-react'
 import { db, updateSettings } from '../../db'
 import type { ParentGender } from '../../db/types'
-import { countFollowed, planForIllnesses, planSettingsPatch, type IndicatorKey } from '../../lib/indicatorCatalog'
+import { countFollowed, GENTLE_MEASURES, planForIllnesses, planSettingsPatch, type IndicatorKey } from '../../lib/indicatorCatalog'
 import { useEarlyAccess } from '../../lib/earlyAccess'
 import { TrackingStep } from './TrackingStep'
 import { ClinicianPage } from './ClinicianPage'
@@ -33,7 +33,7 @@ import { useInstallKind } from '../../hooks/useInstall'
 // relies on: a name to prefill, the factors it describes, the medication
 // registry, and regular logging.
 
-type Step = 'welcome' | 'illness' | 'profile' | 'tracking' | 'medications' | 'done'
+type Step = 'welcome' | 'illness' | 'pace' | 'profile' | 'tracking' | 'medications' | 'done'
 /** Taking one's journal back from a backup, outside the numbered steps: the import, then « Te revoilà ». */
 type RestoreScreen = 'restore' | 'restored'
 
@@ -62,7 +62,7 @@ export function SetupWizard({
   const ids = useId()
   const headingRef = useRef<HTMLHeadingElement>(null)
   const tracksMedications = settings.enabledFactors.includes('medications')
-  const steps: Step[] = ['welcome', 'illness', 'profile', 'tracking', ...(tracksMedications ? (['medications'] as const) : []), 'done']
+  const steps: Step[] = ['welcome', 'illness', 'pace', 'profile', 'tracking', ...(tracksMedications ? (['medications'] as const) : []), 'done']
   // Back from Dropbox while taking the journal back: straight to that screen.
   const [step, setStep] = useState<Step | RestoreScreen>(() => (peekRestoreReturn() ? 'restore' : 'welcome'))
   const [restored, setRestored] = useState<Restored | null>(null)
@@ -93,10 +93,14 @@ export function SetupWizard({
 
   const go = (delta: number) => {
     const next = steps[Math.min(steps.length - 1, Math.max(0, index + delta))]!
+    // The pace shown is kept when leaving its step, so the questions' step can follow it.
+    if (step === 'pace' && !settings.toolsPace) void updateSettings({ toolsPace: setupPace(settings, firstPass) })
     if (next === 'tracking' && firstPass && appliedKeys === null) {
-      const plan = planForIllnesses(settings.illnesses, { earlyAccess })
-      // Someone who chose their indicators here is never invited to choose again.
-      void updateSettings({ ...planSettingsPatch(plan), indicatorInviteDone: true })
+      // « Doucement »: pain and GENTLE_MEASURES measures to begin with; the others the plan would tick stay suggested, and the invitation
+      // offers them after the first week. « Tout de suite »: the whole plan, and no invitation (the person chose here).
+      const gentle = setupPace(settings, firstPass) === 'gradual'
+      const plan = planForIllnesses(settings.illnesses, { earlyAccess, ...(gentle ? { maxMeasures: GENTLE_MEASURES, withDetails: false } : {}) })
+      void updateSettings({ ...planSettingsPatch(plan), indicatorInviteDone: !gentle })
       setAppliedKeys(plan.recommended)
     }
     setStep(next)
@@ -217,6 +221,14 @@ export function SetupWizard({
             </>
           )}
 
+          {step === 'pace' && (
+            <>
+              {heading(t.tools.setupTitle)}
+              <Intro>{t.tools.setupIntro}</Intro>
+              <PaceChoice firstPass={firstPass} />
+            </>
+          )}
+
           {step === 'tracking' && (
             <TrackingStep
               heading={heading(t.setup.trackingTitle)}
@@ -224,6 +236,7 @@ export function SetupWizard({
               hint={<Hint>{t.setup.changeLater}</Hint>}
               applied={appliedKeys}
               firstPass={firstPass}
+              gentle={setupPace(settings, firstPass) === 'gradual'}
             />
           )}
 
@@ -239,7 +252,7 @@ export function SetupWizard({
           )}
 
 
-          {step === 'done' && <DoneStep heading={heading(t.setup.doneTitle)} firstPass={firstPass} />}
+          {step === 'done' && <DoneStep heading={heading(t.setup.doneTitle)} />}
 
           {step === 'restore' && (
             <RestoreStepView
@@ -470,7 +483,7 @@ function IllnessStep({ heading }: { heading: ReactNode }) {
   )
 }
 
-function DoneStep({ heading, firstPass }: { heading: ReactNode; firstPass: boolean }) {
+function DoneStep({ heading }: { heading: ReactNode }) {
   const t = useTranslation()
   const settings = useSettings()
   const earlyAccess = useEarlyAccess()
@@ -525,7 +538,6 @@ function DoneStep({ heading, firstPass }: { heading: ReactNode; firstPass: boole
           ))}
         </ul>
       </Card>
-      <PaceChoice firstPass={firstPass} />
       <InstallFold />
       <Card>
         <div className="flex flex-col gap-4">
@@ -540,7 +552,8 @@ function DoneStep({ heading, firstPass }: { heading: ReactNode; firstPass: boole
   )
 }
 
-/** « Comment veux-tu commencer ? »: OUCH's tools day by day (pre-selected on a first setup) or all at once. Changed later in Réglages. */
+/** « Comment veux-tu commencer ? », its own step after the illnesses: few questions and OUCH's tools day by day (pre-selected on a first
+ * setup), or the whole plan and all the tools at once. It decides what the questions' step pre-ticks. Changed later in Réglages. */
 function PaceChoice({ firstPass }: { firstPass: boolean }) {
   const t = useTranslation().tools
   const settings = useSettings()
@@ -551,7 +564,6 @@ function PaceChoice({ firstPass }: { firstPass: boolean }) {
   ]
   return (
     <Card>
-      <h2 className="text-body font-semibold mb-3">{t.setupTitle}</h2>
       <div {...radioGroupProps(t.setupTitle)} className="flex flex-col gap-2">
         {options.map((o) => {
           const on = pace === o.value

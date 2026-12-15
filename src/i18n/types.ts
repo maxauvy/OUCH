@@ -135,6 +135,10 @@ export interface Translations {
       /** Under the recommended ones: nothing is compulsory */
       optional: string
       suggestedTitle: string
+      /** « Doucement »: the first pass ticks fewer questions; the others are the ones OUCH offers after the first week. */
+      gentleHelper: string
+      laterTitle: string
+      laterHelper: string
       /** Under the suggestions that appeared because the illnesses changed */
       addedNote: string
       othersSummary: string
@@ -3641,6 +3645,8 @@ export interface Translations {
     open: string
     setupTitle: string
     setupGradual: string
+    /** Under « Comment veux-tu commencer ? », now its own setup step. */
+    setupIntro: string
     setupGradualHint: string
     setupAll: string
     setupAllHint: string
