@@ -13,7 +13,7 @@ import { radioGroupProps, radioProps } from '../../lib/a11y'
 import { setupPace, type ToolsPace } from '../../lib/toolsPace'
 import { formatIllnessList } from '../../lib/illnessNames'
 import { newConsultation } from '../../lib/consultation'
-import { format, getTranslations, LANGUAGES, useLanguage, useLocale, useTranslation } from '../../i18n'
+import { format, LANGUAGES, useDictionary, useLanguage, useLocale, useTranslation, type Language, type Translations } from '../../i18n'
 import { AboutCard } from '../about/AboutCard'
 import { Acronym } from '../about/Acronym'
 import { AppLogo } from '../ui/AppLogo'
@@ -345,13 +345,20 @@ function Hint({ children }: { children: ReactNode }) {
 /** After the data was deleted. The language went with it, so the sentence is
  * given in both until one is picked just above. */
 function WipedNotice() {
+  // Each line as soon as its dictionary is there.
+  const dicts: [Language, Translations | undefined][] = [
+    ['fr', useDictionary('fr')],
+    ['en', useDictionary('en')],
+  ]
   return (
     <p role="status" className="rounded-[var(--radius-card)] px-4 py-3 text-body" style={{ background: 'var(--color-brand-soft)' }}>
-      {LANGUAGES.map((lang) => (
-        <span key={lang.code} lang={lang.code} className="block">
-          {getTranslations(lang.code).deleteData.wiped}
-        </span>
-      ))}
+      {dicts.map(([code, dict]) =>
+        dict ? (
+          <span key={code} lang={code} className="block">
+            {dict.deleteData.wiped}
+          </span>
+        ) : null,
+      )}
     </p>
   )
 }

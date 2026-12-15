@@ -6,6 +6,9 @@ Chaque version est aussi une [release GitHub](https://github.com/maxauvy/OUCH/re
 
 ## [Non publié]
 
+### Modifié
+- **OUCH s'ouvre plus vite : une seule langue au démarrage.** Les textes français et anglais étaient tous deux chargés à l'ouverture, alors qu'on n'en lit qu'un. Seule la langue choisie est maintenant chargée ; l'autre l'est quand on change de langue (Réglages › Apparence, écran d'accueil), ou pour un rapport, une fiche ou les textes MDPH dans l'autre langue. Le premier téléchargement passe d'environ 372 à 239 Ko compressés. L'écran du code s'affiche toujours dans ta langue, sans passer par l'autre, et le changement de langue marche aussi hors ligne.
+
 ### Corrigé
 - **Le bilan kiné quitte « Aujourd'hui » une fois lu.** La carte courte de fin de série restait une semaine entière sur la page du jour, même après avoir ouvert le résultat. Elle s'en va maintenant dès que le résultat est ouvert sur « Pour ton kiné » ; sans cela, elle part toujours au bout d'une semaine.
 - **« Ton année 2026 » arrive bien le 15 décembre.** Avec l'accès anticipé, regarder son année en avance la marquait comme vue, et la carte du 15 décembre ne venait jamais. Seule une ouverture entre le 15 décembre et le 15 janvier, ou « Plus tard », range désormais la carte ; les anciennes marques sont ignorées.

@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef } from 'react'
 import { IconFileDownload } from '@tabler/icons-react'
-import { getTranslations, LANGUAGES, useLanguage, useTranslation, type Language } from '../../i18n'
+import { LANGUAGES, useDictionary, useLanguage, useTranslation, type Language } from '../../i18n'
 import { startDemo } from '../../lib/demoSession'
 import { AppLogo } from '../ui/AppLogo'
 import { Acronym } from '../about/Acronym'
@@ -25,6 +25,8 @@ export function ClinicianPage({ onBack }: { onBack: () => void }) {
   const ids = useId()
   const headingRef = useRef<HTMLHeadingElement>(null)
   const other = LANGUAGES.find((l) => l.code !== language)!
+  // The titles of the documents in the other language: shown once its dictionary is fetched.
+  const otherDocs = useDictionary(other.code)?.clinician.docs
 
   useEffect(() => {
     window.scrollTo(0, 0)
@@ -101,23 +103,25 @@ export function ClinicianPage({ onBack }: { onBack: () => void }) {
                 </li>
               ))}
             </ul>
-            <p className="text-caption mt-3" style={{ color: 'var(--color-ink-muted)' }}>
-              {c.otherLanguage}{' '}
-              {DOCS.map(({ key, file }, i) => (
-                <span key={key}>
-                  {i > 0 && ' · '}
-                  <a
-                    href={pdfUrl(file, other.code)}
-                    download
-                    lang={other.code}
-                    className="underline underline-offset-2 font-medium"
-                    style={{ color: 'var(--color-brand)' }}
-                  >
-                    {getTranslations(other.code).clinician.docs[key].title}
-                  </a>
-                </span>
-              ))}
-            </p>
+            {otherDocs && (
+              <p className="text-caption mt-3" style={{ color: 'var(--color-ink-muted)' }}>
+                {c.otherLanguage}{' '}
+                {DOCS.map(({ key, file }, i) => (
+                  <span key={key}>
+                    {i > 0 && ' · '}
+                    <a
+                      href={pdfUrl(file, other.code)}
+                      download
+                      lang={other.code}
+                      className="underline underline-offset-2 font-medium"
+                      style={{ color: 'var(--color-brand)' }}
+                    >
+                      {otherDocs[key].title}
+                    </a>
+                  </span>
+                ))}
+              </p>
+            )}
           </Card>
 
           <Card>

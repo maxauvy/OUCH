@@ -13,8 +13,7 @@ import { daysBetween, shiftISO } from './dates.ts'
 import { loggedEntries } from './loggedEntries.ts'
 import { currentMedications, notedEffects } from './careSheet.ts'
 import { currentLabel } from './renamedSuggestions.ts'
-import fr from '../i18n/locales/fr.ts'
-import en from '../i18n/locales/en.ts'
+import { POSITIVE_ACTIONS } from '../i18n/positiveActions.ts'
 
 /** The periods offered, in months; 12 by default, as the form asks about the last 12 months. */
 export const PERIODS = [3, 6, 12] as const
@@ -67,7 +66,7 @@ export interface Tally {
 }
 
 /** The kiné, in either language, among the app's own suggestions of « what helped ». */
-const CARE = [fr.entryForm.positiveActionsSuggestions[7], en.entryForm.positiveActionsSuggestions[7]].map((s) => s!.toLocaleLowerCase())
+const CARE = [POSITIVE_ACTIONS.fr[7], POSITIVE_ACTIONS.en[7]].map((s) => s!.toLocaleLowerCase())
 const isCare = (label: string) => CARE.includes(currentLabel(label.trim()).toLocaleLowerCase())
 
 const tally = <T>(list: readonly T[], has: (e: T) => boolean, hit: (e: T) => boolean): Tally => {

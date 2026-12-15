@@ -16,7 +16,7 @@ import { ScaledPreview } from '../components/report/ScaledPreview'
 import { sharePdf } from '../lib/sharePdf'
 import { IS_DEMO } from '../lib/demoMode'
 import { radioGroupProps, radioProps } from '../lib/a11y'
-import { format, LANGUAGES, useLanguage, useLocale, useTranslation, type Language } from '../i18n'
+import { format, LANGUAGES, loadLanguage, useLanguage, useLocale, useTranslation, type Language } from '../i18n'
 import { Card, SectionTitle } from '../components/ui/Card'
 import { Segmented } from '../components/ui/Segmented'
 import { Toggle } from '../components/ui/Toggle'
@@ -397,7 +397,8 @@ export function DoctorReportPage({ onBack }: { onBack: () => void }) {
               label={t.doctorReport.languageTitle}
               options={LANGUAGES.map((l) => ({ value: l.code, label: l.label }))}
               value={language}
-              onChange={setLanguage}
+              // The other language's dictionary is fetched first: the report then turns over in one go.
+              onChange={(next) => void loadLanguage(next).then(() => setLanguage(next), () => {})}
             />
           </div>
           {lastNote && (

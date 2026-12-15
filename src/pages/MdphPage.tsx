@@ -11,7 +11,7 @@ import { PdfButton } from '../components/ui/PdfButton'
 import { todayISO } from '../lib/dates'
 import { formatPosology } from '../lib/medicationFormat'
 import { GESTURES, GESTURE_ANSWERS, MIN_TRACKED, PERIODS, cleanMdphGestures, mdphData, type MdphGesture, type MdphPeriod } from '../lib/mdph'
-import { format, getTranslations, useLanguage, useLocale, useTranslation } from '../i18n'
+import { format, getTranslations, useDictionary, useLanguage, useLocale, useTranslation } from '../i18n'
 import { fr as dateFr } from 'date-fns/locale'
 import { Segmented } from '../components/ui/Segmented'
 import { MdphDocument, type MdphInput } from '../components/mdph/MdphDocument'
@@ -78,8 +78,13 @@ function CopyText({ text }: { text: string }) {
   )
 }
 
-/** « Mon dossier MDPH »: the journal for the boxes of the request form and for the doctor who fills in the certificate. Everything is made on the phone; nothing is sent. */
+/** « Mon dossier MDPH »: the journal for the boxes of the request form and for the doctor who fills in the certificate. Everything is made on the phone; nothing is sent.
+ * The texts for the form and the certificate are French whatever the app's language: drawn once the French dictionary is there. */
 export function MdphPage({ onBack }: { onBack: () => void }) {
+  return useDictionary('fr') ? <MdphContent onBack={onBack} /> : null
+}
+
+function MdphContent({ onBack }: { onBack: () => void }) {
   const i18n = useTranslation()
   const t = i18n.mdph
   const language = useLanguage()

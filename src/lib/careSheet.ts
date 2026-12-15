@@ -13,13 +13,9 @@ import { loggedEntries } from './loggedEntries.ts'
 import { quantile } from './stats.ts'
 import { currentLabel } from './renamedSuggestions.ts'
 import type { Language } from '../i18n/language.ts'
-import fr from '../i18n/locales/fr.ts'
-import en from '../i18n/locales/en.ts'
+import { POSITIVE_ACTIONS } from '../i18n/positiveActions.ts'
 
-const SUGGESTIONS: Record<Language, readonly string[]> = {
-  fr: fr.entryForm.positiveActionsSuggestions,
-  en: en.entryForm.positiveActionsSuggestions,
-}
+const SUGGESTIONS: Record<Language, readonly string[]> = POSITIVE_ACTIONS
 
 /** A suggestion offered by the app is stored in the language it was picked in; shown in another language it is put in that one. What the person typed is kept as typed. */
 export function helperIn(label: string, language: Language): string {
