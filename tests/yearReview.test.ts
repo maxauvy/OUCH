@@ -103,3 +103,10 @@ test('an action tried several times is one line with its times, not repeated', (
   ])
   assert.equal(trialCount(r.trials), 4)
 })
+
+test('opened ahead with early access, the year is not done: its card still comes on 15 December', () => {
+  // YearStory marks the year done only when entryCardYear gives it, that is in the window and not done yet.
+  assert.equal(entryCardYear('2026-11-20', undefined), null)
+  assert.equal(entryCardYear('2026-12-15', undefined), 2026)
+  assert.equal(entryCardYear('2026-12-15', 2026), null)
+})

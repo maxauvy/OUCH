@@ -6,7 +6,8 @@ import { updateSettings } from '../../db'
 import { useSettings } from '../../hooks/useSettings'
 import { format, useLanguage, useLocale, useTranslation } from '../../i18n'
 import { helperIn } from '../../lib/careSheet'
-import { trialCount, type YearReview } from '../../lib/yearReview'
+import { entryCardYear, trialCount, type YearReview } from '../../lib/yearReview'
+import { todayISO } from '../../lib/dates'
 import { YearCard } from './YearCard'
 import { APRICOT, CORAL, DAWN, INK, MUTED } from './yearStyle'
 import { Confetti, YearSky } from './YearDecor'
@@ -56,9 +57,11 @@ export function YearStory({ review, onClose }: { review: YearReview; onClose: ()
   const f = (template: string, vars: Record<string, string | number>) => format(template, vars, language)
   const list = (items: string[]) => new Intl.ListFormat(language, { type: 'conjunction' }).format(items)
 
+  // Opened in its window (15 December – 15 January), the year's card on the day's page has done its work. Opened ahead, with early
+  // access, it is only a look: the card still comes on 15 December.
   useEffect(() => {
-    if (settings.yearReviewSeen !== review.year) void updateSettings({ yearReviewSeen: review.year })
-  }, [review.year, settings.yearReviewSeen])
+    if (entryCardYear(todayISO(), settings.yearCardDone) === review.year) void updateSettings({ yearCardDone: review.year })
+  }, [review.year, settings.yearCardDone])
 
   const kicker = (text: string) => (
     <p className="m-0 mb-1.5 text-[13px] font-bold tracking-[0.1em] uppercase" style={{ color: CORAL }}>

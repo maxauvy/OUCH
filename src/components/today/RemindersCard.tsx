@@ -84,7 +84,7 @@ export function RemindersCard() {
   }
 
   // From 15 December to 15 January: the year is ready. Once opened or put off, it goes for that year.
-  if (review && entryCardYear(today, settings.yearReviewSeen) === review.year) {
+  if (review && entryCardYear(today, settings.yearCardDone) === review.year) {
     const title = format(t.year.tileTitle, { year: review.year }, language)
     rows.push(
       <Row
@@ -97,7 +97,7 @@ export function RemindersCard() {
         action={r.yearOpen}
         onAction={() => setStory(review)}
         laterLabel={format(r.laterOf, { what: title }, language)}
-        onLater={() => void updateSettings({ yearReviewSeen: review.year })}
+        onLater={() => void updateSettings({ yearCardDone: review.year })}
       />
     )
   }

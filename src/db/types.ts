@@ -634,8 +634,9 @@ export interface Settings {
   prescriptionCardState?: { start: string; closed?: boolean; snoozeUntil?: string }
   /** The difficult periods the person marked, newest first. Restored from a backup. */
   markedFlares?: MarkedFlare[]
-  /** « Mon année »: the year whose story was opened or put off, so the card on the day's page goes. Per device. */
-  yearReviewSeen?: number
+  /** « Mon année »: the year whose card on the day's page is done with: its story opened between 15 December and 15 January, or the card put
+   * off. Per device. (It replaces `yearReviewSeen`, which an early look with early access also set, so the card never came.) */
+  yearCardDone?: number
   /** « Mon année »: the person's own line for the year to come, on the card of the year. Restored from a backup. */
   yearWish?: { year: number; text: string }
   /** « Mon dossier MDPH »: how often the pain gets in the way of each gesture of the form's part B2, as the person answered once (see lib/mdph.ts). Kept for the next renewal; restored from a backup. */
@@ -720,6 +721,8 @@ export interface PhysioSeries {
   closed?: true
   /** The day the person said so: the result is shown for a week from that day when it came after the last session. */
   closedOn?: string
+  /** The whole result was opened on « Pour ton kiné »: its card leaves the day's page, without waiting for the end of its week. */
+  resultSeen?: true
 }
 
 /**
