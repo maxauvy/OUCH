@@ -70,7 +70,8 @@ export function CalendarHeatmap({
           <div className="flex-1 min-w-0">
             <h2 className="sky-title text-display font-extrabold leading-tight">
               <span className="dawn-title capitalize">{format(cursor, 'MMMM', { locale: dateFnsLocale })}</span>
-              <span className="font-semibold ml-1.5 text-title" style={{ color: 'var(--color-ink-muted)' }}>
+              {/* A real space, not a margin: with large text the year can then go under the month instead of cutting into it. */}{' '}
+              <span className="font-semibold text-title" style={{ color: 'var(--color-ink-muted)' }}>
                 {format(cursor, 'yyyy')}
               </span>
             </h2>
