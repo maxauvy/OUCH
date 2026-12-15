@@ -342,6 +342,8 @@ html {
   color-scheme: light dark;
   /* What the keyboard reaches is scrolled clear of the floating tab bar (58 px, its offset from the edge, and a gap), not under it (WCAG 2.4.11). */
   scroll-padding-bottom: calc(max(12px, calc(env(safe-area-inset-bottom) - 12px)) + 58px + 12px);
+  /* Same at the top, under the round buttons and bars that float in once the header has scrolled away (8 px from the top, 44 px, and a gap). */
+  scroll-padding-top: calc(var(--root-pad-top, 0px) + 8px + 44px + 12px);
 }
 
 /* No grey box from iPhone under the finger (a hard rectangle on plain links such as « Afficher le formulaire complet »):

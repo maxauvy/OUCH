@@ -29,3 +29,7 @@ docs/guide-patients/pdf/
 docs/carte-medecin/pdf/
 docs/guide-patients/apercus/
 docs/medecins-traitants/pdf/
+
+# Backups exported while testing: they hold a journal, never commit them
+/backup*.json
+/ouch-backup*.json
