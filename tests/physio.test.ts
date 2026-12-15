@@ -401,6 +401,12 @@ test('the result shows for a week from the last session, or from the day the ser
   assert.equal(resultFresh({ total: 3, start: day(0) }, day(14), day(22)), false)
 })
 
+test('the result opened on « Pour ton kiné » leaves the day’s page at once; a new number of sessions brings it back', () => {
+  const seen = { total: 3, start: day(0), resultSeen: true as const }
+  assert.equal(resultFresh(seen, day(14), day(16)), false)
+  assert.equal(withSeriesTotal(seen, 5, day(16)).resultSeen, undefined)
+})
+
 test('« Tes séances de kiné sont finies ? »: after two sessions and three weeks without one, again two weeks after « Pas encore », then no more', () => {
   const sessions = [day(0), day(7)]
   const ask = (today: number, asked?: { last: string; on: string; again?: true }, series?: { total: number; start: string }) => endQuestion({ series, sessions, today: day(today), asked })

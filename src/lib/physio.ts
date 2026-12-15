@@ -90,7 +90,7 @@ export function seriesProgress(series: PhysioSeries | undefined, sessions: reado
  * number chosen by hand opens a series that was said to be over again. */
 export function withSeriesTotal(current: PhysioSeries | undefined, total: number, today: string, appointment?: string): PhysioSeries {
   if (current) {
-    const { closed: _closed, closedOn: _closedOn, ...rest } = current
+    const { closed: _closed, closedOn: _closedOn, resultSeen: _resultSeen, ...rest } = current
     return { ...rest, total }
   }
   return { total, start: appointment && appointment < today ? appointment : today }
@@ -376,8 +376,8 @@ export function seriesEnd(series: PhysioSeries | undefined, sessions: readonly s
 /** The day from which the result is shown for a week: the series' last session, or the day the person said it was over when that came later. */
 export const resultFrom = (series: Pick<PhysioSeries, 'closedOn'>, end: string) => (series.closedOn && series.closedOn > end ? series.closedOn : end)
 
-/** The result is ready and recent: the series ended before today, and its week on the day's page is not over. */
-export const resultFresh = (series: PhysioSeries, end: string, today: string) => end < today && daysBetween(resultFrom(series, end), today) <= RESULT_DAYS
+/** The result is ready and recent: the series ended before today, its week on the day's page is not over, and it was not opened yet. */
+export const resultFresh = (series: PhysioSeries, end: string, today: string) => !series.resultSeen && end < today && daysBetween(resultFrom(series, end), today) <= RESULT_DAYS
 
 /**
  * The sessions under way that no ended series counts, up to `to`: those of a series still running (fewer done than planned), or else the

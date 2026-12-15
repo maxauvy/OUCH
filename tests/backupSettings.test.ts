@@ -29,7 +29,7 @@ test('what was seen, the breathing screen and the calendar event come back', () 
     consultationCardClosed: { date: '2026-11-03', kind: 'after' },
     goodDayNoteAsked: '2026-11-21',
     prescriptionCardState: { start: '2026-10-01', closed: true },
-    yearReviewSeen: 2026,
+    yearCardDone: 2026,
     reliefSeconds: 300,
     reliefVibrate: false,
     reliefMusic: true,
@@ -40,10 +40,10 @@ test('what was seen, the breathing screen and the calendar event come back', () 
 })
 
 test('bad values are left out, not guessed', () => {
-  const s = sanitizeSettings({ agendaReminder: { time: '25:00', sequence: 1 }, hardDaysSeen: { start: 'x' }, yearReviewSeen: 1.5, reliefSeconds: -3, leadsSeen: { later: { __proto__: { count: 1 } } } })
+  const s = sanitizeSettings({ agendaReminder: { time: '25:00', sequence: 1 }, hardDaysSeen: { start: 'x' }, yearCardDone: 1.5, reliefSeconds: -3, leadsSeen: { later: { __proto__: { count: 1 } } } })
   assert.equal(s?.agendaReminder, undefined)
   assert.equal(s?.hardDaysSeen, undefined)
-  assert.equal(s?.yearReviewSeen, undefined)
+  assert.equal(s?.yearCardDone, undefined)
   assert.equal(s?.reliefSeconds, undefined)
   assert.equal(s?.leadsSeen, undefined)
 })

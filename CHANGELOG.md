@@ -6,6 +6,10 @@ Chaque version est aussi une [release GitHub](https://github.com/maxauvy/OUCH/re
 
 ## [Non publié]
 
+### Corrigé
+- **Le bilan kiné quitte « Aujourd'hui » une fois lu.** La carte courte de fin de série restait une semaine entière sur la page du jour, même après avoir ouvert le résultat. Elle s'en va maintenant dès que le résultat est ouvert sur « Pour ton kiné » ; sans cela, elle part toujours au bout d'une semaine.
+- **« Ton année 2026 » arrive bien le 15 décembre.** Avec l'accès anticipé, regarder son année en avance la marquait comme vue, et la carte du 15 décembre ne venait jamais. Seule une ouverture entre le 15 décembre et le 15 janvier, ou « Plus tard », range désormais la carte ; les anciennes marques sont ignorées.
+
 ## [0.26.0] - 2026-12-15
 
 ### Ajouté

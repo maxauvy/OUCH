@@ -349,7 +349,7 @@ function physioSeries(v: unknown): PhysioSeries | undefined {
   if (!isRecord(v) || !isISODate(v.start) || typeof v.total !== 'number' || !Number.isInteger(v.total) || v.total < 1 || v.total > 60) return undefined
   const goalsEnd = cleanGoalRatings(v.goalsEnd)
   const question = typeof v.question === 'string' ? v.question.replace(/\s+/g, ' ').trim().slice(0, MAX_SERIES_QUESTION) : ''
-  return { total: v.total, start: v.start, ...(v.kept === true ? { kept: true as const } : {}), ...(goalsEnd ? { goalsEnd } : {}), ...(question ? { question } : {}), ...(v.closed === true ? { closed: true as const } : {}), ...(isISODate(v.closedOn) ? { closedOn: v.closedOn } : {}) }
+  return { total: v.total, start: v.start, ...(v.kept === true ? { kept: true as const } : {}), ...(goalsEnd ? { goalsEnd } : {}), ...(question ? { question } : {}), ...(v.closed === true ? { closed: true as const } : {}), ...(isISODate(v.closedOn) ? { closedOn: v.closedOn } : {}), ...(v.resultSeen === true ? { resultSeen: true as const } : {}) }
 }
 
 /** « Tes séances de kiné sont finies ? » answered « Pas encore »: for which last session, on which day, and whether it was the second time. */
@@ -604,7 +604,7 @@ export function sanitizeSettings(raw: unknown): LegacySettings | undefined {
     consultationCardClosed: consultationCardClosed(raw.consultationCardClosed),
     goodDayNoteAsked: isISODate(raw.goodDayNoteAsked) ? raw.goodDayNoteAsked : undefined,
     prescriptionCardState: prescriptionCardState(raw.prescriptionCardState),
-    yearReviewSeen: typeof raw.yearReviewSeen === 'number' && Number.isInteger(raw.yearReviewSeen) ? num(raw.yearReviewSeen, 2000, 2200) : undefined,
+    yearCardDone: typeof raw.yearCardDone === 'number' && Number.isInteger(raw.yearCardDone) ? num(raw.yearCardDone, 2000, 2200) : undefined,
     reliefSeconds: typeof raw.reliefSeconds === 'number' && Number.isInteger(raw.reliefSeconds) ? num(raw.reliefSeconds, 1, 3600) : undefined,
     reliefVibrate: bool(raw.reliefVibrate),
     reliefMusic: bool(raw.reliefMusic),

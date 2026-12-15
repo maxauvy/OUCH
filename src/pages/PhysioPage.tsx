@@ -6,9 +6,10 @@ import { format as formatDate } from 'date-fns'
 import { IconArrowLeft, IconChevronRight, IconPrinter } from '@tabler/icons-react'
 import { useAllEntries, useLoggedEntries } from '../hooks/useEntries'
 import { useSettings } from '../hooks/useSettings'
+import { updateSettings } from '../db'
 import { format, useLanguage, useLocale, useTranslation } from '../i18n'
 import { shiftISO, todayISO } from '../lib/dates'
-import { aroundSessions, countExercises, homeReading, medianPain, physioSheet, runningExercises, seriesGoals, seriesResult, sessionDates, sinceLastSession, skipReasons } from '../lib/physio'
+import { aroundSessions, countExercises, homeReading, medianPain, physioSheet, resultFresh, runningExercises, seriesGoals, seriesResult, sessionDates, sinceLastSession, skipReasons } from '../lib/physio'
 import { PhysioResultCard } from '../components/physio/PhysioResultCard'
 import { PhysioSheetDocument, type PhysioSheetInput } from '../components/physio/PhysioSheetDocument'
 import { ScaledPreview } from '../components/report/ScaledPreview'
@@ -58,6 +59,12 @@ export function PhysioPage({ onBack }: { onBack: () => void }) {
   const around = aroundSessions(all, sessions, today)
   // A finished series: its result at the top, with the curve, until a new series starts.
   const result = settings.physioSeries ? seriesResult({ allEntries: all, past: settings.pastConsultations, series: settings.physioSeries, today }) : null
+  // The result read here in its week: its card on the day's page has said what it had to say, and goes.
+  const series = settings.physioSeries
+  const seenNow = !!result && !!series && resultFresh(series, result.end, today)
+  useEffect(() => {
+    if (seenNow && series) void updateSettings({ physioSeries: { ...series, resultSeen: true } })
+  }, [seenNow, series])
   // « Ton programme à la maison » under way: its weeks, after the series' result.
   const home = homeReading({ allEntries: all, past: settings.pastConsultations, series: settings.physioSeries, home: settings.physioHome, today, goals: settings.physioGoals })
   const goals = seriesGoals({ goals: settings.physioGoals, allEntries: all, past: settings.pastConsultations, series: settings.physioSeries, today })
