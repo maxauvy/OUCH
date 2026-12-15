@@ -3621,6 +3621,13 @@ export interface Translations {
     trayTitle: string
     trayHint: string
     trayReport: string
+    /** « Montrer à… »: the link on the board and its sheet, one row per carer with a page in Consultations. */
+    showTo: string
+    showToTitle: string
+    showToIntro: string
+    showToDoctor: string
+    showToDoctorHint: string
+    showToClose: string
     trayRemove: string
   }
   /** « Version simple »: three questions a day, one per screen, with pictures (see lib/simpleVersion.ts). Short sentences, everyday words, one idea each. */

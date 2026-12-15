@@ -23,6 +23,7 @@ import { useMedications } from '../hooks/useMedications'
 import { isStopped } from '../lib/medications'
 import { TreatmentsPage } from './TreatmentsPage'
 import { useEarlyAccess } from '../lib/earlyAccess'
+import { carerPages, type Carer } from '../lib/carers'
 
 // Loaded on demand, and fetched once this page has been drawn: opened for the first time, they would otherwise show an empty page while their code comes.
 const { Page: CareSheetPage, load: loadCareSheet } = lazyPage(() => import('./CareSheetPage').then((m) => m.CareSheetPage))
@@ -38,12 +39,12 @@ const { Page: DoctorReportPage, load: loadDoctorReport } = lazyPage(() => import
  */
 export function ConsultationPage({
   openTreatments = false,
-  openPhysio = false,
+  openCarer,
   openReport = false,
 }: {
   openTreatments?: boolean
-  /** Opens on « Pour ton kiné » (asked from the day's page). */
-  openPhysio?: boolean
+  /** Opens on a carer's page: « Pour ton kiné » (asked from the day's page), or any of them from « Montrer à… » on the journal's board. */
+  openCarer?: Exclude<Carer, 'doctor'>
   /** Opens on the doctor's report (asked from the journal's board, once lines are kept for it). */
   openReport?: boolean
 }) {
@@ -72,12 +73,12 @@ export function ConsultationPage({
   }, [])
   const [careSheet, setCareSheet] = useState(false)
   const [mdph, setMdph] = useState(false)
-  const [physioPage, setPhysioPage] = useState(openPhysio)
+  const [physioPage, setPhysioPage] = useState(openCarer === 'physio')
   const physio = usePhysio(settings)
   // « Pour ta séance » (early access): the screen for the psychologist.
   const earlyAccess = useEarlyAccess()
-  const [psyPage, setPsyPage] = useState(false)
-  const [pharmacyPage, setPharmacyPage] = useState(false)
+  const [psyPage, setPsyPage] = useState(openCarer === 'psy')
+  const [pharmacyPage, setPharmacyPage] = useState(openCarer === 'pharmacy')
   const mdphRow = useRef<HTMLButtonElement>(null)
   const mdphFrom = useRef(false)
   const [openPast, setOpenPast] = useState<PastConsultation | null>(null)
@@ -179,7 +180,8 @@ export function ConsultationPage({
   const c = settings.consultation
   const p = settings.prescription
   // The next appointment is with the psychologist: its big button opens « Pour ta séance », as for the physio.
-  const psyOn = earlyAccess && !!settings.psyScreen
+  const carers = carerPages(settings, earlyAccess)
+  const psyOn = carers.includes('psy')
   const psyNext = psyOn && !!c && kindOf(c) === 'psy'
   // « Suivi kiné »: the next appointment is with the physio, so its big button opens the screen for them, and the report moves to a tile.
   const kineNext = physio && !!c && kindOf(c) === 'kine'
@@ -226,7 +228,7 @@ export function ConsultationPage({
         <div className="flex flex-col">
           <LinkRow buttonRef={careSheetRow} icon={IconStethoscope} title={i18n.careSheet.row} hint={i18n.careSheet.rowHint} onClick={openCareSheet} />
           {physio && !kineNext && <LinkRow icon={IconHeartHandshake} title={i18n.physio.screenButton} hint={i18n.physio.screenHint} onClick={() => setPhysioPage(true)} />}
-          {earlyAccess && settings.pharmacyScreen && settings.enabledFactors.includes('medications') && <LinkRow icon={IconPills} title={i18n.pharmacy.row} hint={i18n.pharmacy.rowHint} onClick={() => setPharmacyPage(true)} />}
+          {carers.includes('pharmacy') && <LinkRow icon={IconPills} title={i18n.pharmacy.row} hint={i18n.pharmacy.rowHint} onClick={() => setPharmacyPage(true)} />}
           {psyOn && !psyNext && <LinkRow icon={IconMessageHeart} title={i18n.psySession.row} hint={i18n.psySession.rowHint} onClick={() => setPsyPage(true)} />}
           <LinkRow buttonRef={mdphRow} icon={IconFolder} title={i18n.mdph.row} hint={i18n.mdph.rowHint} onClick={() => setMdph(true)} />
         </div>

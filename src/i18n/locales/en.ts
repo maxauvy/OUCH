@@ -3782,6 +3782,12 @@ const en: Translations = {
     trayTitle: 'For my appointment',
     trayHint: 'These lines open “What I want to bring up” in your report. They go once the appointment is marked as done.',
     trayReport: 'Prepare the report',
+    showTo: 'Show to…',
+    showToTitle: 'Show to…',
+    showToIntro: 'Each carer has a page made for them, with what you noted.',
+    showToDoctor: 'For your doctor',
+    showToDoctorHint: 'Your journal’s report, to send or print',
+    showToClose: 'Close',
     trayRemove: 'Remove: {{line}}',
   },
   tools: {
