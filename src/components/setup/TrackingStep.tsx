@@ -18,6 +18,7 @@ export function TrackingStep({
   hint,
   applied,
   firstPass,
+  gentle = false,
 }: {
   heading: ReactNode
   intro: ReactNode
@@ -25,6 +26,8 @@ export function TrackingStep({
   /** What the plan pre-selected; null before it has. */
   applied: IndicatorKey[] | null
   firstPass: boolean
+  /** « Doucement » chosen at the step before: the plan ticked fewer questions, and the suggestions are the ones OUCH offers later. */
+  gentle?: boolean
 }) {
   const t = useTranslation()
   const settings = useSettings()
@@ -94,19 +97,19 @@ export function TrackingStep({
               t.setup.indicators.recommendedTitle,
               chips(sections.recommended),
               <>
-                {caption(!firstPass ? t.setup.indicators.rerunHelper : hasIllness ? t.setup.indicators.recommendedHelper : t.setup.indicators.baseHelper)}
+                {caption(!firstPass ? t.setup.indicators.rerunHelper : gentle ? t.setup.indicators.gentleHelper : hasIllness ? t.setup.indicators.recommendedHelper : t.setup.indicators.baseHelper)}
                 {firstPass && caption(t.setup.indicators.optional)}
               </>
             )}
           {(sections.suggested.length > 0 || sections.added.length > 0) &&
             group(
               'suggested',
-              t.setup.indicators.suggestedTitle,
+              gentle && firstPass ? t.setup.indicators.laterTitle : t.setup.indicators.suggestedTitle,
               <>
                 {chips(sections.added)}
                 {chips(sections.suggested)}
               </>,
-              sections.added.length > 0 ? caption(t.setup.indicators.addedNote) : undefined
+              sections.added.length > 0 ? caption(t.setup.indicators.addedNote) : gentle && firstPass ? caption(t.setup.indicators.laterHelper) : undefined
             )}
           {sections.others.length > 0 && (
             <details>

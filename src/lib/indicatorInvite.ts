@@ -14,6 +14,8 @@ import { shiftISO } from './dates.ts'
 export const INVITE_SNOOZE_DAYS = 7
 /** The second cross is the last: the invitation stays in Settings. */
 export const INVITE_MAX_DISMISSALS = 2
+/** « Doucement »: the invitation waits until this many days are noted (the first week), so the first evenings stay short. */
+export const INVITE_GENTLE_FROM_DAYS = 7
 
 type InviteSettings = Pick<
   Settings,
@@ -34,8 +36,9 @@ export function invitableIndicators(settings: Pick<Settings, 'illnesses' | 'enab
 }
 
 /** Whether the banner shows today. `quiet` is a hard day (a flare under way) or a diary not read yet: it waits. */
-export function shouldShowInvite(settings: InviteSettings, options: { earlyAccess: boolean; today: string; quiet: boolean }): boolean {
-  const { earlyAccess, today, quiet } = options
+export function shouldShowInvite(settings: InviteSettings, options: { earlyAccess: boolean; today: string; quiet: boolean; gentle?: { loggedDays: number } }): boolean {
+  const { earlyAccess, today, quiet, gentle } = options
+  if (gentle && gentle.loggedDays < INVITE_GENTLE_FROM_DAYS) return false
   if (quiet || !settings.onboardingDone || settings.indicatorInviteDone) return false
   if ((settings.indicatorInviteDismissCount ?? 0) >= INVITE_MAX_DISMISSALS) return false
   if (settings.indicatorInviteSnoozeUntil && today < settings.indicatorInviteSnoozeUntil) return false

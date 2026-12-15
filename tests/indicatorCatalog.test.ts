@@ -1,7 +1,7 @@
 // Run with `npm test`.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { INDICATORS, isOffered, MAX_RECOMMENDED_MEASURES, offeredFactors, planForIllnesses, withoutDetails, withoutUnoffered, detailsOf, isIllnessOffered, planSettingsPatch, wizardSections, countFollowed } from '../src/lib/indicatorCatalog.ts'
+import { GENTLE_MEASURES, INDICATORS, isOffered, MAX_RECOMMENDED_MEASURES, offeredFactors, planForIllnesses, withoutDetails, withoutUnoffered, detailsOf, isIllnessOffered, planSettingsPatch, wizardSections, countFollowed } from '../src/lib/indicatorCatalog.ts'
 import type { IndicatorKey } from '../src/lib/indicatorCatalog.ts'
 import { ALL_FACTORS, ILLNESSES } from '../src/db/types.ts'
 
@@ -174,4 +174,17 @@ test('the illness not yet read is offered with early access, or when already cho
   assert.equal(isIllnessOffered('rhumatisme-psoriasique', true), true)
   assert.equal(isIllnessOffered('rhumatisme-psoriasique', false, ['rhumatisme-psoriasique']), true)
   assert.equal(isIllnessOffered('migraine', false), true)
+})
+
+test('« Doucement »: the plan keeps GENTLE_MEASURES measures, the others it would tick become suggestions, nothing is lost', () => {
+  const measures = (keys: readonly IndicatorKey[]) => keys.filter((k) => INDICATORS.find((d) => d.key === k)?.kind === 'measure')
+  for (const ill of [['fibromyalgie'], ['spondylarthrite'], [], ['endometriose', 'migraine']] as const) {
+    const full = planForIllnesses(ill, { earlyAccess: true })
+    const gentle = planForIllnesses(ill, { earlyAccess: true, maxMeasures: GENTLE_MEASURES, withDetails: false })
+    assert.ok(!gentle.recommended.some((k) => INDICATORS.find((d) => d.key === k)?.kind === 'detail'))
+    assert.ok(measures(gentle.recommended).length <= GENTLE_MEASURES)
+    // The two kept are the first the full plan ranks; the rest move to the suggestions.
+    for (const k of measures(gentle.recommended)) assert.ok(full.recommended.includes(k))
+    for (const k of measures(full.recommended)) assert.ok(gentle.recommended.includes(k) || gentle.suggested.includes(k), k)
+  }
 })
