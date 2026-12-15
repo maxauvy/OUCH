@@ -22,6 +22,7 @@ Chaque version est aussi une [release GitHub](https://github.com/maxauvy/OUCH/re
 - **Un lien `?demo=en` ou `?demo=fr`** ouvre la démo dans cette langue, quelle que soit celle du navigateur. `?demo` seul suit le navigateur, comme avant.
 
 ### Modifié
+- **Les flyers patients mènent à la page de présentation.** Leur QR code ouvre maintenant [maxauvy.github.io/OUCH/info](https://maxauvy.github.io/OUCH/info/), en français ou en anglais selon le flyer (`?lang=fr` ou `?lang=en`), et l'adresse imprimée devient `maxauvy.github.io/OUCH/info`. La phrase qui disait de choisir « Découvrir avec un exemple » dit ce que la page montre : ce qui t'attend, et un exemple. Les flyers A5 et A4, la plaquette, en Aube comme en version classique. La carte que le médecin donne garde son code, qui ouvre le parcours « Ton médecin t'a conseillé ce carnet ».
 - **« Ce qu'OUCH te propose », dans Réglages › Ce que l'app fait pour moi.** Le réglage des suggestions accueille le rythme des outils (« Au fil des jours » ou « Tous maintenant ») et le lien vers leur liste. Le nombre de réglages ne change pas.
 - **« L'écran du jour », dans Réglages › Ce que je note.** Un seul réglage à trois choix remplace l'interrupteur « Écran allégé les jours difficiles » : complet, allégé les jours difficiles (comme avant, par défaut) ou version simple. On quitte la version simple ici, ou par « Quitter la version simple » en bas de l'écran du jour. Le nombre de réglages ne change pas.
 
