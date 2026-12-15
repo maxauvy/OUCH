@@ -119,7 +119,7 @@ export function LeadsCard({
                 <button
                   type="button"
                   onClick={() => onUndo(lead)}
-                  className="text-control font-medium underline underline-offset-4 min-h-10 px-1"
+                  className="tap-44 text-control font-medium underline underline-offset-4 min-h-10 px-1"
                   style={{ color: palette.brand }}
                 >
                   {t.leadReopen}
@@ -220,7 +220,7 @@ function LeadView({
         >
           <IconNotebook size={18} aria-hidden />
           <span>{t.leadKept}</span>
-          <button type="button" onClick={onUndo} className="ml-auto underline underline-offset-4 min-h-10 px-1">
+          <button type="button" onClick={onUndo} className="tap-44 ml-auto underline underline-offset-4 min-h-10 px-1">
             {t.leadUndo}
           </button>
         </div>

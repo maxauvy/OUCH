@@ -1786,3 +1786,18 @@ html.dash-morphing::view-transition-group(*) {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(max(5.5rem, calc(33.333% - 8px)), 1fr));
 }
+
+/* A touch area of at least 44 px high for a control drawn smaller (a chip of 37 px, a period of 40 px): an invisible band above
+   and below takes the finger, so the look and the spacing do not change. Where two rows of them are close, the bands may meet in the
+   gap, never over the other control. */
+.tap-44 {
+  position: relative;
+}
+.tap-44::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: min(0px, calc(50% - 22px));
+  bottom: min(0px, calc(50% - 22px));
+}

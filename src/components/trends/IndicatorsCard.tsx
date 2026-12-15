@@ -2,7 +2,7 @@ import type { DailyEntry } from '../../db/types'
 import { withoutUnoffered } from '../../lib/indicatorCatalog'
 import { nightWakingLines, otherIndicatorLines, stiffnessLines } from '../../lib/indicatorLines'
 import { useEarlyAccess } from '../../lib/earlyAccess'
-import { format, useLocale, useTranslation } from '../../i18n'
+import { format, labelled, useLocale, useTranslation } from '../../i18n'
 import { Card, SectionTitle } from '../ui/Card'
 
 /** What else the person noted over the range, described in the same words as the doctor report: days noted,
@@ -15,7 +15,7 @@ export function IndicatorsCard({ entries }: { entries: DailyEntry[] }) {
   const f = (template: string, vars: Record<string, string | number>) => format(template, vars, language)
   const nf = (v: number) => new Intl.NumberFormat(intlLocale, { maximumFractionDigits: 1 }).format(v)
   // In the report each has a heading; here the line itself says which indicator it is about.
-  const named = (label: string, lines: string[]) => lines.map((line) => `${label} : ${line}`)
+  const named = (label: string, lines: string[]) => lines.map((line) => labelled(label, line, language))
   const lines = [
     ...named(t.factors.morningStiffness.label, stiffnessLines(shown, t.report, f, nf)),
     ...named(t.factors.nightWaking.label, nightWakingLines(shown, t.report, f, nf)),

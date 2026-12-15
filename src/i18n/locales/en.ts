@@ -13,6 +13,7 @@ const en: Translations = {
   },
 
   tabs: {
+    navLabel: 'Tabs',
     today: 'Today',
     journal: 'Journal',
     trendsNew: 'new lead',

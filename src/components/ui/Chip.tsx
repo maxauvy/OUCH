@@ -39,7 +39,7 @@ export function Chip({
       onClick={onClick}
       aria-pressed={actionLabel ? undefined : selected}
       aria-label={actionLabel}
-      className={`${rich ? 'rounded-[12px]' : 'rounded-[var(--radius-control)]'} px-3.5 py-2 text-control font-medium transition-colors`}
+      className={`${rich ? 'rounded-[12px]' : 'rounded-[var(--radius-control)]'} tap-44 px-3.5 py-2 text-control font-medium transition-colors`}
       style={style}
     >
       {label}

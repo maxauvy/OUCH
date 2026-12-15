@@ -15,6 +15,7 @@ const fr: Translations = {
   },
 
   tabs: {
+    navLabel: 'Onglets',
     today: 'Aujourd’hui',
     journal: 'Journal',
     trendsNew: 'nouvelle piste',

@@ -133,7 +133,7 @@ export function MdphDocument({ input, paper = false }: { input: MdphInput; paper
             <>
               {data.treatments.map((m) => {
                 const effects = data.effects.find((e) => e.name === m.name)
-                const detail = [formatPosology(t, m.regimen, m.period, intl), m.regimen === 'asNeeded' ? d.asNeeded : '', effects?.effects.length ? `${d.effectsNoted} : ${effects.effects.join(', ')}` : ''].filter(Boolean).join(' · ')
+                const detail = [formatPosology(t, m.regimen, m.period, intl), m.regimen === 'asNeeded' ? d.asNeeded : '', effects?.effects.length ? `${d.effectsNoted}\u00a0: ${effects.effects.join(', ')}` : ''].filter(Boolean).join(' · ')
                 return (
                   <p key={m.name} className="cs-line">
                     <strong>{m.name}</strong> {detail && <span className="cs-sub">{detail}</span>}

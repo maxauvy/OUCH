@@ -64,10 +64,10 @@ export function needsSentence(asks: readonly MdphAsk[] | undefined, gestures: Md
   const often = GESTURES.filter((g) => gestures?.[g] === 'often').map((g) => lower(w.gestures[g]))
   const sometimes = GESTURES.filter((g) => gestures?.[g] === 'sometimes').map((g) => lower(w.gestures[g]))
   const parts: string[] = []
-  if (asked.length) parts.push(`Je demande : ${list(asked)}.`)
+  if (asked.length) parts.push(`Je demande : ${list(asked)}.`)
   // Gestures hold commas (« se laver, aller aux toilettes »): a semicolon keeps them apart.
-  if (often.length) parts.push(`Ma douleur me gêne souvent pour : ${often.join(' ; ')}.`)
-  const withSometimes = sometimes.length ? [...parts, `Parfois pour : ${sometimes.join(' ; ')}.`] : parts
+  if (often.length) parts.push(`Ma douleur me gêne souvent pour : ${often.join(' ; ')}.`)
+  const withSometimes = sometimes.length ? [...parts, `Parfois pour : ${sometimes.join(' ; ')}.`] : parts
   return (withSometimes.join(' ').length <= NEEDS_MAX ? withSometimes : parts).join(' ')
 }
 

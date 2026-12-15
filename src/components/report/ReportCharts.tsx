@@ -105,7 +105,7 @@ export function PainChart({
   const bottom = height - 22
   const y = (v: number) => top + ((10 - v) * (bottom - top)) / 10
   return (
-    <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={`${f.t.painChart} : ${summary}${flares.length ? f.format(f.t.chartSummaryFlares, { n: flares.length }) : ''}`}>
+    <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={f.labelled(f.t.painChart, `${summary}${flares.length ? f.format(f.t.chartSummaryFlares, { n: flares.length }) : ''}`)}>
       <PeriodBand p={p} top={top} bottom={bottom} labels f={f} w={width} />
       {/* Tint plus a solid rule on top, so a flare still shows in greyscale. */}
       {flares.map((e) => {
@@ -129,7 +129,7 @@ export function PainChart({
       <line x1={LEFT} x2={width - RIGHT} y1={y(7)} y2={y(7)} stroke={R.severe} strokeDasharray="3 3" />
       {entries.map((e) => (
         <circle key={e.date} cx={x(p.dayIndex(e.date))} cy={y(e.painLevel)} r={2.75} fill={R.blue350}>
-          <title>{`${f.dayMonth(e.date)} : ${e.painLevel}/10`}</title>
+          <title>{f.labelled(f.dayMonth(e.date), `${e.painLevel}/10`)}</title>
         </circle>
       ))}
       <path d={linePath(rollingMean(entries, (e) => e.painLevel, p), x, y)} fill="none" stroke={R.blue550} strokeWidth={2} strokeLinejoin="round" />
@@ -171,7 +171,7 @@ export function SmallMultiple({
   const bottom = height - (last ? 22 : 4)
   const y = (v: number) => top + ((max - v) * (bottom - top)) / max
   return (
-    <svg viewBox={`0 0 ${W} ${height}`} role="img" aria-label={`${label} (${hint}) : ${summary}`}>
+    <svg viewBox={`0 0 ${W} ${height}`} role="img" aria-label={f.labelled(`${label} (${hint})`, summary)}>
       <PeriodBand p={p} top={top} bottom={bottom} f={f} />
       <text x={0} y={10} fontSize={11} fontWeight={600} fill={R.ink}>
         {label}
@@ -192,7 +192,7 @@ export function SmallMultiple({
         const v = get(e)
         return typeof v === 'number' ? (
           <circle key={e.date} cx={x(p.dayIndex(e.date))} cy={y(Math.min(max, v))} r={2} fill={R.blue350}>
-            <title>{`${f.dayMonth(e.date)} : ${v}`}</title>
+            <title>{f.labelled(f.dayMonth(e.date), String(v))}</title>
           </circle>
         ) : null
       })}
@@ -263,7 +263,7 @@ export function TreatmentTimeline({ entries, meds, p, f }: { entries: LoggedEntr
                   const h = Math.max(3, (barH * Math.min(max, i.doses ?? 1)) / max)
                   return (
                     <rect key={e.date} x={cx - 2.5} y={barY + barH - h} width={5} height={h} rx={1} fill={R.orange}>
-                      <title>{`${f.dayMonth(e.date)} : ${i.doses ?? '?'}`}</title>
+                      <title>{f.labelled(f.dayMonth(e.date), String(i.doses ?? '?'))}</title>
                     </rect>
                   )
                 })
@@ -304,12 +304,12 @@ export function PainHistogram({ prev, cur, f, labels, label }: { prev: number[] 
           <g key={level}>
             {pv > 0 && (
               <rect x={cx - barW - 1} y={y(pv)} width={barW} height={y(0) - y(pv)} rx={3} fill={R.prev}>
-                <title>{`${f.t.previousPeriod}, ${labels?.[level] ?? level}/10 : ${f.pct(pv)}`}</title>
+                <title>{f.labelled(`${f.t.previousPeriod}, ${labels?.[level] ?? level}/10`, f.pct(pv))}</title>
               </rect>
             )}
             {c > 0 && (
               <rect x={prev ? cx + 1 : cx - barW / 2} y={y(c)} width={barW} height={y(0) - y(c)} rx={3} fill={R.blue}>
-                <title>{`${labels?.[level] ?? level}/10 : ${f.pct(c)}`}</title>
+                <title>{f.labelled(`${labels?.[level] ?? level}/10`, f.pct(c))}</title>
               </rect>
             )}
             <text x={cx} y={height - 6} fontSize={10} fill={R.faint} textAnchor="middle">
@@ -377,11 +377,11 @@ export function PainCalendar({ entries, p, f }: { entries: LoggedEntry[]; p: Rep
             stroke={entry.painLevel <= 3 ? R.prev : 'none'}
             strokeWidth={0.5}
           >
-            <title>{`${f.dayMonth(date)} : ${entry.painLevel}/10`}</title>
+            <title>{f.labelled(f.dayMonth(date), `${entry.painLevel}/10`)}</title>
           </rect>
         ) : (
           <rect key={date} x={cx + 0.5} y={cy + 0.5} width={cell - 1} height={cell - 1} rx={3} fill="none" stroke={R.prev} strokeDasharray="2 2">
-            <title>{`${f.dayMonth(date)} : ${f.t.notLogged}`}</title>
+            <title>{f.labelled(f.dayMonth(date), f.t.notLogged)}</title>
           </rect>
         )
       )}

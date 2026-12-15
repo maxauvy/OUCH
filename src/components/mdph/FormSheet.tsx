@@ -113,7 +113,7 @@ export function FormSheet({ parcours, texts, today, names, onNames, onClose }: {
 
   const rows: { block: Block; label: string; sub: string }[] = [
     ...(birthDate ? [{ block: 'birth' as const, label: f.birth, sub: f.birthSub }] : []),
-    ...(parcours.kind ? [{ block: 'kind' as const, label: `« ${t.parcours.formKinds[parcours.kind]} »`, sub: f.kindSub }] : []),
+    ...(parcours.kind ? [{ block: 'kind' as const, label: `«\u00a0${t.parcours.formKinds[parcours.kind]}\u00a0»`, sub: f.kindSub }] : []),
     ...(!renewal && needs > 0 ? [{ block: 'b2' as const, label: format(f.b2, { n: needs }, language), sub: f.b2Sub }] : []),
     ...(!renewal && texts ? [{ block: 'b3' as const, label: t.b3Title, sub: format(f.b3Sub, { n: texts.months }, language) }] : []),
     ...(!renewal && texts ? [{ block: 'd1' as const, label: t.d1Title, sub: f.d1Sub }] : []),

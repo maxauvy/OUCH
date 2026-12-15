@@ -39,7 +39,7 @@ export function Segmented<T extends string | number>({
             // With nothing chosen yet, the first option is the way into the group.
             tabIndex={active || (value === undefined && i === 0) ? 0 : -1}
             onClick={() => onChange(opt.value)}
-            className={`${pill ? 'rounded-full px-4 whitespace-nowrap' : rich ? 'flex-1 rounded-[12px] px-2' : 'flex-1 rounded-[calc(var(--radius-control)-2px)] px-2'} min-h-10 text-control ${active ? (rich ? 'font-bold' : 'font-semibold') : 'font-medium'}`}
+            className={`${pill ? 'rounded-full px-4 whitespace-nowrap' : rich ? 'flex-1 rounded-[12px] px-2' : 'flex-1 rounded-[calc(var(--radius-control)-2px)] px-2'} tap-44 min-h-10 text-control ${active ? (rich ? 'font-bold' : 'font-semibold') : 'font-medium'}`}
             style={
               rich
                 ? {

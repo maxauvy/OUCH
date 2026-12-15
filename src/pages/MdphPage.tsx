@@ -216,7 +216,7 @@ function MdphContent({ onBack }: { onBack: () => void }) {
             {data.treatments.length === 0 && <p className="text-body">{t.c5None}</p>}
             {data.treatments.map((m) => {
               const effects = data.effects.find((e) => e.name === m.name)
-              const detail = [formatPosology(i18n, m.regimen, m.period, intlLocale), m.regimen === 'asNeeded' ? t.doc.asNeeded : '', effects?.effects.length ? `${t.doc.effectsNoted} : ${effects.effects.join(', ')}` : ''].filter(Boolean).join(' · ')
+              const detail = [formatPosology(i18n, m.regimen, m.period, intlLocale), m.regimen === 'asNeeded' ? t.doc.asNeeded : '', effects?.effects.length ? `${t.doc.effectsNoted}\u00a0: ${effects.effects.join(', ')}` : ''].filter(Boolean).join(' · ')
               return (
                 <p key={m.name} className="text-body">
                   <strong>{m.name}</strong>{' '}

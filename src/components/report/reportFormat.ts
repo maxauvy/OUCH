@@ -1,5 +1,5 @@
 import type { DoseUnit, MedicationPeriod, MedicationRegimen } from '../../db/types'
-import { format, getTranslations, type Language, type Translations } from '../../i18n'
+import { format, getTranslations, labelled, type Language, type Translations } from '../../i18n'
 import { formatPosology, posologyChange, unitWord } from '../../lib/medicationFormat'
 
 const LOCALES: Record<Language, string> = { fr: 'fr-FR', en: 'en-US' }
@@ -10,6 +10,8 @@ export interface ReportFormat {
   t: Translations['report']
   all: Translations
   format: typeof format
+  /** « Label : text » in the report's language (no-break space before the colon in French). */
+  labelled: (label: string, text: string) => string
   /** Fixed number of decimals */
   nf: (v: number, digits?: number) => string
   /** Decimal only when needed (medians of integer scores can end in .5) */
@@ -47,6 +49,7 @@ export function reportFormat(language: Language): ReportFormat {
     all,
     // Plurals in the report's language, which may differ from the app's.
     format: (template, vars) => format(template, vars, language),
+    labelled: (label, text) => labelled(label, text, language),
     nf,
     nfx: (v) => nf(v, Number.isInteger(v) ? 0 : 1),
     pct,
