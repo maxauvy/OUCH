@@ -1,4 +1,5 @@
 import type { Translations } from '../types'
+import { POSITIVE_ACTIONS } from '../positiveActions.ts'
 
 // French — the app's original language. `Translations` (../types.ts) is the
 // contract: every other locale file must fill in exactly these keys.
@@ -1004,18 +1005,7 @@ const fr: Translations = {
     addTag: 'Ajouter {{tag}}',
     positiveActionsTitle: 'Ce qui a aidé aujourd’hui',
     addPositiveActionPlaceholder: 'Ajouter une action…',
-    positiveActionsSuggestions: [
-      'Repos / sieste',
-      'Chaleur',
-      'Froid',
-      'Étirements doux',
-      'Marche courte',
-      'Méditation / respiration',
-      'Bain / douche chaude',
-      'Séance de kiné',
-      'Moment social agréable',
-      'Activité plaisir',
-    ],
+    positiveActionsSuggestions: POSITIVE_ACTIONS.fr,
     periodToday: "Règles aujourd’hui",
     periodHelper: 'Pour croiser douleur et cycle',
     notes: 'Notes',

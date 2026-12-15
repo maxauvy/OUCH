@@ -1,4 +1,5 @@
 import type { Translations } from '../types'
+import { POSITIVE_ACTIONS } from '../positiveActions.ts'
 
 const en: Translations = {
   meta: {
@@ -1002,18 +1003,7 @@ const en: Translations = {
     addTag: 'Add {{tag}}',
     positiveActionsTitle: 'What helped today',
     addPositiveActionPlaceholder: 'Add an action…',
-    positiveActionsSuggestions: [
-      'Rest / nap',
-      'Heat',
-      'Cold',
-      'Gentle stretching',
-      'Short walk',
-      'Meditation / breathing',
-      'Warm bath / shower',
-      'Physio session',
-      'Pleasant social time',
-      'Enjoyable activity',
-    ],
+    positiveActionsSuggestions: POSITIVE_ACTIONS.en,
     periodToday: 'Period today',
     periodHelper: 'To cross-reference pain and cycle',
     notes: 'Notes',

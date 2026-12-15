@@ -8,7 +8,7 @@ import { usePaperPdf } from '../hooks/usePaperPdf'
 import { PdfButton } from '../components/ui/PdfButton'
 import { careSheetData } from '../lib/careSheet'
 import { todayISO } from '../lib/dates'
-import { LANGUAGES, getTranslations, useLanguage, useTranslation, type Language } from '../i18n'
+import { LANGUAGES, getTranslations, loadLanguage, useLanguage, useTranslation, type Language } from '../i18n'
 import { Segmented } from '../components/ui/Segmented'
 import { CareSheetDocument, type CareSheetInput } from '../components/caresheet/CareSheetDocument'
 import { CareSheetForm } from '../components/caresheet/CareSheetForm'
@@ -67,7 +67,7 @@ export function CareSheetPage({ onBack }: { onBack: () => void }) {
         {t.intro}
       </p>
 
-      <Segmented label={t.languageLabel} options={LANGUAGES.map((l) => ({ value: l.code, label: l.label }))} value={language} onChange={setLanguage} />
+      <Segmented label={t.languageLabel} options={LANGUAGES.map((l) => ({ value: l.code, label: l.label }))} value={language} onChange={(next) => void loadLanguage(next).then(() => setLanguage(next), () => {})} />
 
       {input && <CareSheetDocument input={input} onAdd={() => setEditing(true)} />}
 

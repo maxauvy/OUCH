@@ -47,7 +47,7 @@ import { updateSettings } from './db'
 import { maybeShowReminder } from './lib/reminder'
 import { clearWipedNotice, wipedNotice } from './lib/wipe'
 import { requestStorageProtection } from './lib/storage'
-import { getTranslations, I18nProvider } from './i18n'
+import { firstLoadedLanguage, I18nProvider, useDictionary } from './i18n'
 import type { Language } from './i18n'
 import { todayISO } from './lib/dates'
 import { withPageFade } from './lib/pageFade'
@@ -100,13 +100,15 @@ function useAppliedLook(theme: 'system' | 'light' | 'dark') {
   }, [look, dark])
 }
 
+/** The page's language, title and description follow the screens: applied once the language's dictionary is there. */
 function useAppliedLanguage(language: Language) {
+  const t = useDictionary(language)
   useEffect(() => {
+    if (!t) return
     document.documentElement.lang = language
-    const t = getTranslations(language)
     document.title = t.meta.htmlTitle
     document.querySelector('meta[name="description"]')?.setAttribute('content', t.meta.metaDescription)
-  }, [language])
+  }, [language, t])
 }
 
 function AppShell() {
@@ -502,12 +504,14 @@ export default function App() {
   const settings = useSettings()
   const loaded = useSettingsLoaded()
   const lock = useLockState()
-  useAppliedLanguage(settings.language)
+  // The lock is drawn before the settings are read: until they are, the screens
+  // speak the language main.tsx loaded for them (the stored one, else the
+  // lock's), not the default one, which would also fetch its dictionary.
+  const language = loaded ? settings.language : (firstLoadedLanguage() ?? lock.language ?? settings.language)
+  useAppliedLanguage(language)
 
-  // The lock is drawn before the settings are read: until they are, it speaks
-  // the language it was given, not the default one.
   return (
-    <I18nProvider language={loaded ? settings.language : (lock.language ?? settings.language)}>
+    <I18nProvider language={language}>
       <AppLockGate>
         <AppShell />
       </AppLockGate>
