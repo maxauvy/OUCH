@@ -1016,6 +1016,8 @@ const fr: Translations = {
     notesPlaceholder: 'Un événement particulier, une observation…',
     dictateHint: 'Tu peux dicter : touche le micro du clavier.',
     measuresTitle: 'Mesures du jour',
+    painNotedRest: 'Ta douleur est notée. Le reste, si tu veux :',
+    foldNothingYet: 'Rien encore',
     loggedAt: 'Saisi à {{time}}',
     loggedLateDay: 'Saisi {{day}} à {{time}}',
     loggedLateDate: 'Saisi le {{date}} à {{time}}',

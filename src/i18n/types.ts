@@ -838,6 +838,10 @@ export interface Translations {
     /** Shown on touch screens, where the keyboard has a microphone */
     dictateHint: string
     measuresTitle: string
+    /** Under the pain on the day's page, once it is noted: the rest of the form can wait. */
+    painNotedRest: string
+    /** A folded part of the day's form with nothing in it yet. */
+    foldNothingYet: string
     loggedAt: string
     /** Written after the day: `{{day}}` the weekday (within a week), `{{time}}` */
     loggedLateDay: string
