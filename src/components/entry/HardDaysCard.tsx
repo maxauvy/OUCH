@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, type ReactNode } from 'react'
 import { IconChevronRight, IconHeart, IconMessageHeart, IconWind, IconX, type Icon } from '@tabler/icons-react'
 import { RoundIcon } from '../ui/RoundIcon'
 import { db, updateSettings } from '../../db'
@@ -24,8 +24,10 @@ const lowerFirst = (s: string) => (s.length > 1 && s[1] === s[1]!.toLocaleUpperC
  * the defaults standing in for them, "not seen yet" would be written back
  * over what is stored about this flare (a dismissal, for one). `light` says
  * the day's form is the lighter one, so the way back to the full form is
- * offered here, the one day this card is shown. */
-export function HardDaysCard({ date, card, light }: { date: string; card: Card | null; light: boolean }) {
+ * offered here, the one day this card is shown. `pain` is the day's pain,
+ * set in a white box right under the soft word: on a small screen the
+ * main thing to do comes up with the card that says it is enough. */
+export function HardDaysCard({ date, card, light, pain }: { date: string; card: Card | null; light: boolean; pain?: ReactNode }) {
   const t = useTranslation().hardDays
   const tr = useTranslation().relief
   const openRelief = useOpenRelief()
@@ -58,21 +60,31 @@ export function HardDaysCard({ date, card, light }: { date: string; card: Card |
     <section
       aria-label={t.label}
       data-tour="hard-days"
-      className={`relative flex gap-3 rounded-[var(--radius-card)] ${rich ? 'p-[18px] pr-12' : 'py-3.5 pl-3.5 pr-12'}`}
+      className={`relative flex flex-col rounded-[var(--radius-card)] ${rich ? 'p-[18px]' : 'p-3.5'}`}
       style={{ background: 'var(--color-brand-soft)', boxShadow: rich ? undefined : 'var(--tint-edge, none)' }}
     >
-      {!rich && (
-        <span
-          className="w-9 h-9 shrink-0 rounded-full flex items-center justify-center"
-          style={{ background: 'var(--color-surface)', color: 'var(--color-brand)' }}
-          aria-hidden
-        >
-          <IconHeart size={20} stroke={1.8} />
-        </span>
+      <div className="flex gap-3 pr-8">
+        {!rich && (
+          <span
+            className="w-9 h-9 shrink-0 rounded-full flex items-center justify-center"
+            style={{ background: 'var(--color-surface)', color: 'var(--color-brand)' }}
+            aria-hidden
+          >
+            <IconHeart size={20} stroke={1.8} />
+          </span>
+        )}
+        <div className="min-w-0 flex-1">
+          <p className={rich ? 'section-title text-heading font-bold leading-snug mb-1' : 'text-body font-semibold'}>{t.lead}</p>
+          <p className="text-body">{t.body}</p>
+        </div>
+      </div>
+      {/* A little wider than the text above it (the scale of eleven boxes needs the room at 200 % text). */}
+      {pain && (
+        <div data-tour="pain" className="mt-3 -mx-2 rounded-[18px] p-3" style={{ background: 'var(--color-surface)' }}>
+          {pain}
+        </div>
       )}
-      <div className="min-w-0 flex-1">
-        <p className={rich ? 'section-title text-heading font-bold leading-snug mb-1' : 'text-body font-semibold'}>{t.lead}</p>
-        <p className="text-body">{t.body}</p>
+      <div className={`min-w-0${rich ? '' : ' pl-12'}`}>
         {card.past.length > 1 && (
           <div className="mt-2.5">
             <FlareProof lengths={card.past} />
@@ -95,7 +107,7 @@ export function HardDaysCard({ date, card, light }: { date: string; card: Card |
         )}
         {openRelief &&
           (rich ? (
-            <div className="flex gap-2 mt-3 -mr-8">
+            <div className="flex gap-2 mt-3">
               {(hasPlan(plan) || note) && <ShortAction icon={IconMessageHeart} label={tp.shortTitle} hint={note ? tn.waitingShort : undefined} onClick={() => openRelief('plan')} />}
               <ShortAction icon={IconWind} label={tr.cardButtonShort} onClick={() => openRelief('breath')} />
             </div>
