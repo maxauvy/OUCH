@@ -41,6 +41,10 @@ export interface IndicatorDef {
  * there and is not an indicator, so six remain for the others. */
 export const MAX_RECOMMENDED_MEASURES = 6
 
+/** « Doucement »: the setup pre-selects pain plus this many measures; the others it would have ticked stay as suggestions, which the
+ * invitation offers once the first week is noted (lib/indicatorInvite.ts). */
+export const GENTLE_MEASURES = 2
+
 const R = 'recommended' as const
 const S = 'suggested' as const
 
@@ -112,13 +116,17 @@ export interface PlanOptions {
   /** The keys that can be followed today. Defaults to `ALL_FACTORS`: a declared but unbuilt indicator is ignored. */
   implemented?: readonly string[]
   catalog?: readonly IndicatorDef[]
+  /** At most this many measures are recommended: `MAX_RECOMMENDED_MEASURES`, or `GENTLE_MEASURES` for a journal begun « Doucement ». */
+  maxMeasures?: number
+  /** False for « Doucement »: the options inside a measure (night wakings inside sleep) wait with the others, as suggestions. */
+  withDetails?: boolean
 }
 
 /** The indicators to propose for the illnesses the person follows. An illness
  * suspected is treated as one diagnosed: the same follow-up fits a diagnosis
  * still being looked for. With no illness, or only "autre", the base profile. */
 export function planForIllnesses(illnesses: readonly Illness[], options: PlanOptions = {}): IndicatorPlan {
-  const { earlyAccess = false, implemented = ALL_FACTORS, catalog = INDICATORS } = options
+  const { earlyAccess = false, implemented = ALL_FACTORS, catalog = INDICATORS, maxMeasures = MAX_RECOMMENDED_MEASURES, withDetails = true } = options
   const available = catalog.filter((d) => implemented.includes(d.key) && (d.reviewed || earlyAccess))
   const specific = illnesses.filter((i) => i !== 'autre')
   const profile: readonly Illness[] = specific.length ? specific : ['autre']
@@ -141,7 +149,7 @@ export function planForIllnesses(illnesses: readonly Illness[], options: PlanOpt
     .map((def, index) => ({ def, index }))
     .filter(({ def }) => def.kind === 'measure' && recommended.has(def.key))
     .sort((a, b) => Number(!a.def.specific) - Number(!b.def.specific) || a.def.priority - b.def.priority || a.index - b.index)
-  for (const { def } of measures.slice(MAX_RECOMMENDED_MEASURES)) {
+  for (const { def } of measures.slice(maxMeasures)) {
     recommended.delete(def.key)
     suggested.add(def.key)
   }
@@ -149,6 +157,10 @@ export function planForIllnesses(illnesses: readonly Illness[], options: PlanOpt
   // A detail follows its parent: with no parent ticked it has nothing to hang on, so it goes to the free choice.
   for (const def of available) {
     if (def.kind !== 'detail' || !def.parent) continue
+    if (!withDetails && recommended.has(def.key)) {
+      recommended.delete(def.key)
+      suggested.add(def.key)
+    }
     if (recommended.has(def.key) && !recommended.has(def.parent)) recommended.delete(def.key)
     if (suggested.has(def.key) && !recommended.has(def.parent) && !suggested.has(def.parent)) suggested.delete(def.key)
   }

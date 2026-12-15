@@ -1,7 +1,7 @@
 // Run with `npm test`.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { completeInvite, INVITE_SNOOZE_DAYS, invitableIndicators, shouldShowInvite, snoozeInvite } from '../src/lib/indicatorInvite.ts'
+import { completeInvite, INVITE_GENTLE_FROM_DAYS, INVITE_SNOOZE_DAYS, invitableIndicators, shouldShowInvite, snoozeInvite } from '../src/lib/indicatorInvite.ts'
 import { sanitizeSettings } from '../src/lib/backupSanitize.ts'
 import { DEFAULT_SETTINGS } from '../src/db/types.ts'
 import type { Settings } from '../src/db/types.ts'
@@ -81,4 +81,13 @@ test('the three fields survive a backup, and a bad value is dropped', () => {
   assert.equal(bad?.indicatorInviteDone, undefined)
   assert.equal(bad?.indicatorInviteSnoozeUntil, undefined)
   assert.equal(bad?.indicatorInviteDismissCount, undefined)
+})
+
+test('« Doucement »: the invitation waits for the first week noted, then shows as for everyone', () => {
+  const s = existing()
+  const gentle = (loggedDays: number) => shouldShowInvite(s, { earlyAccess: true, today: '2026-10-28', quiet: false, gentle: { loggedDays } })
+  assert.equal(gentle(0), false)
+  assert.equal(gentle(INVITE_GENTLE_FROM_DAYS - 1), false)
+  assert.equal(gentle(INVITE_GENTLE_FROM_DAYS), true)
+  assert.equal(show(s), true)
 })
