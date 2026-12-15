@@ -1,0 +1,108 @@
+/* The presentation page, in the dawn look of the flyers (« Aube »): Bricolage titles, coral and violet, paper that fades from peach to lilac.
+   No inline style anywhere: the page's policy allows only this file (vite.info.config.ts). */
+@import '@fontsource-variable/public-sans';
+@import '@fontsource-variable/bricolage-grotesque';
+
+:root {
+  --ink: #1f1d44;
+  --text: #3b3863;
+  --muted: #5e5a80;
+  --coral: #c2401f;
+  --violet: #6c4fc4;
+  --hair: #1f1d4418;
+  --display: 'Bricolage Grotesque Variable', 'Public Sans Variable', system-ui, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  font-family: 'Public Sans Variable', system-ui, sans-serif;
+  color: var(--ink);
+  background:
+    radial-gradient(420px 300px at 100% 0%, #ffcfb488, transparent 70%),
+    linear-gradient(180deg, #fff3ea 0, #f6efff 560px, #fffaf6 980px) no-repeat,
+    #fffaf6;
+}
+main { max-width: 560px; margin: 0 auto; }
+a { color: var(--coral); }
+a:hover { color: #9a2f14; }
+a:focus-visible { outline: 3px solid var(--violet); outline-offset: 3px; border-radius: 6px; }
+h1, h2, .display { font-family: var(--display); letter-spacing: -0.03em; font-weight: 800; }
+p { margin: 0; }
+
+/* Top: logo and the other language */
+.top { display: flex; align-items: center; justify-content: space-between; max-width: 560px; margin: 0 auto; padding: 20px 22px; }
+.brand { display: flex; align-items: center; gap: 10px; font-size: 20px; }
+.brand img { width: 36px; height: 36px; }
+.lang { font-weight: 700; font-size: 15px; padding: 12px 0; }
+
+/* Opening */
+.hero { padding: 8px 22px 0; }
+.pill { display: inline-block; font-size: 13px; font-weight: 700; background: var(--ink); color: #fff; border-radius: 999px; padding: 6px 12px; }
+.hero h1 { margin: 16px 0 0; font-size: clamp(38px, 11vw, 52px); line-height: 1; }
+.lead { margin-top: 16px; font-size: 18px; line-height: 1.45; color: var(--text); }
+.btn { display: block; text-align: center; text-decoration: none; border-radius: 999px; padding: 14px 18px; font-weight: 700; font-size: 16px; min-height: 48px; }
+.btn-dark { background: var(--ink); color: #fff; }
+.btn-dark:hover { background: #33306a; color: #fff; }
+.btn-light { background: #fff; color: var(--ink); box-shadow: 0 0 0 1.5px #1f1d4433; }
+.btn-light:hover { color: var(--ink); background: #faf8ff; }
+.hero .btn { margin-top: 22px; }
+.or { margin-top: 12px; font-size: 15px; text-align: center; }
+.or a, .strong-link { font-weight: 700; }
+
+/* Sections */
+section.block { padding: 38px 22px 0; }
+section.block h2 { margin: 0 0 6px; font-size: 26px; }
+.intro { margin-bottom: 16px; font-size: 16px; line-height: 1.5; color: var(--text); }
+.panel { margin: 28px 12px 0; padding: 22px 20px; background: #fff; border-radius: 24px; box-shadow: 0 0 0 1px var(--hair); }
+.panel h2 { margin: 0 0 14px; font-size: 24px; }
+
+/* « Tu te reconnais ? » */
+.checks { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 14px; font-size: 17px; line-height: 1.45; }
+.checks li { display: flex; gap: 12px; }
+.checks svg { flex: none; margin-top: 2px; }
+mark { background: linear-gradient(transparent 55%, #ffd2b8 55%); color: inherit; }
+.who { margin-top: 16px; font-size: 15px; line-height: 1.5; color: var(--muted); }
+
+/* « Comment ça se passe »: a line of dots from coral to violet */
+.steps { list-style: none; margin: 0; padding: 0; }
+.steps li { display: flex; gap: 16px; }
+.rail { display: flex; flex-direction: column; align-items: center; flex: none; width: 18px; }
+.dot { width: 18px; height: 18px; border-radius: 50%; flex: none; }
+.line { width: 2px; flex: 1; }
+.step { padding-bottom: 28px; min-width: 0; }
+.steps li:last-child .step { padding-bottom: 0; }
+.when { font-weight: 700; font-size: 14px; }
+.step h3 { margin: 2px 0 6px; font-family: var(--display); letter-spacing: -0.03em; font-size: 23px; font-weight: 800; }
+.step p, .card p, .faq p { font-size: 16px; line-height: 1.5; color: var(--text); }
+.s1 .dot { background: #ff9a76; } .s1 .line { background: #ffcfb4; } .s1 .when { color: var(--coral); }
+.s2 .dot { background: #f3a07e; } .s2 .line { background: #ffd9c6; } .s2 .when { color: var(--coral); }
+.s3 .dot { background: #d98ab0; } .s3 .line { background: #ead3f0; } .s3 .when { color: #a2407a; }
+.s4 .dot { background: #a98be6; } .s4 .when { color: var(--violet); }
+.phone { margin-top: 14px; width: 160px; border-radius: 22px; overflow: hidden; border: 5px solid #0f0e26; transform: rotate(-2deg); }
+.phone img, .shot img { display: block; width: 100%; height: auto; }
+.shot { height: 200px; overflow: hidden; margin-top: 14px; border-radius: 14px; border: 1px solid #1f1d4422; }
+
+/* Cards: around you, and the two ways in */
+.cards { display: flex; flex-direction: column; gap: 14px; }
+.card { border-radius: 22px; padding: 20px; }
+.card-white { background: #fff; box-shadow: 0 0 0 1px var(--hair); }
+.card-peach { background: #fff1e8; }
+.card-lilac { background: #f2edff; }
+.card-head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.card-head h3, .card h3 { margin: 0; font-family: var(--display); letter-spacing: -0.03em; font-size: 21px; font-weight: 800; }
+.card .kicker { font-weight: 700; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; }
+.card-peach .kicker { color: var(--coral); }
+.card-lilac .kicker { color: var(--violet); }
+.card .kicker + h3 { margin: 4px 0 6px; font-size: 22px; }
+.card p + .btn { margin-top: 14px; }
+.card .more { margin-top: 12px; font-size: 15px; }
+
+/* Questions */
+.faq { display: flex; flex-direction: column; gap: 18px; margin-top: 12px; }
+.faq h3 { margin: 0 0 4px; font-size: 17px; }
+.install { margin-top: 22px; font-size: 14px; line-height: 1.5; color: var(--muted); }
+
+footer { max-width: 560px; margin: 30px auto 0; padding: 24px 22px 30px; font-size: 13px; line-height: 1.6; color: var(--muted); border-top: 1px solid var(--hair); }
+[hidden] { display: none !important; }

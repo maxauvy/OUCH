@@ -28,6 +28,11 @@ export function languageFromBrowser(languages: readonly string[]): DemoLanguage 
   return 'fr'
 }
 
+/** The demo's language from a `?demo` link: the one it names (`?demo=en`, from the presentation page), else the browser's. */
+export function demoLanguageFromLink(href: string, languages: readonly string[]): DemoLanguage {
+  return parseDemoFlag(new URL(href).searchParams.get('demo')) ?? languageFromBrowser(languages)
+}
+
 /** The address without its `demo` parameter, or null when it has none. */
 export function withoutDemoParam(href: string): string | null {
   const url = new URL(href)
@@ -43,7 +48,7 @@ function readAtStart(): DemoLanguage | null {
     if (clean !== null) {
       // The link starts the demo once; the address is cleaned so that a
       // reload, or leaving the demo, does not start it again.
-      const language = languageFromBrowser(navigator.languages?.length ? navigator.languages : [navigator.language])
+      const language = demoLanguageFromLink(location.href, navigator.languages?.length ? navigator.languages : [navigator.language])
       localStorage.setItem(DEMO_KEY, language)
       localStorage.setItem(DEMO_TOUR_KEY, 'pending')
       history.replaceState(null, '', clean)

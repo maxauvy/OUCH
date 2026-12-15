@@ -7,8 +7,9 @@
   "license": "CECILL-2.1",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build && vite build -c vite.duo.config.ts",
+    "build": "tsc -b && vite build && vite build -c vite.duo.config.ts && vite build -c vite.info.config.ts",
     "dev:duo": "vite -c vite.duo.config.ts",
+    "dev:info": "vite -c vite.info.config.ts",
     "lint": "oxlint",
     "preview": "vite preview",
     "check:css": "node scripts/check-css-tokens.mjs",

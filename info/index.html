@@ -1,0 +1,164 @@
+<!doctype html>
+<!-- The page that presents OUCH to a patient, at /OUCH/info/ (vite.info.config.ts).
+     Both languages are here; src/info/main.ts shows the one asked for (?lang=en) or the browser's.
+     Without script, the French text shows. Images: the flyers' screens (communication/flyer-plaquette-patients/assets), as WebP. -->
+<html lang="fr"
+  data-title-fr="OUCH, ton carnet de douleur"
+  data-title-en="OUCH, your pain diary"
+  data-description-fr="Un carnet de douleur sur ton téléphone : une minute par jour, et quelques semaines pour voir ce qui aggrave ta douleur et ce qui l’apaise. Gratuit, sans compte."
+  data-description-en="A pain diary on your phone: one minute a day, and a few weeks to see what makes your pain worse and what eases it. Free, no account.">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#fff3ea">
+<meta name="description" content="Un carnet de douleur sur ton téléphone : une minute par jour, et quelques semaines pour voir ce qui aggrave ta douleur et ce qui l’apaise. Gratuit, sans compte.">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="../src/info/main.ts"></script>
+<title>OUCH, ton carnet de douleur</title>
+</head>
+<body>
+<div data-lang="fr" lang="fr">
+<header class="top">
+<span class="brand display"><img src="/img/logo.svg" alt="" width="36" height="36">OUCH</span>
+<a class="lang" href="?lang=en" hreflang="en" lang="en">English</a>
+</header>
+<main>
+<section class="hero">
+<span class="pill">Gratuit · sans compte</span>
+<h1>Tu as mal depuis longtemps ? Pas besoin de tout retenir.</h1>
+<p class="lead">OUCH est un carnet de douleur sur ton téléphone. Tu notes ta journée en une minute, il se souvient du reste.</p>
+<a class="btn btn-dark" href="../">Commencer mon carnet</a>
+<p class="or"><a href="../?demo=fr">Ou d’abord jeter un œil, avec un exemple</a></p>
+</section>
+<section class="panel">
+<h2>Tu te reconnais ?</h2>
+<ul class="checks">
+<li><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e2604f" stroke-width="2.4" stroke-linecap="round"><path d="M5 12l5 5 9-10"/></svg><span>Tu as mal <mark>presque tous les jours</mark>, avec des hauts et des bas.</span></li>
+<li><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e2604f" stroke-width="2.4" stroke-linecap="round"><path d="M5 12l5 5 9-10"/></svg><span>Chez le médecin, <mark>tu ne sais plus trop</mark> comment se sont passées les dernières semaines.</span></li>
+<li><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e2604f" stroke-width="2.4" stroke-linecap="round"><path d="M5 12l5 5 9-10"/></svg><span>Tu te demandes si <mark>le sommeil, le stress ou la météo</mark> y sont pour quelque chose.</span></li>
+</ul>
+<p class="who">Que tu vives avec une fibromyalgie, une endométriose, des migraines, un mal de dos ou une autre douleur qui dure, OUCH est pensé pour toi.</p>
+</section>
+<section class="block">
+<h2>Comment ça se passe</h2>
+<p class="intro">Toi, tu notes ta douleur. Le reste arrive avec le temps.</p>
+<ol class="steps">
+<li class="s1"><span class="rail" aria-hidden="true"><span class="dot"></span><span class="line"></span></span><div class="step">
+<p class="when">Aujourd’hui</p><h3>Un chiffre de 0 à 10</h3><p>Ça suffit pour que la journée compte. Tout le reste est en option.</p>
+<div class="phone"><img src="/img/today.fr.webp" alt="L’écran Aujourd’hui d’OUCH : la douleur du jour, de 0 à 10" width="360" height="780" loading="lazy"></div>
+</div></li>
+<li class="s2"><span class="rail" aria-hidden="true"><span class="dot"></span><span class="line"></span></span><div class="step">
+<p class="when">Les premières semaines</p><h3>OUCH prend son temps</h3><p>Il te fait découvrir ses outils petit à petit, quand ton carnet est prêt. Jamais plus d’un par semaine.</p>
+</div></li>
+<li class="s3"><span class="rail" aria-hidden="true"><span class="dot"></span><span class="line"></span></span><div class="step">
+<p class="when">Après trois semaines</p><h3>Tes notes commencent à parler</h3><p>OUCH te montre ce qui revient les jours plus durs, ou les meilleurs. Ce sont des pistes à explorer, et c’est toi qui choisis celles qui te parlent.</p>
+<div class="shot"><img src="/img/piste.fr.webp" alt="Une carte « Ce que tes notes racontent » : une piste tirée du carnet" width="640" height="1295" loading="lazy"></div>
+</div></li>
+<li class="s4"><span class="rail" aria-hidden="true"><span class="dot"></span></span><div class="step">
+<p class="when">Avant ton rendez-vous</p><h3>Ton rendez-vous, préparé</h3><p>Quinze jours avant, OUCH te le rappelle. Tu montres à ton médecin un rapport avec ta courbe, tes traitements et tes questions.</p>
+</div></li>
+</ol>
+</section>
+<section class="block">
+<h2>Et autour de toi</h2>
+<p class="intro">C’est toi qui décides ce que tu montres, et à qui.</p>
+<div class="cards">
+<div class="card card-white"><div class="card-head"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e2604f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4 4 0 0 1-.6-7.96A5.5 5.5 0 0 1 17 8.5a3.75 3.75 0 0 1 .5 7.47"/><path d="M7 18h10.5"/></svg><h3>Tes proches</h3></div><p>Pas toujours facile de dire comment on va. OUCH résume ta journée en une petite météo, du grand soleil à l’orage, que tu envoies à qui tu veux. Et il trouve des mots simples pour en parler à tes enfants.</p></div>
+<div class="card card-white"><div class="card-head"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#6c4fc4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10v18H7z"/><path d="M10 8h4M10 12h4M10 16h2"/></svg><h3>Tes soignants</h3></div><p>Un rapport court pour ton médecin traitant, un plus complet pour un centre de la douleur, une fiche pour ton kiné. Et une page à montrer à un soignant qui ne te connaît pas, aux urgences par exemple.</p>
+<p class="more"><a class="strong-link" href="../soignants/plaquette.fr.pdf">Vous êtes soignant ? La plaquette qui vous est destinée (PDF)</a></p></div>
+</div>
+</section>
+<section class="block">
+<h2>Deux façons de commencer</h2>
+<p class="intro">Tu choisis en ouvrant OUCH la première fois, et tu peux changer d’avis.</p>
+<div class="cards">
+<div class="card card-peach"><p class="kicker">Le carnet</p><h3>Pour y voir plus clair</h3><p>Tout ce que tu viens de voir : ta douleur, ce que tu veux noter en plus, les pistes, les essais, le rapport.</p><a class="btn btn-dark" href="../">Commencer le carnet</a></div>
+<div class="card card-lilac"><p class="kicker">La version simple</p><h3>Pour aller au plus simple</h3><p>Trois questions par jour, avec des images. Un proche peut t’aider à l’installer.</p><a class="btn btn-light" href="../?version=simple">Commencer en version simple</a></div>
+</div>
+</section>
+<section class="block">
+<h2>Tu te demandes peut-être</h2>
+<div class="faq">
+<div><h3>Où vont mes données ?</h3><p>Elles restent sur ton téléphone. Pas de compte à créer, et rien ne part sans ton accord.</p></div>
+<div><h3>Et les jours où je n’en peux plus ?</h3><p>Un chiffre suffit. L’écran s’allège et OUCH ne te demande rien d’autre.</p></div>
+<div><h3>Est-ce que ça remplace mon médecin ?</h3><p>Non. OUCH ne pose aucun diagnostic : il t’aide à parler de ta douleur avec ton médecin.</p></div>
+</div>
+<p class="install">Pour l’avoir sous la main : sur iPhone, touche « Partager » puis « Sur l’écran d’accueil ». Sur Android, ouvre le menu ⋮ puis « Installer l’application ».</p>
+</section>
+</main>
+<footer>Ouch, Understand, Chart, Heal · Logiciel libre et gratuit (CeCILL v2.1).<br><a href="https://github.com/maxauvy/OUCH">Le code source</a></footer>
+</div>
+<div data-lang="en" lang="en" hidden>
+<header class="top">
+<span class="brand display"><img src="/img/logo.svg" alt="" width="36" height="36">OUCH</span>
+<a class="lang" href="?lang=fr" hreflang="fr" lang="fr">Français</a>
+</header>
+<main>
+<section class="hero">
+<span class="pill">Free · no account</span>
+<h1>Been in pain for a long time? You don’t have to remember it all.</h1>
+<p class="lead">OUCH is a pain diary on your phone. You note your day in a minute, and it remembers the rest.</p>
+<a class="btn btn-dark" href="../">Start my diary</a>
+<p class="or"><a href="../?demo=en">Or take a look first, with an example</a></p>
+</section>
+<section class="panel">
+<h2>Sound familiar?</h2>
+<ul class="checks">
+<li><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e2604f" stroke-width="2.4" stroke-linecap="round"><path d="M5 12l5 5 9-10"/></svg><span>You’re in pain <mark>most days</mark>, with ups and downs.</span></li>
+<li><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e2604f" stroke-width="2.4" stroke-linecap="round"><path d="M5 12l5 5 9-10"/></svg><span>At the doctor’s, <mark>you can’t quite recall</mark> how the last few weeks went.</span></li>
+<li><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e2604f" stroke-width="2.4" stroke-linecap="round"><path d="M5 12l5 5 9-10"/></svg><span>You wonder whether <mark>sleep, stress or the weather</mark> play a part.</span></li>
+</ul>
+<p class="who">Whether you live with fibromyalgia, endometriosis, migraines, back pain or another pain that lasts, OUCH was made with you in mind.</p>
+</section>
+<section class="block">
+<h2>How it works</h2>
+<p class="intro">You note your pain. The rest comes with time.</p>
+<ol class="steps">
+<li class="s1"><span class="rail" aria-hidden="true"><span class="dot"></span><span class="line"></span></span><div class="step">
+<p class="when">Today</p><h3>A number from 0 to 10</h3><p>That’s enough for the day to count. Everything else is optional.</p>
+<div class="phone"><img src="/img/today.en.webp" alt="OUCH’s Today screen: the day’s pain, from 0 to 10" width="360" height="780" loading="lazy"></div>
+</div></li>
+<li class="s2"><span class="rail" aria-hidden="true"><span class="dot"></span><span class="line"></span></span><div class="step">
+<p class="when">The first weeks</p><h3>OUCH takes its time</h3><p>It shows you its tools little by little, when your diary is ready for them. Never more than one a week.</p>
+</div></li>
+<li class="s3"><span class="rail" aria-hidden="true"><span class="dot"></span><span class="line"></span></span><div class="step">
+<p class="when">After three weeks</p><h3>Your notes start to talk</h3><p>OUCH shows you what keeps coming back on harder days, or on the better ones. They are leads to explore, and you choose the ones that speak to you.</p>
+<div class="shot"><img src="/img/piste.en.webp" alt="A “What your notes say” card: a lead drawn from the diary" width="640" height="1200" loading="lazy"></div>
+</div></li>
+<li class="s4"><span class="rail" aria-hidden="true"><span class="dot"></span></span><div class="step">
+<p class="when">Before your appointment</p><h3>Your appointment, prepared</h3><p>Two weeks before, OUCH reminds you. You show your doctor a report with your pain curve, your treatments and your questions.</p>
+</div></li>
+</ol>
+</section>
+<section class="block">
+<h2>And the people around you</h2>
+<p class="intro">You decide what you show, and to whom.</p>
+<div class="cards">
+<div class="card card-white"><div class="card-head"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e2604f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4 4 0 0 1-.6-7.96A5.5 5.5 0 0 1 17 8.5a3.75 3.75 0 0 1 .5 7.47"/><path d="M7 18h10.5"/></svg><h3>Your loved ones</h3></div><p>It isn’t always easy to say how you’re doing. OUCH sums up your day as a little weather report, from sunshine to storm, that you send to whoever you like. And it finds simple words to talk about it with your children.</p></div>
+<div class="card card-white"><div class="card-head"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#6c4fc4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10v18H7z"/><path d="M10 8h4M10 12h4M10 16h2"/></svg><h3>Your care team</h3></div><p>A short report for your GP, a fuller one for a pain clinic, a sheet for your physiotherapist. And a page to show a carer who doesn’t know you, in the emergency room for instance.</p>
+<p class="more"><a class="strong-link" href="../soignants/plaquette.en.pdf">Are you a health professional? The leaflet written for you (PDF)</a></p></div>
+</div>
+</section>
+<section class="block">
+<h2>Two ways to start</h2>
+<p class="intro">You choose when you first open OUCH, and you can change your mind.</p>
+<div class="cards">
+<div class="card card-peach"><p class="kicker">The diary</p><h3>To see things more clearly</h3><p>Everything you’ve just seen: your pain, whatever else you want to note, the leads, the trials, the report.</p><a class="btn btn-dark" href="../">Start the diary</a></div>
+<div class="card card-lilac"><p class="kicker">The simple version</p><h3>To keep it as simple as possible</h3><p>Three questions a day, with pictures. Someone close to you can help you set it up.</p><a class="btn btn-light" href="../?version=simple">Start the simple version</a></div>
+</div>
+</section>
+<section class="block">
+<h2>You may be wondering</h2>
+<div class="faq">
+<div><h3>Where does my data go?</h3><p>It stays on your phone. No account to create, and nothing leaves without your say-so.</p></div>
+<div><h3>What about the days I can’t cope?</h3><p>One number is enough. The screen gets lighter and OUCH asks nothing more of you.</p></div>
+<div><h3>Does it replace my doctor?</h3><p>No. OUCH makes no diagnosis: it helps you talk about your pain with your doctor.</p></div>
+</div>
+<p class="install">To keep it close at hand: on iPhone, tap “Share”, then “Add to Home Screen”. On Android, open the ⋮ menu, then “Install app”.</p>
+</section>
+</main>
+<footer>Ouch, Understand, Chart, Heal · Free and open-source software (CeCILL v2.1).<br><a href="https://github.com/maxauvy/OUCH">Source code</a></footer>
+</div>
+</body>
+</html>

@@ -1,7 +1,7 @@
 // Run with `npm test`.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { languageFromBrowser, parseDemoFlag, withoutDemoParam } from '../src/lib/demoMode.ts'
+import { demoLanguageFromLink, languageFromBrowser, parseDemoFlag, withoutDemoParam } from '../src/lib/demoMode.ts'
 
 test('the demo flag holds a language the app speaks, nothing else', () => {
   assert.equal(parseDemoFlag('fr'), 'fr')
@@ -22,4 +22,11 @@ test('the ?demo link is cleaned from the address, the rest of it kept', () => {
   assert.equal(withoutDemoParam('https://maxauvy.github.io/OUCH/?demo=1&x=2#top'), '/OUCH/?x=2#top')
   assert.equal(withoutDemoParam('https://maxauvy.github.io/OUCH/?x=2'), null)
   assert.equal(withoutDemoParam('https://maxauvy.github.io/OUCH/'), null)
+})
+
+test('a ?demo link may name its language, else the browser decides', () => {
+  assert.equal(demoLanguageFromLink('https://maxauvy.github.io/OUCH/?demo=en', ['fr-FR']), 'en')
+  assert.equal(demoLanguageFromLink('https://maxauvy.github.io/OUCH/?demo=fr', ['en-US']), 'fr')
+  assert.equal(demoLanguageFromLink('https://maxauvy.github.io/OUCH/?demo', ['en-US']), 'en')
+  assert.equal(demoLanguageFromLink('https://maxauvy.github.io/OUCH/?demo=1', ['de-DE']), 'fr')
 })

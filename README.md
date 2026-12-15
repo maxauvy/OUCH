@@ -2,7 +2,7 @@
 
 *Ouch, Understand, Chart, Heal*
 
-**[maxauvy.github.io/OUCH](https://maxauvy.github.io/OUCH/)** · Licence [CeCILL v2.1](#licence) · Français et anglais · [Changelog](CHANGELOG.md) · [English version](README.en.md)
+**[maxauvy.github.io/OUCH](https://maxauvy.github.io/OUCH/)** · [Présenter OUCH à un patient](https://maxauvy.github.io/OUCH/info/) · Licence [CeCILL v2.1](#licence) · Français et anglais · [Changelog](CHANGELOG.md) · [English version](README.en.md)
 
 ![OUCH : le carnet de douleur, avec l’écran Aujourd’hui, une piste tirée des notes et le rapport pour le médecin](docs/images/ouch-readme.fr.png)
 
@@ -103,6 +103,7 @@ Les vidéos de démonstration se génèrent aussi par script : `scripts/record-d
 ```bash
 npm install
 npm run dev       # développement, http://localhost:5173
+npm run dev:info  # la page de présentation, http://localhost:5175/info/
 npm test          # tests
 npm run lint
 npm run build     # version de production dans dist/
@@ -131,6 +132,8 @@ src/
   pages/         les quatre onglets (Aujourd'hui, Journal, Soulager,
                  Consultations), Mes traitements, les Réglages, la page Enfants, le rapport
                  pour le médecin et la fiche pour un soignant
+info/            la page de présentation pour les patients (/OUCH/info/),
+                 en français et en anglais, construite à part (vite.info.config.ts)
 scripts/         historique de démo, icônes, vidéos
 tests/           tests des sauvegardes, des tendances, du rapport et de la météo
 ```
