@@ -3296,6 +3296,7 @@ const fr: Translations = {
     sourceCode: 'Code source',
     updateAvailable: 'Mise à jour disponible',
     reload: 'Recharger',
+    notReady: 'La nouvelle version n’est pas encore prête, réessaie dans un moment',
     updating: 'Mise à jour en cours…',
     updatingNote: 'Ça ne dure que quelques secondes. Tes notes restent sur ton appareil.',
     updated: 'À jour, {{version}}',

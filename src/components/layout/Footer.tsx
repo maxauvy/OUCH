@@ -4,6 +4,7 @@ import { isEarlyAccess, setEarlyAccess } from '../../lib/earlyAccess'
 import { registerTap, type TapRun } from '../../lib/earlyAccessTaps'
 import { reloadToLatest, useLatestCommit } from '../../hooks/useLatestCommit'
 import { buildId } from '../../lib/buildId'
+import { ACTIVATION_WAIT_MS } from '../../lib/swUpdate'
 
 const REPO_URL = 'https://github.com/maxauvy/OUCH'
 
@@ -13,16 +14,27 @@ export function Footer() {
   const isRelease = __APP_COMMIT__ !== 'dev' && __APP_COMMIT__ !== 'unknown'
   const outdated = isRelease && latest !== null && latest !== buildId(__APP_COMMIT__, __APP_IS_TAGGED_RELEASE__)
 
-  // After the tap on "reload": the new version can take a few seconds to take over, so the page says it has heard, and that nothing is lost. The page reloads by itself; if it somehow does not, the link comes back.
+  // After the tap on "reload": the new version can take a few seconds to take over (up to half a minute on a slow network), so the page
+  // says it has heard, and that nothing is lost. The page reloads by itself once the new version is ready; if it is not ready yet, the
+  // page says so and the link comes back. If it somehow never answers, the link comes back too.
   const [updating, setUpdating] = useState(false)
+  const [notReady, setNotReady] = useState(false)
   useEffect(() => {
     if (!updating) return
-    const timer = setTimeout(() => setUpdating(false), 15_000)
+    const timer = setTimeout(() => setUpdating(false), ACTIVATION_WAIT_MS + 10_000)
     return () => clearTimeout(timer)
   }, [updating])
   function onReload() {
     setUpdating(true)
-    void reloadToLatest().catch(() => setUpdating(false))
+    setNotReady(false)
+    void reloadToLatest()
+      .then((outcome) => {
+        if (outcome === 'notReady') {
+          setUpdating(false)
+          setNotReady(true)
+        }
+      })
+      .catch(() => setUpdating(false))
   }
 
   // Five quick taps on the credit line switch early access on or off for this
@@ -82,7 +94,7 @@ export function Footer() {
         {said}
         {!said && outdated && !updating && (
           <>
-            {t.footer.updateAvailable} ·{' '}
+            {notReady ? t.footer.notReady : t.footer.updateAvailable} ·{' '}
             <button type="button" onClick={onReload} className="underline font-medium">
               {t.footer.reload}
             </button>

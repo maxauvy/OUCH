@@ -3291,6 +3291,7 @@ const en: Translations = {
     sourceCode: 'Source code',
     updateAvailable: 'Update available',
     reload: 'Reload',
+    notReady: 'The new version isn’t ready yet, try again in a moment',
     updating: 'Updating…',
     updatingNote: 'This only takes a few seconds. Your notes stay on your device.',
     updated: 'Up to date, {{version}}',

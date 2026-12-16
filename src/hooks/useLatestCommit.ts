@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { grantReloadPass } from '../lib/appLock'
 import { markUpdated } from '../lib/justUpdated'
 import { buildId } from '../lib/buildId'
+import { activeHoldsThisVersion, ownScriptUrl, prepareUpdate, type UpdateOutcome } from '../lib/swUpdate'
 
 /** Build currently deployed (see `buildId`), read from version.json, or
  * null while unknown (dev server, offline, file missing). Checked at launch
@@ -42,23 +43,16 @@ export function useLatestCommit(): string | null {
   return latest
 }
 
-/** Reload onto the newest release. The service worker may still hold the old
- * one, so ask it to update and wait for it to take over before reloading. */
-export async function reloadToLatest(): Promise<void> {
+/** Reload onto the newest release, once the service worker that brings it has taken over (lib/swUpdate.ts). Says 'notReady',
+ * without reloading, when the new version is not there yet: the reload would only bring the same page back. */
+export async function reloadToLatest(): Promise<UpdateOutcome> {
   const reg = await navigator.serviceWorker?.getRegistration()
-  if (reg) {
-    await reg.update().catch(() => {})
-    if (reg.installing || reg.waiting) {
-      // skipWaiting + clientsClaim: the new worker takes control once installed.
-      await new Promise<void>((resolve) => {
-        navigator.serviceWorker.addEventListener('controllerchange', () => resolve(), { once: true })
-        setTimeout(resolve, 5000)
-      })
-    }
-  }
+  const outcome = await prepareUpdate(reg, () => activeHoldsThisVersion(ownScriptUrl(), typeof caches === 'undefined' ? undefined : caches))
+  if (outcome === 'notReady') return outcome
   // The code lock would ask again after this reload; the app started it itself, from an unlocked state.
   grantReloadPass()
   // The page that comes back says the update is done.
   markUpdated()
   window.location.reload()
+  return outcome
 }
