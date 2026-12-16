@@ -41,13 +41,10 @@ const { Page: DoctorReportPage, load: loadDoctorReport } = lazyPage(() => import
 export function ConsultationPage({
   openTreatments = false,
   openCarer,
-  openReport = false,
 }: {
   openTreatments?: boolean
-  /** Opens on a carer's page: « Pour ton kiné » (asked from the day's page), or any of them from « Montrer à… » on the journal's board. */
+  /** Opens on a carer's page: « Pour ton kiné » (asked from the day's page). */
   openCarer?: Exclude<Carer, 'doctor'>
-  /** Opens on the doctor's report (asked from the journal's board, once lines are kept for it). */
-  openReport?: boolean
 }) {
   const i18n = useTranslation()
   const t = i18n.consultation
@@ -60,7 +57,7 @@ export function ConsultationPage({
   const treatmentsRow = useRef<HTMLButtonElement>(null)
   const treatmentsFrom = useRef(false)
   const medications = useMedications()
-  const [reporting, setReporting] = useState(openReport)
+  const [reporting, setReporting] = useState(false)
   useEffect(() => {
     const idle = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 300))
     idle(() => {
@@ -393,7 +390,7 @@ export function ConsultationPage({
       {(sheet === 'appointment' || sheet === 'after') && (
         <ConsultationSheet settings={settings} today={today} startAfter={sheet === 'after'} onSeeReport={() => { setSheet(null); setReporting(true) }} onClose={() => setSheet(null)} />
       )}
-      {showTo && <ShowToSheet carers={carers} stranger onPick={pickShowTo} onClose={() => setShowTo(false)} />}
+      {showTo && <ShowToSheet carers={carers} onPick={pickShowTo} onClose={() => setShowTo(false)} />}
       {openPast && <PastConsultationSheet settings={settings} past={openPast} onClose={() => setOpenPast(null)} />}
     </div>
   )

@@ -1,5 +1,4 @@
-// « Montrer à… »: the carers who have a page of their own, made for them, in Consultations. One rule for both places that list them
-// (Consultations and the journal's board), so a carer shown in one is shown in the other.
+// « Montrer à… »: the carers who have a page of their own, made for them, in Consultations.
 //
 // Imports carry a `.ts` extension so this file can be tested with plain Node.
 

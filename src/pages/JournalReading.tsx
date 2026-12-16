@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
-import { IconChartDots, IconChartLine, IconPill, IconUser, IconBodyScan, IconLayoutDashboard } from '@tabler/icons-react'
-import { Dashboard } from '../components/dashboard/Dashboard'
+import { IconChartDots, IconChartLine, IconPill, IconUser, IconBodyScan } from '@tabler/icons-react'
+import { StandsOutCard } from '../components/trends/StandsOutCard'
 
 import { Footer } from '../components/layout/Footer'
 import { LinkRow } from '../components/ui/LinkRow'
@@ -62,7 +62,7 @@ const LAYER_COLOR = {
   trials: (t: ReturnType<typeof usePalette>) => t.weather[2].color,
 } as const
 
-export type Detail = 'zones' | 'treatments' | 'habits' | 'compare' | 'dashboard'
+export type Detail = 'zones' | 'treatments' | 'habits' | 'compare'
 
 /**
  * The reading of the journal, below its calendar: the period, the pain curve, what happened, and the pages it opens
@@ -218,7 +218,6 @@ export default function JournalReading({ detail, setDetail }: { detail: Detail |
     treatments: i18n.trends.moreTreatments,
     habits: i18n.trends.moreHabits,
     compare: i18n.trends.moreCompare,
-    dashboard: i18n.dashboard.title,
   }
 
   if (detail) {
@@ -227,13 +226,6 @@ export default function JournalReading({ detail, setDetail }: { detail: Detail |
         <div className="flex flex-col gap-4 px-4 pt-2 pb-28">
           <h1 className="text-title font-semibold px-1">{DETAIL_TITLES[detail]}</h1>
           {detail !== 'compare' && rangePicker}
-
-          {detail === 'dashboard' && (
-            <>
-              <Dashboard entries={entries ?? []} days={RANGES[rangeIdx].days} episodes={flares?.detectable ? flares.episodes : []} medications={medications} settings={settings} leads={entries.length >= PATTERN_MIN_DAYS ? leadList.shown : []} onStartTrial={beginTrial} onOpen={setDetail} />
-              <p className="text-caption px-1" style={{ color: 'var(--color-ink-muted)' }}>{i18n.dashboard.tapHint}</p>
-            </>
-          )}
 
           {detail === 'zones' && zonesTracked && (
             <>
@@ -349,6 +341,18 @@ export default function JournalReading({ detail, setDetail }: { detail: Detail |
             )
           )}
 
+          {/* What stands out in the period, each with what can be done next; leads only when suggestions are on, as in « Mes habitudes ». */}
+          <StandsOutCard
+            entries={entries}
+            days={RANGES[rangeIdx].days}
+            episodes={flares?.detectable ? flares.episodes : []}
+            medications={medications}
+            settings={settings}
+            leads={settings.suggestionsEnabled && entries.length >= PATTERN_MIN_DAYS ? leadList.shown : []}
+            onStartTrial={beginTrial}
+            onOpen={setDetail}
+          />
+
           <Card tour="trends-chart">
             <SectionTitle icon={IconChartLine}>{i18n.trends.painEvolution}</SectionTitle>
             {brief && (
@@ -416,7 +420,6 @@ export default function JournalReading({ detail, setDetail }: { detail: Detail |
             </GroupCaption>
             {rich ? (
               <NavTiles>
-                {earlyAccessOn && <NavTile icon={IconLayoutDashboard} tone="weather" title={i18n.dashboard.row} hint={i18n.dashboard.rowHint} onClick={() => setDetail('dashboard')} />}
                 {zonesTracked && <NavTile icon={IconBodyScan} tone="fog" title={i18n.trends.moreZones} hint={i18n.trends.moreZonesHint} onClick={() => setDetail('zones')} />}
                 {hasTreatments && <NavTile icon={IconPill} tone="meds" title={i18n.trends.moreTreatments} hint={i18n.trends.moreTreatmentsHint} onClick={() => setDetail('treatments')} />}
                 <NavTile icon={IconUser} tone="sleep" title={i18n.trends.moreHabits} hint={i18n.trends.moreHabitsHint} badge={entries.length >= PATTERN_MIN_DAYS && leadList.shown.length > 0 ? i18n.tabs.trendsNew : undefined} onClick={() => setDetail('habits')} />
@@ -424,7 +427,6 @@ export default function JournalReading({ detail, setDetail }: { detail: Detail |
               </NavTiles>
             ) : (
             <Card>
-              {earlyAccessOn && <LinkRow icon={IconLayoutDashboard} title={i18n.dashboard.row} hint={i18n.dashboard.rowHint} onClick={() => setDetail('dashboard')} />}
               {zonesTracked && <LinkRow icon={IconBodyScan} title={i18n.trends.moreZones} hint={i18n.trends.moreZonesHint} onClick={() => setDetail('zones')} />}
               {hasTreatments && <LinkRow icon={IconPill} title={i18n.trends.moreTreatments} hint={i18n.trends.moreTreatmentsHint} onClick={() => setDetail('treatments')} />}
               <LinkRow

@@ -9,10 +9,9 @@ export type ShowToPick = Carer | 'stranger'
 
 /**
  * « Montrer à… »: who the person is seeing, each row opening the page made for them in Consultations (the report for the doctor, the
- * care sheet for someone new). Nothing new is built here: one home per page, this is only a way there. `stranger`: offer the care
- * sheet as the last row.
+ * care sheet for someone new, always last). Nothing new is built here: one home per page, this is only a way there.
  */
-export function ShowToSheet({ carers, stranger = false, onPick, onClose }: { carers: Carer[]; stranger?: boolean; onPick: (pick: ShowToPick) => void; onClose: () => void }) {
+export function ShowToSheet({ carers, onPick, onClose }: { carers: Carer[]; onPick: (pick: ShowToPick) => void; onClose: () => void }) {
   const i18n = useTranslation()
   const t = i18n.consultation
   const rows: Record<ShowToPick, { icon: Icon; title: string; hint: string }> = {
@@ -22,7 +21,7 @@ export function ShowToSheet({ carers, stranger = false, onPick, onClose }: { car
     pharmacy: { icon: IconPills, title: t.showToPharmacy, hint: i18n.pharmacy.rowHint },
     stranger: { icon: IconStethoscope, title: t.showToStranger, hint: i18n.careSheet.row },
   }
-  const picks: ShowToPick[] = [...carers, ...(stranger ? (['stranger'] as const) : [])]
+  const picks: ShowToPick[] = [...carers, 'stranger']
   return (
     <ModalSheet title={t.showToTitle} closeLabel={t.showToClose} onClose={onClose}>
       <p className="text-control" style={{ color: 'var(--color-ink-muted)' }}>{t.showToIntro}</p>

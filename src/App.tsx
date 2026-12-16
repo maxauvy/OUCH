@@ -226,15 +226,11 @@ function AppShell() {
   const [journalDetail, setJournalDetail] = useState<Detail | null>(null)
   // « Mes traitements » asked for from elsewhere (the settings, the journal); `key` makes each ask a fresh start.
   const [treatmentsRequest, setTreatmentsRequest] = useState<number | null>(null)
-  // A carer's page asked for: « Pour ton kiné » from the day's page (its line on a session day), or any of them from « Montrer à… » on
-  // the journal's board; `at` makes each ask a fresh start.
+  // A carer's page asked for: « Pour ton kiné » from the day's page (its line on a session day); `at` makes each ask a fresh start.
   const [carerRequest, setCarerRequest] = useState<{ carer: Exclude<Carer, 'doctor'>; at: number } | null>(null)
-  // The doctor's report asked for from the journal's board (« Préparer le rapport »); `key` makes each ask a fresh start.
-  const [reportRequest, setReportRequest] = useState<number | null>(null)
   const treatmentsNav: TreatmentsNav = {
     openList: () => {
       setCarerRequest(null)
-      setReportRequest(null)
       setTreatmentsRequest(Date.now())
       setTab('consultation')
     },
@@ -242,20 +238,6 @@ function AppShell() {
       setJournalDate(null)
       setJournalDetail('treatments')
       setTab('journal')
-    },
-    openReport: () => {
-      setCarerRequest(null)
-      setTreatmentsRequest(null)
-      setReportRequest(Date.now())
-      setTab('consultation')
-      window.scrollTo(0, 0)
-    },
-    openCarer: (carer) => {
-      setTreatmentsRequest(null)
-      setReportRequest(null)
-      setCarerRequest({ carer, at: Date.now() })
-      setTab('consultation')
-      window.scrollTo(0, 0)
     },
   }
   // Back from a provider's page (Dropbox): finish the link, then show the Settings, which say how it went.
@@ -350,7 +332,6 @@ function AppShell() {
             news={gradual ? undefined : { unread: quiet ? 0 : unread.length, onOpen: () => setNewsOpen(true) }}
             messages={messages}
             onOpenPhysio={() => {
-              setReportRequest(null)
               setCarerRequest({ carer: 'physio', at: Date.now() })
               setTab('consultation')
               window.scrollTo(0, 0)
@@ -376,7 +357,7 @@ function AppShell() {
           />
         )}
         {screen === null && tab === 'consultation' && simple && <SimpleDoctor />}
-        {screen === null && tab === 'consultation' && !simple && <ConsultationPage key={`${treatmentsRequest ?? 'tab'}|${carerRequest?.at ?? ''}|${reportRequest ?? ''}`} openTreatments={treatmentsRequest !== null} openCarer={carerRequest?.carer} openReport={reportRequest !== null} />}
+        {screen === null && tab === 'consultation' && !simple && <ConsultationPage key={`${treatmentsRequest ?? 'tab'}|${carerRequest?.at ?? ''}`} openTreatments={treatmentsRequest !== null} openCarer={carerRequest?.carer} />}
         </Suspense>
         </TreatmentsNavContext.Provider>
         </BackupContext.Provider>
@@ -396,7 +377,6 @@ function AppShell() {
             setSoulagerRequest(null)
             setTreatmentsRequest(null)
             setCarerRequest(null)
-            setReportRequest(null)
             setTab(next)
           })
         }

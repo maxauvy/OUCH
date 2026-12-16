@@ -3555,100 +3555,23 @@ export interface Translations {
   }
 
   /** « Mon tableau de bord » (early access): the journal's period in small pictures, one tile per measure. */
-  dashboard: {
-    row: string
-    rowHint: string
+  /** « Ce qui ressort », at the top of the journal's reading: at most three findings for the period, each with what can be done next */
+  standsOut: {
     title: string
-    pain: string
-    painLabel: string
-    painMean: string
-    good: string
-    goodLabel: string
-    daysUnit: string
-    goodOf: string
-    goodHint: string
-    sleep: string
-    mood: string
-    stress: string
+    calm: string
+    caveat: string
+    found: Record<'pain' | 'sleep' | 'mood' | 'stress', { up: string; down: string }>
+    /** « habitude 5 à 7 »: the middle half of the person's own values over the 3 months before */
+    usual: string
+    range: string
     hours: string
     hoursWhole: string
-    sleepLabel: string
-    levelLabel: string
-    measureHint: string
-    meds: string
-    medsLabel: string
-    asNeededLabel: string
-    medsEveryDay: string
-    physio: string
-    physioLabel: string
-    physioHint: string
-    trial: string
-    trialLabel: string
-    trialDay: string
-    flares: string
-    tapHint: string
-    empty: string
-    moreJournal: string
-    moreTreatments: string
-    moreHabits: string
-    painBefore: string
-    today: string
-    usualShort: string
-    usualLegend: string
-    usualLegendPain: string
-    range: string
-    hoursRange: string
-    beforeShort: string
-    cellRange: string
-    flareDaysUnit: string
-    flareDaysLabel: string
-    flareCount: string
-    flareSince: string
-    flareSpan: string
-    flareLast: string
-    flareSpanLine: string
-    scrubLabel: string
-    scrubHint: string
-    dayPain: string
-    daySleep: string
-    dayMood: string
-    dayStress: string
-    dayFlare: string
-    dayNothing: string
-    dayMean: string
-    dayPrev: string
-    dayNext: string
-    dayClose: string
-    foundTitle: string
-    foundCalm: string
-    foundCaveat: string
-    foundSee: string
-    foundLead: string
-    foundTry: string
-    foundTrialOn: string
-    foundAsNeeded: string
-    foundMissed: string
-    found: Record<'pain' | 'sleep' | 'mood' | 'stress', Record<'up' | 'down', string>>
-    keepLine: string
-    keepMean: string
-    keepHours: string
-    keepBefore: string
-    keepMeds: string
-    keepAsNeeded: string
-    keepMissed: string
-    keepGood: string
-    keepFlares: string
-    keep: string
-    kept: string
-    ask: string
-    asked: string
-    askSuffix: string
-    trayTitle: string
-    trayHint: string
-    trayReport: string
-    /** « Montrer à… »: the link on the board and its sheet, one row per carer with a page in Consultations. */
-    showTo: string
-    trayRemove: string
+    seeLead: string
+    tryIt: string
+    trialOn: string
+    asNeeded: string
+    missed: string
+    seeTreatments: string
   }
   /** « Version simple »: three questions a day, one per screen, with pictures (see lib/simpleVersion.ts). Short sentences, everyday words, one idea each. */
   /** « Ce qu'OUCH peut faire d'autre » and the pace of its tools (lib/toolsPace.ts). */

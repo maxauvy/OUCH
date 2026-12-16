@@ -1,4 +1,5 @@
-// « Mon tableau de bord » (early access): the period of the journal in small pictures, one tile per measure. Pure, tested in
+// The period of the journal measured against the person's own habit, and « Ce qui ressort » from it (the card at the top of the
+// journal's reading, components/trends/StandsOutCard.tsx). It was « Mon tableau de bord », in early access. Pure, tested in
 // tests/dashboard.test.ts. Only figures the journal already holds; no score, no streak, nothing that says what causes what.
 import type { LoggedEntry, Medication } from '../db/types.ts'
 import { shiftISO } from './dates.ts'
