@@ -1,26 +1,22 @@
 import { Suspense, lazy, useState, type ReactNode } from 'react'
 import { format as formatDate } from 'date-fns'
-import { IconCalendarEvent, IconConfetti, IconPill, IconX, type Icon } from '@tabler/icons-react'
+import { IconCalendarEvent, IconPill, IconX, type Icon } from '@tabler/icons-react'
 import { updateSettings } from '../../db'
 import { useSettings } from '../../hooks/useSettings'
-import { useYear } from '../../hooks/useYear'
 import { consultationCard, daysUntil, kindOf } from '../../lib/consultation'
 import { closeCard, prescriptionCard, prescriptionEnd, snoozeCard } from '../../lib/prescription'
-import { entryCardYear, type YearReview } from '../../lib/yearReview'
 import { todayISO } from '../../lib/dates'
 import { format, useLanguage, useLocale, useTranslation } from '../../i18n'
 import { Card } from '../ui/Card'
 import { kindLabel } from '../consultation/kindLabel'
 import { PrescriptionSheet } from '../prescription/PrescriptionSheet'
-import { YearStory } from '../year/YearEntry'
-import { CORAL } from '../year/yearStyle'
 
 // The appointment sheet is loaded when it opens (and early, with the Consultations tab, once the app is idle): not on the day's page.
 const ConsultationSheet = lazy(() => import('../consultation/ConsultationSheet').then((m) => ({ default: m.ConsultationSheet })))
 
 /**
  * « À ne pas oublier », on the day's page right after the pain: what is due soon, one short row each (an appointment to prepare or to note,
- * a prescription to renew, the year that is ready). It comes after the one thing noted every day, so it is seen even on a day noted in a
+ * a prescription to renew; the year that is ready has its own card, above). It comes after the one thing noted every day, so it is seen even on a day noted in a
  * second, yet it never stands between the person and that note. Each row has its action and a ✕ that puts it off, as the cards it
  * replaces did. Nothing due, no card.
  */
@@ -31,11 +27,9 @@ export function RemindersCard() {
   const { dateFnsLocale } = useLocale()
   const settings = useSettings()
   const today = todayISO()
-  const review = useYear()
   // The sheets live outside the card: the row that opens one may go at once (« C'est fait »), the sheet stays.
   const [appointment, setAppointment] = useState<{ after: boolean } | null>(null)
   const [renewing, setRenewing] = useState(false)
-  const [story, setStory] = useState<YearReview | null>(null)
 
   const day = (iso: string) => formatDate(new Date(iso + 'T00:00:00'), 'd MMMM', { locale: dateFnsLocale })
   const rows: ReactNode[] = []
@@ -83,25 +77,6 @@ export function RemindersCard() {
     )
   }
 
-  // From 15 December to 15 January: the year is ready. Once opened or put off, it goes for that year.
-  if (review && entryCardYear(today, settings.yearCardDone) === review.year) {
-    const title = format(t.year.tileTitle, { year: review.year }, language)
-    rows.push(
-      <Row
-        key="year"
-        icon={IconConfetti}
-        tint="linear-gradient(135deg,#ffe3d1,#efe2fb)"
-        ink={CORAL}
-        title={title}
-        sub={r.yearSub}
-        action={r.yearOpen}
-        onAction={() => setStory(review)}
-        laterLabel={format(r.laterOf, { what: title }, language)}
-        onLater={() => void updateSettings({ yearCardDone: review.year })}
-      />
-    )
-  }
-
   return (
     <>
       {rows.length > 0 && (
@@ -120,11 +95,6 @@ export function RemindersCard() {
         </Suspense>
       )}
       {renewing && <PrescriptionSheet settings={settings} today={today} initialStart={today} onClose={() => setRenewing(false)} />}
-      {story && (
-        <Suspense fallback={null}>
-          <YearStory review={story} onClose={() => setStory(null)} />
-        </Suspense>
-      )}
     </>
   )
 }

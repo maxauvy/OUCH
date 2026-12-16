@@ -186,6 +186,7 @@ export function HealthEntryLayout({
   headerAction,
   afterHeader,
   afterPain,
+  yearCard,
   beforeHelped,
   dayPage,
 }: {
@@ -209,6 +210,8 @@ export function HealthEntryLayout({
   afterHeader?: ReactNode
   /** Right after the pain, on the day's page: what not to forget (seen even when only the pain is noted). */
   afterPain?: ReactNode
+  /** Today only, right after the pain on every form: the year that is ready, in December and January. */
+  yearCard?: ReactNode
   /** Today only, just before « Ce qui a aidé » (where the trial's action is noted): the card of a trial under way. Shown on the lighter form too. */
   beforeHelped?: ReactNode
   /**
@@ -677,6 +680,8 @@ export function HealthEntryLayout({
       {showContributors && <ContributorsCard date={date} selected={local.contributors} />}
 
       {folded && local.painLevel !== undefined && <PainNotedLine />}
+
+      {isToday && yearCard}
 
       {/* What not to forget comes right after the pain on the lighter form; on the folded one, after the whole form, so it does not cut it. */}
       {isToday && !folded && afterPain}

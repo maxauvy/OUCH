@@ -15,6 +15,7 @@ import { IconCloud, IconMoodKid, type Icon } from '@tabler/icons-react'
 import { GroupCaption } from '../components/ui/Card'
 import { BackupReminderCard } from '../components/backup/BackupReminderCard'
 import { RemindersCard } from '../components/today/RemindersCard'
+import { YearTodayCard } from '../components/year/YearTodayCard'
 import { TodayList } from '../components/today/TodayList'
 import { NewsButton } from '../components/news/NewsButton'
 import { useEarlyAccess } from '../lib/earlyAccess'
@@ -129,6 +130,7 @@ export function TodayPage({
         headerAction={news && <NewsButton unread={news.unread} onClick={news.onOpen} />}
         dayPage={dayPage}
         afterPain={<RemindersCard />}
+        yearCard={<YearTodayCard />}
         afterHeader={
           <>
             {trial && logged && <TrialBanner trial={trial} entries={logged} today={today} still={!!messages?.quiet} />}

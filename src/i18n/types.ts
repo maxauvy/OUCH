@@ -2650,8 +2650,6 @@ export interface Translations {
     aptAfterSub: string
     prescriptionSoonSub: string
     prescriptionEndedSub: string
-    yearSub: string
-    yearOpen: string
     /** The small ✕ of a row, read out with the row's name: `{{what}}` */
     laterOf: string
   }
