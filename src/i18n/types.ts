@@ -3062,6 +3062,8 @@ export interface Translations {
     updateAvailable: string
     reload: string
     /** After the tap on "reload": what is going on, and that nothing is lost */
+    /** After « Recharger », when the new version has not taken over yet: the link comes back after it. */
+    notReady: string
     updating: string
     updatingNote: string
     /** The pill after the update: `{{version}}` is "v0.12.3" or "0.12.3+abc1234" */
