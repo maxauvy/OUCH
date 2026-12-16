@@ -1683,6 +1683,26 @@ html[data-look='meteo'][data-lock-start] body {
 :root[data-theme='dark'] {
   --pharmacy-effect: #ff8a6b;
 }
+/* ---- « Mes mesures »: the bars of the sleep, the mood and the stress grow in turn; « ton habitude » as a faint band behind. */
+:root {
+  --measure-track: color-mix(in srgb, var(--color-ink) 9%, transparent);
+  --measure-band: color-mix(in srgb, var(--color-brand) 13%, transparent);
+}
+.measure-bar {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: measure-grow 560ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes measure-grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .measure-bar {
+    animation: none;
+  }
+}
 .physio-bg {
   background: var(--physio-bg);
   box-shadow: var(--card-shadow, none), var(--tint-edge, none);

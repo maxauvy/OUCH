@@ -3698,6 +3698,20 @@ const fr: Translations = {
     better: { mood: 'Les jours d’humeur la plus haute', stress: 'Les jours de stress le plus bas', sleep: 'Après les nuits les plus longues' },
   },
 
+  measures: {
+    row: 'Mes mesures',
+    rowHint: 'Sommeil, humeur et stress, jour après jour',
+    title: 'Mes mesures',
+    sleep: 'Sommeil',
+    mood: 'Humeur',
+    stress: 'Stress',
+    meanSleep: '{{v}} par nuit en général',
+    meanLevel: '{{v}} sur 10 en général',
+    noted: '{{n}} {{n:jour noté|jours notés}} sur la période.',
+    today: 'auj.',
+    legend: 'La bande claire : ton habitude, la moitié du milieu de tes valeurs des 3 mois d’avant cette période. Les barres qui en sortent sont plus vives.',
+    empty: 'Rien de noté sur cette période pour le sommeil, l’humeur ou le stress.',
+  },
   standsOut: {
     title: 'Ce qui ressort',
     calm: 'Rien ne sort de ton habitude sur cette période.',
@@ -3712,6 +3726,7 @@ const fr: Translations = {
     range: '{{low}} à {{high}}',
     hours: '{{h}} h {{m}}',
     hoursWhole: '{{h}} h',
+    seeChart: 'Voir la courbe',
     seeLead: 'Voir la piste',
     tryIt: 'Essayer {{n}} jours',
     trialOn: 'Essai en cours : il commence demain ou continue.',

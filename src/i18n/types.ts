@@ -3556,6 +3556,21 @@ export interface Translations {
 
   /** « Mon tableau de bord » (early access): the journal's period in small pictures, one tile per measure. */
   /** « Ce qui ressort », at the top of the journal's reading: at most three findings for the period, each with what can be done next */
+  /** « Mes mesures »: the sleep, the mood and the stress over the period, one card each */
+  measures: {
+    row: string
+    rowHint: string
+    title: string
+    sleep: string
+    mood: string
+    stress: string
+    meanSleep: string
+    meanLevel: string
+    noted: string
+    today: string
+    legend: string
+    empty: string
+  }
   standsOut: {
     title: string
     calm: string
@@ -3566,6 +3581,8 @@ export interface Translations {
     range: string
     hours: string
     hoursWhole: string
+    /** The sleep, the mood and the stress: their curves in « Mes mesures » */
+    seeChart: string
     seeLead: string
     tryIt: string
     trialOn: string

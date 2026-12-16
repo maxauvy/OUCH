@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import type { DailyEntry, LoggedEntry, Medication } from '../src/db/types.ts'
 import { shiftISO } from '../src/lib/dates.ts'
-import { cells, dashboardView, findings, MAX_CELLS } from '../src/lib/dashboard.ts'
+import { cells, dashboardView, findings, MAX_CELLS, measuresNoted } from '../src/lib/dashboard.ts'
 
 const TODAY = '2026-12-10'
 const day = (n: number) => shiftISO(TODAY, -n)
@@ -91,4 +91,10 @@ test('a treatment taken as needed on a third of the days noted or more, from 7 d
     { kind: 'asNeeded', name: 'para', days: 8, noted: 14 },
     { kind: 'missed', name: 'a', n: 3 },
   ])
+})
+
+test('« Mes mesures » has something to draw once the sleep, the mood or the stress is noted on three days', () => {
+  assert.equal(measuresNoted([entry(0, 4), entry(1, 5), entry(2, 3)]), false)
+  assert.equal(measuresNoted([entry(0, 4, { moodLevel: 6 }), entry(1, 5, { moodLevel: 5 })]), false)
+  assert.equal(measuresNoted([entry(0, 4, { sleepHours: 7 }), entry(1, 5, { sleepHours: 6 }), entry(5, 3, { sleepHours: 8 })]), true)
 })

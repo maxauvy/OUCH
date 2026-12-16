@@ -3693,6 +3693,20 @@ const en: Translations = {
     better: { mood: 'Days with the highest mood', stress: 'Days with the lowest stress', sleep: 'After the longest nights' },
   },
 
+  measures: {
+    row: 'My measures',
+    rowHint: 'Sleep, mood and stress, day after day',
+    title: 'My measures',
+    sleep: 'Sleep',
+    mood: 'Mood',
+    stress: 'Stress',
+    meanSleep: '{{v}} a night in general',
+    meanLevel: '{{v}} out of 10 in general',
+    noted: '{{n}} {{n:day|days}} noted over the period.',
+    today: 'today',
+    legend: 'The pale band: your usual, the middle half of your values over the 3 months before this period. The bars outside it are brighter.',
+    empty: 'Nothing noted over this period for sleep, mood or stress.',
+  },
   standsOut: {
     title: 'What stands out',
     calm: 'Nothing leaves your usual range over this period.',
@@ -3707,6 +3721,7 @@ const en: Translations = {
     range: '{{low}} to {{high}}',
     hours: '{{h}} h {{m}}',
     hoursWhole: '{{h}} h',
+    seeChart: 'See the chart',
     seeLead: 'See the lead',
     tryIt: 'Try for {{n}} days',
     trialOn: 'Trial under way: it starts tomorrow or goes on.',
