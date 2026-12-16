@@ -1,7 +1,7 @@
 import { Suspense, useRef, useState, useEffect } from 'react'
 import { lazyPage } from '../lib/lazyPage'
 import { format as formatDate } from 'date-fns'
-import { IconCalendarCheck, IconCalendarHeart, IconFileText, IconHeartHandshake, IconMessageQuestion, IconNotes, IconPill, IconStethoscope, IconFolder, IconMessageHeart, IconPills } from '@tabler/icons-react'
+import { IconCalendarCheck, IconCalendarHeart, IconFileText, IconMessageQuestion, IconNotes, IconPill, IconFolder, IconUsers } from '@tabler/icons-react'
 import { useSettings } from '../hooks/useSettings'
 import { consultationCard, daysUntil, kindOf, pastConsultations } from '../lib/consultation'
 import { prescriptionEnd } from '../lib/prescription'
@@ -24,6 +24,7 @@ import { isStopped } from '../lib/medications'
 import { TreatmentsPage } from './TreatmentsPage'
 import { useEarlyAccess } from '../lib/earlyAccess'
 import { carerPages, type Carer } from '../lib/carers'
+import { ShowToSheet, type ShowToPick } from '../components/consultation/ShowToSheet'
 
 // Loaded on demand, and fetched once this page has been drawn: opened for the first time, they would otherwise show an empty page while their code comes.
 const { Page: CareSheetPage, load: loadCareSheet } = lazyPage(() => import('./CareSheetPage').then((m) => m.CareSheetPage))
@@ -51,7 +52,7 @@ export function ConsultationPage({
   const i18n = useTranslation()
   const t = i18n.consultation
   const language = useLanguage()
-  const { dateFnsLocale } = useLocale()
+  const { dateFnsLocale, intlLocale } = useLocale()
   const settings = useSettings()
   const today = todayISO()
   const [sheet, setSheet] = useState<'appointment' | 'after' | null>(null)
@@ -86,18 +87,26 @@ export function ConsultationPage({
   // The weather look: no dark block; the appointment in a light card with a small calendar page, one filled button, tiles for the rest.
   const rich = useRichLook()
   const returning = useRef(false)
-  // Which page the focus returns to: the care sheet's row, or the report's button.
-  const careSheetFrom = useRef(false)
-  const careSheetRow = useRef<HTMLButtonElement>(null)
+  // « Montrer à… »: one row for every screen made for someone else, opening a sheet that asks who the person is seeing.
+  const [showTo, setShowTo] = useState(false)
+  const showToRow = useRef<HTMLButtonElement>(null)
+  // Which page the focus returns to: the « Montrer à… » row (a page opened from its sheet), or the report's button.
+  const showToFrom = useRef(false)
 
-  // Back from the report: focus returns to the button that opened it.
+  // Back from a page: focus returns to what opened it.
   useEffect(() => {
-    if (reporting || careSheet || mdph || treatments || !returning.current) return
+    if (reporting || careSheet || mdph || treatments || physioPage || pharmacyPage || psyPage || !returning.current) return
     returning.current = false
-    ;(treatmentsFrom.current ? treatmentsRow.current : mdphFrom.current ? mdphRow.current : careSheetFrom.current ? careSheetRow.current : reportButton.current)?.focus()
+    ;(treatmentsFrom.current ? treatmentsRow.current : mdphFrom.current ? mdphRow.current : showToFrom.current ? showToRow.current : reportButton.current)?.focus()
     mdphFrom.current = false
     treatmentsFrom.current = false
-  }, [reporting, careSheet, mdph, treatments])
+    showToFrom.current = false
+  }, [reporting, careSheet, mdph, treatments, physioPage, pharmacyPage, psyPage])
+  // Back from any page: focus goes back to what opened it (the report's button unless a row says otherwise).
+  const back = (close: () => void) => () => {
+    returning.current = true
+    close()
+  }
 
   if (treatments) {
     return (
@@ -114,13 +123,7 @@ export function ConsultationPage({
   if (reporting) {
     return (
       <Suspense fallback={null}>
-        <DoctorReportPage
-          onBack={() => {
-            returning.current = true
-            careSheetFrom.current = false
-            setReporting(false)
-          }}
-        />
+        <DoctorReportPage onBack={back(() => setReporting(false))} />
       </Suspense>
     )
   }
@@ -128,13 +131,7 @@ export function ConsultationPage({
   if (careSheet) {
     return (
       <Suspense fallback={null}>
-        <CareSheetPage
-          onBack={() => {
-            returning.current = true
-            careSheetFrom.current = true
-            setCareSheet(false)
-          }}
-        />
+        <CareSheetPage onBack={back(() => setCareSheet(false))} />
       </Suspense>
     )
   }
@@ -156,7 +153,7 @@ export function ConsultationPage({
   if (physioPage) {
     return (
       <Suspense fallback={null}>
-        <PhysioPage onBack={() => setPhysioPage(false)} />
+        <PhysioPage onBack={back(() => setPhysioPage(false))} />
       </Suspense>
     )
   }
@@ -164,7 +161,7 @@ export function ConsultationPage({
   if (pharmacyPage) {
     return (
       <Suspense fallback={null}>
-        <PharmacyPage onBack={() => setPharmacyPage(false)} />
+        <PharmacyPage onBack={back(() => setPharmacyPage(false))} />
       </Suspense>
     )
   }
@@ -172,7 +169,7 @@ export function ConsultationPage({
   if (psyPage) {
     return (
       <Suspense fallback={null}>
-        <PsySessionPage onBack={() => setPsyPage(false)} />
+        <PsySessionPage onBack={back(() => setPsyPage(false))} />
       </Suspense>
     )
   }
@@ -192,10 +189,19 @@ export function ConsultationPage({
   const past = pastConsultations(settings)
   const who = c ? [kindLabel(kindOf(c), t), c.doctor].filter(Boolean).join(' · ') : ''
 
-  const openCareSheet = () => {
-    careSheetFrom.current = true
-    setCareSheet(true)
+  // « Montrer à… »: the page picked in the sheet; back from it, the focus returns to the row.
+  const pickShowTo = (pick: ShowToPick) => {
+    setShowTo(false)
+    showToFrom.current = true
+    if (pick === 'doctor') setReporting(true)
+    else if (pick === 'stranger') setCareSheet(true)
+    else if (pick === 'physio') setPhysioPage(true)
+    else if (pick === 'pharmacy') setPharmacyPage(true)
+    else setPsyPage(true)
   }
+  // Its hint names who is in the sheet: « Ton médecin, ton kiné ou quelqu’un qui ne te connaît pas ».
+  const whoList = new Intl.ListFormat(intlLocale, { type: 'disjunction' }).format([...carers.map((k) => t.showToWho[k]), t.showToWho.stranger])
+  const showToHint = whoList.charAt(0).toLocaleUpperCase(intlLocale) + whoList.slice(1)
   // « Mes traitements »: how many are taken now, and until when the prescription runs.
   const current = (medications ?? []).filter((m) => !isStopped(m)).length
   const treatmentsHint = [
@@ -218,22 +224,26 @@ export function ConsultationPage({
       {(kineNext || psyNext) && <LinkRow icon={IconFileText} title={i18n.physio.reportTile} hint={i18n.physio.reportTileHint} onClick={() => setReporting(true)} />}
     </>
   )
-  // The papers and screens for someone else than this doctor, together under their own name.
+  // The screens made for someone else, behind one row; then the MDPH file, which is for no one in particular.
   const otherCarers = (
-    <section aria-labelledby="other-carers-title" className="flex flex-col gap-2">
-      <GroupCaption>
-        <span id="other-carers-title">{t.otherCarersTitle}</span>
-      </GroupCaption>
-      <Card>
-        <div className="flex flex-col">
-          <LinkRow buttonRef={careSheetRow} icon={IconStethoscope} title={i18n.careSheet.row} hint={i18n.careSheet.rowHint} onClick={openCareSheet} />
-          {physio && !kineNext && <LinkRow icon={IconHeartHandshake} title={i18n.physio.screenButton} hint={i18n.physio.screenHint} onClick={() => setPhysioPage(true)} />}
-          {carers.includes('pharmacy') && <LinkRow icon={IconPills} title={i18n.pharmacy.row} hint={i18n.pharmacy.rowHint} onClick={() => setPharmacyPage(true)} />}
-          {psyOn && !psyNext && <LinkRow icon={IconMessageHeart} title={i18n.psySession.row} hint={i18n.psySession.rowHint} onClick={() => setPsyPage(true)} />}
+    <>
+      <section aria-labelledby="show-to-title" className="flex flex-col gap-2">
+        <GroupCaption>
+          <span id="show-to-title">{t.showToSection}</span>
+        </GroupCaption>
+        <Card>
+          <LinkRow buttonRef={showToRow} icon={IconUsers} title={t.showToRow} hint={showToHint} onClick={() => setShowTo(true)} />
+        </Card>
+      </section>
+      <section aria-labelledby="papers-title" className="flex flex-col gap-2">
+        <GroupCaption>
+          <span id="papers-title">{t.papersTitle}</span>
+        </GroupCaption>
+        <Card>
           <LinkRow buttonRef={mdphRow} icon={IconFolder} title={i18n.mdph.row} hint={i18n.mdph.rowHint} onClick={() => setMdph(true)} />
-        </div>
-      </Card>
-    </section>
+        </Card>
+      </section>
+    </>
   )
 
   return (
@@ -383,6 +393,7 @@ export function ConsultationPage({
       {(sheet === 'appointment' || sheet === 'after') && (
         <ConsultationSheet settings={settings} today={today} startAfter={sheet === 'after'} onSeeReport={() => { setSheet(null); setReporting(true) }} onClose={() => setSheet(null)} />
       )}
+      {showTo && <ShowToSheet carers={carers} stranger onPick={pickShowTo} onClose={() => setShowTo(false)} />}
       {openPast && <PastConsultationSheet settings={settings} past={openPast} onClose={() => setOpenPast(null)} />}
     </div>
   )

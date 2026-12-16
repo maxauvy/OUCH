@@ -1830,8 +1830,22 @@ export interface Translations {
     /** Prefix of the goal line in the report's list */
     goalPrefix: string
     pageKicker: string
-    /** The list of papers and screens for other professionals than this doctor */
-    otherCarersTitle: string
+    /** « Montrer à… »: one row for every carer who has a screen made for them, opening a sheet that asks who the person is seeing */
+    showToSection: string
+    showToRow: string
+    /** Who the row's hint names, in lower case, joined as a list (« ton médecin, ton kiné ou quelqu’un qui ne te connaît pas ») */
+    showToWho: { doctor: string; physio: string; pharmacy: string; psy: string; stranger: string }
+    showToTitle: string
+    showToIntro: string
+    showToDoctor: string
+    showToDoctorHint: string
+    showToPhysio: string
+    showToPharmacy: string
+    showToPsy: string
+    showToStranger: string
+    showToClose: string
+    /** The MDPH file, under its own small title */
+    papersTitle: string
     pastTitle: string
     pastHint: string
     pastSheetTitle: string
@@ -3634,11 +3648,6 @@ export interface Translations {
     trayReport: string
     /** « Montrer à… »: the link on the board and its sheet, one row per carer with a page in Consultations. */
     showTo: string
-    showToTitle: string
-    showToIntro: string
-    showToDoctor: string
-    showToDoctorHint: string
-    showToClose: string
     trayRemove: string
   }
   /** « Version simple »: three questions a day, one per screen, with pictures (see lib/simpleVersion.ts). Short sentences, everyday words, one idea each. */

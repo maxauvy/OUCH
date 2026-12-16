@@ -17,7 +17,7 @@ import { addQuestion, cleanLine, keepLine, unkeepLine } from '../../lib/consulta
 import { useTreatmentsNav } from '../treatments/treatmentsNav'
 import { carerPages } from '../../lib/carers'
 import { useEarlyAccess } from '../../lib/earlyAccess'
-import { ShowToSheet } from './ShowToSheet'
+import { ShowToSheet } from '../consultation/ShowToSheet'
 import type { Detail } from '../../pages/JournalReading'
 
 const muted = { color: 'var(--color-ink-muted)' }
@@ -656,7 +656,7 @@ export function Dashboard({
           onPick={(c) => {
             setShowTo(false)
             if (c === 'doctor') nav.openReport()
-            else nav.openCarer(c)
+            else if (c !== 'stranger') nav.openCarer(c)
           }}
         />
       )}

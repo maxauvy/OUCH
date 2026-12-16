@@ -6,6 +6,9 @@ Chaque version est aussi une [release GitHub](https://github.com/maxauvy/OUCH/re
 
 ## [Non publié]
 
+### Modifié
+- **Consultations : « Montrer à… » au lieu d'une ligne par soignant.** La liste « Pour d'autres soignants » (la fiche pour un soignant, « Pour ton kiné », et en accès anticipé « Pour ton pharmacien » et « Pour ta séance avec ton psy ») devient une seule ligne, « Montrer à… », qui dit qui s'y trouve : « Ton médecin, ton kiné ou quelqu'un qui ne te connaît pas ». Elle ouvre « Qui vas-tu voir ? », avec une ligne par personne : ton médecin (le rapport), ton kiné, ton pharmacien, ton psy, et quelqu'un qui ne te connaît pas (la fiche pour un soignant). Chaque écran reste le même. Le dossier MDPH, qui n'est pour personne en particulier, passe sous son propre petit titre, « Papiers ». En revenant d'un de ces écrans, on retrouve la ligne « Montrer à… ». Le guide patient dit le nouveau chemin vers « Pour ton kiné ».
+
 ## [0.27.0] - 2026-12-16
 
 ### Modifié
