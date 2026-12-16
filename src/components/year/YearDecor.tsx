@@ -16,8 +16,27 @@ export function Confetti({ n, seed, x = [0, 100], y = [0, 30], fall = false }: {
 }
 
 /** One square per day noted, in the colour of its weather; the gentlest days glow a little. */
-export function YearSky({ days, size, animate = false }: { days: YearReview['days']; size?: number; animate?: boolean }) {
+export function YearSky({ days, size, animate = false, rows }: { days: YearReview['days']; size?: number; animate?: boolean; rows?: number }) {
   const n = days.length
+  // As a strip of weeks, a column per week: the squares share the width they are given, so the strip fits any card.
+  if (rows) {
+    const weeks = Math.ceil(n / rows)
+    return (
+      <div
+        aria-hidden
+        className="grid w-full"
+        style={{ gridAutoFlow: 'column', gridTemplateRows: `repeat(${rows}, auto)`, gridTemplateColumns: `repeat(${weeks}, minmax(0, 1fr))`, gap: 1.5, maxWidth: weeks * 13.5 }}
+      >
+        {days.map((d) => (
+          <span
+            key={d.date}
+            className="block aspect-square"
+            style={{ borderRadius: '28%', background: theme.weather[d.level].color, boxShadow: d.level === 1 ? '0 0 3px rgba(227,167,59,.7)' : undefined }}
+          />
+        ))}
+      </div>
+    )
+  }
   const s = size ?? (n <= 100 ? 18 : n <= 200 ? 13 : 10)
   const cols = n <= 100 ? 12 : n <= 200 ? 16 : 22
   return (

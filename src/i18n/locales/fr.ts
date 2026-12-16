@@ -2801,8 +2801,6 @@ const fr: Translations = {
     aptAfterSub: 'Tu peux noter ce qui a été dit',
     prescriptionSoonSub: 'Se termine le {{date}} : pense à la renouveler',
     prescriptionEndedSub: 'Terminée le {{date}} : tu peux noter la nouvelle',
-    yearSub: 'Elle est prête, racontée par ton journal',
-    yearOpen: 'Ouvrir',
     laterOf: 'Plus tard : {{what}}',
   },
 
