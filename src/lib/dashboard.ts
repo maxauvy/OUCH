@@ -182,6 +182,11 @@ export function dashboardView(input: {
   return { from, to: today, days, pain, good, measures, meds, flares }
 }
 
+/** « Mes mesures » has something to draw: the sleep, the mood or the stress noted on MIN_NOTED days at least, in the whole journal. */
+export function measuresNoted(entries: readonly LoggedEntry[]): boolean {
+  return (['sleep', 'mood', 'stress'] as const).some((k) => entries.filter((e) => typeof pick[k](e) === 'number').length >= MIN_NOTED)
+}
+
 // ---- « Ce qui ressort »: at most three findings above the tiles, each with what can be done next. ----
 
 /** A measure is said to stand out when its mean over the period leaves « ton habitude », over this many noted days at least. */

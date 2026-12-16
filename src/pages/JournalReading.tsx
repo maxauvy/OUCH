@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
-import { IconChartDots, IconChartLine, IconPill, IconUser, IconBodyScan } from '@tabler/icons-react'
+import { IconChartDots, IconChartBar, IconChartLine, IconPill, IconUser, IconBodyScan } from '@tabler/icons-react'
 import { StandsOutCard } from '../components/trends/StandsOutCard'
+import { MeasuresCards } from '../components/trends/MeasuresCards'
+import { measuresNoted } from '../lib/dashboard'
 
 import { Footer } from '../components/layout/Footer'
 import { LinkRow } from '../components/ui/LinkRow'
@@ -62,7 +64,7 @@ const LAYER_COLOR = {
   trials: (t: ReturnType<typeof usePalette>) => t.weather[2].color,
 } as const
 
-export type Detail = 'zones' | 'treatments' | 'habits' | 'compare'
+export type Detail = 'zones' | 'treatments' | 'habits' | 'compare' | 'measures'
 
 /**
  * The reading of the journal, below its calendar: the period, the pain curve, what happened, and the pages it opens
@@ -201,6 +203,8 @@ export default function JournalReading({ detail, setDetail }: { detail: Detail |
     .join(' ')
 
   const hasTreatments = (medicationsTracked && !!medications) || (settings.leadTrialHistory?.length ?? 0) > 0
+  // « Mes mesures »: once the sleep, the mood or the stress has a few days noted in the journal.
+  const hasMeasures = measuresNoted(entries)
   const rangeOptions = RANGES.map((r, i) => ({ value: i, label: r.label }))
   const rangePicker = (
     <>
@@ -218,6 +222,7 @@ export default function JournalReading({ detail, setDetail }: { detail: Detail |
     treatments: i18n.trends.moreTreatments,
     habits: i18n.trends.moreHabits,
     compare: i18n.trends.moreCompare,
+    measures: i18n.measures.title,
   }
 
   if (detail) {
@@ -226,6 +231,8 @@ export default function JournalReading({ detail, setDetail }: { detail: Detail |
         <div className="flex flex-col gap-4 px-4 pt-2 pb-28">
           <h1 className="text-title font-semibold px-1">{DETAIL_TITLES[detail]}</h1>
           {detail !== 'compare' && rangePicker}
+
+          {detail === 'measures' && <MeasuresCards entries={entries} days={RANGES[rangeIdx].days} />}
 
           {detail === 'zones' && zonesTracked && (
             <>
@@ -420,6 +427,7 @@ export default function JournalReading({ detail, setDetail }: { detail: Detail |
             </GroupCaption>
             {rich ? (
               <NavTiles>
+                {hasMeasures && <NavTile icon={IconChartBar} tone="mood" title={i18n.measures.row} hint={i18n.measures.rowHint} onClick={() => setDetail('measures')} />}
                 {zonesTracked && <NavTile icon={IconBodyScan} tone="fog" title={i18n.trends.moreZones} hint={i18n.trends.moreZonesHint} onClick={() => setDetail('zones')} />}
                 {hasTreatments && <NavTile icon={IconPill} tone="meds" title={i18n.trends.moreTreatments} hint={i18n.trends.moreTreatmentsHint} onClick={() => setDetail('treatments')} />}
                 <NavTile icon={IconUser} tone="sleep" title={i18n.trends.moreHabits} hint={i18n.trends.moreHabitsHint} badge={entries.length >= PATTERN_MIN_DAYS && leadList.shown.length > 0 ? i18n.tabs.trendsNew : undefined} onClick={() => setDetail('habits')} />
@@ -427,6 +435,7 @@ export default function JournalReading({ detail, setDetail }: { detail: Detail |
               </NavTiles>
             ) : (
             <Card>
+              {hasMeasures && <LinkRow icon={IconChartBar} title={i18n.measures.row} hint={i18n.measures.rowHint} onClick={() => setDetail('measures')} />}
               {zonesTracked && <LinkRow icon={IconBodyScan} title={i18n.trends.moreZones} hint={i18n.trends.moreZonesHint} onClick={() => setDetail('zones')} />}
               {hasTreatments && <LinkRow icon={IconPill} title={i18n.trends.moreTreatments} hint={i18n.trends.moreTreatmentsHint} onClick={() => setDetail('treatments')} />}
               <LinkRow

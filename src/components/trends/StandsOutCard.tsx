@@ -15,7 +15,7 @@ const ICONS: Record<'pain' | DashboardMeasure, Icon> = { pain: IconHeartbeat, sl
 
 /**
  * « Ce qui ressort », at the top of the journal's reading: at most three findings for the period picked, each with what can be done
- * next (lib/dashboard.ts `findings`): a measure out of the person's own habit (the sentence alone), a lead of the journal with « Essayer 10 jours » when it
+ * next (lib/dashboard.ts `findings`): a measure out of the person's own habit, a lead of the journal with « Essayer 10 jours » when it
  * is an action, a treatment taken as needed on many days, doses marked missed. Says so when nothing leaves the habit; nothing at all
  * while there is no habit to compare with. Only what the journal holds; nothing says what causes what.
  */
@@ -75,7 +75,8 @@ export function StandsOutCard({
       icon = ICONS[f.measure]
       tone = f.measure
       text = format(t.found[f.measure][f.way], { v: f.measure === 'sleep' ? hours(f.mean) : nf1.format(f.mean), usual: usualText(f.measure, f.usual) }, language)
-      // No way on: the pain's curve is just below, and the journal draws no curve of the sleep, the mood or the stress.
+      // The pain's curve is just below; the other measures are drawn in « Mes mesures ».
+      if (f.measure !== 'pain') action = link(t.seeChart, () => onOpen('measures'))
     } else if (f.kind === 'lead') {
       text = leadSentence(f.lead, i18n.trends, nf1, language)
       const tryable = f.lead.kind === 'action' && f.lead.gap < 0
