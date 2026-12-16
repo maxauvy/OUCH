@@ -59,7 +59,6 @@ export function HardDaysCard({ date, card, light, pain }: { date: string; card: 
   return (
     <section
       aria-label={t.label}
-      data-tour="hard-days"
       className={`relative flex flex-col rounded-[var(--radius-card)] ${rich ? 'p-[18px]' : 'p-3.5'}`}
       style={{ background: 'var(--color-brand-soft)', boxShadow: rich ? undefined : 'var(--tint-edge, none)' }}
     >
@@ -84,7 +83,9 @@ export function HardDaysCard({ date, card, light, pain }: { date: string; card: 
           {pain}
         </div>
       )}
-      <div className={`min-w-0${rich ? '' : ' pl-12'}`}>
+      {/* The demo visit's « jours plus durs » step points here, below the pain (its own step): the whole card, pain inside, is
+          too tall to stay clear of the visit's panel on a phone. */}
+      <div data-tour="hard-days" className={`min-w-0${rich ? '' : ' pl-12'}`}>
         {card.past.length > 1 && (
           <div className="mt-2.5">
             <FlareProof lengths={card.past} />
