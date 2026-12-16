@@ -92,10 +92,9 @@ export default defineConfig(({ command, mode }) => {
   return {
     base,
     define: {
-      __APP_COMMIT__: JSON.stringify(commit),
-      __APP_BUILD_DATE__: JSON.stringify(date),
+      // Only the version: the commit, date and release flag go in index.html (see build-info below), so a push that only moves the
+      // commit leaves the code, and the names of its files, as they were.
       __APP_VERSION__: JSON.stringify(version),
-      __APP_IS_TAGGED_RELEASE__: JSON.stringify(tagged),
     },
     build: {
       // Screens are split and loaded on first opening (App.tsx), all precached
@@ -106,6 +105,18 @@ export default defineConfig(({ command, mode }) => {
     },
     plugins: [
       versionFile(commit, date, tagged),
+      // Which build this is, read by lib/buildInfo.ts. In the page rather than in the code: every screen's file imports the main
+      // one, so a commit in the code renamed nearly all of them at each push, and an update downloaded them all again.
+      {
+        name: 'build-info',
+        transformIndexHtml: () => [
+          {
+            tag: 'meta',
+            attrs: { name: 'ouch-build', 'data-commit': commit, 'data-date': command === 'build' ? date : '', 'data-tagged': String(tagged) },
+            injectTo: 'head',
+          },
+        ],
+      },
       // Build only: the dev server injects inline scripts for hot reload.
       {
         name: 'content-security-policy',

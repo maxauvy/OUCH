@@ -2,6 +2,7 @@ import { Component, useRef, useState, type ErrorInfo, type ReactNode } from 'rea
 import { IconCheck, IconCopy, IconShare } from '@tabler/icons-react'
 import { db } from '../../db'
 import { getTranslations, type Language, type Translations } from '../../i18n'
+import { APP_COMMIT } from '../../lib/buildInfo'
 
 // Without this, one unreadable record (a damaged backup, a bug) leaves a
 // blank screen at every launch, with no way out short of clearing the
@@ -64,7 +65,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { failed: 
 function crashDetail(error: unknown): string {
   const head = error instanceof Error ? `${error.name}: ${error.message}` : String(error)
   const stack = error instanceof Error && error.stack ? error.stack.split('\n').slice(0, 5).join('\n') : ''
-  return shortFiles([`OUCH ${__APP_VERSION__} (${__APP_COMMIT__}) · ${navigator.userAgent}`, head, stack].filter(Boolean).join('\n'))
+  return shortFiles([`OUCH ${__APP_VERSION__} (${APP_COMMIT}) · ${navigator.userAgent}`, head, stack].filter(Boolean).join('\n'))
 }
 
 /** File addresses shortened to their name: the commit says which build they belong to. */

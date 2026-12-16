@@ -4,6 +4,7 @@ import { isEarlyAccess, setEarlyAccess } from '../../lib/earlyAccess'
 import { registerTap, type TapRun } from '../../lib/earlyAccessTaps'
 import { reloadToLatest, useLatestCommit } from '../../hooks/useLatestCommit'
 import { buildId } from '../../lib/buildId'
+import { APP_BUILD_DATE, APP_COMMIT, APP_IS_TAGGED_RELEASE } from '../../lib/buildInfo'
 import { ACTIVATION_WAIT_MS } from '../../lib/swUpdate'
 
 const REPO_URL = 'https://github.com/maxauvy/OUCH'
@@ -11,8 +12,8 @@ const REPO_URL = 'https://github.com/maxauvy/OUCH'
 export function Footer() {
   const t = useTranslation()
   const latest = useLatestCommit()
-  const isRelease = __APP_COMMIT__ !== 'dev' && __APP_COMMIT__ !== 'unknown'
-  const outdated = isRelease && latest !== null && latest !== buildId(__APP_COMMIT__, __APP_IS_TAGGED_RELEASE__)
+  const isRelease = APP_COMMIT !== 'dev' && APP_COMMIT !== 'unknown'
+  const outdated = isRelease && latest !== null && latest !== buildId(APP_COMMIT, APP_IS_TAGGED_RELEASE)
 
   // After the tap on "reload": the new version can take a few seconds to take over (up to half a minute on a slow network), so the page
   // says it has heard, and that nothing is lost. The page reloads by itself once the new version is ready; if it is not ready yet, the
@@ -69,25 +70,25 @@ export function Footer() {
         {isRelease ? (
           <a
             href={
-              __APP_IS_TAGGED_RELEASE__
+              APP_IS_TAGGED_RELEASE
                 ? `${REPO_URL}/releases/tag/v${__APP_VERSION__}`
-                : `${REPO_URL}/commit/${__APP_COMMIT__}`
+                : `${REPO_URL}/commit/${APP_COMMIT}`
             }
             target="_blank"
             rel="noopener noreferrer"
             className="underline py-[15px]"
           >
-            {__APP_IS_TAGGED_RELEASE__ ? (
+            {APP_IS_TAGGED_RELEASE ? (
               <>v{__APP_VERSION__}</>
             ) : (
               <>
-                {__APP_VERSION__}+<span className="font-mono">{__APP_COMMIT__}</span>
+                {__APP_VERSION__}+<span className="font-mono">{APP_COMMIT}</span>
               </>
             )}{' '}
-            · {__APP_BUILD_DATE__}
+            · {APP_BUILD_DATE}
           </a>
         ) : (
-          <span className="font-mono">{__APP_COMMIT__}</span>
+          <span className="font-mono">{APP_COMMIT}</span>
         )}
       </p>
       <p role="status">
