@@ -6,6 +6,8 @@ Chaque version est aussi une [release GitHub](https://github.com/maxauvy/OUCH/re
 
 ## [Non publié]
 
+## [0.27.0] - 2026-12-16
+
 ### Modifié
 - **Les mises à jour se téléchargent bien plus vite.** Le numéro de la version (le commit) et sa date étaient écrits dans le code principal, que chaque écran importe : à chaque nouvelle version, presque tous les fichiers changeaient de nom, et le téléphone en retéléchargeait 47 sur 68, un par un. Ils sont maintenant écrits dans la page elle-même : quand seul le commit change, un seul fichier est à retélécharger. Le pied de page affiche la même chose qu'avant.
 - **« Ton année 2026 » a sa propre carte, juste après la douleur.** Elle n'était qu'une ligne grise de « À ne pas oublier », passée en bas de page. Du 15 décembre au 15 janvier, une carte aux couleurs de l'histoire de l'année (aube, confettis) vient maintenant juste sous la douleur : « 84 jours notés, 25 jours doux. », le ciel de l'année en petites cases, une semaine par colonne, puis « Voir mon année » et « Plus tard ». Seuls des chiffres doux, jamais les jours durs. « À ne pas oublier » garde les rendez-vous et l'ordonnance.
@@ -16,8 +18,10 @@ Chaque version est aussi une [release GitHub](https://github.com/maxauvy/OUCH/re
 - **Les espaces de la typographie française.** Dans tous les textes en français, l'espace qui suit « et précède » ainsi que celle d'avant « : », « ; » et « ? » sont maintenant insécables : un guillemet ou un deux-points ne se retrouve plus seul au bout ou au début d'une ligne.
 - **Avec un grand texte, Journal, Soulager et Consultations se lisent aussi.** Les grands titres (« Consultations », « Décembre ») restent entiers sur un téléphone, l'année passe sous le mois au lieu de le couper, et les tuiles côte à côte (« Aller plus loin », « Relâcher le corps », « Mes gestes ») passent une par ligne quand le texte est grand. À la taille normale, rien ne change.
 - Un contrôle d'écran vérifie à chaque PR chaque onglet de la démo sur un téléphone de 375 px, en français et en anglais, texte normal et à 200 % : il échoue si la page déborde ou si un mot est coupé sur deux lignes, et garde les captures avec l'exécution.
+- Dépendances mises à jour : Vite 8.4.2, oxlint 1.97 et les polices Bricolage Grotesque 5.3.2.
 
 ### Corrigé
+- **La visite de la démo montre ce qu'elle décrit aux jours plus durs.** Depuis que la douleur est dans la carte des jours plus durs, la fenêtre de la visite cachait « Ce qui t'a déjà fait du bien » sur un téléphone. L'étape montre maintenant le bas de la carte, sous la douleur (#571).
 - **« Recharger » apporte bien la nouvelle version.** Après le toucher sur « Recharger » dans le pied de page, la page se rechargeait au bout de 5 secondes même si la nouvelle version n'avait pas fini de s'installer : avec un réseau lent, l'ancienne revenait, et il fallait fermer puis rouvrir OUCH. La page attend maintenant que la nouvelle version soit prête (jusqu'à 30 secondes) avant de se recharger. Si elle ne l'est pas encore, elle ne recharge pas pour rien : le pied de page dit « La nouvelle version n'est pas encore prête, réessaie dans un moment » et remet le lien.
 - **Le bilan kiné quitte « Aujourd'hui » une fois lu.** La carte courte de fin de série restait une semaine entière sur la page du jour, même après avoir ouvert le résultat. Elle s'en va maintenant dès que le résultat est ouvert sur « Pour ton kiné » ; sans cela, elle part toujours au bout d'une semaine.
 - **« Ton année 2026 » arrive bien le 15 décembre.** Avec l'accès anticipé, regarder son année en avance la marquait comme vue, et la carte du 15 décembre ne venait jamais. Seule une ouverture entre le 15 décembre et le 15 janvier, ou « Plus tard », range désormais la carte ; les anciennes marques sont ignorées.
@@ -899,7 +903,8 @@ Première version publique.
 - 84 tests sur les sauvegardes, les tendances, le rapport et la météo de la douleur.
 - GitHub Actions épinglées par SHA, mises à jour groupées par Dependabot, déploiement continu sur GitHub Pages.
 
-[Non publié]: https://github.com/maxauvy/OUCH/compare/v0.26.0...HEAD
+[Non publié]: https://github.com/maxauvy/OUCH/compare/v0.27.0...HEAD
+[0.27.0]: https://github.com/maxauvy/OUCH/compare/v0.26.0...v0.27.0
 [0.26.0]: https://github.com/maxauvy/OUCH/compare/v0.25.0...v0.26.0
 [0.25.0]: https://github.com/maxauvy/OUCH/compare/v0.24.0...v0.25.0
 [0.24.0]: https://github.com/maxauvy/OUCH/compare/v0.23.0...v0.24.0

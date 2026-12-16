@@ -85,6 +85,8 @@ for (const lang of ['fr', 'en']) {
     await s.page.screenshot({ path: shot(`${pre}a-flare.png`) })
     await s.page.getByRole('button', { name: t.full }).click().catch(() => {})
     await sleep(500)
+    // Since 0.27 the parts after the pain are folded rows on Today: open the two the leaflets show.
+    for (const re of [MEDS, ZONES]) await s.page.locator('button[aria-expanded="false"]', { hasText: re }).first().click({ timeout: 3000 }).then(() => sleep(400)).catch(() => {})
     await scrollTo(s.page, s.page.getByText(MEDS).first(), -70)
     await s.page.screenshot({ path: shot(`${pre}b-meds.png`) })
     await scrollTo(s.page, s.page.getByText(ZONES).first(), -16)

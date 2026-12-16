@@ -98,8 +98,12 @@ await step('today', async () => {
   await shot(page, 'today-1')
   await page.getByRole('button', { name: L.fullForm }).click().catch(() => {})
   await sleep(600)
+  // Since 0.27 the parts after the pain are folded rows on Today: open the two the guide shows.
+  const unfold = (re) => page.locator('button[aria-expanded="false"]', { hasText: re }).first().click({ timeout: 3000 }).then(() => sleep(500)).catch(() => {})
+  await unfold(L.where)
   await scrollToText(page, L.where)
   await shot(page, 'today-zones')
+  await unfold(L.meds)
   await scrollToText(page, L.meds, -70)
   await shot(page, 'today-meds')
   await ctx.close()
