@@ -4,6 +4,7 @@ import { format } from '../../i18n/format'
 import { useLanguage, useTranslation } from '../../i18n'
 import { forgetUpdated, justUpdated, rememberVersion, versionChanged } from '../../lib/justUpdated'
 import { IS_DEMO } from '../../lib/demoMode'
+import { APP_COMMIT, APP_IS_TAGGED_RELEASE } from '../../lib/buildInfo'
 
 const REPO_URL = 'https://github.com/maxauvy/OUCH'
 /** Long enough to read and to reach the link; it stays while the mouse or the keyboard is on it, and a cross closes it at once. */
@@ -32,9 +33,9 @@ export function UpdatedPill() {
   }, [shown, held])
 
   if (!shown) return null
-  const isRelease = __APP_COMMIT__ !== 'dev' && __APP_COMMIT__ !== 'unknown'
-  const version = __APP_IS_TAGGED_RELEASE__ ? `v${__APP_VERSION__}` : isRelease ? `${__APP_VERSION__}+${__APP_COMMIT__}` : __APP_VERSION__
-  const href = __APP_IS_TAGGED_RELEASE__ ? `${REPO_URL}/releases/tag/v${__APP_VERSION__}` : `${REPO_URL}/commit/${__APP_COMMIT__}`
+  const isRelease = APP_COMMIT !== 'dev' && APP_COMMIT !== 'unknown'
+  const version = APP_IS_TAGGED_RELEASE ? `v${__APP_VERSION__}` : isRelease ? `${__APP_VERSION__}+${APP_COMMIT}` : __APP_VERSION__
+  const href = APP_IS_TAGGED_RELEASE ? `${REPO_URL}/releases/tag/v${__APP_VERSION__}` : `${REPO_URL}/commit/${APP_COMMIT}`
 
   return (
     <div
