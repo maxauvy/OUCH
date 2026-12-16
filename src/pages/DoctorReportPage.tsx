@@ -76,7 +76,7 @@ export function DoctorReportPage({ onBack }: { onBack: () => void }) {
   const birthDate = birthInput ?? settings.birthDate ?? ''
   // null until edited: filled from the appointment prepared in the app, if any.
   const [agendaInput, setAgenda] = useState<string | null>(null)
-  // What was prepared for this appointment, then the lines kept from « Mon tableau de bord » (once each): the person reads them here first.
+  // What was prepared for this appointment, then the lines kept from « Mon tableau de bord » before it went (once each; they leave once the appointment is noted as done): the person reads them here first.
   const agenda = agendaInput ?? [...new Set([...agendaLines(kindOf(settings.consultation) === kind ? settings.consultation : undefined, t.consultation.goalPrefix), ...(settings.dashboardKept ?? [])])].join('\n')
   const [includeNotes, setIncludeNotes] = useState(true)
   const [includeLastNote, setIncludeLastNote] = useState(true)
