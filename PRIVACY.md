@@ -6,7 +6,7 @@ OUCH tient un carnet de douleur, donc des données de santé. Ce document dit, d
 
 ## En une phrase
 
-Le journal reste sur l'appareil de la personne, sans compte et sans serveur. Seules trois fonctions facultatives contactent un service extérieur (la météo, le nom de la ville et la sauvegarde automatique chez Dropbox), à quoi s'ajoute un signal anonyme « actif cette semaine », une fois par semaine, que la personne peut couper ; tout partage ou export est un geste de la personne.
+Le journal reste sur l'appareil de la personne, sans compte et sans serveur. Seules trois fonctions facultatives contactent un service extérieur (la météo, le nom de la ville et la sauvegarde automatique chez Dropbox, avec laquelle peut partir l'image chiffrée de la météo du jour pour un proche), à quoi s'ajoute un signal anonyme « actif cette semaine », une fois par semaine, que la personne peut couper ; tout partage ou export est un geste de la personne.
 
 ## Ce qui est enregistré, et où
 
