@@ -17,8 +17,8 @@ const only = new Set(opt('only', 'today,hard,trends,lead,report,kine').split(','
 mkdirSync(tmp, { recursive: true })
 
 const T = {
-  fr: { physio: /Pour ton kiné/, skip: /Passer la visite/, full: /Afficher le formulaire complet/, meds: /Mes médicaments/, ninety: '90 j', habits: /Mes habitudes/, trends: /Journal/, consult: /Consultation/, prepare: /Préparer le rapport/, langLabel: 'Français', clinic: /Centre douleur/, gp: /Médecin traitant/ },
-  en: { physio: /For your physio/, skip: /Skip the tour/, full: /Show the full form/, meds: /My medications/, ninety: '90 d', habits: /My habits/, trends: /Journal/, consult: /Appointments/, prepare: /Prepare the report/, langLabel: 'English', clinic: /Pain clinic/, gp: /General practitioner/ },
+  fr: { physio: /Pour ton kiné/, showTo: /Montrer à…/, showToPhysio: /Ton kiné/, skip: /Passer la visite/, full: /Afficher le formulaire complet/, meds: /Mes médicaments/, ninety: '90 j', habits: /Mes habitudes/, trends: /Journal/, consult: /Consultation/, prepare: /Préparer le rapport/, langLabel: 'Français', clinic: /Centre douleur/, gp: /Médecin traitant/ },
+  en: { physio: /For your physio/, showTo: /Show to…/, showToPhysio: /Your physio/, skip: /Skip the tour/, full: /Show the full form/, meds: /My medications/, ninety: '90 d', habits: /My habits/, trends: /Journal/, consult: /Appointments/, prepare: /Prepare the report/, langLabel: 'English', clinic: /Pain clinic/, gp: /General practitioner/ },
 }
 
 const browser = await chromium.launch({ channel: 'chrome' })
@@ -122,8 +122,8 @@ for (const lang of ['fr', 'en']) {
     await s.page.getByRole('radio', { name: t.ninety }).click().catch(() => {})
     await sleep(900)
     await hideFixed(s.page, { nav: true })
-    // The curve lies under the journal's calendar: its period picker at the top of the picture.
-    await s.page.getByRole('radio', { name: t.ninety }).first().evaluate((e) => { e.closest('[role=radiogroup]').scrollIntoView({ block: 'start' }); window.scrollBy(0, -12) })
+    // The curve's card at the top of the picture (since 0.28 « Ce qui ressort » sits between the period picker and the curve).
+    await s.page.locator('[data-tour="trends-chart"]').first().evaluate((e) => window.scrollTo(0, e.getBoundingClientRect().top + window.scrollY - 12))
     await sleep(450)
     await s.page.screenshot({ path: shot(`${pre}d-trends.png`) })
     await s.ctx.close()
@@ -172,7 +172,10 @@ for (const lang of ['fr', 'en']) {
     const s = await open(lang, { width: 1000, height: 1400 }, 2)
     await s.page.locator('nav').getByRole('button', { name: t.consult }).click()
     await sleep(900)
-    await s.page.getByText(t.physio).first().click()
+    // Since 0.28 the screen for the physio is behind « Montrer à… »: the row, then the sheet's line.
+    await s.page.getByRole('button', { name: t.showTo }).first().click()
+    await sleep(800)
+    await s.page.getByRole('dialog').getByRole('button', { name: t.showToPhysio }).first().click()
     await sleep(1500)
     await s.page.addStyleTag({ content: '.report-print{display:block!important;position:absolute;left:0;top:0;z-index:99999}' })
     await sleep(600)
