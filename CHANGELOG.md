@@ -6,6 +6,9 @@ Chaque version est aussi une [release GitHub](https://github.com/maxauvy/OUCH/re
 
 ## [Non publié]
 
+### Corrigé
+- **« Ce qui ressort » ne dit plus qu'une mesure sort de ton habitude quand l'écran montre le contraire.** Une humeur à 4,96 en général, pour une habitude de 5 à 7, s'affichait « Ton humeur est plus basse que d'habitude : 5,0 sur 10 (habitude 5 à 7) ». La moyenne et l'habitude sont maintenant comparées une fois arrondies comme la carte les écrit (au dixième de point, au quart d'heure pour le sommeil) : un écart qui ne se voit pas n'est plus dit. La note méthodologique le précise.
+
 ## [0.28.0] - 2026-12-17
 
 Moins de portes : « Montrer à… » dans Consultations, « Ce qui ressort » en haut du Journal pour tout le monde, et de quoi conseiller OUCH pour les médecins.
