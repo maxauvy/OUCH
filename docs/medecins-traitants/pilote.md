@@ -30,4 +30,4 @@ Aucune donnée de santé des patients ne sort du cabinet : OUCH garde le journal
 
 ## Contact
 
-Par le formulaire « Retour clinique » du projet (lien sur maxauvy.github.io/OUCH, « Vous êtes soignant ? »), ou par message direct au porteur du projet.
+Par e-mail, au porteur du projet : [maxime@open-freax.fr](mailto:maxime@open-freax.fr). Aussi par le [formulaire « Retour clinique »](https://github.com/maxauvy/OUCH/issues/new?template=retour-clinique.yml) du projet, qui demande un compte GitHub. Jamais de donnée de patient identifiable dans un message.

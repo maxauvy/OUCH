@@ -2727,6 +2727,9 @@ export interface Translations {
     demoTitle: string
     demoText: string
     demoButton: string
+    /** Writing to the person behind OUCH: a question, an error, the pilot */
+    contactTitle: string
+    contactText: string
     note: string
   }
 

@@ -2873,6 +2873,8 @@ const en: Translations = {
     demoTitle: 'See an example report',
     demoText: '90 made-up days, in a space of their own: nothing of yours is saved.',
     demoButton: 'Open the demo',
+    contactTitle: 'Write to the person behind the project',
+    contactText: 'A question, an error to report, or joining the pilot. Please include no patient-identifiable data.',
     note: 'OUCH is neither a medical device nor medical advice.',
   },
 

@@ -17,6 +17,9 @@ const DOCS = [
   { key: 'note', file: 'note-methodologique' },
 ] as const
 
+/** Where a professional writes: a question, an error, the pilot (docs/medecins-traitants/pilote.md). */
+const CONTACT = 'maxime@open-freax.fr'
+
 /** The documents for recommending OUCH (public/soignants/ too): written for French GPs, so in French only, whatever the app's language. */
 const RECOMMEND = [
   { key: 'why', file: 'pourquoi-recommander' },
@@ -171,6 +174,16 @@ export function ClinicianPage({ onBack }: { onBack: () => void }) {
             >
               {c.demoButton}
             </button>
+          </Card>
+
+          <Card>
+            <h2 className="text-heading font-semibold">{c.contactTitle}</h2>
+            <p className="text-caption mb-2" style={{ color: 'var(--color-ink-muted)' }}>
+              {c.contactText}
+            </p>
+            <a href={`mailto:${CONTACT}`} className="inline-flex items-center min-h-11 text-control font-semibold underline underline-offset-4" style={{ color: 'var(--color-brand)' }}>
+              {CONTACT}
+            </a>
           </Card>
           <p className="text-caption text-center" style={{ color: 'var(--color-ink-muted)' }}>
             {c.note}

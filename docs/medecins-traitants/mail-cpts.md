@@ -27,3 +27,4 @@ Je vous remercie de votre attention et reste à votre disposition pour tout éch
 
 Bien cordialement,
 [signature]
+maxime@open-freax.fr
