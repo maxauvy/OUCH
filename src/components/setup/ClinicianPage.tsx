@@ -17,6 +17,12 @@ const DOCS = [
   { key: 'note', file: 'note-methodologique' },
 ] as const
 
+/** The documents for recommending OUCH (public/soignants/ too): written for French GPs, so in French only, whatever the app's language. */
+const RECOMMEND = [
+  { key: 'why', file: 'pourquoi-recommander' },
+  { key: 'card', file: 'carte-medecin' },
+] as const
+
 const pdfUrl = (file: string, language: Language) => `${import.meta.env.BASE_URL}soignants/${file}.${language}.pdf`
 
 export function ClinicianPage({ onBack }: { onBack: () => void }) {
@@ -122,6 +128,34 @@ export function ClinicianPage({ onBack }: { onBack: () => void }) {
                 ))}
               </p>
             )}
+          </Card>
+
+          <Card>
+            <h2 className="text-heading font-semibold">{c.recommendTitle}</h2>
+            <p className="text-caption mb-3" style={{ color: 'var(--color-ink-muted)' }}>
+              {c.recommendHelper}
+            </p>
+            <ul className="flex flex-col gap-2">
+              {RECOMMEND.map(({ key, file }) => (
+                <li key={key}>
+                  <a
+                    href={pdfUrl(file, 'fr')}
+                    download
+                    hrefLang="fr"
+                    className="flex items-center gap-3 min-h-11 rounded-[var(--radius-control)] px-3 py-2"
+                    style={{ background: 'var(--color-brand-soft)', color: 'var(--color-brand)' }}
+                  >
+                    <IconFileDownload size={22} aria-hidden="true" className="shrink-0" />
+                    <span>
+                      <span className="block text-control font-semibold">{c.recommend[key].title}</span>
+                      <span className="block text-caption" style={{ color: 'var(--color-ink-muted)' }}>
+                        {c.recommend[key].meta}
+                      </span>
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
           </Card>
 
           <Card>

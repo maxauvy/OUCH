@@ -2866,9 +2866,15 @@ const fr: Translations = {
     docs: {
       guide: { title: 'Lire un rapport OUCH', meta: '1 page · à lire en premier' },
       leaflet: { title: 'Plaquette pour les soignants', meta: '2 pages' },
-      note: { title: 'Note méthodologique', meta: '17 pages · formules, seuils, sources' },
+      note: { title: 'Note méthodologique', meta: '22 pages · formules, seuils, sources' },
     },
     otherLanguage: 'Aussi en anglais :',
+    recommendTitle: 'Le conseiller à vos patients',
+    recommendHelper: 'La carte à donner au patient, et ce que vous y gagnez.',
+    recommend: {
+      why: { title: 'Pourquoi recommander OUCH', meta: '2 pages · pour les médecins traitants' },
+      card: { title: 'La carte à donner au patient', meta: 'A6 recto verso · cases à cocher, code QR' },
+    },
     demoTitle: 'Voir un rapport d’exemple',
     demoText: '90 jours fictifs, dans un espace à part : rien n’est enregistré de vous.',
     demoButton: 'Ouvrir la démo',

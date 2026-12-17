@@ -29,3 +29,6 @@ pdf plaquette-soignants/index.html plaquette.fr.pdf
 pdf plaquette-soignants/index.en.html plaquette.en.pdf
 pdf note-methodologique/index.html note-methodologique.fr.pdf
 pdf note-methodologique/index.en.html note-methodologique.en.pdf
+# For recommending OUCH: written for French GPs, in French only. The card's QR code (docs/carte-medecin/qr.svg) is made by its build.mjs.
+pdf medecins-traitants/pourquoi.html pourquoi-recommander.fr.pdf
+pdf carte-medecin/carte.html carte-medecin.fr.pdf
