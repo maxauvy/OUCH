@@ -2861,9 +2861,15 @@ const en: Translations = {
     docs: {
       guide: { title: 'Reading an OUCH report', meta: '1 page · read this first' },
       leaflet: { title: 'Leaflet for professionals', meta: '2 pages' },
-      note: { title: 'Methodology note', meta: '17 pages · formulas, thresholds, sources' },
+      note: { title: 'Methodology note', meta: '22 pages · formulas, thresholds, sources' },
     },
     otherLanguage: 'Also in French:',
+    recommendTitle: 'Recommending it to your patients',
+    recommendHelper: 'The card to give the patient, and what you gain. In French, for French GPs.',
+    recommend: {
+      why: { title: 'Why recommend OUCH', meta: '2 pages · for GPs' },
+      card: { title: 'The card to give the patient', meta: 'A6, two sides · tick boxes, QR code' },
+    },
     demoTitle: 'See an example report',
     demoText: '90 made-up days, in a space of their own: nothing of yours is saved.',
     demoButton: 'Open the demo',

@@ -14,4 +14,4 @@ Captures dans `img/` : données fictives de la démo. Pour le PDF :
   --print-to-pdf=OUCH-pourquoi-recommander.pdf docs/medecins-traitants/pourquoi.html
 ```
 
-Sans ombre portée floue (Chrome les imprime en voiles gris). À refaire à la prochaine release, avec les captures de la page 1 et de la carte. Le document décrit les fonctions des PR #399 à #402.
+L’application offre aussi ce document aux soignants (« Vous êtes soignant ? ») : `public/soignants/pourquoi-recommander.fr.pdf`, produit par `scripts/build-clinician-docs.sh`. Sans ombre portée floue (Chrome les imprime en voiles gris). À refaire à la prochaine release, avec les captures de la page 1 et de la carte. Le document décrit les fonctions des PR #399 à #402.

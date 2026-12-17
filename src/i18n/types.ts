@@ -2717,6 +2717,13 @@ export interface Translations {
     }
     /** "Also in English:" */
     otherLanguage: string
+    /** The documents for recommending OUCH: written for French GPs, in French only */
+    recommendTitle: string
+    recommendHelper: string
+    recommend: {
+      why: { title: string; meta: string }
+      card: { title: string; meta: string }
+    }
     demoTitle: string
     demoText: string
     demoButton: string
