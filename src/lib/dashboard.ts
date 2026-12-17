@@ -198,6 +198,10 @@ export const AS_NEEDED_MIN_DAYS = 7
 /** Everyday doses marked missed: a finding from this many in the period. */
 export const MISSED_MIN = 3
 export const MAX_FINDINGS = 3
+/** A finding's mean and habit are read rounded, as the card shows them: a tenth of a point on a 0-10 scale, a quarter of an hour for sleep.
+ * A mean only just out of its habit (4.96 against a habit from 5) would read « 5,0 sur 10 (habitude 5 à 7) »: said only once the gap shows. */
+const SHOWN_STEP: Record<'pain' | DashboardMeasure, number> = { pain: 0.1, sleep: 0.25, mood: 0.1, stress: 0.1 }
+const shown = (v: number, step: number) => Math.round(v / step) * step
 
 export type Finding<L> =
   | { kind: 'outside'; measure: 'pain' | DashboardMeasure; way: 'up' | 'down'; mean: number; usual: Usual }
@@ -216,6 +220,10 @@ export function findings<L>(view: DashboardView, leads: readonly L[]): Finding<L
   for (const [measure, m] of tiles) {
     if (!m?.usual || m.noted < FINDING_MIN_DAYS) continue
     const width = Math.max(m.usual.high - m.usual.low, 0.5)
+    const step = SHOWN_STEP[measure]
+    // Out of the habit as the card writes it: compared once rounded (see SHOWN_STEP).
+    const mean = shown(m.mean, step)
+    if (mean <= shown(m.usual.high, step) && mean >= shown(m.usual.low, step)) continue
     if (m.mean > m.usual.high) outside.push({ kind: 'outside', measure, way: 'up', mean: m.mean, usual: m.usual, far: (m.mean - m.usual.high) / width })
     else if (m.mean < m.usual.low) outside.push({ kind: 'outside', measure, way: 'down', mean: m.mean, usual: m.usual, far: (m.usual.low - m.mean) / width })
   }

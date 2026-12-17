@@ -81,6 +81,19 @@ test('what stands out: the pain out of its habit first, then a lead, the other m
   assert.deepEqual(findings(dashboardView({ entries: [...usual, ...calm], today: TODAY, days: 7 }), []), [])
 })
 
+test('a measure only just out of its habit, once rounded as the card shows it, is not said', () => {
+  // A habit of mood from 5 to 7, and a period whose mean is 4.96: the card would read « 5,0 sur 10 (habitude 5 à 7) ».
+  const usual = Array.from({ length: 30 }, (_, i) => entry(i + 30, 4, { moodLevel: [5, 5, 6, 7, 7][i % 5] }))
+  const close = Array.from({ length: 25 }, (_, i) => entry(i, 4, { moodLevel: i === 0 ? 4 : 5 }))
+  const v = dashboardView({ entries: [...usual, ...close], today: TODAY, days: 25 })
+  assert.equal(v.measures.mood?.usual?.low, 5)
+  assert.ok(v.measures.mood!.mean < 5 && v.measures.mood!.mean > 4.95)
+  assert.ok(!findings(v, []).some((x) => x.kind === 'outside' && x.measure === 'mood'))
+  // Clearly below (4.5): said.
+  const low = Array.from({ length: 10 }, (_, i) => entry(i, 4, { moodLevel: i % 2 ? 4 : 5 }))
+  assert.ok(findings(dashboardView({ entries: [...usual, ...low], today: TODAY, days: 10 }), []).some((x) => x.kind === 'outside' && x.measure === 'mood'))
+})
+
 test('a treatment taken as needed on a third of the days noted or more, from 7 days; doses marked missed from 3', () => {
   const med = (id: string, regimen: Medication['regimen']): Medication => ({ id, name: id, regimen, periods: [{ start: day(60) }] }) as unknown as Medication
   const entries = Array.from({ length: 14 }, (_, i) =>
