@@ -2878,6 +2878,8 @@ const fr: Translations = {
     demoTitle: 'Voir un rapport d’exemple',
     demoText: '90 jours fictifs, dans un espace à part : rien n’est enregistré de vous.',
     demoButton: 'Ouvrir la démo',
+    contactTitle: 'Écrire au porteur du projet',
+    contactText: 'Une question, une erreur à signaler, ou l’envie de participer au pilote. N’y mettez aucune donnée de patient identifiable.',
     note: 'OUCH n’est ni un dispositif médical ni un avis médical.',
   },
 
