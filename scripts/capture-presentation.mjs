@@ -17,8 +17,8 @@ const want = (k) => !only || only.has(k)
 const lang = opt('lang', 'fr') === 'en' ? 'en' : 'fr'
 // The labels the script clicks or looks for, in the app's two languages (the demo follows the browser's language).
 const L = {
-  fr: { skip: /Passer la visite/, fullForm: /Afficher le formulaire complet/, where: /Où as-tu mal/i, meds: /Médicaments pris|Mes médicaments/i, journal: /Journal/, trends: /Journal/, relief: /Soulager/, consultation: /Consultation/, d90: '90 j', zones: /Où ça fait mal/, treatments: /Ce que tes traitements ont donné/, compare: /Comparer deux périodes/, caresheet: /Fiche pour un soignant/, kids: /Mes enfants/, weather: /Météo du jour/, weatherSheet: /Partager ma météo/, plan: /Ouvrir mon plan/, breathe: /Respirer lentement/, gestures: /Voir et choisir mes gestes/, habits: /Mes habitudes/, leads: /Ce que tes notes racontent/, report: /Préparer le rapport/, gp: /Médecin traitant/, cetd: /Centre douleur/, prevMonth: 'Mois précédent', kine: /Pour ton kiné/ },
-  en: { skip: /Skip the tour/, fullForm: /Show the full form/, where: /Where does it hurt/i, meds: /Medications taken|My medications/i, journal: /Journal/, trends: /Journal/, relief: /Relief/, consultation: /Appointments/, d90: '90 d', zones: /Where it hurts/, treatments: /What your treatments did/, compare: /Compare two periods/, caresheet: /Sheet for a health professional/, kids: /My kids/, weather: /Today's weather/, weatherSheet: /Share my weather/, plan: /Open my plan/, breathe: /Breathe slowly/, gestures: /See and choose my moves/, habits: /My habits/, leads: /What your notes say/, report: /Prepare the report/, gp: /General practitioner/, cetd: /Pain clinic/, prevMonth: 'Previous month', kine: /For your physio/ },
+  fr: { skip: /Passer la visite/, fullForm: /Afficher le formulaire complet/, where: /Où as-tu mal/i, meds: /Médicaments pris|Mes médicaments/i, journal: /Journal/, trends: /Journal/, relief: /Soulager/, consultation: /Consultation/, d90: '90 j', zones: /Où ça fait mal/, treatments: /Ce que tes traitements ont donné/, compare: /Comparer deux périodes/, caresheet: /Fiche pour un soignant/, kids: /Mes enfants/, weather: /Météo du jour/, weatherSheet: /Partager ma météo/, plan: /Ouvrir mon plan/, breathe: /Respirer lentement/, gestures: /Voir et choisir mes gestes/, habits: /Mes habitudes/, leads: /Ce que tes notes racontent/, report: /Préparer le rapport/, gp: /Médecin traitant/, cetd: /Centre douleur/, prevMonth: 'Mois précédent', kine: /Pour ton kiné/, showTo: /Montrer à…/, showToStranger: /Quelqu’un qui ne te connaît pas/, showToPhysio: /Ton kiné/ },
+  en: { skip: /Skip the tour/, fullForm: /Show the full form/, where: /Where does it hurt/i, meds: /Medications taken|My medications/i, journal: /Journal/, trends: /Journal/, relief: /Relief/, consultation: /Appointments/, d90: '90 d', zones: /Where it hurts/, treatments: /What your treatments did/, compare: /Compare two periods/, caresheet: /Sheet for a health professional/, kids: /My kids/, weather: /Today's weather/, weatherSheet: /Share my weather/, plan: /Open my plan/, breathe: /Breathe slowly/, gestures: /See and choose my moves/, habits: /My habits/, leads: /What your notes say/, report: /Prepare the report/, gp: /General practitioner/, cetd: /Pain clinic/, prevMonth: 'Previous month', kine: /For your physio/, showTo: /Show to…/, showToStranger: /Someone who does not know you/, showToPhysio: /Your physio/ },
 }[lang]
 mkdirSync(out, { recursive: true })
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
@@ -125,6 +125,10 @@ await step('trends', async () => {
   await page.getByRole('radio', { name: L.d90 }).click().catch(() => {})
   await sleep(900)
   await toCurve(page)
+  // Since 0.28 « Ce qui ressort » sits under the period picker: the curve's card goes at the top of trends-1.
+  // scrollIntoView keeps the page's scroll padding (room for the floating top): go to the card's own top instead.
+  await page.locator('[data-tour="trends-chart"]').first().evaluate((e) => window.scrollTo(0, e.getBoundingClientRect().top + window.scrollY - 12))
+  await sleep(450)
   await shot(page, 'trends-1')
   await ctx.close()
 })
@@ -152,7 +156,10 @@ const sub = (key, tabName, rowRe, file) =>
     if (tabName) await tab(page, tabName)
     // The floating tab bar can cover the row once it is scrolled into view: out of the way first.
     await hideFixed(page, true)
-    await page.getByRole('button', { name: rowRe }).first().click()
+    // A row, or since 0.28 a row then a line of the sheet it opens (« Montrer à… » › « Ton kiné »).
+    const [row, inSheet] = Array.isArray(rowRe) ? rowRe : [rowRe]
+    await page.getByRole('button', { name: row }).first().click()
+    if (inSheet) { await sleep(800); await page.getByRole('dialog').getByRole('button', { name: inSheet }).first().click() }
     await sleep(1500)
     await unveil(page)
     await hideFixed(page, true)
@@ -163,9 +170,9 @@ const sub = (key, tabName, rowRe, file) =>
 await sub('zones', L.trends, L.zones, 'zones')
 await sub('treatments', L.trends, L.treatments, 'treatments')
 await sub('compare', L.trends, L.compare, 'compare')
-await sub('caresheet', L.consultation, L.caresheet, 'caresheet')
+await sub('caresheet', L.consultation, [L.showTo, L.showToStranger], 'caresheet')
 await sub('kids', null, L.kids, 'kids')
-await sub('kine', L.consultation, L.kine, 'kine')
+await sub('kine', L.consultation, [L.showTo, L.showToPhysio], 'kine')
 // « Tes exercices du kiné », the evening card in the day's form (the demo follows a physio series).
 await step('kinecard', async () => {
   const { ctx, page } = await open(PHONE)
