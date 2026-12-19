@@ -6,7 +6,10 @@ Chaque version est aussi une [release GitHub](https://github.com/maxauvy/OUCH/re
 
 ## [Non publié]
 
+## [0.28.1] - 2026-12-19
+
 ### Corrigé
+- **OUCH Duo montre de nouveau l'image du jour, et plus un rectangle noir.** Le décor suivait bien la météo du jour, mais l'image restait noire. Sur iPhone, Safari rendait parfois vide la capture de la carte que OUCH envoie chaque jour, et le JPEG qu'il écrit change ce vide en noir. Une capture vide est maintenant refaite, jusqu'à trois fois ; si elle l'est toujours, rien n'est envoyé et le proche garde la dernière image. Une image noire déjà envoyée est remplacée dès que la journée change dans OUCH, ou le lendemain.
 - **« Ce qui ressort » ne dit plus qu'une mesure sort de ton habitude quand l'écran montre le contraire.** Une humeur à 4,96 en général, pour une habitude de 5 à 7, s'affichait « Ton humeur est plus basse que d'habitude : 5,0 sur 10 (habitude 5 à 7) ». La moyenne et l'habitude sont maintenant comparées une fois arrondies comme la carte les écrit (au dixième de point, au quart d'heure pour le sommeil) : un écart qui ne se voit pas n'est plus dit. La note méthodologique le précise.
 
 ## [0.28.0] - 2026-12-17
@@ -923,7 +926,8 @@ Première version publique.
 - 84 tests sur les sauvegardes, les tendances, le rapport et la météo de la douleur.
 - GitHub Actions épinglées par SHA, mises à jour groupées par Dependabot, déploiement continu sur GitHub Pages.
 
-[Non publié]: https://github.com/maxauvy/OUCH/compare/v0.28.0...HEAD
+[Non publié]: https://github.com/maxauvy/OUCH/compare/v0.28.1...HEAD
+[0.28.1]: https://github.com/maxauvy/OUCH/compare/v0.28.0...v0.28.1
 [0.28.0]: https://github.com/maxauvy/OUCH/compare/v0.27.0...v0.28.0
 [0.27.0]: https://github.com/maxauvy/OUCH/compare/v0.26.0...v0.27.0
 [0.26.0]: https://github.com/maxauvy/OUCH/compare/v0.25.0...v0.26.0
