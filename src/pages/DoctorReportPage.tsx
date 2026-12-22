@@ -77,7 +77,10 @@ export function DoctorReportPage({ onBack }: { onBack: () => void }) {
   // null until edited: filled from the appointment prepared in the app, if any.
   const [agendaInput, setAgenda] = useState<string | null>(null)
   // What was prepared for this appointment, then the lines kept from « Mon tableau de bord » before it went (once each; they leave once the appointment is noted as done): the person reads them here first.
-  const agenda = agendaInput ?? [...new Set([...agendaLines(kindOf(settings.consultation) === kind ? settings.consultation : undefined, t.consultation.goalPrefix), ...(settings.dashboardKept ?? [])])].join('\n')
+  const goalPrefix = t.consultation.goalPrefix
+  const agenda = agendaInput ?? [...new Set([...agendaLines(kindOf(settings.consultation) === kind ? settings.consultation : undefined, goalPrefix), ...(settings.dashboardKept ?? [])])].join('\n')
+  // Tall enough to read it all without scrolling inside (about 38 letters a line on a phone).
+  const agendaRows = Math.min(12, Math.max(3, agenda.split('\n').reduce((rows, line) => rows + Math.max(1, Math.ceil(line.length / 38)), 0)))
   const [includeNotes, setIncludeNotes] = useState(true)
   const [includeLastNote, setIncludeLastNote] = useState(true)
   // The two periods compared: by default the report's and the one before it; the person can choose two of their own.
@@ -119,6 +122,7 @@ export function DoctorReportPage({ onBack }: { onBack: () => void }) {
             illnesses: settings.illnesses,
             illnessDetails: { status: settings.illnessStatus, otherName: settings.otherIllnessName, year: settings.illnessYear },
             agenda: agenda.split('\n'),
+            agendaPriority: goalPrefix,
             markedFlares: settings.markedFlares,
             compareSpans: customCompare && compareValid ? { a: spanA, b: spanB } : undefined,
             lastNote: lastNote && includeLastNote ? lastNote : undefined,
@@ -136,7 +140,7 @@ export function DoctorReportPage({ onBack }: { onBack: () => void }) {
             demo: IS_DEMO,
           })
         : null,
-    [entries, medications, variant, language, consultation, lastOfKind?.date, previousStart, today, patientName, birthDate, settings.illnesses, settings.illnessStatus, settings.otherIllnessName, settings.illnessYear, settings.leadChoices, settings.enabledFactors, earlyAccess, settings.leadTrialHistory, settings.leadTrial, settings.markedFlares, physioOn, settings.physioSeries, settings.physioGoals, settings.physioHome, settings.ownIndicators, pastAppointments, lastNote, includeLastNote, customCompare, compareValid, spanA, spanB, agenda, includeNotes, includeCycle]
+    [goalPrefix, entries, medications, variant, language, consultation, lastOfKind?.date, previousStart, today, patientName, birthDate, settings.illnesses, settings.illnessStatus, settings.otherIllnessName, settings.illnessYear, settings.leadChoices, settings.enabledFactors, earlyAccess, settings.leadTrialHistory, settings.leadTrial, settings.markedFlares, physioOn, settings.physioSeries, settings.physioGoals, settings.physioHome, settings.ownIndicators, pastAppointments, lastNote, includeLastNote, customCompare, compareValid, spanA, spanB, agenda, includeNotes, includeCycle]
   )
 
   // Browsers name the saved PDF after the page title.
@@ -224,6 +228,24 @@ export function DoctorReportPage({ onBack }: { onBack: () => void }) {
           {t.doctorReport.title}
         </h1>
       </div>
+
+      <Card>
+        <SectionTitle>{t.doctorReport.agendaTitle}</SectionTitle>
+        <textarea
+          aria-label={t.doctorReport.agendaTitle}
+          value={agenda}
+          onChange={(e) => setAgenda(e.target.value)}
+          placeholder={t.doctorReport.agendaPlaceholder}
+          aria-describedby={`${ids}-agenda-help`}
+          rows={agendaRows}
+          className="w-full rounded-xl px-3.5 py-2.5 text-body outline-none resize-y"
+          style={inputStyle}
+        />
+        <p id={`${ids}-agenda-help`} className="text-caption mt-2" style={{ color: 'var(--color-ink-muted)' }}>
+          {t.doctorReport.agendaHelper}
+          {agendaInput === null && settings.consultation && ` ${t.consultation.reportFilled}`}
+        </p>
+      </Card>
 
       <Card>
         <SectionTitle>{t.doctorReport.recipientTitle}</SectionTitle>
@@ -368,24 +390,6 @@ export function DoctorReportPage({ onBack }: { onBack: () => void }) {
             )}
           </div>
         )}
-      </Card>
-
-      <Card>
-        <SectionTitle>{t.doctorReport.agendaTitle}</SectionTitle>
-        <textarea
-          aria-label={t.doctorReport.agendaTitle}
-          value={agenda}
-          onChange={(e) => setAgenda(e.target.value)}
-          placeholder={t.doctorReport.agendaPlaceholder}
-          aria-describedby={`${ids}-agenda-help`}
-          rows={3}
-          className="w-full rounded-xl px-3.5 py-2.5 text-body outline-none resize-y"
-          style={inputStyle}
-        />
-        <p id={`${ids}-agenda-help`} className="text-caption mt-2" style={{ color: 'var(--color-ink-muted)' }}>
-          {t.doctorReport.agendaHelper}
-          {agendaInput === null && settings.consultation && ` ${t.consultation.reportFilled}`}
-        </p>
       </Card>
 
       <Card>

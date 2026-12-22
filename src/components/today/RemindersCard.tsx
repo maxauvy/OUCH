@@ -3,7 +3,7 @@ import { format as formatDate } from 'date-fns'
 import { IconCalendarEvent, IconPill, IconX, type Icon } from '@tabler/icons-react'
 import { updateSettings } from '../../db'
 import { useSettings } from '../../hooks/useSettings'
-import { consultationCard, daysUntil, kindOf } from '../../lib/consultation'
+import { consultationCard, daysUntil, hasNotes, kindOf } from '../../lib/consultation'
 import { closeCard, prescriptionCard, prescriptionEnd, snoozeCard } from '../../lib/prescription'
 import { todayISO } from '../../lib/dates'
 import { format, useLanguage, useLocale, useTranslation } from '../../i18n'
@@ -20,7 +20,10 @@ const ConsultationSheet = lazy(() => import('../consultation/ConsultationSheet')
  * second, yet it never stands between the person and that note. Each row has its action and a ✕ that puts it off, as the cards it
  * replaces did. Nothing due, no card.
  */
-export function RemindersCard() {
+export function RemindersCard({ onOpenConsultations }: {
+  /** The day of the appointment: what was prepared is read on its card, in Consultations. */
+  onOpenConsultations: () => void
+}) {
   const t = useTranslation()
   const r = t.reminders
   const language = useLanguage()
@@ -38,7 +41,7 @@ export function RemindersCard() {
   const c = settings.consultation
   if (apt && c) {
     const who = c.doctor ?? kindLabel(kindOf(c), t.consultation)
-    const title = format(apt === 'soon' ? r.aptSoonTitle : r.aptAfterTitle, { date: day(c.date) }, language)
+    const title = format(apt === 'soon' ? r.aptSoonTitle : apt === 'today' ? r.aptTodayTitle : r.aptAfterTitle, { date: day(c.date) }, language)
     rows.push(
       <Row
         key="apt"
@@ -46,9 +49,9 @@ export function RemindersCard() {
         tint="var(--cat-mood-soft)"
         ink="var(--cat-mood)"
         title={title}
-        sub={apt === 'soon' ? `${who} · ${format(r.aptInDays, { n: daysUntil(c, today) }, language)}` : r.aptAfterSub}
-        action={apt === 'soon' ? t.consultation.prepare : t.consultation.note}
-        onAction={() => setAppointment({ after: apt === 'after' })}
+        sub={apt === 'soon' ? `${who} · ${format(r.aptInDays, { n: daysUntil(c, today) }, language)}` : apt === 'today' ? who : r.aptAfterSub}
+        action={apt === 'after' ? t.consultation.note : apt === 'today' && hasNotes(c) ? r.aptTodayAction : t.consultation.prepare}
+        onAction={() => (apt === 'today' ? onOpenConsultations() : setAppointment({ after: apt === 'after' }))}
         laterLabel={format(r.laterOf, { what: title }, language)}
         onLater={() => void updateSettings({ consultationCardClosed: { date: c.date, kind: apt } })}
       />

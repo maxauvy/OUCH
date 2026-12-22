@@ -24,10 +24,10 @@ export const CARD_WINDOW_DAYS = 14
 /** …and stays this many days after it, for the note on what was said. */
 export const AFTER_WINDOW_DAYS = 14
 
-export type ConsultationCardKind = 'soon' | 'after'
+export type ConsultationCardKind = 'soon' | 'today' | 'after'
 
-/** Which card the day's page shows, if any: a few days before ("soon") or from
- * the day itself ("after"). Closing one hides that card for that appointment;
+/** Which card the day's page shows, if any: a few days before ("soon"), the day
+ * itself ("today": what was prepared, to read there) or from the next day ("after"). Closing one hides that card for that appointment;
  * the other one still comes. */
 export function consultationCard(
   settings: Pick<Settings, 'consultation' | 'consultationCardClosed'>,
@@ -36,7 +36,7 @@ export function consultationCard(
   const c = settings.consultation
   if (!c) return null
   const days = daysBetween(today, c.date)
-  const kind: ConsultationCardKind | null = days > CARD_WINDOW_DAYS ? null : days >= 1 ? 'soon' : days >= -AFTER_WINDOW_DAYS ? 'after' : null
+  const kind: ConsultationCardKind | null = days > CARD_WINDOW_DAYS ? null : days >= 1 ? 'soon' : days === 0 ? 'today' : days >= -AFTER_WINDOW_DAYS ? 'after' : null
   if (!kind) return null
   const closed = settings.consultationCardClosed
   return closed && closed.date === c.date && closed.kind === kind ? null : kind
@@ -81,7 +81,25 @@ export function addQuestion(c: Consultation, text: string): Consultation {
 }
 
 export function removeQuestion(c: Consultation, index: number): Consultation {
-  return { ...c, questions: c.questions.filter((_, i) => i !== index) }
+  return withAsked({ ...c, questions: c.questions.filter((_, i) => i !== index) }, c.asked ?? [])
+}
+
+/** The ticked questions, only those still in the list; nothing kept when there is none. */
+export function withAsked(c: Consultation, asked: readonly string[]): Consultation {
+  const { asked: _old, ...rest } = c
+  const kept = c.questions.filter((q) => asked.includes(q))
+  return kept.length ? { ...rest, asked: kept } : rest
+}
+
+/** Ticks a question as brought up, or unticks it. */
+export function toggleAsked(c: Consultation, question: string): Consultation {
+  const asked = c.asked ?? []
+  return withAsked(c, asked.includes(question) ? asked.filter((q) => q !== question) : [...asked, question])
+}
+
+/** Whether anything was written for this appointment: a question, or what the person most wants to say. */
+export function hasNotes(c: Pick<Consultation, 'questions' | 'goal'>): boolean {
+  return c.questions.length > 0 || !!c.goal
 }
 
 export function withGoal(c: Consultation, text: string): Consultation {
@@ -185,10 +203,10 @@ export function cleanKept(v: unknown): string[] | undefined {
 }
 
 /** The report's "what I want to bring up" lines, filled from what was prepared:
- * the questions, then what the person most wants to say. */
+ * what the person most wants to say, then the questions. */
 export function agendaLines(c: Consultation | undefined, goalPrefix: string): string[] {
   if (!c) return []
-  return [...c.questions, ...(c.goal ? [`${goalPrefix} ${c.goal}`] : [])]
+  return [...(c.goal ? [`${goalPrefix} ${c.goal}`] : []), ...c.questions]
 }
 
 /** The day the next report of a kind starts from by default: the last appointment of that kind, if there was one; otherwise `fallback`. */

@@ -217,7 +217,7 @@ function gpPages(d: ReportData): Block[][] {
   const keyPoints = keyPointItems(d)
   const notes = noteItems(d, false)
   const timeline = reportTimelineItems(d)
-  const hasAgenda = agendaItems(d).length > 0 || !!d.options.lastNote
+  const hasAgenda = agendaItems(d).length > 0
   const toc: TocEntry[] = [
     { id: 'curve', label: f.t.painChart },
     ...(timeline.length > 0 ? [{ id: 'timeline', label: f.all.trends.timelineTitle }] : []),
@@ -227,23 +227,20 @@ function gpPages(d: ReportData): Block[][] {
     { id: 'method', label: f.t.method },
   ]
   return [
-    // Page 1, « en une minute »: who, in a sentence, then four blocks in the order of an appointment: what changed, the decision taken last
-    // time and what followed, the treatments taken as needed against the period before, and what the patient wants to bring up. The curve,
+    // Page 1, « en une minute »: who, in a sentence, what the patient wants to bring up, then what changed, the decision taken last
+    // time and what followed, the treatments taken as needed against the period before, and the patient's note after the last appointment. The curve,
     // the days by intensity and the rest follow on page 2.
     [
       <Header d={d} />,
       <Brief d={d} />,
+      hasAgenda && <Agenda d={d} />,
       <>
         <H level={2} kind="pain">{f.t.oneMinChanged}</H>
         <GpTiles d={d} />
       </>,
       d.decided && <DecisionsBlock d={d} />,
       asNeededRows(d).length > 0 && <AsNeededBlock d={d} />,
-      hasAgenda && (
-        <TocBlock id="agenda">
-          <Agenda d={d} />
-        </TocBlock>
-      ),
+      !!d.options.lastNote && <LastNote d={d} />,
       <Toc entries={toc} f={f} />,
     ],
     // Page 2: the curve and the days by intensity, what happened, the treatments, the symptoms and the zones.
@@ -337,7 +334,7 @@ function painClinicLayout(d: ReportData): { pages: Block[][]; labels: string[] }
   const weeks = weeklyRows(d.current, p)
   const notes = noteItems(d, true)
   const timeline = reportTimelineItems(d)
-  const hasAgenda = agendaItems(d).length > 0 || !!d.options.lastNote
+  const hasAgenda = agendaItems(d).length > 0
   const hasNotes = d.options.includeNotes && notes.length > 0
 
   const parts: { title: string; hint: string; blocks: Block[] }[] = [
@@ -554,14 +551,14 @@ function painClinicLayout(d: ReportData): { pages: Block[][]; labels: string[] }
         <Associations d={d} />,
       ],
     },
-    // The patient's questions and notes: left out when there are none.
-    ...(hasAgenda || hasNotes
+    // The patient's notes (what they want to bring up is on the summary): left out when there are none.
+    ...(d.options.lastNote || hasNotes
       ? [
           {
             title: f.t.partNotes,
             hint: f.t.partNotesHint,
             blocks: [
-              hasAgenda && <Agenda d={d} />,
+              !!d.options.lastNote && <LastNote d={d} />,
               hasNotes && rowsBlock(notes.length, (from, to, continued) => <Notes d={d} all list={notes} from={from} to={to} continued={continued} />),
             ] as Block[],
           },
@@ -595,6 +592,7 @@ function painClinicLayout(d: ReportData): { pages: Block[][]; labels: string[] }
   const summary: Block[] = [
     <Header d={d} />,
     <Brief d={d} />,
+    hasAgenda && <Agenda d={d} />,
     <>
       <H level={2} kind="pain">{f.t.intensity}</H>
       <Tiles d={d} detailed />
@@ -2411,32 +2409,33 @@ function DecisionsBlock({ d }: { d: ReportData }) {
   )
 }
 
+/** What the patient wants to bring up, near the top of page 1: their priority first, in bold. */
 function Agenda({ d }: { d: ReportData }) {
-  const items = agendaItems(d)
-  const note = d.options.lastNote
-  if (!items.length && !note) return null
+  const priority = d.options.agendaPriority
   return (
     <>
-      {items.length > 0 && (
-        <>
-          <H level={2} kind="agenda">{d.f.t.agenda}</H>
-          <div className="r-quote">
-            <ul>
-              {items.map((a, i) => (
-                <li key={i}>{a}</li>
-              ))}
-            </ul>
-          </div>
-        </>
-      )}
-      {note && (
-        <>
-          <H level={items.length > 0 ? 3 : 2} kind="notes">{d.f.format(d.f.t.lastNoteTitle, { date: d.f.fullDate(note.date) })}</H>
-          <div className="r-quote">
-            <p style={{ whiteSpace: 'pre-line' }}>{note.text}</p>
-          </div>
-        </>
-      )}
+      <H level={2} kind="agenda">{d.f.t.agenda}</H>
+      <div className="r-quote">
+        <ul>
+          {agendaItems(d).map((a, i) => (
+            <li key={i}>{priority && a.startsWith(priority) ? <b>{a}</b> : a}</li>
+          ))}
+        </ul>
+      </div>
+    </>
+  )
+}
+
+/** What the patient noted after the last appointment. */
+function LastNote({ d }: { d: ReportData }) {
+  const note = d.options.lastNote
+  if (!note) return null
+  return (
+    <>
+      <H level={2} kind="notes">{d.f.format(d.f.t.lastNoteTitle, { date: d.f.fullDate(note.date) })}</H>
+      <div className="r-quote">
+        <p style={{ whiteSpace: 'pre-line' }}>{note.text}</p>
+      </div>
     </>
   )
 }
