@@ -129,7 +129,7 @@ export function TodayPage({
         onOpenSettings={onOpenSettings}
         headerAction={news && <NewsButton unread={news.unread} onClick={news.onOpen} />}
         dayPage={dayPage}
-        afterPain={<RemindersCard />}
+        afterPain={<RemindersCard onOpenConsultations={() => goToTab('consultation')} />}
         yearCard={<YearTodayCard />}
         afterHeader={
           <>

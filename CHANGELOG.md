@@ -6,6 +6,11 @@ Chaque version est aussi une [release GitHub](https://github.com/maxauvy/OUCH/re
 
 ## [Non publié]
 
+### Modifié
+- **Consultations : ce que tu as noté pour le médecin se lit directement sur la carte du rendez-vous.** Elle disait seulement « 3 questions notées » (et « Aucune question » quand seule la priorité était écrite) : il fallait ouvrir la fiche et descendre sous la date et le nom du soignant. Ta priorité, puis tes questions, y sont maintenant écrites en entier, avec « Modifier ». Le jour du rendez-vous, chaque question se coche sur place une fois abordée, et « Noter ce que le médecin a dit » est juste dessous.
+- **Aujourd'hui, le jour du rendez-vous : « Mes notes ».** La ligne de « À ne pas oublier » demandait dès le matin de noter ce qui avait été dit. Elle dit maintenant « Ton rendez-vous est aujourd'hui » et mène à tes questions ; elle propose de noter ce qui a été dit à partir du lendemain.
+- **Rapport : ce que tu veux aborder passe en premier.** Dans la préparation, c'est la première carte, avec un champ assez haut pour tout lire. Dans le PDF, « Ce que le patient souhaite aborder » vient en page 1, juste après « En bref », pour le médecin traitant comme pour le centre douleur : il était en bas de page et pouvait glisser en page 2, ou se trouvait dans les dernières parties. Ta priorité est en tête, en gras. La note du dernier rendez-vous garde sa place, à part.
+
 ## [0.28.1] - 2026-12-19
 
 ### Corrigé

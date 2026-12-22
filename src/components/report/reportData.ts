@@ -39,6 +39,8 @@ interface ReportOptions {
   /** The statuses and the name typed for "autre", as declared */
   illnessDetails?: IllnessDetails
   agenda: string[]
+  /** How the line of the patient's priority starts (« Priorité : », in the app's language): that line is set in bold */
+  agendaPriority?: string
   /** Two periods the patient chose to compare; without them, the one before the reported period and the reported one */
   compareSpans?: { a: Span; b: Span }
   /** What the patient noted after the last appointment, and its day: shown when the period starts at that appointment */

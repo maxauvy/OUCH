@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
-  addQuestion, agendaLines, simpleAppointmentDays, simpleDoctorDot, SIMPLE_DOT_DAYS, cleanKept, keepLine, MAX_KEPT, unkeepLine, consultationCard, finishConsultation, kindOf, lastOf, MAX_PAST_BY_KIND, capPast, withPastDecisions, withoutPast, MAX_QUESTIONS, newConsultation, pastConsultations, previousOf, removeQuestion, reportStart, sinceFacts, sinceLast, withGoal, withPast,
+  addQuestion, agendaLines, simpleAppointmentDays, simpleDoctorDot, SIMPLE_DOT_DAYS, cleanKept, keepLine, MAX_KEPT, unkeepLine, consultationCard, finishConsultation, kindOf, lastOf, MAX_PAST_BY_KIND, capPast, withPastDecisions, withoutPast, MAX_QUESTIONS, newConsultation, pastConsultations, previousOf, removeQuestion, reportStart, sinceFacts, sinceLast, withGoal, withPast, toggleAsked, hasNotes,
 } from '../src/lib/consultation.ts'
 import { sanitizeSettings } from '../src/lib/backupSanitize.ts'
 import { DEFAULT_SETTINGS } from '../src/db/types.ts'
@@ -20,8 +20,9 @@ test('the card comes 14 days before, and not earlier', () => {
   assert.equal(consultationCard(withC('2026-11-17'), '2026-11-16'), 'soon')
 })
 
-test('from the day itself the card asks for a note, for 14 days, then stops', () => {
-  assert.equal(consultationCard(withC('2026-11-17'), '2026-11-17'), 'after')
+test('the day itself has its own card; from the next day it asks for a note, for 14 days, then stops', () => {
+  assert.equal(consultationCard(withC('2026-11-17'), '2026-11-17'), 'today')
+  assert.equal(consultationCard(withC('2026-11-17'), '2026-11-18'), 'after')
   assert.equal(consultationCard(withC('2026-11-17'), '2026-12-01'), 'after')
   assert.equal(consultationCard(withC('2026-11-17'), '2026-12-02'), null)
 })
@@ -29,7 +30,10 @@ test('from the day itself the card asks for a note, for 14 days, then stops', ()
 test('closing a card hides that stage only, for that appointment only', () => {
   const closed = withC('2026-11-17', { consultationCardClosed: { date: '2026-11-17', kind: 'soon' } })
   assert.equal(consultationCard(closed, '2026-11-10'), null)
-  assert.equal(consultationCard(closed, '2026-11-17'), 'after')
+  assert.equal(consultationCard(closed, '2026-11-17'), 'today')
+  const closedToday = withC('2026-11-17', { consultationCardClosed: { date: '2026-11-17', kind: 'today' } })
+  assert.equal(consultationCard(closedToday, '2026-11-17'), null)
+  assert.equal(consultationCard(closedToday, '2026-11-18'), 'after')
   const other = withC('2026-12-20', { consultationCardClosed: { date: '2026-11-17', kind: 'soon' } })
   assert.equal(consultationCard(other, '2026-12-10'), 'soon')
 })
@@ -43,6 +47,25 @@ test('questions are trimmed, deduplicated, capped, and can be removed', () => {
   for (let i = 0; i < MAX_QUESTIONS + 5; i++) c = addQuestion(c, `Question ${i}`)
   assert.equal(c.questions.length, MAX_QUESTIONS)
   assert.deepEqual(removeQuestion({ date: 'x', questions: ['a', 'b', 'c'] }, 1).questions, ['a', 'c'])
+})
+
+test('a question is ticked and unticked; removed, its tick goes with it; a backup keeps the ticks of its questions only', () => {
+  const c = { date: '2026-11-17', questions: ['A ?', 'B ?'] }
+  const ticked = toggleAsked(toggleAsked(c, 'B ?'), 'A ?')
+  assert.deepEqual(ticked.asked, ['A ?', 'B ?'])
+  assert.deepEqual(toggleAsked(ticked, 'A ?').asked, ['B ?'])
+  assert.equal('asked' in toggleAsked(toggleAsked(c, 'A ?'), 'A ?'), false)
+  assert.deepEqual(removeQuestion(ticked, 0).asked, ['B ?'])
+  assert.equal('asked' in toggleAsked(c, 'Autre ?'), false)
+  const s = sanitizeSettings({ consultation: { ...c, asked: ['B ?', 'Autre ?', 3] }, consultationCardClosed: { date: '2026-11-17', kind: 'today' } })
+  assert.deepEqual(s?.consultation?.asked, ['B ?'])
+  assert.equal(s?.consultationCardClosed?.kind, 'today')
+})
+
+test('something is written once there is a question or a priority', () => {
+  assert.equal(hasNotes({ questions: [] }), false)
+  assert.equal(hasNotes({ questions: [], goal: 'Dormir' }), true)
+  assert.equal(hasNotes({ questions: ['A ?'] }), true)
 })
 
 test('the goal is one clean line, and a blank one removes it', () => {
@@ -89,9 +112,9 @@ test('keeping an appointment: once for a day and kind, the new one winning, the 
   assert.equal(withPast(many, { date: '2026-10-01', kind: 'gp' }).pastConsultations!.length, MAX_PAST_BY_KIND.gp)
 })
 
-test('the report agenda holds the questions, then the goal', () => {
+test('the report agenda holds the goal, then the questions', () => {
   const c = withGoal({ date: '2026-11-17', questions: ['A ?', 'B ?'] }, 'Marcher')
-  assert.deepEqual(agendaLines(c, 'Objectif :'), ['A ?', 'B ?', 'Objectif : Marcher'])
+  assert.deepEqual(agendaLines(c, 'Objectif :'), ['Objectif : Marcher', 'A ?', 'B ?'])
   assert.deepEqual(agendaLines(undefined, 'Objectif :'), [])
 })
 

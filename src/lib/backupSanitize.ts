@@ -75,7 +75,7 @@ import { cleanPsySections } from './psySession.ts'
 import { cleanKept } from './consultation.ts'
 import { FLARE_NOTE_MAX } from './sharedFlare.ts'
 import { cleanFactors, cleanNote, MAX_MARKED } from './markedFlares.ts'
-import { capPast, cleanDoctor, cleanLine, MAX_GOAL_LENGTH, MAX_NOTES_LENGTH, MAX_QUESTIONS, MAX_QUESTION_LENGTH } from './consultation.ts'
+import { capPast, cleanDoctor, cleanLine, withAsked, MAX_GOAL_LENGTH, MAX_NOTES_LENGTH, MAX_QUESTIONS, MAX_QUESTION_LENGTH } from './consultation.ts'
 
 /** Far above any real journal (a hundred years is ~36 500 days). */
 const MAX_ENTRIES = 40_000
@@ -406,7 +406,7 @@ function consultation(v: unknown): Consultation | undefined {
   const goal = typeof v.goal === 'string' ? cleanLine(v.goal, MAX_GOAL_LENGTH) : ''
   const kind = oneOf(v.kind, CONSULTATION_KINDS)
   const doctor = typeof v.doctor === 'string' ? cleanDoctor(v.doctor) : undefined
-  return { date: v.date, ...(kind ? { kind } : {}), ...(doctor ? { doctor } : {}), questions, ...(goal ? { goal } : {}) }
+  return withAsked({ date: v.date, ...(kind ? { kind } : {}), ...(doctor ? { doctor } : {}), questions, ...(goal ? { goal } : {}) }, strings(v.asked, MAX_QUESTION_LENGTH) ?? [])
 }
 
 /** The appointments that took place: a real day, a known kind (the family doctor's when unsaid), a clean name and note, newest first. */
@@ -490,7 +490,7 @@ function leadsSeen(v: unknown): Settings['leadsSeen'] {
 
 function consultationCardClosed(v: unknown): Settings['consultationCardClosed'] {
   if (!isRecord(v) || !isISODate(v.date)) return undefined
-  const kind = oneOf(v.kind, ['soon', 'after'] as const)
+  const kind = oneOf(v.kind, ['soon', 'today', 'after'] as const)
   return kind ? { date: v.date, kind } : undefined
 }
 

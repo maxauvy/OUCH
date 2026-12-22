@@ -428,6 +428,8 @@ export interface Consultation {
   /** The name of the professional, as the person writes it. */
   doctor?: string
   questions: string[]
+  /** The questions ticked as brought up during the appointment, in their own words. They only help to follow the list: they go with it once the appointment is noted. */
+  asked?: string[]
   /** What the person most wants to say, in a sentence. */
   goal?: string
 }
@@ -605,7 +607,7 @@ export interface Settings {
   /** The date of birth the person typed for the report, kept on the device so it need not be typed again. Restored from a backup. */
   birthDate?: string
   /** The card on the day's page was closed for this appointment (and this stage of it). Per device. */
-  consultationCardClosed?: { date: string; kind: 'soon' | 'after' }
+  consultationCardClosed?: { date: string; kind: 'soon' | 'today' | 'after' }
   /** What the person adds to the sheet for a health professional: allergies, people to reach, a word. Restored from a backup. */
   careSheet?: CareSheetInfo
   /** A line in the day's list when tomorrow's pressure falls and the diary shows such days were harder than chance gives (see `forecast.ts`). Off until the person says yes; a preference, restored from a backup. */

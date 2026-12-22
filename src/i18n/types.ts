@@ -1865,7 +1865,11 @@ export interface Translations {
     prepareReport: string
     addAppointment: string
     questionsRow: string
-    questionsCount: string
+    /** Over the priority, on the appointment's card */
+    priorityLabel: string
+    /** Beside « My questions », from the day itself: a tap ticks one */
+    tickHint: string
+    editNotes: string
     questionsNone: string
     afterRow: string
     afterRowHint: string
@@ -2659,6 +2663,8 @@ export interface Translations {
   reminders: {
     title: string
     aptSoonTitle: string
+    aptTodayTitle: string
+    aptTodayAction: string
     aptAfterTitle: string
     aptInDays: string
     aptAfterSub: string

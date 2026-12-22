@@ -3,13 +3,14 @@ import { lazyPage } from '../lib/lazyPage'
 import { format as formatDate } from 'date-fns'
 import { IconCalendarCheck, IconCalendarHeart, IconFileText, IconMessageQuestion, IconNotes, IconPill, IconFolder, IconUsers } from '@tabler/icons-react'
 import { useSettings } from '../hooks/useSettings'
-import { consultationCard, daysUntil, kindOf, pastConsultations } from '../lib/consultation'
+import { consultationCard, daysUntil, hasNotes, kindOf, pastConsultations } from '../lib/consultation'
 import { prescriptionEnd } from '../lib/prescription'
 import { todayISO } from '../lib/dates'
 import { format, useLanguage, useLocale, useTranslation } from '../i18n'
 import { Card } from '../components/ui/Card'
 import { LinkRow } from '../components/ui/LinkRow'
 import { Footer } from '../components/layout/Footer'
+import { AppointmentNotes } from '../components/consultation/AppointmentNotes'
 import { ConsultationSheet } from '../components/consultation/ConsultationSheet'
 import { PastConsultationSheet } from '../components/consultation/PastConsultationSheet'
 import { GroupCaption } from '../components/ui/Card'
@@ -182,7 +183,10 @@ export function ConsultationPage({
   const day = (iso: string) => formatDate(new Date(iso + 'T00:00:00'), 'd MMMM', { locale: dateFnsLocale })
   const n = c ? daysUntil(c, today) : 0
   const when = !c ? '' : n > 0 ? format(t.inDays, { n }, language) : n === 0 ? t.todayLabel : t.passedLabel
-  const afterKind = consultationCard(settings, today) === 'after'
+  // The note on what was said: from the day itself (whatever was closed on the day's page), then as long as its card asks for it.
+  const afterKind = (!!c && n === 0) || consultationCard(settings, today) === 'after'
+  // What was written for the appointment is read on its card; from the day itself, the questions can be ticked there.
+  const notes = c && hasNotes(c) ? <AppointmentNotes consultation={c} ticking={n <= 0} onEdit={() => setSheet('appointment')} /> : null
   const past = pastConsultations(settings)
   const who = c ? [kindLabel(kindOf(c), t), c.doctor].filter(Boolean).join(' · ') : ''
 
@@ -274,29 +278,28 @@ export function ConsultationPage({
                 </p>
               </div>
             </div>
+            {notes}
             <div className="flex flex-col gap-2">
               <button
                 ref={reportButton}
                 data-tour="report"
                 type="button"
                 onClick={() => (kineNext ? setPhysioPage(true) : psyNext ? setPsyPage(true) : setReporting(true))}
-                className="btn-primary"
+                // The day of the appointment, the questions come first: the report steps back.
+                className={notes && n <= 0 ? 'btn-secondary' : 'btn-primary'}
               >
                 <IconFileText size={18} aria-hidden />
                 {kineNext ? i18n.physio.screenButton : psyNext ? i18n.psySession.title : t.prepareReport}
               </button>
-              <button type="button" onClick={() => setSheet('appointment')} className="btn-secondary">
-                {c ? <IconMessageQuestion size={18} aria-hidden /> : <IconCalendarHeart size={18} aria-hidden />}
-                <span>
-                  {c ? t.questionsRow : t.addAppointment}
-                  {c && (
-                    <span className="font-normal">
-                      {' · '}
-                      {c.questions.length ? format(t.questionsCount, { n: c.questions.length }, language) : t.questionsNone}
-                    </span>
-                  )}
-                </span>
-              </button>
+              {!notes && (
+                <button type="button" onClick={() => setSheet('appointment')} className="btn-secondary">
+                  {c ? <IconMessageQuestion size={18} aria-hidden /> : <IconCalendarHeart size={18} aria-hidden />}
+                  <span>
+                    {c ? t.questionsRow : t.addAppointment}
+                    {c && <span className="font-normal">{` · ${t.questionsNone}`}</span>}
+                  </span>
+                </button>
+              )}
             </div>
             {hasAppointmentRows && <div className="flex flex-col border-t -mb-2" style={{ borderColor: 'var(--color-hairline)' }}>{appointmentRows}</div>}
           </section>
@@ -338,19 +341,21 @@ export function ConsultationPage({
         </button>
       </section>
 
-      {physio && <PhysioSeriesCard settings={settings} today={today} onOpen={() => setPhysioPage(true)} showButton={false} />}
-
       <Card>
         <div className="flex flex-col">
-          <LinkRow
-            icon={c ? IconMessageQuestion : IconCalendarHeart}
-            title={c ? t.questionsRow : t.addAppointment}
-            hint={c ? (c.questions.length ? format(t.questionsCount, { n: c.questions.length }, language) : t.questionsNone) : undefined}
-            onClick={() => setSheet('appointment')}
-          />
+          {notes ?? (
+            <LinkRow
+              icon={c ? IconMessageQuestion : IconCalendarHeart}
+              title={c ? t.questionsRow : t.addAppointment}
+              hint={c ? t.questionsNone : undefined}
+              onClick={() => setSheet('appointment')}
+            />
+          )}
           {appointmentRows}
         </div>
       </Card>
+
+      {physio && <PhysioSeriesCard settings={settings} today={today} onOpen={() => setPhysioPage(true)} showButton={false} />}
 
       {treatmentsCard}
 
