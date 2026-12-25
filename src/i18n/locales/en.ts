@@ -2865,7 +2865,7 @@ const en: Translations = {
     docs: {
       guide: { title: 'Reading an OUCH report', meta: '1 page · read this first' },
       leaflet: { title: 'Leaflet for professionals', meta: '2 pages' },
-      note: { title: 'Methodology note', meta: '23 pages · formulas, thresholds, sources' },
+      note: { title: 'Methodology note', meta: '20 pages · formulas, thresholds, sources' },
     },
     otherLanguage: 'Also in French:',
     recommendTitle: 'Recommending it to your patients',
