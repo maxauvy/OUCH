@@ -110,6 +110,10 @@ export interface Translations {
     byDoctorHint: string
     /** "Step {{n}} of {{total}}" */
     progress: string
+    /** Names the list of the steps, on a computer. */
+    stepsLabel: string
+    /** The steps in a word or two, in that list. */
+    stepNames: Record<'welcome' | 'illness' | 'pace' | 'profile' | 'tracking' | 'medications' | 'done', string>
     skipAll: string
     begin: string
     next: string

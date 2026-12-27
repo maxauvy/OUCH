@@ -626,7 +626,7 @@ export function SettingsPage({ openBackup = false, onReplayTour }: { openBackup?
       {reviewing && (
         <ModalSheet title={t.settings.indicators.reviewTitle} closeLabel={t.settings.indicators.reviewClose} onClose={() => setReviewing(false)}>
           {/* The setup's own choice, with nothing pre-selected: what is followed stays as it is. */}
-          <TrackingStep heading={null} intro={null} hint={null} applied={null} firstPass={false} />
+          <TrackingStep applied={null} firstPass={false} />
         </ModalSheet>
       )}
 

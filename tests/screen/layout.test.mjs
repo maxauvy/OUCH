@@ -4,6 +4,8 @@
 //   - a word is cut over two lines (« raconté / e », « 1 / 0 »): a box too narrow for its words, which the text squeezes into.
 // Then on a computer (1440 px and 1100 px wide): the four tabs on two columns, under the same two rules, and the menu on the left (from
 // 1200 px) beside the page, not over it.
+// Last, the first launch, on a phone and on a computer: every step, under the same two rules, « Suivant » always in sight, and on a
+// computer the title beside the answers, with the list of the steps.
 // A screenshot of each screen is kept in test-results/screens/ for a look by eye; the CI keeps them with the run.
 //
 //   npm run build && npm run test:screen
@@ -144,4 +146,58 @@ for (const width of [1440, 1100]) {
     await context.close()
     assert.deepEqual(found, [], `Layout problems (screenshots in test-results/screens/):\n${found.join('\n')}`)
   })
+}
+
+for (const lang of ['fr', 'en']) {
+  for (const [width, height] of [[375, 812], [1000, 700], [1366, 680], [1366, 600]]) {
+    const wide = width >= 1000
+    const listed = wide && height >= 656
+    test(`${lang}: the first launch on a ${width} × ${height} screen`, async () => {
+      const w = {
+        fr: { begin: 'Commencer', start: /^Je commence/, illness: 'Fibromyalgie', next: 'Suivant', last: 'Noter ma première journée', back: 'Ton rythme' },
+        en: { begin: 'Get started', start: /^I’m new/, illness: 'Fibromyalgia', next: 'Next', last: 'Log my first day', back: 'Your pace' },
+      }[lang]
+      const context = await browser.newContext({ viewport: { width, height }, locale: lang === 'fr' ? 'fr-FR' : 'en-US', reducedMotion: 'reduce', serviceWorkers: 'block' })
+      const page = await context.newPage()
+      await page.goto(BASE)
+      if (lang === 'en') await page.getByRole('radio', { name: 'English' }).click() // The setup opens in French.
+      const found = []
+      const button = (name) => page.getByRole('button', { name, exact: typeof name === 'string' })
+      const check = async (name, main) => {
+        if (main) await button(main).waitFor()
+        await page.waitForTimeout(300)
+        await page.screenshot({ path: join(out, `${lang}-setup-${name}-${width}x${height}.png`) })
+        for (const p of await page.evaluate(layoutProblems)) found.push(`${name}: ${p}`)
+        const at = await page.evaluate(() => {
+          const box = (s) => document.querySelector(s)?.getBoundingClientRect()
+          const dialog = document.querySelector('[role=dialog]')
+          return { head: box('.setup-head')?.right, cards: box('.setup-cards')?.left, steps: box('.setup-steps')?.height ?? 0, sideways: dialog.scrollWidth > dialog.clientWidth + 1 }
+        })
+        if (at.sideways) found.push(`${name}: slides sideways`)
+        if (wide && at.cards < at.head) found.push(`${name}: the answers are not beside the title`)
+        if (at.steps > 0 !== (listed && !['welcome', 'doors'].includes(name))) found.push(`${name}: list of the steps ${at.steps} px high`)
+        if (main) {
+          const b = await button(main).boundingBox()
+          if (b.y < 0 || b.y + b.height > height) found.push(`${name}: « ${main} » is out of sight`)
+        }
+      }
+      await check('welcome', w.begin)
+      await button(w.begin).click()
+      await check('doors')
+      await button(w.start).click()
+      await button(w.illness).click()
+      for (const step of ['illness', 'pace', 'profile', 'tracking', 'medications']) {
+        await check(step, w.next)
+        await button(w.next).click()
+      }
+      await check('done', w.last)
+      if (listed) {
+        await button(w.back).click()
+        await page.locator('.setup-steps [aria-current=step]', { hasText: w.back }).waitFor()
+        assert.equal(await page.evaluate(() => document.activeElement?.tagName), 'H1')
+      }
+      await context.close()
+      assert.deepEqual(found, [], `Layout problems (screenshots in test-results/screens/):\n${found.join('\n')}`)
+    })
+  }
 }

@@ -89,6 +89,8 @@ const en: Translations = {
     byDoctorDate: 'Your next appointment, if you know it',
     byDoctorHint: 'Two weeks before, a card will remind you to prepare your report. Nothing is sent to your doctor: you show it to them yourself.',
     progress: 'Step {{n}} of {{total}}',
+    stepsLabel: 'The steps',
+    stepNames: { welcome: 'Welcome', illness: 'What you track', pace: 'Your pace', profile: 'You', tracking: 'Your questions', medications: 'Your treatments', done: 'All set' },
     skipAll: 'Skip',
     begin: 'Set up my tracking',
     next: 'Next',

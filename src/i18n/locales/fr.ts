@@ -91,6 +91,8 @@ const fr: Translations = {
     byDoctorDate: 'Ton prochain rendez-vous, si tu le connais',
     byDoctorHint: 'Quinze jours avant, une carte te rappellera de préparer ton rapport. Rien n’est envoyé à ton médecin : c’est toi qui le lui montres.',
     progress: 'Étape {{n}} sur {{total}}',
+    stepsLabel: 'Les étapes',
+    stepNames: { welcome: 'Bienvenue', illness: 'Ce que tu suis', pace: 'Ton rythme', profile: 'Toi', tracking: 'Tes questions', medications: 'Tes traitements', done: 'C’est prêt' },
     skipAll: 'Passer',
     begin: 'Préparer mon suivi',
     next: 'Suivant',
