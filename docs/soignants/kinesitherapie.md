@@ -90,7 +90,7 @@ Le « Suivi kiné » est un réglage facultatif, ouvert à tous depuis la 0.24.0
 - **Pour le kiné.** Un écran et une fiche A4 : douleur depuis la dernière séance, autour des séances (veille, séance, +1 j, +2 j), exercices faits sur prévus et raisons, objectif ; une page « Comment lire » peut la précéder.
 - **Rapports.** Médecin traitant : séances, bilan gardé, objectif, exercices en un chiffre, question. Centre douleur : le détail, dont la douleur avec et sans exercices (avec sa limite) et la douleur moyenne autour des séances (à partir de 3 séances). Le programme à la maison, s'il est gardé : une ligne pour le médecin traitant, la lecture semaine par semaine pour un centre douleur.
 
-Rien n'est proposé ni dosé ; aucun seuil ne qualifie une « réaction » à une séance. Le détail des calculs est dans la [note méthodologique](../note-methodologique/README.md) (annexes « Ajouts de la version 0.24 » et « Ajouts de la version 0.25 »).
+Rien n'est proposé ni dosé ; aucun seuil ne qualifie une « réaction » à une séance. Le détail des calculs est dans la [note méthodologique](../note-methodologique/README.md) (§ 9, « Suivi kiné »).
 
 ## Références
 

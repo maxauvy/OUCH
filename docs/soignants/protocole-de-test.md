@@ -122,7 +122,7 @@ Les retours sont lus par le mainteneur et par au moins un soignant avant toute d
 
 ## Annexe B : questionnaire de fin et entretien
 
-Les huit questions de la [note méthodologique](../note-methodologique/) (les questions 9 à 11 sont plus bas) :
+Les dix questions de la [note méthodologique](../note-methodologique/) (§ 14), dans le même ordre, parfois précisées pour l'entretien :
 
 1. La définition des poussées a-t-elle un sens pour vous ? Quel critère préféreriez-vous ?
 2. Les catégories ≤ 3, 4–6, ≥ 7 vous servent-elles, ou lisez-vous l'évolution de la personne par rapport à elle-même ?
@@ -132,12 +132,14 @@ Les huit questions de la [note méthodologique](../note-methodologique/) (les qu
 6. Quelles données vous manquent pour décider, qu'un carnet pourrait apporter ?
 7. La comparaison avant et après un changement de traitement est-elle un format utile ? Quelle durée choisiriez-vous ?
 8. La rubrique « Ce que le patient a remarqué » du rapport (les pistes que le patient a choisi de garder) : la lisez-vous comme une observation du patient, ou comme un résultat ? Aide-t-elle la consultation, ou risque-t-elle d'orienter vers une cause que rien n'établit ? Faut-il la retirer de la version « Médecin traitant » ?
+9. Le découpage en 25 zones convient-il ? Faudrait-il une intensité par zone ?
+10. Les libellés et les tranches des indicateurs sont-ils justes ? Que faudrait-il changer pour les plus sensibles : selle, urines, fièvre ?
 
-Trois questions de plus, propres aux éléments ajoutés depuis la note (le tableau par jour de la semaine, le statut des maladies, les essais d'une semaine) :
+Trois questions de plus, propres au protocole (le tableau par jour de la semaine, le statut des maladies, les essais tirés au sort) :
 
-9. Le tableau « Douleur selon le jour de la semaine » et sa bande de hasard : le lisez-vous comme une description, ou risque-t-il de faire croire à un effet ? Faut-il le retirer de la version « Médecin traitant » ?
-10. Le statut des maladies déclarées (« diagnostiquée en 2019 », « suspectée ») aide-t-il à lire le rapport, et est-il assez clair qu'il est déclaré par le patient et non vérifié ?
-11. Les essais tirés au sort (10 jours, 5 avec et 5 sans une action choisie par le patient, dans un ordre tiré au sort) vous semblent-ils utiles, ou trop courts pour être montrés ? Quelle durée ou quelles précautions de lecture ?
+11. Le tableau « Douleur selon le jour de la semaine » et sa bande de hasard : le lisez-vous comme une description, ou risque-t-il de faire croire à un effet ? Faut-il le retirer de la version « Médecin traitant » ?
+12. Le statut des maladies déclarées (« diagnostiquée en 2019 », « suspectée ») aide-t-il à lire le rapport, et est-il assez clair qu'il est déclaré par le patient et non vérifié ?
+13. Les essais tirés au sort (10 jours, 5 avec et 5 sans une action choisie par le patient, dans un ordre tiré au sort) vous semblent-ils utiles, ou trop courts pour être montrés ? Quelle durée ou quelles précautions de lecture ?
 
 Puis, ouvertes : ce qui vous a surpris ; ce que vous craignez que l'on fasse dire au rapport ; ce qui vous ferait le recommander, ou non ; si vous continueriez à l'utiliser. Facultatif : une échelle d'utilisabilité de 10 items (type SUS) appliquée au rapport.
 
