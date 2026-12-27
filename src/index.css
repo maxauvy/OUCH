@@ -490,6 +490,169 @@ textarea {
   }
 }
 
+/* The first launch (SetupWizard). On a phone, one column in the order of the DOM: the wrappers do not exist for the layout. On a
+   computer: the title and the buttons on the left, which stay in place, and what there is to answer on the right. */
+.setup-cols,
+.setup-head,
+.setup-cards,
+.setup-foot,
+.setup-pair,
+.setup-pair > div {
+  display: contents;
+}
+.setup-steps {
+  display: none;
+}
+.setup-buttons {
+  background: var(--look-bottom, var(--color-paper));
+}
+
+@media (min-width: 62.5em) {
+  /* Taking one's journal back: one column to fill in, a little wider. */
+  .setup-column {
+    max-width: 560px;
+  }
+  .setup-column.setup-wide {
+    max-width: 1040px;
+  }
+  .setup-cols {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: clamp(32px, 4vw, 48px);
+    align-items: start;
+    padding: clamp(4px, 6vh - 32px, 56px) 0 24px;
+  }
+  .setup-head,
+  .setup-cards,
+  .setup-foot {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+  }
+  .setup-cards {
+    grid-area: 1 / 2;
+  }
+  .setup-head,
+  .setup-foot {
+    grid-area: 1 / 1;
+    position: sticky;
+    top: 20px;
+  }
+  .setup-head {
+    padding-top: 12px;
+  }
+  .setup-head h1 {
+    font-size: 1.875rem;
+    line-height: 1.15;
+  }
+  .setup-foot {
+    --below: calc(var(--setup-head-height, 0px) + 16px);
+    margin-top: var(--below);
+    top: calc(20px + var(--below));
+  }
+  .setup-logo {
+    align-self: flex-start;
+  }
+  .setup-title {
+    text-align: left;
+  }
+  .setup-buttons {
+    position: static;
+    margin: 0;
+    padding: 4px 0 0;
+    background: none;
+  }
+  .setup-foot > .setup-buttons {
+    max-width: 360px;
+  }
+}
+
+/* The steps by name, where the window is tall enough for them under the buttons; the count and the bar go then. */
+@media (min-width: 62.5em) and (min-height: 41em) {
+  .setup-listed .setup-count,
+  .setup-listed .setup-bar {
+    display: none;
+  }
+  .setup-steps {
+    display: block;
+    margin-top: 4px;
+    font-size: 0.875rem;
+    color: var(--color-ink-muted);
+  }
+  .setup-steps li {
+    position: relative;
+  }
+  .setup-steps li > * {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 32px;
+    padding-right: 8px;
+    font-weight: 500;
+    text-align: left;
+  }
+  .setup-steps button:hover {
+    color: var(--color-ink);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .setup-steps [data-state='current'] > * {
+    font-weight: 700;
+    color: var(--color-ink);
+  }
+  .setup-dot {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 99px;
+    box-shadow: inset 0 0 0 1.5px var(--color-control-off);
+  }
+  [data-state='past'] .setup-dot {
+    background: var(--color-brand);
+    color: var(--color-on-brand);
+    box-shadow: none;
+  }
+  [data-state='current'] .setup-dot {
+    box-shadow: inset 0 0 0 5px var(--color-brand);
+  }
+  /* The thread from one step to the next. */
+  .setup-steps li:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: 8px;
+    top: calc(50% + 11px);
+    width: 2px;
+    height: calc(100% - 22px);
+    border-radius: 2px;
+    background: var(--color-control-off);
+    opacity: 0.5;
+  }
+  .setup-steps li[data-state='past']::after {
+    background: var(--color-brand);
+    opacity: 1;
+  }
+}
+
+/* Cards two by two: the last step, and the page for healthcare professionals. */
+@media (min-width: 75em) {
+  .setup-pair {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+  }
+  .setup-pair > div {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+  }
+}
+
 @media (min-width: 75em) {
   #root:has(.side-nav) {
     --rail-left: max(16px, calc(50% - 650px));

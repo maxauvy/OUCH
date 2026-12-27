@@ -1,10 +1,11 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { IconCheck, IconChevronLeft, IconDeviceFloppy, IconFileText, IconMicroscope, type Icon } from '@tabler/icons-react'
 import { db, updateSettings } from '../../db'
 import type { ParentGender } from '../../db/types'
 import { countFollowed, GENTLE_MEASURES, planForIllnesses, planSettingsPatch, type IndicatorKey } from '../../lib/indicatorCatalog'
 import { useEarlyAccess } from '../../lib/earlyAccess'
 import { TrackingStep } from './TrackingStep'
+import { StepList } from './StepList'
 import { ClinicianPage } from './ClinicianPage'
 import { useSettings } from '../../hooks/useSettings'
 import { useMedications } from '../../hooks/useMedications'
@@ -33,7 +34,7 @@ import { useInstallKind } from '../../hooks/useInstall'
 // relies on: a name to prefill, the factors it describes, the medication
 // registry, and regular logging.
 
-type Step = 'welcome' | 'illness' | 'pace' | 'profile' | 'tracking' | 'medications' | 'done'
+export type Step = 'welcome' | 'illness' | 'pace' | 'profile' | 'tracking' | 'medications' | 'done'
 /** Taking one's journal back from a backup, outside the numbered steps: the import, then « Te revoilà ». */
 type RestoreScreen = 'restore' | 'restored'
 
@@ -94,8 +95,22 @@ export function SetupWizard({
     headingRef.current?.focus()
   }, [step, choosing])
 
-  const go = (delta: number) => {
-    const next = steps[Math.min(steps.length - 1, Math.max(0, index + delta))]!
+  // On a computer the title and the buttons are two boxes of the left column, with the cards between them in the page's order: the
+  // buttons hold in place under the title once its height is known.
+  const colsRef = useRef<HTMLDivElement>(null)
+  const headRef = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const head = headRef.current
+    if (!head) return
+    const measure = () => colsRef.current?.style.setProperty('--setup-head-height', `${head.offsetHeight}px`)
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(head)
+    return () => observer.disconnect()
+  }, [clinician, simple, restoring])
+
+  const go = (delta: number) => goTo(steps[Math.min(steps.length - 1, Math.max(0, index + delta))]!)
+  const goTo = (next: Step) => {
     // The pace shown is kept when leaving its step, so the questions' step can follow it.
     if (step === 'pace' && !settings.toolsPace) void updateSettings({ toolsPace: setupPace(settings, firstPass) })
     if (next === 'tracking' && firstPass && appliedKeys === null) {
@@ -128,6 +143,21 @@ export function SetupWizard({
     </h1>
   )
 
+  // The steps by name, on a computer, once the setup has begun; the count and the bar above stand in for it everywhere else.
+  const listed = step !== 'welcome' && !restoring
+
+  // The title and the sentence of each screen, and the note under its cards. The welcome and the restore write their own.
+  const texts: Record<Step, { title: string; intro: string; hint?: string }> = {
+    welcome: { title: t.restore.doorsTitle, intro: t.restore.doorsIntro },
+    illness: { title: t.setup.illnessTitle, intro: t.setup.illnessIntro, hint: t.setup.illnessOther },
+    pace: { title: t.tools.setupTitle, intro: t.tools.setupIntro },
+    profile: { title: t.setup.profileTitle, intro: t.setup.profileIntro },
+    tracking: { title: t.setup.trackingTitle, intro: t.setup.trackingIntro, hint: t.setup.changeLater },
+    medications: { title: t.setup.medicationsTitle, intro: t.setup.medicationsIntro, hint: t.setup.medicationsLater },
+    done: { title: t.setup.doneTitle, intro: t.setup.doneIntro },
+  }
+  const text = step === 'restore' || step === 'restored' ? { title: '', intro: '', hint: undefined } : texts[step]
+
   if (simple) {
     return (
       <div role="dialog" aria-modal="true" aria-label={t.simple.door} className="fixed inset-0 z-50 overflow-y-auto flex" style={{ background: 'var(--look-bg, var(--color-paper))' }}>
@@ -157,7 +187,7 @@ export function SetupWizard({
       style={{ background: 'var(--look-bg, var(--color-paper))', scrollPaddingBottom: 96 }}
     >
       <div className="min-h-full flex justify-center px-5 pt-5">
-        <div className="w-full max-w-sm flex flex-col gap-4">
+        <div className={`setup-column ${restoring ? '' : 'setup-wide'} ${listed ? 'setup-listed' : ''} w-full max-w-sm flex flex-col gap-4`}>
           <div className="flex flex-wrap items-center justify-between gap-3 min-h-11">
             {doors ? (
               <button
@@ -172,7 +202,7 @@ export function SetupWizard({
             ) : step === 'welcome' || restoring ? (
               <LanguagePicker />
             ) : (
-              <p className="text-caption font-medium" style={{ color: 'var(--color-ink-muted)' }} aria-hidden>
+              <p className="setup-count text-caption font-medium" style={{ color: 'var(--color-ink-muted)' }} aria-hidden>
                 {progress}
               </p>
             )}
@@ -180,24 +210,44 @@ export function SetupWizard({
               <button
                 type="button"
                 onClick={onDone}
-                className="min-h-11 px-2 text-caption font-semibold underline underline-offset-2"
+                className="ml-auto min-h-11 px-2 text-caption font-semibold underline underline-offset-2"
                 style={{ color: 'var(--color-brand)' }}
               >
                 {t.setup.skipAll}
               </button>
             )}
           </div>
-          {!restoring && <div className="h-1 rounded-full overflow-hidden" style={{ background: 'var(--color-hairline)' }} aria-hidden>
+          {!restoring && <div className="setup-bar h-1 rounded-full overflow-hidden" style={{ background: 'var(--color-hairline)' }} aria-hidden>
             <div
               className="h-full rounded-full transition-all"
               style={{ width: `${((index + 1) / steps.length) * 100}%`, background: 'var(--color-brand)' }}
             />
           </div>}
 
+          <div ref={colsRef} className={restoring ? 'contents' : 'setup-cols'}>
+          {!restoring && (
+            <div ref={headRef} className="setup-head">
+              {step === 'welcome' && !doors ? (
+                <>
+                  {wiped && <WipedNotice />}
+                  <AppLogo adaptive size={72} className="setup-logo self-center" />
+                  <div className="setup-title text-center">
+                    {heading(t.welcome.title)}
+                    <Acronym className="text-caption mt-1" />
+                  </div>
+                </>
+              ) : (
+                <>
+                  {heading(text.title)}
+                  <Intro>{text.intro}</Intro>
+                </>
+              )}
+            </div>
+          )}
+
+          <div className={restoring ? 'contents' : 'setup-cards'}>
           {doors && (
             <>
-              {heading(t.restore.doorsTitle)}
-              <Intro>{t.restore.doorsIntro}</Intro>
               <WelcomeDoors byDoctor={byDoctor} onStart={() => go(1)} onSimple={() => setSimple(true)} onResume={() => setStep('restore')} />
               {/* Discovering first, with fictional data in a space of its own: nothing is saved of the person. */}
               <div className="flex flex-col">
@@ -224,24 +274,19 @@ export function SetupWizard({
 
           {step === 'welcome' && !doors && (
             <>
-              {wiped && <WipedNotice />}
-              <AppLogo adaptive size={72} className="self-center" />
-              <div className="text-center">
-                {heading(t.welcome.title)}
-                <Acronym className="text-caption mt-1" />
-              </div>
               {byDoctor && <FromDoctorCard />}
               <AboutCard />
-              <Intro>{t.setup.welcomeIntro}</Intro>
             </>
           )}
 
-          {step === 'illness' && <IllnessStep heading={heading(t.setup.illnessTitle)} />}
+          {step === 'illness' && (
+            <Card>
+              <IllnessPicker />
+            </Card>
+          )}
 
           {step === 'profile' && (
             <>
-              {heading(t.setup.profileTitle)}
-              <Intro>{t.setup.profileIntro}</Intro>
               <Card>
                 <label htmlFor={`${ids}-name`} className="block text-control font-medium mb-2">
                   {t.settings.firstNameTitle}
@@ -265,38 +310,19 @@ export function SetupWizard({
             </>
           )}
 
-          {step === 'pace' && (
-            <>
-              {heading(t.tools.setupTitle)}
-              <Intro>{t.tools.setupIntro}</Intro>
-              <PaceChoice firstPass={firstPass} />
-            </>
-          )}
+          {step === 'pace' && <PaceChoice firstPass={firstPass} />}
 
           {step === 'tracking' && (
-            <TrackingStep
-              heading={heading(t.setup.trackingTitle)}
-              intro={<Intro>{t.setup.trackingIntro}</Intro>}
-              hint={<Hint>{t.setup.changeLater}</Hint>}
-              applied={appliedKeys}
-              firstPass={firstPass}
-              gentle={setupPace(settings, firstPass) === 'gradual'}
-            />
+            <TrackingStep applied={appliedKeys} firstPass={firstPass} gentle={setupPace(settings, firstPass) === 'gradual'} />
           )}
 
           {step === 'medications' && (
-            <>
-              {heading(t.setup.medicationsTitle)}
-              <Intro>{t.setup.medicationsIntro}</Intro>
-              <Card>
-                <MedicationsSection />
-              </Card>
-              <Hint>{t.setup.medicationsLater}</Hint>
-            </>
+            <Card>
+              <MedicationsSection />
+            </Card>
           )}
 
-
-          {step === 'done' && <DoneStep heading={heading(t.setup.doneTitle)} />}
+          {step === 'done' && <DoneStep />}
 
           {step === 'restore' && (
             <RestoreStepView
@@ -309,9 +335,14 @@ export function SetupWizard({
           )}
           {step === 'restored' && restored && <RestoredView heading={heading} restored={restored} onWebdav={onWebdav ?? onDone} />}
 
+          </div>
+
+          <div className={restoring ? 'contents' : 'setup-foot'}>
+          {step === 'welcome' && !doors && <Intro>{t.setup.welcomeIntro}</Intro>}
+          {text.hint && <Hint>{text.hint}</Hint>}
           {/* Sticky so the buttons stay reachable when a step is taller than the screen; the doors' screen has its doors in the page. */}
           {!doors && (
-          <div className="sticky bottom-0 -mx-1 px-1 pt-2 pb-5 mt-auto flex flex-col gap-2" style={{ background: 'var(--look-bottom, var(--color-paper))' }}>
+          <div className="setup-buttons sticky bottom-0 -mx-1 px-1 pt-2 pb-5 mt-auto flex flex-col gap-2">
             {firstWelcome ? (
               <button type="button" onClick={() => setChoosing(true)} className="btn-primary w-full">
                 {t.restore.toDoors}
@@ -346,6 +377,9 @@ export function SetupWizard({
             )}
           </div>
           )}
+          {listed && <StepList steps={steps} current={step as Step} onGo={goTo} />}
+          </div>
+          </div>
         </div>
       </div>
     </div>
@@ -502,21 +536,7 @@ function ParentPicker() {
   )
 }
 
-function IllnessStep({ heading }: { heading: ReactNode }) {
-  const t = useTranslation()
-  return (
-    <>
-      {heading}
-      <Intro>{t.setup.illnessIntro}</Intro>
-      <Card>
-        <IllnessPicker />
-      </Card>
-      <Hint>{t.setup.illnessOther}</Hint>
-    </>
-  )
-}
-
-function DoneStep({ heading }: { heading: ReactNode }) {
+function DoneStep() {
   const t = useTranslation()
   const settings = useSettings()
   const earlyAccess = useEarlyAccess()
@@ -548,9 +568,8 @@ function DoneStep({ heading }: { heading: ReactNode }) {
   ]
 
   return (
-    <>
-      {heading}
-      <Intro>{t.setup.doneIntro}</Intro>
+    <div className="setup-pair">
+      <div>
       <Card>
         <ul className="flex flex-col gap-3">
           {items.map((item) => (
@@ -572,6 +591,8 @@ function DoneStep({ heading }: { heading: ReactNode }) {
         </ul>
       </Card>
       <InstallFold />
+      </div>
+      <div>
       <Card>
         <div className="flex flex-col gap-4">
           <InfoRow icon={IconFileText} title={t.setup.reportTitle} body={t.setup.reportBody} />
@@ -581,7 +602,8 @@ function DoneStep({ heading }: { heading: ReactNode }) {
       <Card>
         <InfoRow icon={IconMicroscope} title={t.setup.sourcesTitle} body={t.setup.sourcesBody} />
       </Card>
-    </>
+      </div>
+    </div>
   )
 }
 

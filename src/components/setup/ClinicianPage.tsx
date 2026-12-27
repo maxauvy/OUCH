@@ -52,7 +52,7 @@ export function ClinicianPage({ onBack }: { onBack: () => void }) {
       style={{ background: 'var(--look-bg, var(--color-paper))' }}
     >
       <div className="min-h-full flex justify-center px-5 pt-5">
-        <div className="w-full max-w-sm flex flex-col gap-4 pb-8">
+        <div className="setup-column setup-wide w-full max-w-sm flex flex-col gap-4 pb-8">
           <div className="flex items-center min-h-11">
             <button
               type="button"
@@ -74,6 +74,8 @@ export function ClinicianPage({ onBack }: { onBack: () => void }) {
             {c.intro}
           </p>
 
+          <div className="setup-pair">
+          <div>
           <Card>
             <ul className="flex flex-col gap-4">
               {(Object.keys(c.points) as (keyof typeof c.points)[]).map((key) => (
@@ -133,6 +135,8 @@ export function ClinicianPage({ onBack }: { onBack: () => void }) {
             )}
           </Card>
 
+          </div>
+          <div>
           <Card>
             <h2 className="text-heading font-semibold">{c.recommendTitle}</h2>
             <p className="text-caption mb-3" style={{ color: 'var(--color-ink-muted)' }}>
@@ -185,6 +189,8 @@ export function ClinicianPage({ onBack }: { onBack: () => void }) {
               {CONTACT}
             </a>
           </Card>
+          </div>
+          </div>
           <p className="text-caption text-center" style={{ color: 'var(--color-ink-muted)' }}>
             {c.note}
           </p>

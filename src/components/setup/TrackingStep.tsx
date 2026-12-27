@@ -13,16 +13,10 @@ import { Chip } from '../ui/Chip'
  * illnesses declared (ticked the first time, by the setup), what may also help
  * (never ticked), and everything else, folded. Each choice is saved at once. */
 export function TrackingStep({
-  heading,
-  intro,
-  hint,
   applied,
   firstPass,
   gentle = false,
 }: {
-  heading: ReactNode
-  intro: ReactNode
-  hint: ReactNode
   /** What the plan pre-selected; null before it has. */
   applied: IndicatorKey[] | null
   firstPass: boolean
@@ -86,51 +80,46 @@ export function TrackingStep({
   )
 
   return (
-    <>
-      {heading}
-      {intro}
-      <Card>
-        <div className="flex flex-col gap-5">
-          {sections.recommended.length > 0 &&
-            group(
-              'recommended',
-              t.setup.indicators.recommendedTitle,
-              chips(sections.recommended),
-              <>
-                {caption(!firstPass ? t.setup.indicators.rerunHelper : gentle ? t.setup.indicators.gentleHelper : hasIllness ? t.setup.indicators.recommendedHelper : t.setup.indicators.baseHelper)}
-                {firstPass && caption(t.setup.indicators.optional)}
-              </>
-            )}
-          {(sections.suggested.length > 0 || sections.added.length > 0) &&
-            group(
-              'suggested',
-              gentle && firstPass ? t.setup.indicators.laterTitle : t.setup.indicators.suggestedTitle,
-              <>
-                {chips(sections.added)}
-                {chips(sections.suggested)}
-              </>,
-              sections.added.length > 0 ? caption(t.setup.indicators.addedNote) : gentle && firstPass ? caption(t.setup.indicators.laterHelper) : undefined
-            )}
-          {sections.others.length > 0 && (
-            <details>
-              <summary className="text-control font-semibold cursor-pointer min-h-11 flex items-center">{t.setup.indicators.othersSummary}</summary>
-              <div role="group" aria-label={t.setup.indicators.othersSummary} className="flex flex-wrap gap-2 mt-2">
-                {chips(sections.others)}
-              </div>
-            </details>
+    <Card>
+      <div className="flex flex-col gap-5">
+        {sections.recommended.length > 0 &&
+          group(
+            'recommended',
+            t.setup.indicators.recommendedTitle,
+            chips(sections.recommended),
+            <>
+              {caption(!firstPass ? t.setup.indicators.rerunHelper : gentle ? t.setup.indicators.gentleHelper : hasIllness ? t.setup.indicators.recommendedHelper : t.setup.indicators.baseHelper)}
+              {firstPass && caption(t.setup.indicators.optional)}
+            </>
           )}
+        {(sections.suggested.length > 0 || sections.added.length > 0) &&
+          group(
+            'suggested',
+            gentle && firstPass ? t.setup.indicators.laterTitle : t.setup.indicators.suggestedTitle,
+            <>
+              {chips(sections.added)}
+              {chips(sections.suggested)}
+            </>,
+            sections.added.length > 0 ? caption(t.setup.indicators.addedNote) : gentle && firstPass ? caption(t.setup.indicators.laterHelper) : undefined
+          )}
+        {sections.others.length > 0 && (
+          <details>
+            <summary className="text-control font-semibold cursor-pointer min-h-11 flex items-center">{t.setup.indicators.othersSummary}</summary>
+            <div role="group" aria-label={t.setup.indicators.othersSummary} className="flex flex-wrap gap-2 mt-2">
+              {chips(sections.others)}
+            </div>
+          </details>
+        )}
+      </div>
+      <div className="flex items-center justify-between gap-3 mt-5">
+        <div>
+          <p className="text-control font-medium">{t.settings.cycleTracking}</p>
+          <p className="text-caption" style={{ color: 'var(--color-ink-muted)' }}>
+            {t.settings.cycleTrackingHelper}
+          </p>
         </div>
-        <div className="flex items-center justify-between gap-3 mt-5">
-          <div>
-            <p className="text-control font-medium">{t.settings.cycleTracking}</p>
-            <p className="text-caption" style={{ color: 'var(--color-ink-muted)' }}>
-              {t.settings.cycleTrackingHelper}
-            </p>
-          </div>
-          <Toggle checked={settings.cycleTrackingEnabled} onChange={(v) => updateSettings({ cycleTrackingEnabled: v })} label={t.settings.cycleTracking} />
-        </div>
-      </Card>
-      {hint}
-    </>
+        <Toggle checked={settings.cycleTrackingEnabled} onChange={(v) => updateSettings({ cycleTrackingEnabled: v })} label={t.settings.cycleTracking} />
+      </div>
+    </Card>
   )
 }
