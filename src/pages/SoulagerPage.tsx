@@ -73,7 +73,7 @@ export function SoulagerPage({ request, onExit }: { request?: SoulagerView; onEx
       {view !== 'home' && (
         <PageBack onBack={back} label={view === 'planedit' ? p.shortTitle : backLabel} />
       )}
-      <div className={`relative isolate flex flex-col gap-4 px-4 ${view === 'home' ? 'pt-4' : 'pt-2'} pb-28`}>
+      <div className={`${view === 'home' ? 'wide-page ' : ''}relative isolate flex flex-col gap-4 px-4 ${view === 'home' ? 'pt-4' : 'pt-2'} pb-28`}>
         {/* The sky stays over the exercises too; not over the forms (the plan), which keep the plain page. */}
         {view !== 'planedit' && <PageSky />}
         <div className="px-1">
@@ -92,6 +92,8 @@ export function SoulagerPage({ request, onExit }: { request?: SoulagerView; onEx
           )}
         </div>
 
+        <div className={view === 'home' ? 'cols' : 'contents'}>
+        <div className="cols-a">
         {view === 'home' && (
           <section aria-label={p.title} data-tour="soulager" className={`flex gap-3 rounded-[var(--radius-card)] ${rich ? 'p-[18px]' : 'py-3.5 px-3.5'}`} style={{ background: 'var(--color-brand-soft)', boxShadow: rich ? undefined : 'var(--tint-edge, none)' }}>
             {!rich && (
@@ -160,6 +162,9 @@ export function SoulagerPage({ request, onExit }: { request?: SoulagerView; onEx
           </Card>
         )}
 
+        </div>
+
+        <div className="cols-b">
         {view === 'breath' && (
           <>
             <Breathing onRunning={setBreathing} onBack={back} backLabel={backLabel} />
@@ -190,6 +195,8 @@ export function SoulagerPage({ request, onExit }: { request?: SoulagerView; onEx
             onChoose={() => setView('gestes')}
           />
         )}
+        </div>
+        </div>
         {/* Only on the home: not in the way of an exercise or a form. */}
         {view === 'home' && <Footer />}
 

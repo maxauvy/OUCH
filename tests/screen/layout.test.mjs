@@ -2,6 +2,8 @@
 // size and at 200 % (what someone with poor sight sets on their phone). Two things fail it:
 //   - the page is wider than the screen (it then slides sideways under the finger);
 //   - a word is cut over two lines (« raconté / e », « 1 / 0 »): a box too narrow for its words, which the text squeezes into.
+// Then on a computer (1440 px and 1100 px wide): the four tabs on two columns, under the same two rules, and the menu on the left (from
+// 1200 px) beside the page, not over it.
 // A screenshot of each screen is kept in test-results/screens/ for a look by eye; the CI keeps them with the run.
 //
 //   npm run build && npm run test:screen
@@ -112,6 +114,32 @@ for (const lang of ['fr', 'en']) {
         for (const p of await page.evaluate(layoutProblems)) found.push(`${tab} at ${scale} %: ${p}`)
       }
       await page.evaluate(() => (document.documentElement.style.fontSize = ''))
+    }
+    await context.close()
+    assert.deepEqual(found, [], `Layout problems (screenshots in test-results/screens/):\n${found.join('\n')}`)
+  })
+}
+
+for (const width of [1440, 1100]) {
+  test(`fr: every tab runs on two columns on a ${width} px screen`, async () => {
+    const context = await browser.newContext({ viewport: { width, height: 900 }, locale: 'fr-FR', reducedMotion: 'reduce', serviceWorkers: 'block' })
+    const page = await context.newPage()
+    await page.goto(`${BASE}?demo=fr`)
+    await page.getByRole('button', { name: TABS.fr.skip }).click({ timeout: 8000 }).catch(() => {})
+    const found = []
+    for (const tab of TABS.fr.tabs) {
+      await page.getByRole('navigation').getByRole('button', { name: new RegExp(`^${tab}`) }).first().click()
+      await page.waitForLoadState('networkidle')
+      await page.locator('.cols > .cols-b').waitFor({ state: 'visible' })
+      await page.waitForTimeout(600)
+      await page.screenshot({ path: join(out, `fr-${tab.normalize('NFD').replace(/[^a-zA-Z]/g, '').toLowerCase()}-${width}px.png`), fullPage: true })
+      for (const p of await page.evaluate(layoutProblems)) found.push(`${tab}: ${p}`)
+      const at = await page.evaluate(() => {
+        const box = (s) => document.querySelector(s).getBoundingClientRect()
+        return { menu: box('nav > div').right, left: box('.cols > .cols-a'), right: box('.cols > .cols-b').left }
+      })
+      if (at.right < at.left.right) found.push(`${tab}: the two columns are not side by side`)
+      if (width >= 1200 && at.menu > at.left.left) found.push(`${tab}: the menu covers the page`)
     }
     await context.close()
     assert.deepEqual(found, [], `Layout problems (screenshots in test-results/screens/):\n${found.join('\n')}`)

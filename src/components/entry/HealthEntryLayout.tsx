@@ -188,6 +188,7 @@ export function HealthEntryLayout({
   afterPain,
   yearCard,
   beforeHelped,
+  afterForm,
   dayPage,
 }: {
   date: string
@@ -214,6 +215,8 @@ export function HealthEntryLayout({
   yearCard?: ReactNode
   /** Today only, just before « Ce qui a aidé » (where the trial's action is noted): the card of a trial under way. Shown on the lighter form too. */
   beforeHelped?: ReactNode
+  /** At the very end, on the day's page: what the day can be shared with. */
+  afterForm?: ReactNode
   /**
    * The day's page, on today or on yesterday (its title is a small menu of the two): the header stays the day's page's (logo, date,
    * buttons, sky) with `title` in place of the name; `past` tints it amber, so yesterday is never taken for today. What only today has
@@ -633,6 +636,7 @@ export function HealthEntryLayout({
     </>
   )
 
+  // The day's page on a wide screen: the pain on the left with, under it, the parts that fold; the measures on the right (`.cols`, index.css). Elsewhere, one column.
   return (
     <div className="flex flex-col gap-3">
       {sky && <TodaySkyBackdrop weather={dayWeather} />}
@@ -640,6 +644,8 @@ export function HealthEntryLayout({
       {dayBar}
       {/* The day the hard days card shows, the sky keeps to one line so the card, and the pain in it, come up on a small screen. */}
       {sky && <TodaySkyLine weather={dayWeather} painLevel={local.painLevel} compact={hardCard} />}
+      <div className={dayPage ? 'cols cols-form' : 'contents'}>
+      <div className="cols-a">
       {isToday && !hardCard && afterHeader}
 
       {isToday && restToday && <RestDayCard date={date} light={lightToday} />}
@@ -682,7 +688,9 @@ export function HealthEntryLayout({
       {folded && local.painLevel !== undefined && <PainNotedLine />}
 
       {isToday && yearCard}
+      </div>
 
+      <div className="cols-b">
       {/* What not to forget comes right after the pain on the lighter form; on the folded one, after the whole form, so it does not cut it. */}
       {isToday && !folded && afterPain}
 
@@ -728,6 +736,9 @@ export function HealthEntryLayout({
       {/* Shown on the lighter form too, shorter: on a hard day « Pas aujourd'hui » is an answer the physio should see. */}
       {physio && <PhysioExercisesCard date={date} local={local} setField={setField} settings={settings} allEntries={allEntries} light={lightToday} />}
       {isToday && beforeHelped}
+      </div>
+
+      <div className="cols-more">
       {folded && <FoldedParts parts={foldParts} />}
       {!lightToday && !folded && has('positiveActions') && helpedBlock}
 
@@ -748,6 +759,9 @@ export function HealthEntryLayout({
       {!lightToday && !folded && notesBlock}
 
       {isToday && folded && afterPain}
+      {afterForm}
+      </div>
+      </div>
     </div>
   )
 }

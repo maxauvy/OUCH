@@ -58,23 +58,22 @@ export function TabBar({
   // so the longest (« Consultations ») holds on a 375px phone even with a larger text size; the icon
   // and the name read out stay. On an installed iPhone it sits just above the home bar rather than
   // below the whole safe area. The pages keep 112px free at their foot (pb-28), more than the pill needs.
+  // On a wide screen the same bar stands on the left as a menu (`.side-nav`, index.css), except in the simple version.
   return (
     <nav
       aria-label={t.tabs.navLabel}
-      className="fixed inset-x-0 z-40 flex justify-center px-3 pointer-events-none"
-      style={{ bottom: 'max(12px, calc(env(safe-area-inset-bottom) - 12px))' }}
+      className={`${simple ? '' : 'side-nav '}fixed inset-x-0 bottom-[max(12px,calc(env(safe-area-inset-bottom)-12px))] z-40 flex justify-center px-3 pointer-events-none`}
     >
       <div
         ref={pillRef}
-        className="glass-float tabbar-glass pointer-events-auto relative flex items-center w-full max-w-[440px]"
-        style={{ height: 58, padding: 5, borderRadius: 999 }}
+        className="glass-float tabbar-glass pointer-events-auto relative flex items-center w-full max-w-[440px] h-[58px] p-[5px] rounded-full"
       >
         {/* The soft disc under the open tab: one for the bar, so it can glide from a tab to the next. */}
         <span
           aria-hidden
           data-pill-disc
-          className="absolute left-0 top-[5px] bottom-[5px] rounded-full"
-          style={{ background: 'var(--tabbar-pill)', width: 0 }}
+          className="absolute left-0 top-0 rounded-full"
+          style={{ background: 'var(--tabbar-pill)', width: 0, height: 0 }}
         />
         {TABS.map((tab) => {
           const isActive = active === tab.id
@@ -105,8 +104,7 @@ export function TabBar({
               </span>
               <span
                 aria-hidden
-                className={`max-w-full truncate leading-tight ${isActive ? 'font-bold' : 'font-semibold'}`}
-                style={{ fontSize: simple ? 'min(1.0625rem, 4.4vw)' : 'min(var(--text-caption), 12px, 3.1vw)' }}
+                className={`max-w-full truncate leading-tight ${simple ? 'text-[length:min(1.0625rem,4.4vw)]' : 'text-[length:min(var(--text-caption),12px,3.1vw)]'} ${isActive ? 'font-bold' : 'font-semibold'}`}
               >
                 {tab.label}
               </span>
@@ -129,9 +127,9 @@ const GLIDE_EASE = 'cubic-bezier(0.2, 0.7, 0.2, 1)'
  * placing, for a change of size (no glide then).
  */
 function useGlidingPill(pillRef: RefObject<HTMLDivElement | null>, active: Tab) {
-  // Where each tab and the disc were after the last placing, from the pill's left edge.
-  const lefts = useRef(new Map<string, number>())
-  const disc = useRef<{ left: number; width: number } | null>(null)
+  // Where each tab and the disc were after the last placing, from the pill's top left corner (the tabs are in a row, or in a column on a wide screen).
+  const spots = useRef(new Map<string, { left: number; top: number }>())
+  const disc = useRef<{ left: number; top: number; width: number; height: number } | null>(null)
   const place = useRef<(glide: boolean) => void>(() => {})
 
   useLayoutEffect(() => {
@@ -142,28 +140,23 @@ function useGlidingPill(pillRef: RefObject<HTMLDivElement | null>, active: Tab) 
       const tabs = [...pill.querySelectorAll<HTMLElement>('[data-tab]')]
       const open = tabs.find((b) => b.dataset.tab === active)
       if (!open) return
-      const to = { left: open.offsetLeft, width: open.offsetWidth }
-      ind.style.transform = `translateX(${to.left}px)`
-      ind.style.width = `${to.width}px`
+      const to = { left: open.offsetLeft, top: open.offsetTop, width: open.offsetWidth, height: open.offsetHeight }
+      const box = (b: typeof to) => ({ transform: `translate(${b.left}px, ${b.top}px)`, width: `${b.width}px`, height: `${b.height}px` })
+      Object.assign(ind.style, box(to))
       const from = disc.current
       const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
       if (glide && from && !calm && typeof ind.animate === 'function') {
         const timing = { duration: GLIDE_MS, easing: GLIDE_EASE }
-        ind.animate(
-          [
-            { transform: `translateX(${from.left}px)`, width: `${from.width}px` },
-            { transform: `translateX(${to.left}px)`, width: `${to.width}px` },
-          ],
-          timing,
-        )
+        ind.animate([box(from), box(to)], timing)
         for (const tab of tabs) {
-          const before = lefts.current.get(tab.dataset.tab ?? '')
-          const dx = before === undefined ? 0 : before - tab.offsetLeft
-          if (Math.abs(dx) > 0.5) tab.animate([{ transform: `translateX(${dx}px)` }, { transform: 'none' }], timing)
+          const before = spots.current.get(tab.dataset.tab ?? '')
+          const dx = before ? before.left - tab.offsetLeft : 0
+          const dy = before ? before.top - tab.offsetTop : 0
+          if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) tab.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], timing)
         }
       }
       disc.current = to
-      for (const tab of tabs) lefts.current.set(tab.dataset.tab ?? '', tab.offsetLeft)
+      for (const tab of tabs) spots.current.set(tab.dataset.tab ?? '', { left: tab.offsetLeft, top: tab.offsetTop })
     }
     place.current(true)
   }, [active, pillRef])

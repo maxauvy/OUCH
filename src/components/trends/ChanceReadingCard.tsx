@@ -90,7 +90,7 @@ export function ChanceReadingCard({
                   <span>{r.label}</span>
                   <span className="tabular-nums">{format(t.count, { k: r.observed, n: r.n }, language)}</span>
                 </div>
-                <svg viewBox="0 0 300 26" width="100%" role="img" aria-label={format(t.chartLabel, vars, language)} className="mt-1">
+                <svg viewBox="0 0 300 26" width="100%" role="img" aria-label={format(t.chartLabel, vars, language)} className="mt-1 max-w-[520px]">
                   <rect x={0} y={6} width={300} height={12} rx={6} fill={palette.hairline} />
                   <rect x={x(r.low)} y={6} width={Math.max(x(r.high) - x(r.low), 8)} height={12} rx={6} fill={palette.brand} opacity={0.25} />
                   <circle cx={Math.min(Math.max(x(r.observed), 6), 294)} cy={12} r={6} fill={r.verdict === 'above' ? palette.brand : palette.surface} stroke={palette.brand} strokeWidth={2} />

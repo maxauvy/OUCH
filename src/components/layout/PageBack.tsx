@@ -27,7 +27,7 @@ export function PageBack({ onBack, label, children }: PropsWithChildren<{ onBack
         aria-hidden={!away}
         tabIndex={away ? 0 : -1}
         className={`glass-float float-in${away ? ' is-away' : ''} fixed z-40 flex h-11 w-11 items-center justify-center rounded-full`}
-        style={{ top: 'calc(var(--root-pad-top, 0px) + 8px)', left: 'max(12px, env(safe-area-inset-left))', color: 'var(--color-ink)' }}
+        style={{ top: 'calc(var(--root-pad-top, 0px) + 8px)', left: 'var(--float-left)', color: 'var(--color-ink)' }}
       >
         <IconChevronLeft size={22} stroke={2} aria-hidden />
       </button>

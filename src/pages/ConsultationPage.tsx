@@ -248,7 +248,7 @@ export function ConsultationPage({
   )
 
   return (
-    <div className="relative isolate flex flex-col gap-4 px-4 pt-4 pb-28">
+    <div className="wide-page relative isolate flex flex-col gap-4 px-4 pt-4 pb-28">
       <PageSky />
       <div className="px-1">
         <p className="text-caption" style={{ color: 'var(--color-ink-muted)' }}>
@@ -257,6 +257,8 @@ export function ConsultationPage({
         <h1 className="page-title dawn-title text-title font-bold leading-tight">{i18n.tabs.consultation}</h1>
       </div>
 
+      <div className="cols">
+      <div className="cols-a">
       {rich ? (
         <>
           <section aria-label={c ? t.nextTitle : t.noneTitle} className="rounded-[var(--radius-card)] p-[18px] flex flex-col gap-4" style={{ background: 'var(--color-surface)', border: 'var(--card-border, none)', boxShadow: 'var(--card-shadow)' }}>
@@ -307,8 +309,6 @@ export function ConsultationPage({
           {treatmentsCard}
 
           {physio && <PhysioSeriesCard settings={settings} today={today} onOpen={() => setPhysioPage(true)} showButton={false} />}
-
-          {otherCarers}
         </>
       ) : (
         <>
@@ -358,10 +358,12 @@ export function ConsultationPage({
       {physio && <PhysioSeriesCard settings={settings} today={today} onOpen={() => setPhysioPage(true)} showButton={false} />}
 
       {treatmentsCard}
-
-      {otherCarers}
         </>
       )}
+      </div>
+
+      <div className="cols-b">
+      {otherCarers}
 
       {past.length > 0 && (
         <section aria-labelledby="past-title" className="flex flex-col gap-2">
@@ -390,6 +392,8 @@ export function ConsultationPage({
       <p className="text-caption px-1" style={{ color: 'var(--color-ink-muted)' }}>
         {t.reportNote}
       </p>
+      </div>
+      </div>
       <Footer />
 
       {(sheet === 'appointment' || sheet === 'after') && (

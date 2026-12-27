@@ -10,7 +10,7 @@ import { defaultIntakes } from '../../lib/medications'
 import { useLanguage, useTranslation } from '../../i18n'
 import { HealthEntryLayout } from './HealthEntryLayout'
 
-export function DailyEntryForm({ date, onGoToBackup, onOpenSettings, headerAction, afterHeader, afterPain, yearCard, beforeHelped, dayPage }: { date: string; onGoToBackup?: () => void; onOpenSettings?: () => void; headerAction?: ReactNode; afterHeader?: ReactNode; afterPain?: ReactNode; yearCard?: ReactNode; beforeHelped?: ReactNode; dayPage?: { title: ReactNode; past: boolean } }) {
+export function DailyEntryForm({ date, onGoToBackup, onOpenSettings, headerAction, afterHeader, afterPain, yearCard, beforeHelped, afterForm, dayPage }: { date: string; onGoToBackup?: () => void; onOpenSettings?: () => void; headerAction?: ReactNode; afterHeader?: ReactNode; afterPain?: ReactNode; yearCard?: ReactNode; beforeHelped?: ReactNode; afterForm?: ReactNode; dayPage?: { title: ReactNode; past: boolean } }) {
   const dbEntry = useEntry(date)
   const settings = useSettings()
   const allEntries = useAllEntries()
@@ -117,6 +117,7 @@ export function DailyEntryForm({ date, onGoToBackup, onOpenSettings, headerActio
       afterPain={afterPain}
       yearCard={yearCard}
       beforeHelped={beforeHelped}
+      afterForm={afterForm}
       dayPage={dayPage}
     />
   )

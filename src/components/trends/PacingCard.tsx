@@ -21,7 +21,7 @@ export function PacingCard({ entries }: { entries: LoggedEntry[] }) {
     <Card>
       <SectionTitle>{t.title}</SectionTitle>
       <p className="text-body">{format(t[verdict], vars, language)}</p>
-      <svg viewBox="0 0 300 44" width="100%" role="img" aria-label={format(t.chartLabel, vars, language)} className="mt-2">
+      <svg viewBox="0 0 300 44" width="100%" role="img" aria-label={format(t.chartLabel, vars, language)} className="mt-2 max-w-[520px]">
         <rect x={0} y={10} width={300} height={14} rx={7} fill={palette.hairline} />
         <rect x={x(low)} y={10} width={Math.max(x(high) - x(low), 8)} height={14} rx={7} fill={palette.brand} opacity={0.25} />
         <circle cx={Math.min(Math.max(x(observed), 7), 293)} cy={17} r={7} fill={palette.brand} />
