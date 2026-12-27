@@ -416,6 +416,142 @@ textarea {
   }
 }
 
+/* On a computer. Three steps, in em so that a larger browser text keeps the
+   phone's layout longer:
+   - below 62.5em (1000px): one 560px column, the tab bar at the foot, as on a phone;
+   - from 62.5em: the four tabs (`.wide-page`) run on two columns;
+   - from 75em (1200px): the tab bar becomes a menu on the left (`.side-nav`,
+     which the simple version does not use), and covers nothing any more.
+   The pages to read or fill in (settings, report, MDPH…) keep one column, a
+   little wider: longer lines are tiring to read. */
+:root {
+  /* Where what floats at the top of the screen starts and ends. */
+  --float-left: max(12px, env(safe-area-inset-left));
+  --float-right: max(12px, env(safe-area-inset-right));
+  /* The same, for what belongs to the right-hand column. */
+  --float-left-col2: var(--float-left);
+  --float-width: 536px;
+}
+
+/* The two columns of a tab. Below the breakpoint the wrappers do not exist for
+   the layout: the cards follow each other in the page, in the order of the DOM. */
+.cols,
+.cols-a,
+.cols-b,
+.cols-more {
+  display: contents;
+}
+
+@media (min-width: 62.5em) {
+  #root:has(.wide-page) {
+    max-width: 1110px;
+  }
+  .cols {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 20px;
+    row-gap: 16px;
+    align-items: start;
+  }
+  .cols > .cols-a,
+  .cols > .cols-b,
+  .cols > .cols-more {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+  }
+  .cols-form {
+    row-gap: 12px;
+  }
+  .cols-form > .cols-a,
+  .cols-form > .cols-b,
+  .cols-form > .cols-more {
+    gap: 12px;
+  }
+  /* Three parts: the first and the last one under the other on the left, the second (the longest) beside them. The day's page: the
+     pain, then the folded parts, beside the measures. The journal: the calendar, then the ways further, beside the reading. */
+  .cols-form,
+  .cols-journal {
+    grid-template-rows: auto 1fr;
+  }
+  .cols-form > .cols-b,
+  .cols-journal > .cols-b {
+    grid-area: 1 / 2 / span 2;
+  }
+  .cols-form > .cols-more,
+  .cols-journal > .cols-more {
+    grid-area: 2 / 1;
+  }
+  #root:has(.cols-journal) {
+    --float-left-col2: calc(50% + 10px);
+    /* A bar over each column (the day open, the period): neither runs over the other. */
+    --float-width: min(536px, calc(50% - 26px));
+  }
+}
+
+@media (min-width: 75em) {
+  #root:has(.side-nav) {
+    --rail-left: max(16px, calc(50% - 650px));
+    --rail-width: 11.5rem;
+    --page-left: calc(var(--rail-left) + var(--rail-width));
+    --page-width: min(1110px, calc(100% - var(--page-left) - 16px));
+    /* A page of one column sits in the middle of the room beside the menu. */
+    --column: min(720px, var(--page-width));
+    --column-left: calc(var(--page-left) + (var(--page-width) - var(--column)) / 2);
+    margin-left: var(--column-left);
+    max-width: var(--column);
+    /* The round way back sits in the margin, beside the page. */
+    --float-left: calc(var(--column-left) - 44px);
+  }
+  #root:has(.side-nav):has(.wide-page) {
+    margin-left: var(--page-left);
+    max-width: var(--page-width);
+    --float-left: calc(var(--page-left) + 16px);
+  }
+  #root:has(.side-nav):has(.cols-journal) {
+    --float-left-col2: calc(var(--page-left) + var(--page-width) / 2 + 10px);
+    --float-width: min(536px, calc(var(--page-width) / 2 - 26px));
+  }
+  /* Nothing floats over the foot of the page: no room to keep for the bar. */
+  #root:has(.side-nav) .pb-28 {
+    padding-bottom: 2.5rem;
+  }
+  /* The bell and the settings, one above the other, mostly in the margin. */
+  #root:has(.side-nav) .float-rounds {
+    flex-direction: column;
+  }
+
+  .side-nav {
+    inset: calc(var(--root-pad-top) + 16px) auto auto var(--rail-left);
+    width: calc(var(--rail-width) - 8px);
+    padding: 0;
+  }
+  .side-nav > .tabbar-glass {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    height: auto;
+    border-radius: 26px;
+  }
+  .side-nav [data-tab] {
+    flex: none;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 10px;
+    height: auto;
+    min-height: 48px;
+    padding: 0 14px;
+  }
+  .side-nav [data-tab] > span:last-child {
+    font-size: var(--text-control);
+  }
+  /* The demo's tag hangs under the menu, clear of the first tab. */
+  .side-nav [data-demo-pill] {
+    top: calc(100% + 28px);
+  }
+}
+
 /* Date and time fields: iOS gives them a native minimum width that pushes
    them past their card on a narrow phone, centers the value, and collapses
    an empty one to a sliver. */

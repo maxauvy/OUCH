@@ -211,7 +211,7 @@ export default function JournalReading({ detail, setDetail }: { detail: Detail |
       <div ref={rangeAnchor}>
         <Segmented label={i18n.trends.rangeLabel} options={rangeOptions} value={rangeIdx} onChange={setRangeIdx} />
       </div>
-      <FloatingTop away={rangeAway} besideBack={detail !== null}>
+      <FloatingTop away={rangeAway} besideBack={detail !== null} column2={detail === null}>
         <Segmented label={i18n.trends.rangeLabel} options={rangeOptions} value={rangeIdx} onChange={setRangeIdx} />
       </FloatingTop>
     </>
@@ -323,6 +323,7 @@ export default function JournalReading({ detail, setDetail }: { detail: Detail |
 
   return (
     <>
+      <div className="cols-b">
       {rangePicker}
 
       {filtered.length === 0 ? (
@@ -421,6 +422,12 @@ export default function JournalReading({ detail, setDetail }: { detail: Detail |
           )}
           {openAppointment && <PastConsultationSheet settings={settings} past={openAppointment} onClose={() => setOpenAppointment(null)} />}
 
+        </>
+      )}
+      </div>
+
+      {filtered.length > 0 && (
+        <div className="cols-more">
           <section aria-labelledby="trends-more" className="flex flex-col gap-2">
             <GroupCaption>
               <span id="trends-more">{i18n.trends.moreTitle}</span>
@@ -449,7 +456,7 @@ export default function JournalReading({ detail, setDetail }: { detail: Detail |
             </Card>
             )}
           </section>
-        </>
+        </div>
       )}
     </>
   )

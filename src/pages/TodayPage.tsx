@@ -119,8 +119,38 @@ export function TodayPage({
     ? format(t.today.shareWeatherAutoHint, { time: new Date(autoSentAt).toLocaleTimeString(intlLocale, { hour: '2-digit', minute: '2-digit' }) })
     : t.today.shareWeatherHint
 
+  const share = (canShareWeather || onOpenKids) && (
+    <section aria-labelledby="share-title" data-tour="share" className="mt-1 flex flex-col gap-2">
+      <GroupCaption>
+        <span id="share-title">{t.today.shareTitle}</span>
+      </GroupCaption>
+      <div className="grid grid-cols-2 gap-2">
+        {canShareWeather && (
+          <ShareTile
+            icon={IconCloud}
+            title={t.today.shareWeather}
+            hint={weatherHint}
+            onClick={() => setSharing(true)}
+            tint="var(--cat-weather-soft)"
+            color="var(--cat-weather)"
+          />
+        )}
+        {onOpenKids && (
+          <ShareTile
+            icon={IconMoodKid}
+            title={t.today.kidsTile}
+            hint={t.today.kidsTileHint}
+            onClick={onOpenKids}
+            tint="var(--kids-soft, #ece4f8)"
+            color="var(--kids, #6b4fa8)"
+          />
+        )}
+      </div>
+    </section>
+  )
+
   return (
-    <div className="relative isolate flex flex-col gap-4 px-4 pt-4 pb-28">
+    <div className="wide-page relative isolate flex flex-col gap-4 px-4 pt-4 pb-28">
       {IS_DEMO ? <DemoExitLine /> : <BackupReminderCard onBackup={onGoToBackup} />}
       <DailyEntryForm
         key={date}
@@ -150,6 +180,7 @@ export function TodayPage({
             {messages && logged && <TodayList messages={messages} settings={settings} entries={logged} today={today} earlyAccess={earlyAccess} onGoToTab={goToTab} />}
           </>
         }
+        afterForm={share}
         beforeHelped={
           <>
             {showResult && settings.physioSeries && <PhysioHomeAsk settings={settings} series={settings.physioSeries} today={today} />}
@@ -157,35 +188,6 @@ export function TodayPage({
           </>
         }
       />
-      {(canShareWeather || onOpenKids) && (
-        <section aria-labelledby="share-title" data-tour="share" className="flex flex-col gap-2">
-          <GroupCaption>
-            <span id="share-title">{t.today.shareTitle}</span>
-          </GroupCaption>
-          <div className="grid grid-cols-2 gap-2">
-            {canShareWeather && (
-              <ShareTile
-                icon={IconCloud}
-                title={t.today.shareWeather}
-                hint={weatherHint}
-                onClick={() => setSharing(true)}
-                tint="var(--cat-weather-soft)"
-                color="var(--cat-weather)"
-              />
-            )}
-            {onOpenKids && (
-              <ShareTile
-                icon={IconMoodKid}
-                title={t.today.kidsTile}
-                hint={t.today.kidsTileHint}
-                onClick={onOpenKids}
-                tint="var(--kids-soft, #ece4f8)"
-                color="var(--kids, #6b4fa8)"
-              />
-            )}
-          </div>
-        </section>
-      )}
       {sharing && canShareWeather && entry && (
         <LazyShareSheet entry={entry} displayName={settings.displayName || undefined} notice={shareNotice} onClose={() => setSharing(false)} />
       )}

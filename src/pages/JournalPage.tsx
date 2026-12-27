@@ -54,9 +54,12 @@ export function JournalPage({ openDate, openDetail }: { openDate?: string | null
     }
   }, [detail])
 
+  // On a wide screen, the calendar and the reading side by side (`.cols`, index.css); a journal with nothing in it has only its calendar.
+  const wide = !detail && entries?.length !== 0
+
   // The reading keeps one place in the tree, so its period and layers stay as they were across a page and back.
   return (
-    <div className={detail ? undefined : 'relative isolate flex flex-col gap-4 px-4 pt-4 pb-28'}>
+    <div className={detail ? undefined : `${wide ? 'wide-page ' : ''}relative isolate flex flex-col gap-4 px-4 pt-4 pb-28`}>
       {!detail && (
         <>
           <PageSky />
@@ -64,7 +67,12 @@ export function JournalPage({ openDate, openDetail }: { openDate?: string | null
           <h1 className={mosaic ? 'kicker text-control font-medium px-1 -mb-3' : 'text-title font-semibold px-1'} style={mosaic ? { color: 'var(--color-ink-muted)' } : undefined}>
             {t.journal.title}
           </h1>
+        </>
+      )}
 
+      <div className={wide ? 'cols cols-journal' : 'contents'}>
+      {!detail && (
+        <div className="cols-a">
           {/* The year's tile, while it is offered: at the top, where it is seen. */}
           <YearTrendsTile />
 
@@ -108,12 +116,13 @@ export function JournalPage({ openDate, openDetail }: { openDate?: string | null
               </div>
             </div>
           )}
-        </>
+        </div>
       )}
 
       <Suspense fallback={null}>
         <JournalReading detail={detail} setDetail={setDetail} />
       </Suspense>
+      </div>
 
       {!detail && (
         <>
