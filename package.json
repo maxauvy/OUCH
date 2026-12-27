@@ -40,7 +40,7 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.2.7",
     "@vitejs/plugin-react": "^6.3.0",
-    "oxlint": "^1.97.0",
+    "oxlint": "^1.98.0",
     "playwright": "^1.66.0",
     "sharp": "^0.35.5",
     "tailwindcss": "^4.3.5",
