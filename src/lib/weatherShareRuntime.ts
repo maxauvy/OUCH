@@ -33,6 +33,25 @@ export function onWeatherImageNow(listener: () => void): () => void {
   return () => window.removeEventListener(NOW_EVENT, listener)
 }
 
+let due = false
+const dueListeners = new Set<() => void>()
+
+/** From the sender: an image of the day is waiting to go, being made or being sent. */
+export function setWeatherImageDue(value: boolean): void {
+  if (due === value) return
+  due = value
+  for (const listener of [...dueListeners]) listener()
+}
+
+export function weatherImageDue(): boolean {
+  return due
+}
+
+export function onWeatherImageDue(listener: () => void): () => void {
+  dueListeners.add(listener)
+  return () => void dueListeners.delete(listener)
+}
+
 /** Renews the link to Dropbox if it has less than a quarter of an hour left,
  * so that the send itself, maybe while the app leaves the screen, needs one
  * request and not two. Quiet on failure: the send will say. */
@@ -47,6 +66,14 @@ async function patch(change: Partial<WeatherShareState>): Promise<void> {
   const current = (await getSettings()).weatherShare
   // Turned off in the meantime: nothing to write back.
   if (current) await updateSettings({ weatherShare: { ...current, ...change } })
+}
+
+/** The image could not be made: kept like a send that failed, so it is said and tried again after `RETRY_AFTER_MS`. */
+export async function noteWeatherImageFailure(): Promise<void> {
+  await patch({ triedAt: Date.now(), lastFailure: 'other' })
+  const told = waiting
+  waiting = []
+  for (const w of told) w('other')
 }
 
 let sending: Promise<'sent' | WeatherShareFailure> | null = null

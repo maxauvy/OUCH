@@ -1,4 +1,5 @@
-import { useId, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
+import { useWeatherImageDue } from '../../hooks/useWeatherImageDue'
 import { useSettings } from '../../hooks/useSettings'
 import { Toggle } from '../ui/Toggle'
 import { format, useLocale, useTranslation } from '../../i18n'
@@ -9,7 +10,10 @@ import { DuoCode } from './DuoCode'
 import { IconChevronRight } from '@tabler/icons-react'
 import { useOpenBackup } from '../settings/backupContext'
 import { IS_DEMO } from '../../lib/demoMode'
-import { askWeatherSharePermission, nextSendResult, turnOffWeatherShare, turnOnWeatherShare, type WeatherShareNotice } from '../../lib/weatherShareRuntime'
+import { askWeatherSharePermission, nextSendResult, requestWeatherImageNow, turnOffWeatherShare, turnOnWeatherShare, type WeatherShareNotice } from '../../lib/weatherShareRuntime'
+
+/** The sheet's way in (index.css), with a little room. */
+const SHEET_OPEN_MS = 600
 
 const mutedText = { color: 'var(--color-ink-muted)' }
 
@@ -32,6 +36,14 @@ export function AutoShareSection({ notice }: { notice: WeatherShareNotice | null
   const [say, setSay] = useState<string | null>(notice ? { ready: t.ready, denied: t.denied, failed: t.returnFailed }[notice] : null)
 
   const openBackup = useOpenBackup()
+
+  // Someone looking at the image is done with the day for now: it goes without waiting, once the sheet has finished opening.
+  const due = useWeatherImageDue()
+  useEffect(() => {
+    if (!due) return
+    const timer = setTimeout(requestWeatherImageNow, SHEET_OPEN_MS)
+    return () => clearTimeout(timer)
+  }, [due])
 
   // Without the Dropbox backup the daily image cannot go out: the same section says so, and leads to the backup (not in the demo, which has none).
   if (settings.autoBackup?.provider !== 'dropbox') {
@@ -100,7 +112,7 @@ export function AutoShareSection({ notice }: { notice: WeatherShareNotice | null
     if (share.lastFailure === 'permission') status = t.permission
     else if (share.lastFailure === 'auth') status = t.auth
     else if (share.lastFailure) status = t.failed
-    else if (activating) status = t.sending
+    else if (activating || due) status = t.sending
     else if (share.sentAt !== undefined && todayISO(new Date(share.sentAt)) === todayISO())
       status = format(t.sentToday, { time: new Date(share.sentAt).toLocaleTimeString(intlLocale, { hour: '2-digit', minute: '2-digit' }) })
     else status = t.sentBefore

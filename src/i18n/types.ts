@@ -233,6 +233,8 @@ export interface Translations {
     shareWeatherHint: string
     /** The tile's hint once the day's image went to Dropbox on its own. */
     shareWeatherAutoHint: string
+    /** The daily image has yet to go (it takes a few seconds). */
+    shareWeatherSendingHint: string
     kidsTile: string
     kidsTileHint: string
   }

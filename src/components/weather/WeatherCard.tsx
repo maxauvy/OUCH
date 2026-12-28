@@ -283,7 +283,8 @@ function CardScale({ level, t }: { level: PainWeatherLevel; t: Translations }) {
  * trend against the previous days), other measures as words with a gauge, and
  * the personal note in a speech bubble.
  *
- * Rendered off-screen at a fixed size and captured to PNG via html-to-image.
+ * Rendered off-screen at a fixed size and captured to an image by lib/cardImage.ts, which copies its elements as they are:
+ * every style has to be written on the element (a class would not follow).
  * Every color is a literal hex from theme.ts (not a CSS var) so the exported
  * image looks identical to the on-screen preview regardless of how the
  * capture library resolves custom properties. Text is 12px minimum since

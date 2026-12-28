@@ -421,6 +421,7 @@ const en: Translations = {
     shareWeather: "Today's weather",
     shareWeatherHint: 'An image to send',
     shareWeatherAutoHint: 'Updated at {{time}}',
+    shareWeatherSendingHint: 'Updating…',
     kidsTile: 'My kids',
     kidsTileHint: 'To explain it to them',
   },
