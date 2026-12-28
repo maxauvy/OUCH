@@ -6,6 +6,8 @@ Chaque version est aussi une [release GitHub](https://github.com/maxauvy/OUCH/re
 
 ## [Non publié]
 
+## [0.28.2] - 2026-12-28
+
 ### Corrigé
 - **L'image pour OUCH Duo part plus vite, et l'app dit où elle en est.** Elle attendait 10 secondes sans aucun geste, défilement compris : après avoir rempli toute la page, rien n'était encore parti et rien ne le disait. Elle part maintenant 2 secondes après le dernier réglage (10 au plus si tu continues à remplir), et tout de suite si tu ouvres « Partager ma météo ». La tuile d'Aujourd'hui affiche « Mise à jour en cours… », puis l'heure de l'envoi.
 - **Une image qui n'a pas pu être faite est retentée.** Si sa fabrication échouait ou ne répondait plus, rien ne repartait avant un changement de la journée. Elle est maintenant retentée au bout de 5 minutes, ou en ouvrant « Partager ma météo », et un envoi sans réponse s'arrête après 30 secondes.
@@ -939,7 +941,8 @@ Première version publique.
 - 84 tests sur les sauvegardes, les tendances, le rapport et la météo de la douleur.
 - GitHub Actions épinglées par SHA, mises à jour groupées par Dependabot, déploiement continu sur GitHub Pages.
 
-[Non publié]: https://github.com/maxauvy/OUCH/compare/v0.28.1...HEAD
+[Non publié]: https://github.com/maxauvy/OUCH/compare/v0.28.2...HEAD
+[0.28.2]: https://github.com/maxauvy/OUCH/compare/v0.28.1...v0.28.2
 [0.28.1]: https://github.com/maxauvy/OUCH/compare/v0.28.0...v0.28.1
 [0.28.0]: https://github.com/maxauvy/OUCH/compare/v0.27.0...v0.28.0
 [0.27.0]: https://github.com/maxauvy/OUCH/compare/v0.26.0...v0.27.0
