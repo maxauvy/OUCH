@@ -3,7 +3,7 @@ import { useSettings } from '../../hooks/useSettings'
 import { useLoggedEntries, useTodayEntry } from '../../hooks/useEntries'
 import { hasPain } from '../../lib/loggedEntries'
 import { cardToLightImage } from '../../lib/cardImage'
-import { onWeatherImageNow, readyWeatherShare, RETRY_AFTER_MS, sendWeatherImage, takeNowRequest } from '../../lib/weatherShareRuntime'
+import { noteWeatherImageFailure, onWeatherImageNow, readyWeatherShare, RETRY_AFTER_MS, sendWeatherImage, setWeatherImageDue, takeNowRequest } from '../../lib/weatherShareRuntime'
 import { weatherImageKey } from '../../lib/weatherImageKey'
 import { WeatherCard } from './WeatherCard'
 import { useLook } from '../../lib/look'
@@ -13,19 +13,22 @@ import { sharedFlareKey } from '../../lib/sharedFlare'
 
 /** Quiet time after the last change of the day before the image is made and
  * sent: a day is often a few edits in a row. */
-const SETTLE_MS = 3_000
+const SETTLE_MS = 2_000
 
-/** And quiet time since the person last touched the app (a tap, a slide, a key, a scroll). Making the image holds the page
- * for a moment on a phone: 3 s after a change, it fell while the person was reaching for the next slider (stress, then
- * brouillard, then humeur), which froze it under their finger. Closing the app still sends the image at once. */
-const IDLE_MS = 10_000
+/** And quiet time since the person last touched a control (a tap, a slide, a key), so the image is not made under a finger on a
+ * slider. It was 10 s, scrolling included, while making the image held the page for a moment: someone filling in the whole page
+ * reached the bottom with nothing sent and nothing said. The image is light to make now (lib/cardImage.ts). */
+const IDLE_MS = 2_000
+
+/** However busy the person is, the image does not wait longer than this. */
+const MAX_WAIT_MS = 10_000
 
 let lastTouch = 0
 if (typeof document !== 'undefined') {
   const touched = () => {
     lastTouch = Date.now()
   }
-  for (const type of ['pointerdown', 'keydown', 'input', 'scroll']) document.addEventListener(type, touched, { capture: true, passive: true })
+  for (const type of ['pointerdown', 'keydown', 'input']) document.addEventListener(type, touched, { capture: true, passive: true })
 }
 
 /**
@@ -59,6 +62,15 @@ export function WeatherShareSender() {
   const triedAt = share?.triedAt
   const failed = !!share?.lastFailure
 
+  // Since when an image waits: through several changes in a row, until one goes.
+  const dueSince = useRef(0)
+  // For the day's page and the share sheet, which say that the image is on its way.
+  useEffect(() => {
+    setWeatherImageDue(due)
+    if (due) dueSince.current = Date.now()
+    return () => setWeatherImageDue(false)
+  }, [due])
+
   useEffect(() => {
     if (!due || !key) return
     let timer: ReturnType<typeof setTimeout> | undefined
@@ -71,19 +83,25 @@ export function WeatherShareSender() {
       const node = cardRef.current
       if (!node || started) return
       started = true
+      dueSince.current = Date.now()
       const f = factsFrom.current
       const facts = f.logged ? weatherImageFacts(f.logged, f.history ?? [], { flare: f.flare, week: f.week, madeAt: Date.now() }) : undefined
       void cardToLightImage(node)
-        .then((image) => sendWeatherImage(image, key, facts))
+        .then(
+          (image) => sendWeatherImage(image, key, facts),
+          // Not made: said and tried again like a send that failed, or nothing would go until the day changes.
+          () => noteWeatherImageFailure()
+        )
         .catch(() => undefined)
     }
-    // Not while the person is using the app: once they let it be for a while.
+    const latest = dueSince.current + MAX_WAIT_MS
+    // Not while the person is using the app: once they let it be for a moment.
     const whenIdle = () => {
-      const left = lastTouch + IDLE_MS - Date.now()
+      const left = Math.min(lastTouch + IDLE_MS, latest) - Date.now()
       if (left > 0) timer = setTimeout(whenIdle, left)
       else send()
     }
-    const wait = failed && triedAt !== undefined ? Math.max(SETTLE_MS, RETRY_AFTER_MS - (Date.now() - triedAt)) : SETTLE_MS
+    const wait = failed && triedAt !== undefined ? Math.max(SETTLE_MS, RETRY_AFTER_MS - (Date.now() - triedAt)) : Math.max(0, Math.min(SETTLE_MS, latest - Date.now()))
     // Asked for now, or the day was saved as the app left the screen (the form saves at once then): no waiting.
     if (takeNowRequest() || (document.visibilityState === 'hidden' && !failed)) send()
     else timer = setTimeout(whenIdle, wait)

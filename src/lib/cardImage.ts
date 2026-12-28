@@ -10,12 +10,94 @@ export function loadCardTitleFont(): Promise<unknown> {
   return titleFont
 }
 
+/** The rules of index.css (Tailwind's reset) the card stands on: all the rest is written on its elements, in literal values. */
+const RESET = '*,::before,::after{box-sizing:border-box;margin:0;padding:0;border:0 solid}svg{display:block;vertical-align:middle}strong{font-weight:bolder}'
+/** What the card takes from the page around it without writing it. */
+const INHERITED = ['font-size', 'font-weight', 'letter-spacing', 'font-feature-settings', '-webkit-font-smoothing', 'font-synthesis', 'text-rendering']
+
+let fontCss: Promise<string> | null = null
+
+/** The card's fonts, written into the image (it cannot fetch them). Read once per page load: they are the same for every card. */
+function cardFontCss(node: HTMLElement): Promise<string> {
+  fontCss ??= import('html-to-image')
+    .then(({ getFontEmbedCSS }) => getFontEmbedCSS(node))
+    .catch((e: unknown) => {
+      fontCss = null
+      throw e
+    })
+  return fontCss
+}
+
+/** An image that never answers fails after this long (ms), rather than holding every later one. */
+const LOAD_TIMEOUT_MS = 10_000
+
+async function loadImage(url: string): Promise<HTMLImageElement> {
+  const img = new Image()
+  await new Promise<void>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('the card did not load')), LOAD_TIMEOUT_MS)
+    img.onload = () => {
+      clearTimeout(timer)
+      resolve()
+    }
+    img.onerror = () => {
+      clearTimeout(timer)
+      reject(new Error('the card could not be read'))
+    }
+    img.src = url
+  })
+  // One more frame lets Safari get the fonts ready. No frame comes while the app is hidden: a short wait instead.
+  await Promise.race([
+    img
+      .decode()
+      .catch(() => undefined)
+      .then(() => new Promise((resolve) => requestAnimationFrame(resolve))),
+    new Promise((resolve) => setTimeout(resolve, 300)),
+  ])
+  return img
+}
+
+/**
+ * The card drawn on a canvas, twice its size, through an SVG. html-to-image does it for any page by writing every computed style on
+ * every element: 2.9 MB of SVG for this card, most of it styles it does not need, which held a phone for a moment each time. The
+ * card writes its own styles, so its elements are copied as they are: a tenth of that.
+ */
+async function drawCard(node: HTMLElement): Promise<HTMLCanvasElement> {
+  const fonts = await cardFontCss(node)
+  const width = node.offsetWidth
+  const height = node.offsetHeight
+  const copy = node.cloneNode(true) as HTMLElement
+  const page = getComputedStyle(node)
+  for (const name of INHERITED) copy.style.setProperty(name, page.getPropertyValue(name))
+  // Read in pixels, it would be the same for every size of text: given back as a multiple of the font size, as the page has it.
+  const line = parseFloat(page.lineHeight) / parseFloat(page.fontSize)
+  if (line) copy.style.lineHeight = `${line}`
+  const style = document.createElement('style')
+  style.textContent = RESET + fonts
+  copy.prepend(style)
+  const NS = 'http://www.w3.org/2000/svg'
+  const svg = document.createElementNS(NS, 'svg')
+  svg.setAttribute('width', `${width}`)
+  svg.setAttribute('height', `${height}`)
+  const frame = document.createElementNS(NS, 'foreignObject')
+  frame.setAttribute('width', '100%')
+  frame.setAttribute('height', '100%')
+  frame.append(copy)
+  svg.append(frame)
+  const img = await loadImage(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(new XMLSerializer().serializeToString(svg))}`)
+  const canvas = document.createElement('canvas')
+  canvas.width = width * 2
+  canvas.height = height * 2
+  const context = canvas.getContext('2d')
+  if (!context) throw new Error('no canvas')
+  context.drawImage(img, 0, 0, canvas.width, canvas.height)
+  return canvas
+}
+
 export async function cardToPng(node: HTMLElement): Promise<Blob> {
-  const { toPng } = await import('html-to-image')
-  await loadCardTitleFont()
-  const dataUrl = await toPng(node, { pixelRatio: 2, cacheBust: true })
-  const res = await fetch(dataUrl)
-  return res.blob()
+  const canvas = await drawnCard(node)
+  const png = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'))
+  if (!png) throw new Error('image encoding failed')
+  return png
 }
 
 /** Quality of the image kept at Dropbox: text and icons stay sharp, about 50 kB in WebP and 110-160 kB in JPEG against 300-380 kB in PNG. */
@@ -69,10 +151,9 @@ const CAPTURE_TRIES = 3
  * canvas comes out empty: in JPEG, the format Safari writes, an empty canvas is a black rectangle, and that was what
  * OUCH Duo showed. An empty capture is made again; still empty, nothing is sent, and the relative keeps the last image. */
 async function drawnCard(node: HTMLElement): Promise<HTMLCanvasElement> {
-  const { toCanvas } = await import('html-to-image')
   await loadCardTitleFont()
   for (let tries = 1; ; tries++) {
-    const canvas = await toCanvas(node, { pixelRatio: 2, cacheBust: true })
+    const canvas = await drawCard(node)
     if (!drewNothing(canvas)) return canvas
     if (tries === CAPTURE_TRIES) throw new Error('the card came out empty')
     await new Promise((resolve) => setTimeout(resolve, 150 * tries))

@@ -423,6 +423,7 @@ const fr: Translations = {
     shareWeather: 'Météo du jour',
     shareWeatherHint: 'Une image à envoyer',
     shareWeatherAutoHint: 'Mise à jour à {{time}}',
+    shareWeatherSendingHint: 'Mise à jour en cours…',
     kidsTile: 'Mes enfants',
     kidsTileHint: 'Pour leur expliquer',
   },

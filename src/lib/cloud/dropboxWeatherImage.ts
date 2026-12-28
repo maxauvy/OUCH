@@ -36,6 +36,9 @@ export function weatherShareFailureOf(error: unknown): WeatherShareFailure {
 
 type Fetch = typeof fetch
 
+/** A request without an answer fails after this long (ms): only one image goes at a time, and it would hold the next ones. */
+const REQUEST_TIMEOUT_MS = 30_000
+
 /** The same link, serving the image itself rather than Dropbox's page around it. */
 export function imageOnlyLink(url: string): string {
   const u = new URL(url)
@@ -72,7 +75,7 @@ export function dropboxWeatherImage(getToken: () => Promise<string>, fetchFn: Fe
   async function post(op: string, url: string, headers: Record<string, string>, body: BodyInit): Promise<Response> {
     const token = await getToken()
     try {
-      return await fetchFn(url, { method: 'POST', headers: { ...headers, Authorization: `Bearer ${token}` }, body })
+      return await fetchFn(url, { method: 'POST', headers: { ...headers, Authorization: `Bearer ${token}` }, body, signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) })
     } catch (e) {
       throw new WeatherShareError('network', `${op} ${e instanceof Error ? e.message : 'no answer'}`)
     }

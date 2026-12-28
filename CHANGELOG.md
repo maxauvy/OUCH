@@ -6,6 +6,11 @@ Chaque version est aussi une [release GitHub](https://github.com/maxauvy/OUCH/re
 
 ## [Non publié]
 
+### Corrigé
+- **L'image pour OUCH Duo part plus vite, et l'app dit où elle en est.** Elle attendait 10 secondes sans aucun geste, défilement compris : après avoir rempli toute la page, rien n'était encore parti et rien ne le disait. Elle part maintenant 2 secondes après le dernier réglage (10 au plus si tu continues à remplir), et tout de suite si tu ouvres « Partager ma météo ». La tuile d'Aujourd'hui affiche « Mise à jour en cours… », puis l'heure de l'envoi.
+- **Une image qui n'a pas pu être faite est retentée.** Si sa fabrication échouait ou ne répondait plus, rien ne repartait avant un changement de la journée. Elle est maintenant retentée au bout de 5 minutes, ou en ouvrant « Partager ma météo », et un envoi sans réponse s'arrête après 30 secondes.
+- **L'image est bien plus légère à fabriquer.** Le téléphone préparait 2,9 Mo pour chaque image, contre 0,2 Mo maintenant : l'écran ne se fige plus pendant ce temps, même en ouvrant l'image au même moment.
+
 ### Modifié
 - **Sur ordinateur, OUCH utilise la largeur de l'écran.** L'application restait une colonne de téléphone au milieu d'un grand écran, avec beaucoup à faire défiler. À partir de 1000 px de large, Aujourd'hui, Journal, Soulager et Consultations passent sur deux colonnes : la douleur à côté des mesures du jour, le calendrier à côté de la courbe. À partir de 1200 px, la barre d'onglets devient un menu à gauche et ne couvre plus le bas de la page. Les pages à lire ou à remplir (réglages, rapport, MDPH) gardent une seule colonne, un peu plus large. Rien ne change sur téléphone, ni dans la version simple.
 - **Sur ordinateur, le premier lancement utilise aussi la largeur de l'écran.** Les questions du départ tenaient dans une colonne de 384 px. À partir de 1000 px de large, le titre, l'explication et les boutons restent en place à gauche, et les réponses sont à droite. Sous les boutons, la liste des étapes montre où tu en es, et permet de revenir à une étape déjà passée. La reprise d'une sauvegarde et la page pour les soignants sont plus larges aussi. Rien ne change sur téléphone.

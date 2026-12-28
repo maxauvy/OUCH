@@ -9,6 +9,7 @@ import type { TodayMessages } from '../lib/todayMessages'
 import type { Tab } from '../components/layout/TabBar'
 import type { Detail } from './JournalReading'
 import { useSettings } from '../hooks/useSettings'
+import { useWeatherImageDue } from '../hooks/useWeatherImageDue'
 import { format, useLocale, useTranslation } from '../i18n'
 import { takeWeatherShareNotice } from '../lib/weatherShareRuntime'
 import { IconCloud, IconMoodKid, type Icon } from '@tabler/icons-react'
@@ -112,10 +113,13 @@ export function TodayPage({
   const showResult = !!result && !!settings.physioSeries && resultFresh(settings.physioSeries, result.end, today) && !messages?.quiet
   // « Doucement »: the weather tile waits until sharing was brought and taken (or a share is already set up).
   const canShareWeather = !!entry && hasPain(entry) && shareShown(settings)
-  // The daily image went to Dropbox on its own today: the tile says when.
+  // The daily image goes to Dropbox on its own: the tile says that it is on its way, then when it went.
+  const imageDue = useWeatherImageDue()
   const autoSentAt = settings.weatherShare?.sentAt
   const autoSentToday = autoSentAt !== undefined && todayISO(new Date(autoSentAt)) === today
-  const weatherHint = autoSentToday
+  const weatherHint = imageDue && !settings.weatherShare?.lastFailure
+    ? t.today.shareWeatherSendingHint
+    : autoSentToday
     ? format(t.today.shareWeatherAutoHint, { time: new Date(autoSentAt).toLocaleTimeString(intlLocale, { hour: '2-digit', minute: '2-digit' }) })
     : t.today.shareWeatherHint
 
