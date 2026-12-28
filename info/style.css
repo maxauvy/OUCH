@@ -106,3 +106,36 @@ mark { background: linear-gradient(transparent 55%, #ffd2b8 55%); color: inherit
 
 footer { max-width: 560px; margin: 30px auto 0; padding: 24px 22px 30px; font-size: 13px; line-height: 1.6; color: var(--muted); border-top: 1px solid var(--hair); }
 [hidden] { display: none !important; }
+
+/* On a computer (from 1000 px, like the app): the opening beside « Tu te reconnais ? », the four steps on one line, cards by two, questions by three.
+   Same order in the page, so phones and screen readers see no change. */
+@media (min-width: 62.5em) {
+  .top, main, footer { max-width: 1120px; }
+  .top { padding: 28px 32px; }
+  main { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); column-gap: 56px; align-items: center; padding: 0 32px; }
+  .hero { padding: 0; }
+  .hero h1 { font-size: 60px; text-wrap: balance; }
+  .lead { font-size: 20px; max-width: 30em; }
+  .hero .btn { display: inline-block; padding: 16px 32px; font-size: 17px; }
+  .or { text-align: left; }
+  .panel { margin: 0; padding: 32px; }
+  section.block { grid-column: 1 / -1; padding: 72px 0 0; }
+  section.block h2 { font-size: 36px; }
+  .intro { margin-bottom: 26px; font-size: 18px; }
+
+  .steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .steps li { flex-direction: column; gap: 14px; }
+  .rail { flex-direction: row; width: 100%; }
+  .line { width: auto; height: 2px; }
+  .step { padding: 0 28px 0 0; }
+  .phone { width: 190px; margin-top: 20px; }
+  .shot { height: 340px; margin-top: 20px; border-bottom: 0; mask-image: linear-gradient(#000 78%, transparent); }
+
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .card { display: flex; flex-direction: column; align-items: flex-start; padding: 28px; }
+  .card p + .btn { margin-top: auto; padding-inline: 28px; }
+  .card p:has(+ .btn) { margin-bottom: 20px; }
+  .faq { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin-top: 22px; }
+  .install { max-width: 46em; }
+  footer { width: calc(100% - 64px); max-width: 1056px; margin-top: 64px; padding: 24px 0 36px; }
+}
