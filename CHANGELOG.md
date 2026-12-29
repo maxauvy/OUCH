@@ -9,6 +9,9 @@ Chaque version est aussi une [release GitHub](https://github.com/maxauvy/OUCH/re
 ### Modifié
 - **La page de présentation utilise la largeur de l'écran sur ordinateur.** [maxauvy.github.io/OUCH/info](https://maxauvy.github.io/OUCH/info/) restait une colonne étroite au milieu d'un grand écran. À partir de 1000 px de large, l'accroche est à côté de « Tu te reconnais ? », les quatre étapes se suivent sur une ligne, les cartes vont par deux et les questions par trois. Rien ne change sur téléphone.
 
+### Corrigé
+- **Un onglet s'ouvre toujours en haut de sa page.** En passant du bas du Journal à Aujourd'hui, par exemple, la page s'ouvrait là où la précédente avait été laissée, parfois tout en bas. Il en va de même au retour des réglages.
+
 ## [0.28.2] - 2026-12-28
 
 ### Corrigé
