@@ -6,6 +6,7 @@
 // 1200 px) beside the page, not over it.
 // Last, the first launch, on a phone and on a computer: every step, under the same two rules, « Suivant » always in sight, and on a
 // computer the title beside the answers, with the list of the steps.
+// And a tab, or Today when the settings close, opens at the top of its page, wherever the one that leaves was scrolled.
 // A screenshot of each screen is kept in test-results/screens/ for a look by eye; the CI keeps them with the run.
 //
 //   npm run build && npm run test:screen
@@ -201,3 +202,40 @@ for (const lang of ['fr', 'en']) {
     })
   }
 }
+
+test('a tab opens at its top, wherever the one that leaves was scrolled', async () => {
+  const page = await browser.newPage({ viewport: { width: 375, height: 812 }, locale: 'fr-FR' })
+  await page.goto(`${BASE}?demo=fr`)
+  await page.getByRole('button', { name: TABS.fr.skip }).click()
+  const bar = page.locator('nav').getByRole('button')
+  const open = async (name) => {
+    await bar.filter({ hasText: name }).click()
+    // The fade between two pages, and a page loaded on demand.
+    await page.waitForTimeout(700)
+  }
+  const scrollDown = async (from) => {
+    await page.evaluate(() => window.scrollTo(0, 900))
+    assert.ok((await page.evaluate(() => window.scrollY)) > 100, `${from} is too short to be scrolled: the check would prove nothing`)
+  }
+  const { tabs } = TABS.fr
+  // Every page seen once: one still loading is too short to be scrolled, which would hide the fault.
+  for (const name of tabs) await open(name)
+  for (const from of tabs) {
+    for (const to of tabs.filter((name) => name !== from)) {
+      await open(from)
+      await scrollDown(from)
+      await open(to)
+      assert.equal(await page.evaluate(() => window.scrollY), 0, `${from} → ${to}`)
+    }
+  }
+  await open(tabs[0])
+  await page.getByRole('button', { name: 'Ouvrir les réglages' }).filter({ visible: true }).first().click()
+  await page.waitForTimeout(700)
+  await scrollDown('Réglages')
+  // The way back stays in sight or not: pressed without scrolling to it, which would hide the fault.
+  await page.locator('main button').first().dispatchEvent('click')
+  await page.waitForTimeout(700)
+  assert.equal(await page.getByRole('button', { name: 'Ouvrir les réglages' }).filter({ visible: true }).count() > 0, true, 'the settings are closed')
+  assert.equal(await page.evaluate(() => window.scrollY), 0, 'Réglages → Aujourd’hui')
+  await page.close()
+})

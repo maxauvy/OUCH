@@ -6,7 +6,7 @@ import { handleProviderReturn } from './lib/autoBackupRuntime'
 import { useAutoBackup } from './hooks/useAutoBackup'
 import { useAudiencePing } from './hooks/useAudiencePing'
 import { LazyWeatherShareSender } from './components/weather/LazyWeatherShareSender'
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import { TabBar, type Tab } from './components/layout/TabBar'
 import { PageBack } from './components/layout/PageBack'
 import { ReliefContext } from './components/relief/reliefContext'
@@ -260,10 +260,11 @@ function AppShell() {
     if (launch || byDoctor || bySimpleLink) window.history.replaceState(null, '', window.location.pathname + window.location.hash)
   }, [launch, byDoctor, bySimpleLink])
 
-  // A page opened from Today starts at its top.
-  useEffect(() => {
-    if (screen) window.scrollTo(0, 0)
-  }, [screen])
+  // Every tab scrolls the same window: a tab, or a page opened from Today and closed again, starts at its top rather than where the
+  // one that leaves was scrolled. Before the paint, so the page is never seen lower down first.
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0)
+  }, [tab, screen])
 
   // Wait for the stored settings, or the setup would flash on every launch.
   if (!settingsLoaded) return null
@@ -334,7 +335,6 @@ function AppShell() {
             onOpenPhysio={() => {
               setCarerRequest({ carer: 'physio', at: Date.now() })
               setTab('consultation')
-              window.scrollTo(0, 0)
             }}
             onOpenKids={settings.kidsTabEnabled ? () => setScreen('kids') : undefined}
             onGoToTab={(next, date, detail) => {
